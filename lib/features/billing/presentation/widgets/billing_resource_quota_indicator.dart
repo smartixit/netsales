@@ -47,6 +47,13 @@ class BillingResourceQuotaIndicator extends StatelessWidget {
             ),
           ],
         ),
+        Text(
+          exhausted ? 'تم استنفاد الحصة' : 'السعة متاحة',
+          style: AppTypography.labelSmall.copyWith(
+            color: exhausted ? colors.error : colors.success,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
         if (!unlimited) ...[
           AppSpacing.vXs,
           ClipRRect(

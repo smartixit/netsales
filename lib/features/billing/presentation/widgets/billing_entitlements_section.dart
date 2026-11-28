@@ -65,7 +65,7 @@ class BillingEntitlementsSection extends StatelessWidget {
           ],
         ),
         trailing: CustomStatusBadge(
-          label: available ? 'متاح' : 'غير متاح',
+          label: available ? 'الميزة مفعّلة' : 'الميزة غير مفعّلة',
           tone: available ? SemanticTone.success : SemanticTone.neutral,
           icon: available ? Icons.check_circle_rounded : Icons.block_rounded,
         ),
