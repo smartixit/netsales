@@ -100,7 +100,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     });
 
     final response = await ApiService.instance.post<Map<String, dynamic>>(
-      ApiConstants.userProfilePicture(userId),
+      ApiConstants.authProfilePicture,
       data: formData,
       fromJson: (json) =>
           json is Map ? Map<String, dynamic>.from(json) : <String, dynamic>{},

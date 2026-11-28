@@ -120,7 +120,7 @@ class UserSessionCard extends StatelessWidget {
                               CustomChip(
                                 label: session.shortDeviceUuid,
                                 icon: Icons.devices_rounded,
-                                backgroundColor: colors.surfaceContainerHigh,
+                                backgroundColor: colors.surfaceContainer,
                                 foregroundColor: colors.onSurfaceVariant,
                               ),
                           ],

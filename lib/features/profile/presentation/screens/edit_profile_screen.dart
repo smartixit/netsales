@@ -15,9 +15,13 @@ class EditProfileScreen extends GetView<ProfileEditFormController> {
   Widget build(BuildContext context) {
     return CustomAppScaffold(
       appBarTitle: 'تعديل الملف الشخصي',
-      showBackButton: true,
       body: SingleChildScrollView(
-        padding: EdgeInsets.all(AppSpacing.lg),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.cardPadding,
+          AppSpacing.appBarHeight + AppSpacing.md,
+          AppSpacing.cardPadding,
+          AppSpacing.xl,
+        ),
         child: Form(
           key: controller.formKey,
           child: Column(

@@ -116,7 +116,7 @@ class _ProfileExecutiveCanvas extends GetView<ProfileController> {
               clipBehavior: Clip.antiAlias,
               children: [
                 CustomCircleShape(left: -40.r, top: -50.r, size: 150.r),
-                CustomCircleShape(right: -40.r, top: 64.h, size: 140.r),
+                CustomCircleShape(right: -40.r, top: 100.h, size: 140.r),
                 CustomCircleShape(left: 60.w, top: 100.h, size: 80.r),
 
                 Column(

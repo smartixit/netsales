@@ -161,9 +161,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
               color: colors.surfaceContainerLowest,
               borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(
-                color: hasImage
-                    ? colors.primary.withValues(alpha: 0.5)
-                    : colors.outlineVariant.withValues(alpha: 0.4),
+                color: colors.outlineVariant.withValues(alpha: 0.4),
                 width: hasImage ? 1.5 : 1.0,
               ),
             ),
@@ -310,9 +308,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                     shape: BoxShape.circle,
                     color: colors.surfaceContainerLowest,
                     border: Border.all(
-                      color: hasImage
-                          ? colors.primary
-                          : colors.outlineVariant.withValues(alpha: 0.5),
+                      color: colors.outlineVariant.withValues(alpha: 0.5),
                       width: 2,
                     ),
                     boxShadow: AppElevation.level2(context),

@@ -12,6 +12,7 @@ import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_bar.dart';
+import 'package:netsales/widgets/indicators/custom_status_summary_strip.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 
 /// شاشة الأجهزة المقترنة بأسلوب قيد — نقيّة عبر [GetView<UserDevicesController>].
@@ -27,6 +28,12 @@ class UserDevicesScreen extends GetView<UserDevicesController> {
       appBarTitle: 'الأجهزة المقترنة',
       body: CustomRefreshablePage.slivers(
         onRefresh: controller.loadDevices,
+        padding: EdgeInsetsDirectional.fromSTEB(
+          AppSpacing.cardPadding,
+          AppSpacing.appBarHeight + AppSpacing.md,
+          AppSpacing.cardPadding,
+          AppSpacing.xl,
+        ),
         maxContentWidth: 720,
         scrollKey: const PageStorageKey<String>('user-devices-scroll'),
         slivers: [
@@ -34,10 +41,20 @@ class UserDevicesScreen extends GetView<UserDevicesController> {
             child: Obx(() {
               final filtered = controller.filteredDevices;
               final otherCount = controller.otherDevices.length;
+              final kpiCards = controller.buildKpiCards(context);
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
+                  if (kpiCards.isNotEmpty)
+                    CustomStatusSummaryStrip(
+                      cards: kpiCards,
+                      selectedKey: controller.statusFilter.value?.wireValue,
+                      isLoading:
+                          controller.isLoading.value &&
+                          controller.allDevices.isEmpty,
+                      onSelectKey: controller.onKpiSelected,
+                    ),
                   CustomSearchFilterBar<UserDeviceStatus?>(
                     searchController: controller.searchController,
                     searchQuery: controller.searchQuery.value,
@@ -46,12 +63,8 @@ class UserDevicesScreen extends GetView<UserDevicesController> {
                     selectedFilter: controller.statusFilter.value,
                     filterOptions: controller.filterOptions,
                     onFilterChanged: controller.setStatusFilter,
-                    kpiCards: controller.buildKpiCards(context),
-                    selectedKpiKey: controller.statusFilter.value?.wireValue,
-                    isKpiLoading:
-                        controller.isLoading.value && controller.allDevices.isEmpty,
-                    onKpiSelected: controller.onKpiSelected,
-                    resultsCount: controller.isLoading.value &&
+                    resultsCount:
+                        controller.isLoading.value &&
                             controller.allDevices.isEmpty
                         ? null
                         : filtered.length,
@@ -76,9 +89,7 @@ class UserDevicesScreen extends GetView<UserDevicesController> {
                           Expanded(
                             child: Text(
                               'لديك $otherCount أجهزة أخرى متصلة. يمكنك إنهاء جلساتها فوراً.',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodySmall
+                              style: Theme.of(context).textTheme.bodySmall
                                   ?.copyWith(color: colors.onSurface),
                             ),
                           ),

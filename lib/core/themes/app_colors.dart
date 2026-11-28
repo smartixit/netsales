@@ -277,7 +277,7 @@ class AppColors {
     surfaceContainerLow: Color(0xFFF8FAFC),
     surfaceContainer: Color(0xFFF1F5F9),
     surfaceContainerHigh: Color(0xFFE2E8F0),
-    surfaceContainerHighest: Color(0xFFF1F5F9),
+    surfaceContainerHighest: Color(0xFFCBD5E1),
 
     background: Color(0xFFF8FAFC),
     onBackground: Color(0xFF0F172A),
