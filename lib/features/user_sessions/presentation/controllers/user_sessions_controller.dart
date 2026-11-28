@@ -212,6 +212,7 @@ class UserSessionsController extends GetxController {
     final revision = ++_revision;
     isLoading.value = true;
     errorMessage.value = null;
+    sessions.clear();
 
     try {
       final result = await _getSessionsUseCase(

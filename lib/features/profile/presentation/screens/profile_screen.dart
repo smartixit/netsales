@@ -38,7 +38,12 @@ class ProfileScreen extends GetView<ProfileController> {
           if (controller.isLoading.value && profile == null) {
             return SliverToBoxAdapter(
               child: Padding(
-                padding: EdgeInsets.all(AppSpacing.lg),
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.cardPadding,
+                  AppSpacing.appBarHeight + AppSpacing.md,
+                  AppSpacing.cardPadding,
+                  AppSpacing.xl,
+                ),
                 child: CustomStateView.loading(
                   presentation: CustomStatePresentation.skeletonOnly,
                   skeleton: const CustomStateSkeleton(
@@ -54,20 +59,36 @@ class ProfileScreen extends GetView<ProfileController> {
 
           if (controller.errorMessage.value != null && profile == null) {
             return SliverToBoxAdapter(
-              child: CustomErrorState(
-                title: 'تعذر تحميل مركز الحساب',
-                subtitle: controller.errorMessage.value,
-                onRetry: controller.loadProfile,
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.cardPadding,
+                  AppSpacing.appBarHeight + AppSpacing.md,
+                  AppSpacing.cardPadding,
+                  AppSpacing.xl,
+                ),
+                child: CustomErrorState(
+                  title: 'تعذر تحميل مركز الحساب',
+                  subtitle: controller.errorMessage.value,
+                  onRetry: controller.loadProfile,
+                ),
               ),
             );
           }
 
           if (profile == null) {
             return SliverToBoxAdapter(
-              child: CustomErrorState(
-                title: 'بيانات الحساب غير متاحة',
-                subtitle: 'لم تصل بيانات صالحة من الخادم.',
-                onRetry: controller.loadProfile,
+              child: Padding(
+                padding: EdgeInsetsDirectional.fromSTEB(
+                  AppSpacing.cardPadding,
+                  AppSpacing.appBarHeight + AppSpacing.md,
+                  AppSpacing.cardPadding,
+                  AppSpacing.xl,
+                ),
+                child: CustomErrorState(
+                  title: 'بيانات الحساب غير متاحة',
+                  subtitle: 'لم تصل بيانات صالحة من الخادم.',
+                  onRetry: controller.loadProfile,
+                ),
               ),
             );
           }

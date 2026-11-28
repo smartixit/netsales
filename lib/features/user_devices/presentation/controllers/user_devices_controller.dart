@@ -243,6 +243,7 @@ class UserDevicesController extends GetxController {
     final revision = ++_revision;
     isLoading.value = true;
     errorMessage.value = null;
+    allDevices.clear();
 
     try {
       final result = await _getDevicesUseCase();
