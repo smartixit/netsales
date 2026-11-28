@@ -461,7 +461,8 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
   /// عرض النافذة السفلية لاختيار المصدر (Source BottomSheet)
   void _showSourceBottomSheet(BuildContext context, bool hasImage) {
     CustomBottomSheet.showActions<void>(
-      title: widget.label,
+      title: 'حدد الطريقة',
+      leadingIcon: Icons.upload_rounded,
       items: [
         CustomBottomSheetActionItem(
           title: 'التقاط صورة بالكاميرا',
