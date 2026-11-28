@@ -29,6 +29,7 @@ class ProfileScreen extends GetView<ProfileController> {
       embedded: embedded,
       maxContentWidth: 680,
       onRefresh: controller.loadProfile,
+      physics: NeverScrollableScrollPhysics(),
       scrollKey: const PageStorageKey<String>('profile-account-centre-scroll'),
       slivers: [
         Obx(() {
