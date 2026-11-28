@@ -138,7 +138,7 @@ class CustomPopupMenu<T> extends StatelessWidget {
     return Theme(
       data: Theme.of(context).copyWith(
         popupMenuTheme: PopupMenuThemeData(
-          color: colors.surfaceContainerHighest,
+          color: colors.surfaceContainer,
           surfaceTintColor: Colors.transparent,
           elevation: 6,
           shadowColor: AppElevation.level4(context).first.color,

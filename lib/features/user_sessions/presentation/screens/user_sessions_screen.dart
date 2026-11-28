@@ -8,8 +8,8 @@ import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
+import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_bar.dart';
-import 'package:netsales/widgets/indicators/custom_status_summary_strip.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 
 /// شاشة جلسات تسجيل الدخول بأسلوب قيد — نقيّة عبر [GetView<UserSessionsController>].
@@ -33,43 +33,42 @@ class UserSessionsScreen extends GetView<UserSessionsController> {
         scrollKey: const PageStorageKey<String>('user-sessions-scroll'),
         slivers: [
           SliverToBoxAdapter(
-            child: Obx(
-              () {
-                final kpiCards = controller.buildKpiCards(context);
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (kpiCards.isNotEmpty)
-                      CustomStatusSummaryStrip(
-                        cards: kpiCards,
-                        selectedKey: controller.statusFilter.value?.wireValue,
-                        isLoading:
-                            controller.isLoading.value &&
-                            controller.sessions.isEmpty,
-                        onSelectKey: controller.onKpiSelected,
-                      ),
-                    CustomSearchFilterBar<UserSessionStatus?>(
-                      searchController: controller.searchController,
-                      searchQuery: controller.searchQuery.value,
-                      searchHint: 'ابحث بعنوان IP أو معلومات الجهاز...',
-                      onClearSearch: controller.clearSearch,
-                      selectedFilter: controller.statusFilter.value,
-                      filterOptions: controller.filterOptions,
-                      onFilterChanged: controller.setStatusFilter,
-                      resultsCount:
-                          controller.isLoading.value &&
-                              controller.sessions.isEmpty
-                          ? null
-                          : controller.sessions.length,
-                      recordLabel: 'جلسة',
-                      hasActiveFilters: controller.hasActiveFilters,
-                      onClearAll: controller.clearFilters,
-                      isLoadingResults: controller.isLoading.value,
-                    ),
-                    AppSpacing.vMd,
-                  ],
-                );
-              },
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CustomPageHeroCard(
+                  title: 'جلسات تسجيل الدخول',
+                  subtitle: 'أدر جلساتك النشطة وقم بإنهاء الجلسات غير الموثوقة.',
+                  icon: Icons.sensors_rounded,
+                ),
+                Obx(
+                  () => CustomSearchFilterBar<UserSessionStatus?>(
+                    kpiCards: controller.buildKpiCards(context),
+                    isKpiLoading:
+                        controller.isLoading.value &&
+                        controller.sessions.isEmpty,
+                    selectedKpiKey: controller.statusFilter.value?.wireValue,
+                    onKpiSelected: controller.onKpiSelected,
+                    searchController: controller.searchController,
+                    searchQuery: controller.searchQuery.value,
+                    searchHint: 'ابحث بعنوان IP أو معلومات الجهاز...',
+                    onClearSearch: controller.clearSearch,
+                    selectedFilter: controller.statusFilter.value,
+                    filterOptions: controller.filterOptions,
+                    onFilterChanged: controller.setStatusFilter,
+                    resultsCount:
+                        controller.isLoading.value &&
+                            controller.sessions.isEmpty
+                        ? null
+                        : controller.sessions.length,
+                    recordLabel: 'جلسة',
+                    hasActiveFilters: controller.hasActiveFilters,
+                    onClearAll: controller.clearFilters,
+                    isLoadingResults: controller.isLoading.value,
+                  ),
+                ),
+                AppSpacing.vMd,
+              ],
             ),
           ),
           Obx(() {

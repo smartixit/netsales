@@ -98,7 +98,7 @@ class _FilmstripThumbnail extends StatelessWidget {
 
     if (item.isPdf) {
       return Container(
-        color: colors.surfaceContainerHighest,
+        color: colors.surfaceContainer,
         child: Center(
           child: Icon(
             Icons.picture_as_pdf_rounded,
@@ -111,7 +111,7 @@ class _FilmstripThumbnail extends StatelessWidget {
 
     if (item.isSpreadsheet) {
       return Container(
-        color: colors.surfaceContainerHighest,
+        color: colors.surfaceContainer,
         child: Center(
           child: Icon(
             Icons.table_chart_rounded,

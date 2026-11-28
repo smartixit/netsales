@@ -11,8 +11,8 @@ import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
+import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_bar.dart';
-import 'package:netsales/widgets/indicators/custom_status_summary_strip.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 
 /// شاشة الأجهزة المقترنة بأسلوب قيد — نقيّة عبر [GetView<UserDevicesController>].
@@ -38,78 +38,84 @@ class UserDevicesScreen extends GetView<UserDevicesController> {
         scrollKey: const PageStorageKey<String>('user-devices-scroll'),
         slivers: [
           SliverToBoxAdapter(
-            child: Obx(() {
-              final filtered = controller.filteredDevices;
-              final otherCount = controller.otherDevices.length;
-              final kpiCards = controller.buildKpiCards(context);
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CustomPageHeroCard(
+                  title: 'الأجهزة المقترنة',
+                  subtitle: 'أدر أجهزتك المقترنة وقم بفصل الأجهزة غير المعروفة.',
+                  icon: Icons.devices_rounded,
+                ),
+                Obx(() {
+                  final filtered = controller.filteredDevices;
+                  final otherCount = controller.otherDevices.length;
 
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (kpiCards.isNotEmpty)
-                    CustomStatusSummaryStrip(
-                      cards: kpiCards,
-                      selectedKey: controller.statusFilter.value?.wireValue,
-                      isLoading:
-                          controller.isLoading.value &&
-                          controller.allDevices.isEmpty,
-                      onSelectKey: controller.onKpiSelected,
-                    ),
-                  CustomSearchFilterBar<UserDeviceStatus?>(
-                    searchController: controller.searchController,
-                    searchQuery: controller.searchQuery.value,
-                    searchHint: 'ابحث باسم الجهاز أو المعرف أو النوع...',
-                    onClearSearch: controller.clearSearch,
-                    selectedFilter: controller.statusFilter.value,
-                    filterOptions: controller.filterOptions,
-                    onFilterChanged: controller.setStatusFilter,
-                    resultsCount:
-                        controller.isLoading.value &&
-                            controller.allDevices.isEmpty
-                        ? null
-                        : filtered.length,
-                    totalCount: controller.allDevices.length,
-                    recordLabel: 'جهاز',
-                    hasActiveFilters: controller.hasActiveFilters,
-                    onClearAll: controller.clearFilters,
-                    isLoadingResults: controller.isLoading.value,
-                  ),
-                  if (otherCount > 0 && !controller.isLoading.value) ...[
-                    AppSpacing.vSm,
-                    CustomSurfaceCard(
-                      padding: EdgeInsets.all(AppSpacing.md),
-                      backgroundColor: colors.error.withValues(alpha: 0.05),
-                      borderColor: colors.error.withValues(alpha: 0.25),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.phonelink_erase_rounded,
-                            color: colors.error,
-                          ),
-                          AppSpacing.hMd,
-                          Expanded(
-                            child: Text(
-                              'لديك $otherCount أجهزة أخرى متصلة. يمكنك إنهاء جلساتها فوراً.',
-                              style: Theme.of(context).textTheme.bodySmall
-                                  ?.copyWith(color: colors.onSurface),
-                            ),
-                          ),
-                          AppSpacing.hSm,
-                          CustomButton(
-                            text: 'إنهاء الكل',
-                            variant: AppButtonVariant.danger,
-                            size: AppButtonSize.small,
-                            loading: controller.isActionLoading.value,
-                            onPressed: controller.logoutOtherDevices,
-                          ),
-                        ],
+                  return Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      CustomSearchFilterBar<UserDeviceStatus?>(
+                        kpiCards: controller.buildKpiCards(context),
+                        isKpiLoading:
+                            controller.isLoading.value &&
+                            controller.allDevices.isEmpty,
+                        selectedKpiKey: controller.statusFilter.value?.wireValue,
+                        onKpiSelected: controller.onKpiSelected,
+                        searchController: controller.searchController,
+                        searchQuery: controller.searchQuery.value,
+                        searchHint: 'ابحث باسم الجهاز أو المعرف أو النوع...',
+                        onClearSearch: controller.clearSearch,
+                        selectedFilter: controller.statusFilter.value,
+                        filterOptions: controller.filterOptions,
+                        onFilterChanged: controller.setStatusFilter,
+                        resultsCount:
+                            controller.isLoading.value &&
+                                controller.allDevices.isEmpty
+                            ? null
+                            : filtered.length,
+                        totalCount: controller.allDevices.length,
+                        recordLabel: 'جهاز',
+                        hasActiveFilters: controller.hasActiveFilters,
+                        onClearAll: controller.clearFilters,
+                        isLoadingResults: controller.isLoading.value,
                       ),
-                    ),
-                  ],
-                  AppSpacing.vMd,
-                ],
-              );
-            }),
+                      if (otherCount > 0 && !controller.isLoading.value) ...[
+                        AppSpacing.vSm,
+                        CustomSurfaceCard(
+                          padding: EdgeInsets.all(AppSpacing.md),
+                          backgroundColor: colors.error.withValues(alpha: 0.05),
+                          borderColor: colors.error.withValues(alpha: 0.25),
+                          child: Row(
+                            children: [
+                              Icon(
+                                Icons.phonelink_erase_rounded,
+                                color: colors.error,
+                              ),
+                              AppSpacing.hMd,
+                              Expanded(
+                                child: Text(
+                                  'لديك $otherCount أجهزة أخرى متصلة. يمكنك إنهاء جلساتها فوراً.',
+                                  style: Theme.of(context).textTheme.bodySmall
+                                      ?.copyWith(color: colors.onSurface),
+                                ),
+                              ),
+                              AppSpacing.hSm,
+                              CustomButton(
+                                text: 'إنهاء الكل',
+                                variant: AppButtonVariant.danger,
+                                size: AppButtonSize.small,
+                                loading: controller.isActionLoading.value,
+                                onPressed: controller.logoutOtherDevices,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                      AppSpacing.vMd,
+                    ],
+                  );
+                }),
+              ],
+            ),
           ),
           Obx(() {
             if (controller.isLoading.value && controller.allDevices.isEmpty) {
