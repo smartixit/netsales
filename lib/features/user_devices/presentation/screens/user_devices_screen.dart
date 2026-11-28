@@ -166,8 +166,7 @@ class UserDevicesScreen extends GetView<UserDevicesController> {
                   device: device,
                   isCurrent: isCurrent,
                   onTap: () => controller.openDeviceDetails(device),
-                  onCopyUuid: () =>
-                      controller.copyValue('المعرف الفريد', device.deviceUuid),
+                  
                   onDisconnect: isCurrent
                       ? null
                       : () => controller.disconnectDevice(device),

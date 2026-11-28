@@ -5,6 +5,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/user_devices/domain/entities/user_device_entity.dart';
 import 'package:netsales/widgets/badges/custom_chip.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
@@ -19,14 +20,12 @@ class UserDeviceCard extends StatelessWidget {
     required this.device,
     required this.isCurrent,
     required this.onTap,
-    required this.onCopyUuid,
     this.onDisconnect,
   });
 
   final UserDeviceEntity device;
   final bool isCurrent;
   final VoidCallback onTap;
-  final VoidCallback onCopyUuid;
   final VoidCallback? onDisconnect;
 
   @override
@@ -160,11 +159,9 @@ class UserDeviceCard extends StatelessWidget {
                   ),
                   CustomCardInfoItem(
                     icon: Icons.fingerprint_rounded,
-                    text: device.shortUuid,
-                    showCopyIcon: true,
+                    text: TextFormatter.mask(device.deviceUuid),
                     isMonospace: true,
                     color: colors.primary,
-                    onTap: onCopyUuid,
                   ),
                 ],
               ),

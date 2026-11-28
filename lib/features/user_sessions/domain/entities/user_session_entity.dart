@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:netsales/core/enums/user_session_status.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
+import 'package:netsales/core/utils/text_formatter.dart';
 
 /// كيان جلسة تسجيل الدخول للمستخدم المصادَق (User Session Entity).
 class UserSessionEntity extends Equatable {
@@ -43,12 +44,7 @@ class UserSessionEntity extends Equatable {
     return '${agent.substring(0, 39)}...';
   }
 
-  String get shortDeviceUuid {
-    final uuid = deviceUuid?.trim() ?? '';
-    if (uuid.isEmpty) return '';
-    if (uuid.length <= 12) return uuid;
-    return '${uuid.substring(0, 6)}...${uuid.substring(uuid.length - 4)}';
-  }
+  String get shortDeviceUuid => TextFormatter.mask(deviceUuid);
 
   String get formattedLastActivity => _formatSmart(lastActivityAt);
 

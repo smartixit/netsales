@@ -36,13 +36,6 @@ class UserSessionDetailSheet extends StatelessWidget {
           title: 'بيانات الجلسة',
           children: [
             CustomDetailInfoTile(
-              icon: Icons.numbers_rounded,
-              label: 'معرف الجلسة',
-              value: '#${session.sessionId}',
-              onCopy: () => onCopyValue('معرف الجلسة', '${session.sessionId}'),
-            ),
-            const CustomDetailInfoDivider(),
-            CustomDetailInfoTile(
               icon: statusPres.icon ?? Icons.verified_user_outlined,
               label: 'حالة الجلسة',
               value: statusPres.label,

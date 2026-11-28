@@ -44,10 +44,6 @@ class UserDeviceEntity extends Equatable {
   String get displayName =>
       (deviceName?.trim().isNotEmpty == true) ? deviceName!.trim() : 'جهاز مقترن';
 
-  String get shortUuid => deviceUuid.length <= 12
-      ? deviceUuid
-      : '${deviceUuid.substring(0, 6)}...${deviceUuid.substring(deviceUuid.length - 4)}';
-
   String get formattedLastUsed {
     if (lastUsedAt == null || lastUsedAt!.trim().isEmpty) return 'غير معروف';
     final parsed = DateTime.tryParse(lastUsedAt!);

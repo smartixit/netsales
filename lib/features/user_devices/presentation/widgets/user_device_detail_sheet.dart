@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/user_devices/domain/entities/user_device_entity.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_detail_info_section.dart';
@@ -42,17 +43,9 @@ class UserDeviceDetailSheet extends StatelessWidget {
           title: 'بيانات الجهاز',
           children: [
             CustomDetailInfoTile(
-              icon: Icons.numbers_rounded,
-              label: 'معرف الجهاز',
-              value: '#${device.deviceId}',
-              onCopy: () => onCopyValue('معرف الجهاز', '${device.deviceId}'),
-            ),
-            const CustomDetailInfoDivider(),
-            CustomDetailInfoTile(
               icon: Icons.fingerprint_rounded,
               label: 'المعرف الفريد (UUID)',
-              value: device.deviceUuid,
-              onCopy: () => onCopyValue('المعرف الفريد', device.deviceUuid),
+              value: TextFormatter.mask(device.deviceUuid),
             ),
             const CustomDetailInfoDivider(),
             CustomDetailInfoTile(
