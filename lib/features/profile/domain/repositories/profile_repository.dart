@@ -13,6 +13,9 @@ abstract interface class ProfileRepository {
   /// رفع صورة شخصية جديدة — يُعيد URL المحدَّث.
   Future<String> updateAvatar(UpdateAvatarParams params);
 
+  /// حذف الصورة الشخصية.
+  Future<void> deleteAvatar();
+
   /// تغيير كلمة مرور المستخدم المصادَق.
   Future<void> changePassword(ChangePasswordParams params);
 

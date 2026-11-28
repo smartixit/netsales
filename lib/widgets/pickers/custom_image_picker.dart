@@ -286,7 +286,10 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
   Widget _buildAvatarPicker(BuildContext context, File? file) {
     final colors = context.colors;
     final avatarRadius = (widget.size ?? 90.r) / 2;
-    final hasImage = file != null;
+    final hasImage =
+        file != null ||
+        (widget.existingImageUrl != null &&
+            widget.existingImageUrl!.isNotEmpty);
 
     return Center(
       child: Column(
@@ -316,7 +319,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                   child: ClipOval(
                     child: _isPicking
                         ? _buildAvatarSkeleton(colors, avatarRadius)
-                        : hasImage
+                        : (hasImage && file != null)
                         ? Image.file(
                             file,
                             width: avatarRadius * 2,

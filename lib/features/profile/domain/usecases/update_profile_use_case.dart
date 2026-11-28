@@ -23,3 +23,14 @@ class UpdateAvatarUseCase {
     return _repository.updateAvatar(params);
   }
 }
+
+/// حالة استخدام: حذف الصورة الشخصية.
+class DeleteAvatarUseCase {
+  const DeleteAvatarUseCase(this._repository);
+
+  final ProfileRepository _repository;
+
+  Future<void> call() {
+    return _repository.deleteAvatar();
+  }
+}

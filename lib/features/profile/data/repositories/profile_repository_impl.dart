@@ -44,6 +44,11 @@ class ProfileRepositoryImpl implements ProfileRepository {
   }
 
   @override
+  Future<void> deleteAvatar() {
+    return _remoteDataSource.deleteAvatar();
+  }
+
+  @override
   Future<void> changePassword(ChangePasswordParams params) {
     return _remoteDataSource.changePassword(
       currentPassword: params.currentPassword,

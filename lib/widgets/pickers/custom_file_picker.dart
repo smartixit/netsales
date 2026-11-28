@@ -427,6 +427,49 @@ class _CustomFilePickerState extends State<CustomFilePicker> {
       },
     );
   }
+
+  // void _showSourceBottomSheet(BuildContext context, bool hasImage) {
+  //   CustomBottomSheet.showActions<void>(
+  //     title: 'حدد الطريقة',
+  //     leadingIcon: Icons.upload_rounded,
+  //     items: [
+  //       CustomBottomSheetActionItem(
+  //         title: 'التقاط صورة بالكاميرا',
+  //         icon: Icons.camera_alt_outlined,
+  //         onTap: () => (ImagePickerSource.camera),
+  //       ),
+  //       CustomBottomSheetActionItem(
+  //         title: isMulti ? 'من المعرض (عدة صور)' : 'من المعرض',
+  //         icon: Icons.photo_library_outlined,
+  //         onTap: () => _pickImage(ImagePickerSource.gallery),
+  //       ),
+        
+  //     ],
+  //   );
+  // }
+
+  //  Future<void> _pickImage(ImagePickerSource source) async {
+  //   setState(() => _isPicking = true);
+  //   try {
+  //     final picked = await FilePickerService.instance.pickImage(
+  //       source: source,
+  //       maxSizeBytes: 2 * 1024 * 1024, // 2MB
+  //       maxWidth: 1600,
+  //       maxHeight: 1600,
+  //       imageQuality: 85,
+  //     );
+
+  //     // if (picked != null) {
+  //     //   _updateFile(picked.toFile());
+  //     // }
+  //   } finally {
+  //     if (mounted) {
+  //       setState(() => _isPicking = false);
+  //     }
+  //   }
+  // }
+
+
 }
 
 /// محتوى ورقة اختيار مصدر المرفق (معرض / كاميرا / PDF)

@@ -20,6 +20,11 @@ abstract interface class ProfileRemoteDataSource {
   /// يُعيد: مسار الصورة الجديدة.
   Future<String> updateAvatar({required int userId, required String filePath});
 
+  /// حذف الصورة الشخصية للمستخدم.
+  ///
+  /// يُرسَل إلى: DELETE /api/v1/auth/profile-picture
+  Future<void> deleteAvatar();
+
   /// تغيير كلمة المرور للمستخدم المصادَق.
   Future<void> changePassword({
     required String currentPassword,

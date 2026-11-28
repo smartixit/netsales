@@ -45,6 +45,10 @@ class ProfileBinding extends Bindings {
       () => UpdateAvatarUseCase(Get.find<ProfileRepository>()),
       fenix: true,
     );
+    registerLazyIfAbsent<DeleteAvatarUseCase>(
+      () => DeleteAvatarUseCase(Get.find<ProfileRepository>()),
+      fenix: true,
+    );
     registerLazyIfAbsent<ChangePasswordUseCase>(
       () => ChangePasswordUseCase(Get.find<ProfileRepository>()),
       fenix: true,
@@ -63,6 +67,7 @@ class ProfileBinding extends Bindings {
         getProfileUseCase: Get.find<GetProfileUseCase>(),
         updateProfileUseCase: Get.find<UpdateProfileUseCase>(),
         updateAvatarUseCase: Get.find<UpdateAvatarUseCase>(),
+         deleteAvatarUseCase: Get.find<DeleteAvatarUseCase>(),
       ),
       fenix: true,
     );

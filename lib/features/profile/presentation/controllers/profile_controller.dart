@@ -31,11 +31,13 @@ class ProfileController extends GetxController {
     required this.getProfileUseCase,
     required this.updateProfileUseCase,
     required this.updateAvatarUseCase,
+    this.deleteAvatarUseCase,
   });
 
   final GetProfileUseCase getProfileUseCase;
   final UpdateProfileUseCase updateProfileUseCase;
   final UpdateAvatarUseCase updateAvatarUseCase;
+  final DeleteAvatarUseCase? deleteAvatarUseCase;
 
   // -------------------------------------------------------------------------
   // State
@@ -121,8 +123,56 @@ class ProfileController extends GetxController {
   // -------------------------------------------------------------------------
 
   void onAvatarPicked(File? file) {
-    if (file == null) return;
+    if (file == null) {
+      unawaited(deleteAvatar());
+      return;
+    }
     unawaited(uploadAvatar(file));
+  }
+
+  /// حذف الصورة الشخصية.
+  Future<void> deleteAvatar() async {
+    if (deleteAvatarUseCase == null) return;
+
+    try {
+      await CustomAnimationOverlay.showLoading(message: 'جارٍ حذف الصورة...');
+
+      await deleteAvatarUseCase!();
+
+      final current = profile.value;
+      if (current != null) {
+        profile.value = current.copyWith(clearAvatarUrl: true);
+      }
+
+      final currentUserModel = SessionService.to.currentUser;
+      if (currentUserModel != null) {
+        await SessionService.to.updateCurrentUser(
+          currentUserModel.copyWith(userProfileLogo: null),
+        );
+      }
+
+      avatarFile.value = null;
+
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حذف الصورة الشخصية بنجاح',
+      );
+    } catch (error) {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      CustomSnackbar.show(
+        title: 'تعذّر حذف الصورة',
+        message: AppException.sanitizeMessage(
+          error,
+          fallback: 'حدث خطأ أثناء حذف الصورة.',
+        ),
+        type: SnackType.error,
+      );
+    } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+    }
   }
 
   /// يُرفع مباشرةً عند اختيار الصورة.

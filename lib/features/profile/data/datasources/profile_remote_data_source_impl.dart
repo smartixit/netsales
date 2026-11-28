@@ -120,6 +120,21 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   }
 
   @override
+  Future<void> deleteAvatar() async {
+    final response = await ApiService.instance.delete<void>(
+      ApiConstants.authProfilePicture,
+    );
+
+    if (!response.success) {
+      throw AppException(
+        response.message.isNotEmpty
+            ? response.message
+            : 'تعذر حذف الصورة الشخصية.',
+      );
+    }
+  }
+
+  @override
   Future<void> changePassword({
     required String currentPassword,
     required String newPassword,
