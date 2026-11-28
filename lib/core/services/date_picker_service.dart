@@ -301,11 +301,9 @@ class DatePickerService extends GetxService {
   }) {
     if (date == null) return '';
     if (includeTime) {
-      return includeDayName
-          ? '${date.toFullDate()} (${date.toTime()})'
-          : '${date.toLongDate()} (${date.toTime()})';
+      return includeDayName ? date.toFullDate() : date.toFullDate();
     }
-    return includeDayName ? date.toFullDate() : date.toLongDate();
+    return includeDayName ? date.toFullDate() : date.toFullDate();
   }
 
   /// تنسيق نطاق زمني باللغة العربية عبر [DateFormatter] الموحد

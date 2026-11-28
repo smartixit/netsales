@@ -36,9 +36,7 @@ class ExpenseFormItemsSection extends GetView<NetworkExpenseFormController> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             if (items.isEmpty)
-              _EmptyExpenseItemsBox(
-                onTap: () => _openAddSheet(context),
-              )
+              _EmptyExpenseItemsBox(onTap: () => _openAddSheet(context))
             else ...[
               for (int i = 0; i < items.length; i++) ...[
                 if (i > 0) AppSpacing.vSm,
@@ -100,7 +98,7 @@ class _EmptyExpenseItemsBox extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.all(AppSpacing.xl),
         decoration: BoxDecoration(
-          color: colors.surfaceContainerHighest.withValues(alpha: 0.4),
+          color: colors.surfaceContainer.withValues(alpha: 0.4),
           borderRadius: BorderRadius.circular(AppRadius.card),
           border: Border.all(
             color: colors.outlineVariant.withValues(alpha: 0.6),
@@ -158,11 +156,7 @@ class _ExpenseItemsSummaryBanner extends StatelessWidget {
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.inventory_2_outlined,
-            size: 18.r,
-            color: colors.primary,
-          ),
+          Icon(Icons.inventory_2_outlined, size: 18.r, color: colors.primary),
           AppSpacing.hXs,
           Text(
             '$itemsCount بند مسجل',

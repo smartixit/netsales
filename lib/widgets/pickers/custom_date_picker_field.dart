@@ -392,7 +392,6 @@ Widget _buildCustomDatePickerField(FormFieldState<List<DateTime?>> fieldState) {
       initialValue: normalizedValue,
       mode: field.pickerType,
       enableTime: field.enableTime,
-      showQuickPresets: field.showQuickPresets,
       firstDate: field.firstDate,
       lastDate: field.lastDate,
       currentDate: field.currentDate,
@@ -530,14 +529,14 @@ Widget _buildCustomDatePickerField(FormFieldState<List<DateTime?>> fieldState) {
                 enableHaptic: false,
                 child: Material(
                   color: field.enabled
-                      ? colors.surfaceContainerHighest.withValues(alpha: 0.45)
-                      : colors.surfaceContainerHighest.withValues(alpha: 0.2),
+                      ? colors.surfaceContainer.withValues(alpha: 0.45)
+                      : colors.surfaceContainer.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(AppRadius.input),
                   child: Container(
                     constraints: BoxConstraints(minHeight: 56.h),
                     padding: EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm + AppSpacing.xs,
+                      // vertical: AppSpacing.sm + AppSpacing.xs,
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppRadius.input),
