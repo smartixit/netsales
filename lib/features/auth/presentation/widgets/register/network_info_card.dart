@@ -115,7 +115,11 @@ class NetworkInfoCard extends GetView<RegisterNetworkController> {
                 hint: 'مثال: شبكة النور اللاسلكية',
                 textInputAction: TextInputAction.next,
                 prefixIcon: Icon(Icons.wifi_rounded, size: 20.r),
-                validator: FormValidators.required(fieldName: 'اسم الشبكة'),
+                validator: FormValidators.nameValidator(
+                  fieldName: 'اسم الشبكة',
+                  minWordsCount: 2,
+                  maxWordsCount: 6,
+                ),
               ),
 
               AppSpacing.vMd,
@@ -188,10 +192,9 @@ class NetworkInfoCard extends GetView<RegisterNetworkController> {
                 hint: 'مثال: الشارع العام، بجوار البريد',
                 textInputAction: TextInputAction.next,
                 prefixIcon: Icon(Icons.place_outlined, size: 20.r),
-                isRequired: false,
                 validator: FormValidators.addressValidator(
                   fieldName: 'عنوان الشبكة',
-                  isRequired: false,
+                  isRequired: true,
                 ),
               ),
 

@@ -117,7 +117,7 @@ class NetworkOwnerInfoCard extends GetView<RegisterNetworkController> {
                 textInputAction: TextInputAction.next,
                 validator: FormValidators.nameValidator(
                   fieldName: 'اسم مسؤول الشبكة',
-                  minWordsCount: 2,
+                  minWordsCount: 3,
                   maxWordsCount: 6,
                 ),
               ),

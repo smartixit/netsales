@@ -171,6 +171,7 @@ class UserModel {
     int? roleId,
     String? userFullName,
     String? userProfileLogo,
+    bool clearUserProfileLogo = false,
     String? userPhoneNumber,
     String? userEmail,
     bool? user2faEnabled,
@@ -188,7 +189,9 @@ class UserModel {
       userId: userId ?? this.userId,
       roleId: roleId ?? this.roleId,
       userFullName: userFullName ?? this.userFullName,
-      userProfileLogo: userProfileLogo ?? this.userProfileLogo,
+      userProfileLogo: clearUserProfileLogo
+          ? null
+          : (userProfileLogo ?? this.userProfileLogo),
       userPhoneNumber: userPhoneNumber ?? this.userPhoneNumber,
       userEmail: userEmail ?? this.userEmail,
       user2faEnabled: user2faEnabled ?? this.user2faEnabled,

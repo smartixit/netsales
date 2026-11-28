@@ -121,7 +121,7 @@ class CustomActionCard extends StatelessWidget {
                 width: 32.r,
                 height: 32.r,
                 decoration: BoxDecoration(
-                  color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
+                  color: colors.surfaceContainerHigh,
                   shape: BoxShape.circle,
                 ),
                 child: Icon(

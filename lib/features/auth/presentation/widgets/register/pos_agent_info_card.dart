@@ -117,7 +117,7 @@ class PosAgentInfoCard extends GetView<RegisterPosController> {
                 textInputAction: TextInputAction.next,
                 validator: FormValidators.nameValidator(
                   fieldName: 'اسم الوكيل',
-                  minWordsCount: 2,
+                  minWordsCount: 3,
                   maxWordsCount: 6,
                 ),
               ),
@@ -158,6 +158,7 @@ class PosAgentInfoCard extends GetView<RegisterPosController> {
                 prefixIcon: Icon(Icons.email_outlined, size: 20.r),
                 textInputAction: TextInputAction.done,
                 keyboardType: TextInputType.emailAddress,
+                isRequired: false,
                 validator: FormValidators.emailValidator(
                   fieldName: 'البريد الإلكتروني للوكيل',
                   isRequired: false,

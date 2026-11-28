@@ -115,7 +115,11 @@ class PosInfoCard extends GetView<RegisterPosController> {
                 label: 'اسم نقطة البيع / المحل',
                 hint: 'مثال: سوبرماركت الأمانة / مركز النور',
                 prefixIcon: Icon(Icons.store_outlined, size: 20.r),
-                validator: FormValidators.required(fieldName: 'اسم نقطة البيع'),
+                validator: FormValidators.nameValidator(
+                  fieldName: 'اسم نقطة البيع',
+                  minWordsCount: 2,
+                  maxWordsCount: 6,
+                ),
               ),
 
               AppSpacing.vMd,
@@ -190,7 +194,7 @@ class PosInfoCard extends GetView<RegisterPosController> {
                 textInputAction: TextInputAction.next,
                 validator: FormValidators.addressValidator(
                   fieldName: 'عنوان نقطة البيع',
-                  isRequired: false,
+                  isRequired: true,
                 ),
               ),
 
@@ -204,6 +208,7 @@ class PosInfoCard extends GetView<RegisterPosController> {
                 prefixIcon: Icon(Icons.alternate_email_rounded, size: 20.r),
                 keyboardType: TextInputType.emailAddress,
                 textInputAction: TextInputAction.next,
+                isRequired: false,
                 validator: FormValidators.emailValidator(
                   fieldName: 'بريد نقطة البيع',
                   isRequired: false,

@@ -12,6 +12,7 @@ import 'package:netsales/core/services/theme_service.dart';
 import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/features/profile/domain/entities/profile_entity.dart';
+import 'package:netsales/features/profile/domain/repositories/profile_repository.dart';
 import 'package:netsales/features/profile/domain/entities/profile_membership_entity.dart';
 import 'package:netsales/features/profile/domain/entities/update_profile_params.dart';
 import 'package:netsales/features/profile/domain/usecases/get_profile_use_case.dart';
@@ -132,12 +133,20 @@ class ProfileController extends GetxController {
 
   /// حذف الصورة الشخصية.
   Future<void> deleteAvatar() async {
-    if (deleteAvatarUseCase == null) return;
+    if (deleteAvatarUseCase == null && !Get.isRegistered<ProfileRepository>()) {
+      return;
+    }
 
     try {
       await CustomAnimationOverlay.showLoading(message: 'جارٍ حذف الصورة...');
 
-      await deleteAvatarUseCase!();
+      if (deleteAvatarUseCase != null) {
+        await deleteAvatarUseCase!();
+      } else if (Get.isRegistered<ProfileRepository>()) {
+        await Get.find<ProfileRepository>().deleteAvatar();
+      } else {
+        return;
+      }
 
       final current = profile.value;
       if (current != null) {
@@ -147,7 +156,7 @@ class ProfileController extends GetxController {
       final currentUserModel = SessionService.to.currentUser;
       if (currentUserModel != null) {
         await SessionService.to.updateCurrentUser(
-          currentUserModel.copyWith(userProfileLogo: null),
+          currentUserModel.copyWith(clearUserProfileLogo: true),
         );
       }
 
