@@ -83,7 +83,8 @@ class CustomDetailInfoSection extends StatelessWidget {
             color: colors.outlineVariant.withValues(alpha: 0.4),
           ),
           Padding(
-            padding: padding ??
+            padding:
+                padding ??
                 EdgeInsets.symmetric(
                   horizontal: AppSpacing.lg,
                   vertical: AppSpacing.sm,

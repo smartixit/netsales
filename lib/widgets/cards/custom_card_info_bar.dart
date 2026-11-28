@@ -38,8 +38,9 @@ class CustomCardInfoBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final validItems =
-        items.where((i) => i.text.trim().isNotEmpty).toList(growable: false);
+    final validItems = items
+        .where((i) => i.text.trim().isNotEmpty)
+        .toList(growable: false);
 
     if (validItems.isEmpty) return const SizedBox.shrink();
 
@@ -49,7 +50,7 @@ class CustomCardInfoBar extends StatelessWidget {
         vertical: AppSpacing.xs + 3.h,
       ),
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest.withValues(alpha: 0.42),
+        color: colors.surfaceContainer.withValues(alpha: 0.42),
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(
           color: colors.outlineVariant.withValues(alpha: 0.3),
