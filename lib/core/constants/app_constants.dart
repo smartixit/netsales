@@ -1,7 +1,7 @@
 class AppConstants {
   // App Info
-  static const String appName = 'نظام مبيعات الشبكة';
-  static const String appNameEn = 'NetSales';
+  static const String appNameEn = 'نظام مبيعات الشبكة';
+  static const String appName = 'NetSales';
 
   // Support Channels
   static const String supportPhone = '+967772957881';
