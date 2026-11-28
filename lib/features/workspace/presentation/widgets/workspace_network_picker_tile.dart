@@ -79,10 +79,7 @@ class WorkspaceNetworkPickerTile extends StatelessWidget {
                   ),
                   alignment: Alignment.center,
                   child: item.logoUrl != null && item.logoUrl!.isNotEmpty
-                      ? CustomCachedImage.avatar(
-                          url: item.logoUrl,
-                          radius: 19.r,
-                        )
+                      ? CustomCachedImage.avatar(url: item.logoUrl)
                       : Text(
                           initials,
                           style: AppTypography.titleSmall.copyWith(

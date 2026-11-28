@@ -10,7 +10,7 @@ class CustomTextField extends StatefulWidget {
   const CustomTextField({
     super.key,
     required this.controller,
-    required this.label,
+    this.label = '',
     this.hint,
     this.validator,
     this.prefixIcon,

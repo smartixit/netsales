@@ -121,7 +121,7 @@ class NetworkExpenseFormScreen extends GetView<NetworkExpenseFormController> {
                           icon: Icons.attach_file_rounded,
                           title: 'المرفقات والمستندات',
                           child: CustomFilePicker(
-                            maxFiles: 8,
+                            maxFiles: 3,
                             preset: FileTypePreset.anySafe,
                             displayMode: FilePickerDisplayMode.dropzone,
                             existingFiles: controller.existingAttachmentItems,

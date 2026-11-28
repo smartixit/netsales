@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/themes/app_colors.dart';
-import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/widgets/images/custom_cached_image.dart';
 import 'package:netsales/widgets/indicators/custom_pulsing_indicator.dart';
 import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
@@ -49,13 +48,12 @@ class CustomAvatarBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     final dim = (customDimension ?? size.dimension).r;
     final effectiveRadius = borderRadius ?? BorderRadius.circular(AppRadius.lg);
-    final innerRadius = BorderRadius.circular(
-      (effectiveRadius.topLeft.x - 1.5).clamp(2.0, 99.0),
-    );
+    // final innerRadius = BorderRadius.circular(
+    //   (effectiveRadius.topLeft.x - 1.5).clamp(2.0, 99.0),
+    // );
 
     final effectiveGradients =
         gradientColors ?? [colors.primary, colors.secondary];
@@ -66,6 +64,7 @@ class CustomAvatarBadge extends StatelessWidget {
         Container(
           width: dim,
           height: dim,
+          clipBehavior: Clip.antiAliasWithSaveLayer,
           decoration: BoxDecoration(
             borderRadius: effectiveRadius,
             gradient: LinearGradient(
@@ -82,26 +81,16 @@ class CustomAvatarBadge extends StatelessWidget {
             ],
           ),
           padding: const EdgeInsets.all(1.8),
-          child: Container(
-            decoration: BoxDecoration(
-              borderRadius: innerRadius,
-              color: isDark ? const Color(0xFF0E1522) : colors.surface,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(AppRadius.lg - 2),
+            child: Container(
+              decoration: BoxDecoration(color: colors.surface),
+              alignment: Alignment.center,
+              child: CustomCachedImage.avatar(
+                url: imageUrl,
+                fallbackText: initials,
+              ),
             ),
-            alignment: Alignment.center,
-            child: (imageUrl != null && imageUrl!.isNotEmpty)
-                ? CustomCachedImage.avatar(
-                    url: imageUrl,
-                    radius: (dim / 2) - 2.5,
-                    fallbackText: initials,
-                  )
-                : Text(
-                    initials,
-                    style: AppTypography.titleMedium.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w900,
-                      fontSize: size.fontSize.sp,
-                    ),
-                  ),
           ),
         ),
         if (hasPulse)

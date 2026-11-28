@@ -21,6 +21,7 @@ class OnboardingScreen extends GetView<OnboardingController> {
     final colors = context.colors;
 
     return CustomAppScaffold(
+      showBackButton: false,
       useSurfaceMesh: true,
       safeArea: true,
       body: Column(

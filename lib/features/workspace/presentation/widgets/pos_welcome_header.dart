@@ -23,6 +23,7 @@ class PosWelcomeHeader extends StatelessWidget {
       dateText: controller.todayFormatted,
       actionLabel: 'ربط شبكة',
       onAction: onQrTap,
+      onTapAvatar: controller.openProfile,
     );
   }
 }

@@ -29,6 +29,7 @@ class WorkspaceWelcomeHero extends StatelessWidget {
     this.dateText,
     this.actionLabel,
     this.onAction,
+    this.onTapAvatar
   });
 
   final String userName;
@@ -39,6 +40,7 @@ class WorkspaceWelcomeHero extends StatelessWidget {
   final String? dateText;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final VoidCallback? onTapAvatar;
 
   @override
   Widget build(BuildContext context) {
@@ -112,6 +114,7 @@ class WorkspaceWelcomeHero extends StatelessWidget {
                 dateText: dateText,
                 actionLabel: actionLabel,
                 onAction: onAction,
+                onTapAvatar: onTapAvatar
               ),
             ),
           ],

@@ -118,11 +118,10 @@ class WorkspaceAppBar extends StatelessWidget implements PreferredSizeWidget {
                     CustomAvatarBadge(
                       imageUrl: effectiveLogo,
                       initials: effectiveInitials,
-                      size: AvatarBadgeSize.sm,
-                      customDimension: 46,
-                      pulseColor: colors.primary,
-                      onTap:
-                          onProfileTap,
+                      hasPulse: true,
+                      customDimension: 45.r,
+                      onTap: onProfileTap,
+                      pulseColor: colors.emeraldGlow,
                     ),
                   AppSpacing.hSm,
 
@@ -209,9 +208,9 @@ class WorkspaceAppBar extends StatelessWidget implements PreferredSizeWidget {
 
                   // الإجراءات: شارة الإشعارات الحقيقية + زر التحكم القيادي
                   ...?actions,
-                  const NotificationBadgeButton(),
+                  const CustomThemeToggleButton(),
                   AppSpacing.hSm,
-                  const CustomThemeToggleButton(size: 20),
+                  const NotificationBadgeButton(),
                 ],
               ),
             ),
@@ -220,5 +219,4 @@ class WorkspaceAppBar extends StatelessWidget implements PreferredSizeWidget {
       ),
     );
   }
-
 }

@@ -179,8 +179,7 @@ class NetworkWorkspaceController extends GetxController {
     if (canViewMembers) onNavItemSelected(7);
   }
 
-  void openOperationalReports() =>
-      onNavItemSelected(canViewMembers ? 8 : 7);
+  void openOperationalReports() => onNavItemSelected(canViewMembers ? 8 : 7);
 
   Future<void> loadWorkspace() async {
     final revision = ++_revision;

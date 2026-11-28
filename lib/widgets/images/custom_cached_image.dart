@@ -3,7 +3,6 @@ import 'dart:typed_data';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:netsales/core/cache/netsales_cache_manager.dart';
-import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/services/app_cache_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_motion.dart';
@@ -50,19 +49,14 @@ class CustomCachedImage extends StatelessWidget {
   factory CustomCachedImage.avatar({
     Key? key,
     required String? url,
-    required double radius,
     String? fallbackText,
     TextStyle? fallbackTextStyle,
     Widget? fallback,
     ValueChanged<Uint8List>? onLoaded,
   }) {
-    final size = radius * 2;
     return CustomCachedImage(
       key: key,
       url: url,
-      width: size,
-      height: size,
-      borderRadius: radius,
       fit: BoxFit.cover,
       fallbackText: fallbackText,
       fallbackTextStyle: fallbackTextStyle,
@@ -87,8 +81,8 @@ class CustomCachedImage extends StatelessWidget {
       url: url,
       width: size,
       height: size,
-      borderRadius: borderRadius ?? AppRadius.md,
-      fit: BoxFit.contain,
+      // borderRadius: borderRadius ?? AppRadius.md,
+      fit: BoxFit.cover,
       fallbackText: fallbackText,
       fallbackTextStyle: fallbackTextStyle,
       fallback: fallback,
@@ -148,12 +142,12 @@ class CustomCachedImage extends StatelessWidget {
           : null,
     );
 
-    if (borderRadius != null && borderRadius! > 0) {
-      imageWidget = ClipRRect(
-        borderRadius: BorderRadius.circular(borderRadius!),
-        child: imageWidget,
-      );
-    }
+    // if (borderRadius != null && borderRadius! > 0) {
+    //   imageWidget = ClipRRect(
+    //     borderRadius: BorderRadius.circular(borderRadius!),
+    //     child: imageWidget,
+    //   );
+    // }
 
     return imageWidget;
   }
@@ -178,7 +172,7 @@ class CustomCachedImage extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: colors.surfaceContainerHighest.withValues(alpha: 0.4),
+        color: colors.surfaceContainer.withValues(alpha: 0.4),
         borderRadius: borderRadius != null
             ? BorderRadius.circular(borderRadius!)
             : null,
@@ -206,7 +200,7 @@ class CustomCachedImage extends StatelessWidget {
         width: width,
         height: height,
         decoration: BoxDecoration(
-          color: colors.primary.withValues(alpha: 0.12),
+          color: colors.surface,
           borderRadius: borderRadius != null
               ? BorderRadius.circular(borderRadius!)
               : null,

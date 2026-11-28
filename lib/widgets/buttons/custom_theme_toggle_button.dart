@@ -53,11 +53,21 @@ class CustomThemeToggleButton extends StatelessWidget {
               ? 'التبديل إلى الوضع الفاتح'
               : 'التبديل إلى الوضع الداكن',
           child: Container(
+            height: 42.r,
+            width: 42.r,
             padding: padding ?? EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
-              color: colors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(AppRadius.full),
+              color: isDark
+                  ? const Color(0xFF131D2E)
+                  : colors.surfaceContainerLow,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(
+                color: isDark
+                    ? Colors.white.withValues(alpha: 0.1)
+                    : colors.outlineVariant,
+              ),
             ),
+            alignment: Alignment.center,
             child: AnimatedSwitcher(
               duration: AppMotion.duration(context, AppMotion.slow),
               transitionBuilder: (child, animation) {
@@ -86,7 +96,7 @@ class CustomThemeToggleButton extends StatelessWidget {
               child: Icon(
                 isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded,
                 key: ValueKey<bool>(isDark),
-                size: size ?? 22.r,
+                size: size ?? 20.r,
                 color: isDark ? colors.warning : colors.primary,
               ),
             ),

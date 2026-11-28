@@ -530,7 +530,7 @@ class _FilePickerEmptyBoxState extends State<_FilePickerEmptyBox> {
         decoration: BoxDecoration(
           color: _isDragging
               ? colors.primary.withValues(alpha: 0.08)
-              : colors.surfaceContainerHighest.withValues(alpha: 0.45),
+              : colors.surfaceContainer.withValues(alpha: 0.45),
           borderRadius: BorderRadius.circular(AppRadius.xxl),
           border: Border.all(
             color: _isDragging ? colors.primary : colors.outlineVariant,

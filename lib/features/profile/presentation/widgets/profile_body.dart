@@ -15,7 +15,6 @@ class ProfileBody extends GetView<ProfileController> {
   @override
   Widget build(BuildContext context) {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const ProfileIdentityCard(),
         AppSpacing.vLg,
@@ -27,10 +26,7 @@ class ProfileBody extends GetView<ProfileController> {
           if (!hasMemberships) return const SizedBox.shrink();
           return Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const ProfileWorkspacesCard(),
-              AppSpacing.vLg,
-            ],
+            children: [const ProfileWorkspacesCard(), AppSpacing.vLg],
           );
         }),
         const ProfileAppearanceCard(),

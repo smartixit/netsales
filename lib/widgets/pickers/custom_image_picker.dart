@@ -348,7 +348,6 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                               widget.existingImageUrl!.isNotEmpty)
                         ? CustomCachedImage.avatar(
                             url: widget.existingImageUrl,
-                            radius: avatarRadius,
                             fallback: _buildAvatarPlaceholder(colors),
                           )
                         : _buildAvatarPlaceholder(colors),

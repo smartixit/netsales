@@ -27,6 +27,7 @@ class WorkspaceWelcomeDetails extends StatelessWidget {
     this.dateText,
     this.actionLabel,
     this.onAction,
+    this.onTapAvatar,
   });
 
   final String userName;
@@ -36,6 +37,7 @@ class WorkspaceWelcomeDetails extends StatelessWidget {
   final String? dateText;
   final String? actionLabel;
   final VoidCallback? onAction;
+  final VoidCallback? onTapAvatar;
 
   @override
   Widget build(BuildContext context) {
@@ -88,6 +90,7 @@ class WorkspaceWelcomeDetails extends StatelessWidget {
               initials: userInitials,
               size: AvatarBadgeSize.md,
               hasPulse: true,
+              onTap: onTapAvatar,
               pulseColor: colors.emeraldGlow,
               gradientColors: [
                 colors.executiveGoldAccent,

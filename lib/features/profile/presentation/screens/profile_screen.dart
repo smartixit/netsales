@@ -26,6 +26,7 @@ class ProfileScreen extends GetView<ProfileController> {
   Widget build(BuildContext context) {
     final content = CustomRefreshablePage.slivers(
       padding: EdgeInsets.zero,
+      physics: const NeverScrollableScrollPhysics(),
       embedded: embedded,
       maxContentWidth: 680,
       onRefresh: controller.loadProfile,
@@ -98,7 +99,7 @@ class _ProfileExecutiveCanvas extends GetView<ProfileController> {
     final theme = Theme.of(context);
     final colors = context.colors;
     final avatarSize = 122.r;
-    final headerHeight = 148.h;
+    final headerHeight = 200.h;
     final overlapOffset = avatarSize / 2;
 
     return DecoratedBox(

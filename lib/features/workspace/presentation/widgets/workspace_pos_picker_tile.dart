@@ -70,7 +70,7 @@ class WorkspacePosPickerTile extends StatelessWidget {
                 ),
                 alignment: Alignment.center,
                 child: item.logoUrl != null && item.logoUrl!.isNotEmpty
-                    ? CustomCachedImage.avatar(url: item.logoUrl, radius: 19.r)
+                    ? CustomCachedImage.avatar(url: item.logoUrl,)
                     : Icon(
                         Icons.storefront_rounded,
                         size: 22.r,

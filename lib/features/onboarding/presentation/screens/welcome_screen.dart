@@ -24,6 +24,7 @@ class WelcomeScreen extends GetView<WelcomeController> {
     final colors = context.colors;
 
     return CustomAppScaffold(
+      showBackButton: false,
       maxWidth: AppBreakpoints.maxFormWidth,
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),

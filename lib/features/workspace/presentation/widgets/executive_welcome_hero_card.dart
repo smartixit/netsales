@@ -16,6 +16,7 @@ class ExecutiveWelcomeHeroCard extends StatelessWidget {
       role: controller.userRole,
       dateText: controller.todayFormatted,
       artwork: WorkspaceWelcomeArtwork.network,
+      onTapAvatar: controller.openProfile,
     );
   }
 }

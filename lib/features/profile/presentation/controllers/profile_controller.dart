@@ -131,9 +131,7 @@ class ProfileController extends GetxController {
     if (userId == null) return;
 
     try {
-      await CustomAnimationOverlay.showLoading(
-        message: 'جارٍ رفع الصورة...',
-      );
+      await CustomAnimationOverlay.showLoading(message: 'جارٍ رفع الصورة...');
 
       final newUrl = await updateAvatarUseCase(
         UpdateAvatarParams(userId: userId, avatar: file),
@@ -287,8 +285,8 @@ class ProfileController extends GetxController {
     final workspace = membership.scope == RoleScope.network
         ? AppWorkspace.network
         : membership.scope == RoleScope.pos
-            ? AppWorkspace.pos
-            : null;
+        ? AppWorkspace.pos
+        : null;
     if (workspace == null) return;
 
     await WorkspaceService.to.setActiveWorkspace(workspace);
@@ -342,21 +340,20 @@ class ProfileController extends GetxController {
 
   Future<void> logout() async {
     try {
-      await CustomAnimationOverlay.showLoading(
-        message: 'جارٍ تسجيل الخروج...',
-      );
+      await CustomAnimationOverlay.showLoading(message: 'جارٍ تسجيل الخروج...');
       if (Get.isRegistered<SessionService>()) {
         await SessionService.to.terminateSession();
-      }
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
+        await Get.offAllNamed<void>(AppRoutes.login);
       }
     } catch (_) {
+      CustomSnackbar.show(
+        title: 'فشل تسجيل الخروج',
+        message: 'حدث خطأ أثناء عملية تسجيل الخروج.',
+      );
+    } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-    } finally {
-      await Get.offAllNamed<void>(AppRoutes.login);
     }
   }
 }
