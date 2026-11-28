@@ -170,14 +170,16 @@ class _ProfileExecutiveCanvas extends GetView<ProfileController> {
                                   bottom: AppSpacing.sm,
                                 ),
                                 child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
                                   children: [
                                     Text(
                                       profile.fullName,
-                                      style: theme.textTheme.titleLarge?.copyWith(
-                                        fontWeight: FontWeight.w900,
-                                        color: colors.onSurface,
-                                      ),
+                                      style: theme.textTheme.titleLarge
+                                          ?.copyWith(
+                                            fontWeight: FontWeight.w900,
+                                            color: colors.onSurface,
+                                          ),
                                       textAlign: TextAlign.center,
                                     ),
                                     AppSpacing.vSm,
@@ -196,7 +198,8 @@ class _ProfileExecutiveCanvas extends GetView<ProfileController> {
                                         if (profile.primaryRoleName != null)
                                           CustomChip(
                                             label: profile.primaryRoleName!,
-                                            icon: Icons.workspace_premium_outlined,
+                                            icon: Icons
+                                                .workspace_premium_outlined,
                                             backgroundColor: colors.secondary
                                                 .withValues(alpha: 0.12),
                                             foregroundColor: colors.secondary,
@@ -218,13 +221,43 @@ class _ProfileExecutiveCanvas extends GetView<ProfileController> {
                                     ),
                                     AppSpacing.vLg,
                                     Expanded(
-                                      child: SingleChildScrollView(
-                                        physics:
-                                            const AlwaysScrollableScrollPhysics(),
-                                        padding: EdgeInsets.only(
-                                          bottom: AppSpacing.sectionXl,
-                                        ),
-                                        child: const ProfileBody(),
+                                      child: Stack(
+                                        children: [
+                                          SingleChildScrollView(
+                                            physics:
+                                                const AlwaysScrollableScrollPhysics(),
+                                            padding: EdgeInsets.only(
+                                              bottom:
+                                                  AppSpacing.sectionXl +
+                                                  AppSpacing.section,
+                                            ),
+                                            child: const ProfileBody(),
+                                          ),
+                                          Positioned(
+                                            top: 0,
+                                            left: 0,
+                                            right: 0,
+                                            height: 32.h,
+                                            child: IgnorePointer(
+                                              child: DecoratedBox(
+                                                decoration: BoxDecoration(
+                                                  gradient: LinearGradient(
+                                                    begin: Alignment.topCenter,
+                                                    end: Alignment.bottomCenter,
+                                                    colors: [
+                                                      colors
+                                                          .surfaceContainerLow,
+                                                      colors.surfaceContainerLow
+                                                          .withValues(
+                                                            alpha: 0.0,
+                                                          ),
+                                                    ],
+                                                  ),
+                                                ),
+                                              ),
+                                            ),
+                                          ),
+                                        ],
                                       ),
                                     ),
                                   ],
@@ -245,7 +278,9 @@ class _ProfileExecutiveCanvas extends GetView<ProfileController> {
                                 ),
                                 boxShadow: [
                                   BoxShadow(
-                                    color: colors.shadow.withValues(alpha: 0.16),
+                                    color: colors.shadow.withValues(
+                                      alpha: 0.16,
+                                    ),
                                     blurRadius: 20,
                                     offset: const Offset(0, 6),
                                   ),
