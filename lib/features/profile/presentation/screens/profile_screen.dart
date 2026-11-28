@@ -228,6 +228,7 @@ class _ProfileExecutiveCanvas extends GetView<ProfileController> {
                                             physics:
                                                 const AlwaysScrollableScrollPhysics(),
                                             padding: EdgeInsets.only(
+                                              top: AppSpacing.md,
                                               bottom:
                                                   AppSpacing.sectionXl +
                                                   AppSpacing.section,

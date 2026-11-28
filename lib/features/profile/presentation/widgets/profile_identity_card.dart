@@ -29,13 +29,6 @@ class ProfileIdentityCard extends GetView<ProfileController> {
             onTap: controller.openEditProfile,
           ),
           ProfileSettingsTile(
-            icon: Icons.badge_outlined,
-            title: 'الاسم الكامل',
-            subtitle: profile.fullName,
-            color: colors.tertiary,
-            trailing: const SizedBox.shrink(),
-          ),
-          ProfileSettingsTile(
             icon: Icons.phone_outlined,
             title: 'رقم الهاتف',
             subtitle: profile.phoneNumber,
@@ -55,7 +48,7 @@ class ProfileIdentityCard extends GetView<ProfileController> {
               icon: Icons.email_outlined,
               title: 'البريد الإلكتروني',
               subtitle: profile.email!,
-              color: colors.error,
+              color: colors.warning,
               trailing: Icon(
                 Icons.copy_rounded,
                 size: 18.sp,
