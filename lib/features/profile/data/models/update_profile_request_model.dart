@@ -5,7 +5,7 @@ import 'package:path/path.dart' as p;
 
 /// نموذج طلب تحديث الملف الشخصي للمستخدم المصادَق.
 ///
-/// يُرسَل إلى: PUT /api/v1/users/{id}
+/// يُرسَل إلى: PUT /api/v1/auth/profile — لا يتضمن أي حقول إدارية.
 /// الحقول اختيارية بالكامل (PATCH semantics) — يُرسَل ما تغيّر فقط.
 class UpdateProfileRequestModel {
   const UpdateProfileRequestModel({

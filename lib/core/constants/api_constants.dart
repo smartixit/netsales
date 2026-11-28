@@ -36,6 +36,7 @@ abstract final class ApiConstants {
   static const String logout = '/auth/logout';
   static const String logoutOtherDevices = '/auth/logout-other-devices';
   static const String me = '/auth/me';
+  static const String updateOwnProfile = '/auth/profile';
   static const String updatePassword = '/auth/update-password';
   static const String authProfilePicture = '/auth/profile-picture';
   static const String request2faOtp = '/auth/2fa/request-otp';
