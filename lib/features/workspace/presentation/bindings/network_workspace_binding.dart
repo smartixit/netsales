@@ -69,6 +69,7 @@ class NetworkWorkspaceBinding extends Bindings {
         getMyNetworksUseCase: Get.find<GetMyNetworksUseCase>(),
         getOverviewUseCase: Get.find<GetNetworkWorkspaceOverviewUseCase>(),
       ),
+      fenix: true,
     );
   }
 }

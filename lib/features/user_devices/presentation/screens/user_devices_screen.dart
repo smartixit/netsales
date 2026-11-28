@@ -72,6 +72,7 @@ class UserDevicesScreen extends GetView<UserDevicesController> {
                     recordLabel: 'جهاز',
                     hasActiveFilters: controller.hasActiveFilters,
                     onClearAll: controller.clearFilters,
+                    isLoadingResults: controller.isLoading.value,
                   ),
                   if (otherCount > 0 && !controller.isLoading.value) ...[
                     AppSpacing.vSm,

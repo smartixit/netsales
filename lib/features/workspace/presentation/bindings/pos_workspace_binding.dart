@@ -68,6 +68,7 @@ class PosWorkspaceBinding extends Bindings {
         getPosWalletByNetworkAndPosUseCase:
             Get.find<GetPosWalletByNetworkAndPosUseCase>(),
       ),
+      fenix: true,
     );
   }
 }

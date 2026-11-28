@@ -64,6 +64,7 @@ class UserSessionsScreen extends GetView<UserSessionsController> {
                       recordLabel: 'جلسة',
                       hasActiveFilters: controller.hasActiveFilters,
                       onClearAll: controller.clearFilters,
+                      isLoadingResults: controller.isLoading.value,
                     ),
                     AppSpacing.vMd,
                   ],
