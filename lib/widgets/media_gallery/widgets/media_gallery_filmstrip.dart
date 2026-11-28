@@ -124,7 +124,7 @@ class _FilmstripThumbnail extends StatelessWidget {
 
     if (!item.isImage) {
       return Container(
-        color: colors.surfaceContainerHighest,
+        color: colors.surfaceContainer,
         child: Center(
           child: Icon(
             Icons.insert_drive_file_rounded,
@@ -152,7 +152,7 @@ class _FilmstripThumbnail extends StatelessWidget {
 
   Widget _buildFallback(AppColors colors) {
     return Container(
-      color: colors.surfaceContainerHighest,
+      color: colors.surfaceContainer,
       child: Center(
         child: Icon(
           Icons.image_outlined,

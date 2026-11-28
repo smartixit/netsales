@@ -82,7 +82,7 @@ class CustomSwitch extends StatelessWidget {
 
     final effectiveActiveTrack = activeTrackColor ?? colors.primary;
     final effectiveInactiveTrack =
-        inactiveTrackColor ?? colors.surfaceContainerHighest;
+        inactiveTrackColor ?? colors.surfaceContainer;
 
     final effectiveActiveThumb = activeThumbColor ?? colors.onPrimary;
     final effectiveInactiveThumb = inactiveThumbColor ?? colors.surface;

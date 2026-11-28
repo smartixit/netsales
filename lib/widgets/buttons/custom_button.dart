@@ -633,7 +633,7 @@ class CustomButton extends StatelessWidget {
         break;
 
       case AppButtonVariant.icon:
-        resolvedBgColor = backgroundColor ?? colors.surfaceContainerHighest;
+        resolvedBgColor = backgroundColor ?? colors.surfaceContainer;
         resolvedFgColor = foregroundColor ?? colors.primary;
         // if (borderColor != null) {
         resolvedBorder = Border.all(

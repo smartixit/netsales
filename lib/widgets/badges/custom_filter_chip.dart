@@ -115,7 +115,7 @@ class CustomFilterChip extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: isSelected
                       ? colors.onPrimary.withValues(alpha: 0.22)
-                      : colors.surfaceContainerHighest,
+                      : colors.surfaceContainer,
                   borderRadius: BorderRadius.circular(AppRadius.full),
                 ),
                 child: Text(

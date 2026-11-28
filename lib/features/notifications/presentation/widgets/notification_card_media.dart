@@ -157,7 +157,7 @@ class _MediaFallback extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return ColoredBox(
-      color: colors.surfaceContainerHighest,
+      color: colors.surfaceContainer,
       child: Center(
         child: Icon(
           Icons.image_not_supported_outlined,

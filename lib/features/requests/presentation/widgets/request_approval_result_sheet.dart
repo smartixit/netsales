@@ -435,7 +435,7 @@ class _ApprovalResultDocumentTile extends StatelessWidget {
           decoration: BoxDecoration(
             color: isPrimary
                 ? colors.primary.withValues(alpha: 0.12)
-                : colors.surfaceContainerHighest,
+                : colors.surfaceContainer,
             borderRadius: BorderRadius.circular(6.r),
           ),
           child: Center(
