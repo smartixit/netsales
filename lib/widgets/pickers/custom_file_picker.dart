@@ -207,27 +207,43 @@ class _CustomFilePickerState extends State<CustomFilePicker> {
     }
 
     await HapticFeedback.lightImpact();
-    final action = await CustomBottomSheet.show<String>(
-      title: widget.maxFiles > 1 ? 'إضافة مرفق' : 'اختيار المرفق',
-      child: _FileSourceSheetContent(
-        isMulti: _remainingSlots > 1,
-        allowsImages: _allowsImages,
-        allowsDocuments: _allowsDocuments,
-      ),
+    _showSourceBottomSheet(
+      isMulti: _remainingSlots > 1,
+      allowsImages: _allowsImages,
+      allowsDocuments: _allowsDocuments,
     );
+  }
 
-    if (!mounted || action == null) return;
-
-    if (action == 'gallery') {
-      await _pickFromGallery();
-    } else if (action == 'camera') {
-      await _pickFromCamera();
-    } else if (action == 'pdf') {
-      final docPreset = widget.preset == FileTypePreset.anySafe
-          ? FileTypePreset.pdfOnly
-          : widget.preset;
-      await _pickFromDocuments(docPreset);
-    }
+  void _showSourceBottomSheet({
+    required bool isMulti,
+    required bool allowsImages,
+    required bool allowsDocuments,
+  }) {
+    CustomBottomSheet.showActions<void>(
+      title: widget.maxFiles > 1 ? 'إضافة مرفق' : 'اختيار المرفق',
+      leadingIcon: Icons.upload_rounded,
+      items: [
+        if (allowsImages) ...[
+          CustomBottomSheetActionItem(
+            title: 'التقاط صورة بالكاميرا',
+            icon: Icons.camera_alt_outlined,
+            onTap: () => _pickFromCamera(),
+          ),
+          CustomBottomSheetActionItem(
+            title: isMulti ? 'من المعرض (عدة صور)' : 'من المعرض',
+            icon: Icons.photo_library_outlined,
+            onTap: () => _pickFromGallery(),
+          ),
+        ],
+        if (allowsDocuments) ...[
+          CustomBottomSheetActionItem(
+            title: isMulti ? 'يمكنك اختيار أكثر من مستند' : 'من المستندات',
+            icon: Icons.picture_as_pdf_outlined,
+            onTap: () => _pickFromDocuments(widget.preset),
+          ),
+        ],
+      ],
+    );
   }
 
   Future<void> _pickFromGallery() async {
@@ -427,104 +443,61 @@ class _CustomFilePickerState extends State<CustomFilePicker> {
       },
     );
   }
-
-  // void _showSourceBottomSheet(BuildContext context, bool hasImage) {
-  //   CustomBottomSheet.showActions<void>(
-  //     title: 'حدد الطريقة',
-  //     leadingIcon: Icons.upload_rounded,
-  //     items: [
-  //       CustomBottomSheetActionItem(
-  //         title: 'التقاط صورة بالكاميرا',
-  //         icon: Icons.camera_alt_outlined,
-  //         onTap: () => (ImagePickerSource.camera),
-  //       ),
-  //       CustomBottomSheetActionItem(
-  //         title: isMulti ? 'من المعرض (عدة صور)' : 'من المعرض',
-  //         icon: Icons.photo_library_outlined,
-  //         onTap: () => _pickImage(ImagePickerSource.gallery),
-  //       ),
-        
-  //     ],
-  //   );
-  // }
-
-  //  Future<void> _pickImage(ImagePickerSource source) async {
-  //   setState(() => _isPicking = true);
-  //   try {
-  //     final picked = await FilePickerService.instance.pickImage(
-  //       source: source,
-  //       maxSizeBytes: 2 * 1024 * 1024, // 2MB
-  //       maxWidth: 1600,
-  //       maxHeight: 1600,
-  //       imageQuality: 85,
-  //     );
-
-  //     // if (picked != null) {
-  //     //   _updateFile(picked.toFile());
-  //     // }
-  //   } finally {
-  //     if (mounted) {
-  //       setState(() => _isPicking = false);
-  //     }
-  //   }
-  // }
-
-
 }
 
 /// محتوى ورقة اختيار مصدر المرفق (معرض / كاميرا / PDF)
-class _FileSourceSheetContent extends StatelessWidget {
-  const _FileSourceSheetContent({
-    required this.isMulti,
-    required this.allowsImages,
-    required this.allowsDocuments,
-  });
+// class _FileSourceSheetContent extends StatelessWidget {
+//   const _FileSourceSheetContent({
+//     required this.isMulti,
+//     required this.allowsImages,
+//     required this.allowsDocuments,
+//   });
 
-  final bool isMulti;
-  final bool allowsImages;
-  final bool allowsDocuments;
+//   final bool isMulti;
+//   final bool allowsImages;
+//   final bool allowsDocuments;
 
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
+//   @override
+//   Widget build(BuildContext context) {
+//     final colors = context.colors;
 
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        if (allowsImages) ...[
-          ListTile(
-            leading: Icon(Icons.photo_library_outlined, color: colors.primary),
-            title: Text(isMulti ? 'من المعرض (عدة صور)' : 'من المعرض'),
-            subtitle: isMulti ? const Text('يمكنك اختيار أكثر من صورة') : null,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            onTap: () => Navigator.of(context).pop('gallery'),
-          ),
-          ListTile(
-            leading: Icon(Icons.camera_alt_outlined, color: colors.primary),
-            title: const Text('التقاط صورة'),
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            onTap: () => Navigator.of(context).pop('camera'),
-          ),
-        ],
-        if (allowsDocuments)
-          ListTile(
-            leading: Icon(Icons.picture_as_pdf_outlined, color: colors.primary),
-            title: const Text('مستند (PDF)'),
-            subtitle: isMulti ? const Text('يمكنك اختيار أكثر من مستند') : null,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(AppRadius.md),
-            ),
-            onTap: () => Navigator.of(context).pop('pdf'),
-          ),
-        AppSpacing.vSm,
-      ],
-    );
-  }
-}
+//     return Column(
+//       mainAxisSize: MainAxisSize.min,
+//       children: [
+//         if (allowsImages) ...[
+//           ListTile(
+//             leading: Icon(Icons.photo_library_outlined, color: colors.primary),
+//             title: Text(isMulti ? 'من المعرض (عدة صور)' : 'من المعرض'),
+//             subtitle: isMulti ? const Text('يمكنك اختيار أكثر من صورة') : null,
+//             shape: RoundedRectangleBorder(
+//               borderRadius: BorderRadius.circular(AppRadius.md),
+//             ),
+//             onTap: () => Navigator.of(context).pop('gallery'),
+//           ),
+//           ListTile(
+//             leading: Icon(Icons.camera_alt_outlined, color: colors.primary),
+//             title: const Text('التقاط صورة'),
+//             shape: RoundedRectangleBorder(
+//               borderRadius: BorderRadius.circular(AppRadius.md),
+//             ),
+//             onTap: () => Navigator.of(context).pop('camera'),
+//           ),
+//         ],
+//         if (allowsDocuments)
+//           ListTile(
+//             leading: Icon(Icons.picture_as_pdf_outlined, color: colors.primary),
+//             title: const Text('مستند (PDF)'),
+//             subtitle: isMulti ? const Text('يمكنك اختيار أكثر من مستند') : null,
+//             shape: RoundedRectangleBorder(
+//               borderRadius: BorderRadius.circular(AppRadius.md),
+//             ),
+//             onTap: () => Navigator.of(context).pop('pdf'),
+//           ),
+//         AppSpacing.vSm,
+//       ],
+//     );
+//   }
+// }
 
 /// صندوق حالة الفراغ التفاعلي لإضافة المرفقات (بنفس أسلوب Qayd مع دعم السحب والإفلات)
 class _FilePickerEmptyBox extends StatefulWidget {
