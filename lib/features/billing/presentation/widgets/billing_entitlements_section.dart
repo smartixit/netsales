@@ -7,6 +7,7 @@ import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_trial_policy_summary.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_resource_quota_indicator.dart';
 
 class BillingEntitlementsSection extends StatelessWidget {
   const BillingEntitlementsSection({required this.controller, super.key});
@@ -49,8 +50,19 @@ class BillingEntitlementsSection extends StatelessWidget {
               feature['feature_key']?.toString() ??
               'ميزة',
         ),
-        subtitle: Text(
-          'القيمة: ${feature['configured_value']?.toString() ?? '—'}',
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              'القيمة المحددة: ${feature['configured_value']?.toString() ?? '—'}',
+            ),
+            if (feature['quota'] is Map<String, dynamic>) ...[
+              const SizedBox(height: 10),
+              BillingResourceQuotaIndicator(
+                quota: Map<String, dynamic>.from(feature['quota'] as Map),
+              ),
+            ],
+          ],
         ),
         trailing: CustomStatusBadge(
           label: available ? 'متاح' : 'غير متاح',
