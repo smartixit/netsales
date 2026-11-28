@@ -187,8 +187,14 @@ class _CustomFilePickerState extends State<CustomFilePicker> {
       widget.preset == FileTypePreset.pdfOnly ||
       widget.preset == FileTypePreset.spreadsheetsOnly ||
       (widget.allowedExtensions?.any(
-            (e) => const ['pdf', 'doc', 'docx', 'xlsx', 'xls', 'csv']
-                .contains(e.toLowerCase()),
+            (e) => const [
+              'pdf',
+              'doc',
+              'docx',
+              'xlsx',
+              'xls',
+              'csv',
+            ].contains(e.toLowerCase()),
           ) ??
           false);
 
@@ -339,8 +345,8 @@ class _CustomFilePickerState extends State<CustomFilePicker> {
                       : null,
                   onRemove: widget.onExistingFileRemoved != null
                       ? () => widget.onExistingFileRemoved!(
-                            widget.existingFiles[i],
-                          )
+                          widget.existingFiles[i],
+                        )
                       : null,
                 ),
               ],
@@ -444,24 +450,16 @@ class _FileSourceSheetContent extends StatelessWidget {
       children: [
         if (allowsImages) ...[
           ListTile(
-            leading: Icon(
-              Icons.photo_library_outlined,
-              color: colors.primary,
-            ),
+            leading: Icon(Icons.photo_library_outlined, color: colors.primary),
             title: Text(isMulti ? 'من المعرض (عدة صور)' : 'من المعرض'),
-            subtitle: isMulti
-                ? const Text('يمكنك اختيار أكثر من صورة')
-                : null,
+            subtitle: isMulti ? const Text('يمكنك اختيار أكثر من صورة') : null,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             onTap: () => Navigator.of(context).pop('gallery'),
           ),
           ListTile(
-            leading: Icon(
-              Icons.camera_alt_outlined,
-              color: colors.primary,
-            ),
+            leading: Icon(Icons.camera_alt_outlined, color: colors.primary),
             title: const Text('التقاط صورة'),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
@@ -471,14 +469,9 @@ class _FileSourceSheetContent extends StatelessWidget {
         ],
         if (allowsDocuments)
           ListTile(
-            leading: Icon(
-              Icons.picture_as_pdf_outlined,
-              color: colors.primary,
-            ),
+            leading: Icon(Icons.picture_as_pdf_outlined, color: colors.primary),
             title: const Text('مستند (PDF)'),
-            subtitle: isMulti
-                ? const Text('يمكنك اختيار أكثر من مستند')
-                : null,
+            subtitle: isMulti ? const Text('يمكنك اختيار أكثر من مستند') : null,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
@@ -540,11 +533,7 @@ class _FilePickerEmptyBoxState extends State<_FilePickerEmptyBox> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(
-              Icons.attach_file_rounded,
-              size: 38.sp,
-              color: colors.primary,
-            ),
+            Icon(Icons.attach_file_rounded, size: 38.sp, color: colors.primary),
             AppSpacing.vSm,
             Text(
               'اضغط لإضافة مرفق',
@@ -615,15 +604,15 @@ class _ExistingFileTile extends StatelessWidget {
         onTap ??
         (item.isImage && item.url.isNotEmpty
             ? () => MediaGalleryViewer.show(
-                  context,
-                  items: [
-                    MediaGalleryItemModel(
-                      url: item.url,
-                      title: item.name,
-                      type: MediaGalleryType.image,
-                    ),
-                  ],
-                )
+                context,
+                items: [
+                  MediaGalleryItemModel(
+                    url: item.url,
+                    title: item.name,
+                    type: MediaGalleryType.image,
+                  ),
+                ],
+              )
             : null);
 
     return Container(

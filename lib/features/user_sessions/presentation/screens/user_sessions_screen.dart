@@ -38,7 +38,8 @@ class UserSessionsScreen extends GetView<UserSessionsController> {
               children: [
                 CustomPageHeroCard(
                   title: 'جلسات تسجيل الدخول',
-                  subtitle: 'أدر جلساتك النشطة وقم بإنهاء الجلسات غير الموثوقة.',
+                  subtitle:
+                      'أدر جلساتك النشطة وقم بإنهاء الجلسات غير الموثوقة.',
                   icon: Icons.sensors_rounded,
                 ),
                 Obx(

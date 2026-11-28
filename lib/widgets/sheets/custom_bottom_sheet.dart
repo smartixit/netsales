@@ -213,6 +213,10 @@ class CustomBottomSheet extends StatelessWidget {
         Expanded(
           child: CustomButton.outline(
             text: cancelLabel,
+            foregroundColor: AppColors.of(Get.overlayContext!).onSurface
+                .withValues(alpha: 0.6),
+            borderColor: AppColors.of(Get.overlayContext!).onSurface
+                .withValues(alpha: 0.4),
             onPressed: () {
               Get.back<void>();
               onCancel?.call();

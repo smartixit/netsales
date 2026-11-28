@@ -37,7 +37,7 @@ class CustomStatusSummaryStrip extends StatelessWidget {
               CustomKpiSummaryCard(
                 data: cards[i],
                 isLoading: isLoading,
-                isSelected: selectedKey == cards[i].statusKey,
+                isSelected: onSelectKey != null && selectedKey == cards[i].statusKey,
                 onTap: onSelectKey != null
                     ? () {
                         if (selectedKey == cards[i].statusKey) {

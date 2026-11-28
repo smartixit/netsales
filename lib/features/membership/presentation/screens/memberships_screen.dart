@@ -1,13 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/enums/membership_status.dart';
+import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/membership/presentation/controllers/base_memberships_controller.dart';
 import 'package:netsales/features/membership/presentation/controllers/network_memberships_controller.dart';
 import 'package:netsales/features/membership/presentation/controllers/pos_memberships_controller.dart';
 import 'package:netsales/features/membership/presentation/flows/membership_presentation_coordinator.dart';
 import 'package:netsales/features/membership/presentation/widgets/membership_card.dart';
 import 'package:netsales/features/membership/presentation/widgets/membership_card_actions.dart';
-import 'package:netsales/features/membership/presentation/widgets/membership_kpi_strip.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
@@ -73,10 +75,30 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
                     : null,
               ),
 
-              MembershipKpiStrip(controller: controller),
+              Obx(() {
+                final colors = context.colors;
+                final active = EnumPresentationRegistry.resolveMembershipStatus(MembershipStatus.active);
+                final suspended = EnumPresentationRegistry.resolveMembershipStatus(MembershipStatus.suspended);
+                final invited = EnumPresentationRegistry.resolveMembershipStatus(MembershipStatus.invited);
+                final kpiCards = [
+                  CustomKpiCardData(label: 'الكل', count: controller.totalMembersCount,
+                    icon: Icons.people_alt_rounded, accentColor: colors.primary, statusKey: null),
+                  CustomKpiCardData(label: active.label, count: controller.activeMembersCount,
+                    icon: active.icon ?? Icons.check_circle_rounded,
+                    accentColor: active.tone.color(context), statusKey: MembershipStatus.active.wireValue),
+                  CustomKpiCardData(label: suspended.label, count: controller.suspendedMembersCount,
+                    icon: suspended.icon ?? Icons.pause_circle_outline_rounded,
+                    accentColor: suspended.tone.color(context), statusKey: MembershipStatus.suspended.wireValue),
+                  CustomKpiCardData(label: invited.label, count: controller.invitedMembersCount,
+                    icon: invited.icon ?? Icons.hourglass_top_rounded,
+                    accentColor: invited.tone.color(context), statusKey: MembershipStatus.invited.wireValue),
+                ];
 
-              Obx(
-                () => CustomSearchFilterBar<String?>(
+                return CustomSearchFilterBar<String?>(
+                  kpiCards: kpiCards,
+                  isKpiLoading: controller.isLoading.value && controller.members.isEmpty,
+                  selectedKpiKey: controller.statusFilter.value,
+                  onKpiSelected: controller.setStatusFilter,
                   searchController: controller.searchController,
                   searchQuery: controller.searchQuery.value,
                   searchHint: controller.searchHint,
@@ -84,8 +106,8 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
                   filterOptions: controller.filterOptions,
                   onFilterChanged: controller.setStatusFilter,
                   onClearSearch: controller.searchController.clear,
-                ),
-              ),
+                );
+              }),
 
               SizedBox(height: AppSpacing.sm),
             ],

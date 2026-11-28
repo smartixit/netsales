@@ -11,7 +11,6 @@ import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
-import 'package:netsales/widgets/indicators/custom_status_summary_strip.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_bar.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
@@ -58,18 +57,12 @@ class PackageCatalogScreen extends GetView<PackageCatalogController> {
               ),
 
               Obx(
-                () => CustomStatusSummaryStrip(
-                  cards: controller.buildKpiCards(context),
-                  isLoading:
-                      controller.isLoading.value && controller.packages.isEmpty,
-                  selectedKey: controller.currentFilterKey,
-                  onSelectKey: controller.onFilterKeySelected,
-                ),
-              ),
-              AppSpacing.vSm,
-
-              Obx(
                 () => CustomSearchFilterBar<String?>(
+                  kpiCards: controller.buildKpiCards(context),
+                  isKpiLoading:
+                      controller.isLoading.value && controller.packages.isEmpty,
+                  selectedKpiKey: controller.currentFilterKey,
+                  onKpiSelected: controller.onFilterKeySelected,
                   searchController: controller.searchController,
                   searchQuery: controller.searchQuery.value,
                   searchHint: 'بحث باسم الباقة أو معرفها...',

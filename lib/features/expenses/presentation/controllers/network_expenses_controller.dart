@@ -43,6 +43,7 @@ class NetworkExpensesController extends GetxController {
   final searchQuery = ''.obs;
   final searchController = TextEditingController();
   final expandedExpenseId = RxnInt();
+  final selectedKpiKey = ''.obs;
 
   String? _nextCursor;
 
@@ -189,6 +190,10 @@ class NetworkExpensesController extends GetxController {
     loadExpenses(isRefresh: true);
   }
 
+  void onKpiSelected(String? key) {
+    selectedKpiKey.value = key ?? '';
+  }
+
   void toggleExpenseExpansion(int expenseId) {
     if (expandedExpenseId.value == expenseId) {
       expandedExpenseId.value = null;
@@ -319,18 +324,21 @@ class NetworkExpensesController extends GetxController {
         count: s?.totalCount ?? expenses.length,
         icon: Icons.account_balance_wallet_rounded,
         accentColor: colors.primary,
+        statusKey: 'total',
       ),
       CustomKpiCardData(
         label: 'مصروفات الشهر',
         count: (s?.thisMonthAmount ?? 0).toInt(),
         icon: Icons.calendar_month_rounded,
         accentColor: colors.secondary,
+        statusKey: 'month',
       ),
       CustomKpiCardData(
         label: 'صرف اليوم',
         count: (s?.todayAmount ?? 0).toInt(),
         icon: Icons.today_rounded,
         accentColor: colors.primary,
+        statusKey: 'today',
       ),
     ];
   }

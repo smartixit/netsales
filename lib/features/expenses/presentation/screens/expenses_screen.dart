@@ -50,7 +50,9 @@ class ExpensesScreen extends GetView<NetworkExpensesController> {
                   kpiCards: controller.buildKpiCards(context),
                   isKpiLoading:
                       controller.isLoading.value && controller.expenses.isEmpty,
-                  searchController: controller.searchController,
+                  selectedKpiKey: controller.selectedKpiKey.value,
+                   onKpiSelected: controller.onKpiSelected,
+                   searchController: controller.searchController,
                   searchQuery: controller.searchQuery.value,
                   searchHint: controller.searchHint,
                   filterOptions: controller.buildFilterOptions(context),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/dialogs/widgets/dialog_icon_header.dart';
 
@@ -89,6 +90,7 @@ class DialogActionBar extends StatelessWidget {
                       ? 'حسناً'
                       : 'إلغاء'),
               width: double.infinity,
+              foregroundColor: context.colors.onSurface.withValues(alpha: 0.6),
               onPressed: () {
                 Get.back(result: false);
                 onCancel?.call();
