@@ -36,9 +36,6 @@ class ProfileEditFormController extends GetxController {
         minWordsCount: 1,
       );
 
-  FormFieldValidator<String> get phoneValidator =>
-      FormValidators.phoneValidator(fieldName: 'رقم الهاتف');
-
   FormFieldValidator<String> get emailValidator =>
       FormValidators.emailValidator(
         fieldName: 'البريد الإلكتروني',
