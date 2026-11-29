@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
-import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
 import 'package:netsales/widgets/cards/custom_executive_transaction_card.dart';
 
