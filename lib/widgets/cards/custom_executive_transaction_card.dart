@@ -78,20 +78,11 @@ class CustomExecutiveTransactionCard extends StatelessWidget {
       onTap: onTap,
       header: ExecutiveCardHeader(
         leading: ExecutiveCardLeadingIcon(
-          icon: statusPresentation.icon,
+          icon: statusPresentation.icon ?? Icons.receipt_long_rounded,
           color: statusColor,
         ),
         title: ExecutiveCardTitle(
           copyText: reference,
-          child: Text(
-            reference,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w900,
-              letterSpacing: .5,
-            ),
-          ),
           trailing: secondaryReference == null
               ? null
               : InkWell(
@@ -109,6 +100,15 @@ class CustomExecutiveTransactionCard extends StatelessWidget {
                     ),
                   ),
                 ),
+          child: Text(
+            reference,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: Theme.of(context).textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w900,
+              letterSpacing: .5,
+            ),
+          ),
         ),
         subtitle: ExecutiveCardIdentity(
           name: partyName,
