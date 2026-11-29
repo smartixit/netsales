@@ -13,7 +13,7 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_motion.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
-import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
+import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/images/custom_cached_image.dart';
 import 'package:netsales/widgets/media_gallery/media_gallery_viewer.dart';
 import 'package:netsales/widgets/pickers/models/custom_existing_file_item.dart';
@@ -381,7 +381,16 @@ class _CustomFilePickerState extends State<CustomFilePicker> {
               ],
               if (_isPicking) ...[
                 if (_files.isNotEmpty) AppSpacing.vSm,
-                const _FileSkeletonCard(),
+                CustomStateView.loading(
+                  presentation: CustomStatePresentation.skeletonOnly,
+                  skeleton: CustomStateSkeleton(
+                    layout: CustomStateSkeletonLayout.list,
+                    itemCount: 1,
+                    maxColumns: 1,
+                    hasLeading: true,
+                  ),
+                ),
+                AppSpacing.vMd,
               ],
             ],
 
@@ -409,7 +418,6 @@ class _CustomFilePickerState extends State<CustomFilePicker> {
                 ),
               ],
               if (hasAnyFiles) ...[
-                AppSpacing.vMd,
                 CustomButton.outline(
                   text: 'إضافة مرفق',
                   icon: Icons.add_rounded,
@@ -418,6 +426,7 @@ class _CustomFilePickerState extends State<CustomFilePicker> {
                   onPressed: _canAddMore && !_isPicking ? _onPickPressed : null,
                 ),
               ] else ...[
+                AppSpacing.vMd,
                 _FilePickerEmptyBox(
                   onTap: _onPickPressed,
                   onDroppedFiles: _handleDroppedFiles,
@@ -444,60 +453,6 @@ class _CustomFilePickerState extends State<CustomFilePicker> {
     );
   }
 }
-
-/// محتوى ورقة اختيار مصدر المرفق (معرض / كاميرا / PDF)
-// class _FileSourceSheetContent extends StatelessWidget {
-//   const _FileSourceSheetContent({
-//     required this.isMulti,
-//     required this.allowsImages,
-//     required this.allowsDocuments,
-//   });
-
-//   final bool isMulti;
-//   final bool allowsImages;
-//   final bool allowsDocuments;
-
-//   @override
-//   Widget build(BuildContext context) {
-//     final colors = context.colors;
-
-//     return Column(
-//       mainAxisSize: MainAxisSize.min,
-//       children: [
-//         if (allowsImages) ...[
-//           ListTile(
-//             leading: Icon(Icons.photo_library_outlined, color: colors.primary),
-//             title: Text(isMulti ? 'من المعرض (عدة صور)' : 'من المعرض'),
-//             subtitle: isMulti ? const Text('يمكنك اختيار أكثر من صورة') : null,
-//             shape: RoundedRectangleBorder(
-//               borderRadius: BorderRadius.circular(AppRadius.md),
-//             ),
-//             onTap: () => Navigator.of(context).pop('gallery'),
-//           ),
-//           ListTile(
-//             leading: Icon(Icons.camera_alt_outlined, color: colors.primary),
-//             title: const Text('التقاط صورة'),
-//             shape: RoundedRectangleBorder(
-//               borderRadius: BorderRadius.circular(AppRadius.md),
-//             ),
-//             onTap: () => Navigator.of(context).pop('camera'),
-//           ),
-//         ],
-//         if (allowsDocuments)
-//           ListTile(
-//             leading: Icon(Icons.picture_as_pdf_outlined, color: colors.primary),
-//             title: const Text('مستند (PDF)'),
-//             subtitle: isMulti ? const Text('يمكنك اختيار أكثر من مستند') : null,
-//             shape: RoundedRectangleBorder(
-//               borderRadius: BorderRadius.circular(AppRadius.md),
-//             ),
-//             onTap: () => Navigator.of(context).pop('pdf'),
-//           ),
-//         AppSpacing.vSm,
-//       ],
-//     );
-//   }
-// }
 
 /// صندوق حالة الفراغ التفاعلي لإضافة المرفقات (بنفس أسلوب Qayd مع دعم السحب والإفلات)
 class _FilePickerEmptyBox extends StatefulWidget {
@@ -736,71 +691,6 @@ class _ExistingFileTile extends StatelessWidget {
             ),
           ],
         ],
-      ),
-    );
-  }
-}
-
-/// هيكل وميضي يحاكي بطاقة الملف الفردي أثناء المعالجة
-class _FileSkeletonCard extends StatelessWidget {
-  const _FileSkeletonCard();
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return CustomSkeletonShimmer(
-      child: Container(
-        padding: EdgeInsets.symmetric(
-          horizontal: AppSpacing.md,
-          vertical: AppSpacing.sm,
-        ),
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerLow,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(
-            color: colors.outlineVariant.withValues(alpha: 0.35),
-            width: 1.w,
-          ),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 44.r,
-              height: 44.r,
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHigh,
-                borderRadius: BorderRadius.circular(AppRadius.sm),
-              ),
-            ),
-            AppSpacing.hMd,
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 140.w,
-                    height: 14.h,
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(AppRadius.xs),
-                    ),
-                  ),
-                  AppSpacing.vXs,
-                  Container(
-                    width: 80.w,
-                    height: 10.h,
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerHigh,
-                      borderRadius: BorderRadius.circular(AppRadius.xs),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
       ),
     );
   }
