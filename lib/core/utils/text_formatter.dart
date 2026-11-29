@@ -157,7 +157,7 @@ class TextFormatter {
     int endVisible = 3,
     String maskChar = '*',
   }) {
-    final digits = phone?.replaceAll(RegExp(r'\\D'), '') ?? '';
+    final digits = phone?.replaceAll(RegExp(r'\D'), '') ?? '';
     if (digits.isEmpty) return '';
 
     final localNumber = digits.length > localNumberLength
