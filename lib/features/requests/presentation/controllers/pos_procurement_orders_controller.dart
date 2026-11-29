@@ -403,6 +403,7 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
         message: 'جاري إلغاء طلب التوريد...',
       );
       final cancelled = await cancelRequestUseCase(requestId);
+      RequestStatusChangeNotifier.instance.notifyChanged();
       final index = requests.indexWhere(
         (request) => request.requestId == requestId,
       );
