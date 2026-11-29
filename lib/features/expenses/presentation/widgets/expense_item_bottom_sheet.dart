@@ -6,6 +6,7 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/utils/form_validators.dart';
 import 'package:netsales/features/expenses/presentation/controllers/network_expense_form_controller.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
+import 'package:netsales/widgets/inputs/custom_amount_field.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 
@@ -61,21 +62,10 @@ class ExpenseItemBottomSheet extends GetView<NetworkExpenseFormController> {
             validator: FormValidators.required(fieldName: 'بيان البند'),
           ),
           AppSpacing.vMd,
-          CustomTextField(
+          CustomAmountField(
             controller: controller.sheetAmountController,
             label: 'مبلغ البند (ر.ي)',
             hint: '0.00',
-            prefixIcon: Icon(
-              Icons.payments_outlined,
-              color: colors.onSurfaceVariant,
-              size: 20.w,
-            ),
-            keyboardType: const TextInputType.numberWithOptions(decimal: true),
-            isRequired: true,
-            validator: FormValidators.amountValidator(
-              fieldName: 'مبلغ البند',
-              minValue: 0.01,
-            ),
           ),
           AppSpacing.vLg,
           Row(
@@ -86,7 +76,7 @@ class ExpenseItemBottomSheet extends GetView<NetworkExpenseFormController> {
                   icon: Icons.close_rounded,
                   shape: AppButtonShape.rounded,
                   size: AppButtonSize.medium,
-                  onPressed: () => Navigator.of(context).pop(),
+                  onPressed: () => Get.back<void>(),
                 ),
               ),
               AppSpacing.hSm,
@@ -99,7 +89,7 @@ class ExpenseItemBottomSheet extends GetView<NetworkExpenseFormController> {
                   size: AppButtonSize.medium,
                   onPressed: () {
                     if (controller.saveSheetItem()) {
-                      Navigator.of(context).pop();
+                      Get.back<void>();
                     }
                   },
                 ),
