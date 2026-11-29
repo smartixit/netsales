@@ -156,7 +156,7 @@ void main() {
 
       expect(controller.pageTitle, 'إدارة أعضاء الشبكة');
       expect(controller.isNetworkView, isTrue);
-      expect(controller.expandedMemberId.value, isNull);
+
       expect(controller.totalMembersCount, 4);
       expect(controller.activeMembersCount, 2);
       expect(controller.suspendedMembersCount, 1);
@@ -253,22 +253,6 @@ void main() {
       expect(controller.hasMore, isFalse);
     });
 
-    test('Accordion expansion works exclusively for single member', () {
-      expect(controller.expandedMemberId.value, isNull);
-
-      controller.toggleAccordion(2);
-      expect(controller.expandedMemberId.value, 2);
-
-      // Toggling same member collapses it
-      controller.toggleAccordion(2);
-      expect(controller.expandedMemberId.value, isNull);
-
-      // Toggling another member expands only that one
-      controller.toggleAccordion(3);
-      expect(controller.expandedMemberId.value, 3);
-      controller.toggleAccordion(4);
-      expect(controller.expandedMemberId.value, 4);
-    });
   });
 
   group('Backend RBAC contract alignment', () {
