@@ -436,8 +436,7 @@ class NotificationController extends GetxController {
   }
 
   void onNewNotificationReceived([NotificationItemEntity? newItem]) {
-    // A push is an invalidation signal, not proof of an unread-count delta.
-    unawaited(fetchUnreadCount());
+    // The count is refreshed from the server by the push invalidation signal.
     if (newItem != null) {
       notifications.insert(0, newItem);
     } else {
