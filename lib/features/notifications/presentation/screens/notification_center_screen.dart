@@ -89,6 +89,7 @@ class NotificationCenterScreen extends GetView<NotificationController> {
         onLoadMore: controller.loadMoreNotifications,
         hasMorePredicate: () =>
             controller.hasMore && !controller.isLoadingMore.value,
+        embedded: true,
         maxContentWidth: 720,
         scrollKey: const PageStorageKey<String>('notifications-center-scroll'),
         slivers: [
@@ -110,10 +111,12 @@ class NotificationCenterScreen extends GetView<NotificationController> {
                     },
                     kpiCards: controller.buildKpiCards(context),
                     selectedKpiKey: controller.selectedFilter.value.wireValue,
-                    isKpiLoading: controller.isLoading.value &&
+                    isKpiLoading:
+                        controller.isLoading.value &&
                         controller.notifications.isEmpty,
                     onKpiSelected: controller.onKpiSelected,
-                    resultsCount: controller.isLoading.value &&
+                    resultsCount:
+                        controller.isLoading.value &&
                             controller.notifications.isEmpty
                         ? null
                         : items.length,
@@ -129,7 +132,8 @@ class NotificationCenterScreen extends GetView<NotificationController> {
             }),
           ),
           Obx(() {
-            if (controller.isLoading.value && controller.notifications.isEmpty) {
+            if (controller.isLoading.value &&
+                controller.notifications.isEmpty) {
               return const SliverToBoxAdapter(
                 child: CustomStateView.loading(
                   presentation: CustomStatePresentation.skeletonOnly,

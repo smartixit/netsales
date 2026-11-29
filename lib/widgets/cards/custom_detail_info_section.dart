@@ -15,7 +15,7 @@ class CustomDetailInfoSection extends StatelessWidget {
     this.padding,
   });
 
-  final String title;
+  final String? title;
   final IconData? icon;
   final Widget? trailing;
   final List<Widget> children;
@@ -47,41 +47,45 @@ class CustomDetailInfoSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Padding(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.lg,
-              vertical: AppSpacing.md,
-            ),
-            child: Row(
-              children: [
-                if (icon != null) ...[
-                  Container(
-                    padding: EdgeInsets.all(AppSpacing.xs + 2.r),
-                    decoration: BoxDecoration(
-                      color: colors.primary.withValues(alpha: 0.1),
-                      borderRadius: BorderRadius.circular(AppRadius.sm),
-                    ),
-                    child: Icon(icon, size: 18.sp, color: colors.primary),
+          title!.isNotEmpty
+              ? Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.md,
                   ),
-                  AppSpacing.hSm,
-                ],
-                Expanded(
-                  child: Text(
-                    title,
-                    style: theme.textTheme.titleSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                      color: colors.onSurface,
-                    ),
+                  child: Row(
+                    children: [
+                      if (icon != null) ...[
+                        Container(
+                          padding: EdgeInsets.all(AppSpacing.xs + 2.r),
+                          decoration: BoxDecoration(
+                            color: colors.primary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: Icon(icon, size: 18.sp, color: colors.primary),
+                        ),
+                        AppSpacing.hSm,
+                      ],
+                      Expanded(
+                        child: Text(
+                          title!,
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                            color: colors.onSurface,
+                          ),
+                        ),
+                      ),
+                      ?trailing,
+                    ],
                   ),
-                ),
-                ?trailing,
-              ],
-            ),
-          ),
-          Divider(
-            height: 1,
-            color: colors.outlineVariant.withValues(alpha: 0.4),
-          ),
+                )
+              : SizedBox.shrink(),
+          title!.isNotEmpty
+              ? Divider(
+                  height: 1,
+                  color: colors.outlineVariant.withValues(alpha: 0.4),
+                )
+              : SizedBox.shrink(),
           Padding(
             padding:
                 padding ??
@@ -187,7 +191,7 @@ class CustomDetailInfoDivider extends StatelessWidget {
     return Divider(
       height: 1,
       indent: AppSpacing.xl + AppSpacing.xs,
-      color: colors.outlineVariant.withValues(alpha: 0.35),
+      color: colors.outlineVariant.withValues(alpha: 0.50),
     );
   }
 }

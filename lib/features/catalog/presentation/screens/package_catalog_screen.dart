@@ -29,7 +29,7 @@ class PackageCatalogScreen extends GetView<PackageCatalogController> {
   @override
   Widget build(BuildContext context) {
     final content = CustomRefreshablePage.slivers(
-      embedded: embedded,
+      embedded: true,
       onRefresh: controller.refreshCatalog,
       onLoadMore: controller.loadMorePackages,
       hasMore: controller.hasMore,

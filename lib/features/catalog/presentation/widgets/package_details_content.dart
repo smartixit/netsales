@@ -11,6 +11,7 @@ import 'package:netsales/features/catalog/presentation/controllers/package_detai
 import 'package:netsales/features/catalog/presentation/widgets/package_pos_discount_card.dart';
 import 'package:netsales/features/catalog/presentation/widgets/package_voucher_card_showcase.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
+import 'package:netsales/widgets/cards/custom_detail_info_section.dart';
 import 'package:netsales/widgets/cards/custom_metric_card_data.dart';
 import 'package:netsales/widgets/containers/custom_section_container.dart';
 import 'package:netsales/widgets/document_details/custom_document_metrics_strip.dart';
@@ -30,7 +31,6 @@ class PackageDetailsContent extends StatelessWidget {
   final PackageDetailsController controller;
 
   Widget _information(BuildContext context) {
-    final colors = context.colors;
     final data = <(IconData, String, String)>[
       (
         Icons.hub_outlined,
@@ -58,63 +58,16 @@ class PackageDetailsContent extends StatelessWidget {
     return CustomSectionContainer(
       icon: Icons.info_outline_rounded,
       title: 'بيانات تعريف الباقة',
-      child: LayoutBuilder(
-        builder: (context, c) {
-          final width = (c.maxWidth - AppSpacing.sm) / 2;
-          return Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final item in data)
-                SizedBox(
-                  width: width,
-                  child: Container(
-                    constraints: BoxConstraints(minHeight: 76.h),
-                    padding: EdgeInsets.all(AppSpacing.md),
-                    decoration: BoxDecoration(
-                      color: colors.surfaceContainerHighest.withValues(
-                        alpha: .35,
-                      ),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: colors.outlineVariant.withValues(alpha: .4),
-                      ),
-                    ),
-                    child: Row(
-                      children: [
-                        Icon(item.$1, color: colors.primary, size: 19.r),
-                        AppSpacing.hSm,
-                        Expanded(
-                          child: Column(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                item.$2,
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                              AppSpacing.vXxs,
-                              Text(
-                                item.$3,
-                                maxLines: 2,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.titleSmall.copyWith(
-                                  color: colors.onSurface,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-            ],
-          );
-        },
+      child: CustomDetailInfoSection(
+        title: '',
+        children: [
+          for (final item in data) ...[
+            CustomDetailInfoTile(icon: item.$1, label: item.$2, value: item.$3),
+            !(item == data.last)
+                ? CustomDetailInfoDivider()
+                : SizedBox.shrink(),
+          ],
+        ],
       ),
     );
   }

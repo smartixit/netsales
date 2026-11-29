@@ -35,8 +35,6 @@ class PackageFormScreen extends GetView<PackageFormController> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // _PackageFormIntroduction(isEditing: isEditing),
-                  // SizedBox(height: AppSpacing.lg),
                   if (!isWideLayout) ...[
                     const _CompactPreviewDisclosure(),
                     SizedBox(height: AppSpacing.lg),
@@ -109,13 +107,14 @@ class _CompactPreviewDisclosure extends StatelessWidget {
     return Container(
       clipBehavior: Clip.antiAliasWithSaveLayer,
       decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
+        // color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: colors.outlineVariant.withValues(alpha: .6)),
       ),
       child: Theme(
         data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
         child: ExpansionTile(
+          backgroundColor: colors.surfaceContainerLow,
           splashColor: colors.primary.withValues(alpha: 0.08),
           initiallyExpanded: true,
           tilePadding: EdgeInsets.symmetric(horizontal: AppSpacing.md),

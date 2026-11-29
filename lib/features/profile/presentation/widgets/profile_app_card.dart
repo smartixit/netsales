@@ -28,6 +28,7 @@ class ProfileAppCard extends GetView<ProfileController> {
           title: 'إصدار التطبيق',
           subtitle: controller.displayAppVersion,
           color: colors.secondary,
+          trailing: SizedBox.shrink(),
         ),
         ProfileSettingsTile(
           icon: Icons.code_rounded,

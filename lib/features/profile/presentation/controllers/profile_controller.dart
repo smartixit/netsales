@@ -130,7 +130,7 @@ class ProfileController extends GetxController {
       message: 'هل ترغب في تفريغ ذاكرة التخزين المؤقت للصور والملفات؟\nسيتم إعادة تنزيل الصور والمرفقات تلقائياً عند الحاجة إليها.',
       confirmLabel: 'مسح',
       onConfirm: clearAppCache,
-    );
+    ).showDialog();
   }
 
   void goToAboutDeveloper() => Get.toNamed<void>(AppRoutes.aboutDeveloper);
@@ -343,6 +343,7 @@ class ProfileController extends GetxController {
     final twoFaController = Get.find<Profile2faController>();
 
     if (enable) {
+      await CustomAnimationOverlay.showLoading();
       if (!twoFaController.hasPendingOtp.value) {
         twoFaController.resetEnableFlow();
       }
@@ -350,6 +351,10 @@ class ProfileController extends GetxController {
       if (!otpRequested || isClosed) return;
 
       await Get.toNamed<void>(AppRoutes.profileTwoFactorVerification);
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+
       return;
     }
 
