@@ -291,7 +291,9 @@ class ProfileController extends GetxController {
     final twoFaController = Get.find<Profile2faController>();
 
     if (enable) {
-      twoFaController.resetEnableFlow();
+      if (!twoFaController.hasPendingOtp.value) {
+        twoFaController.resetEnableFlow();
+      }
       final otpRequested = await twoFaController.requestOtpForEnable();
       if (!otpRequested || isClosed) return;
 

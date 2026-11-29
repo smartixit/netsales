@@ -50,6 +50,7 @@ void main() {
       expect(requested, isTrue);
       expect(repository.requestCount, 1);
       expect(controller.canResend.value, isFalse);
+      expect(controller.hasPendingOtp.value, isTrue);
       expect(controller.cooldownSeconds.value, 60);
       expect(controller.isRequestingOtp.value, isFalse);
     });
@@ -58,8 +59,9 @@ void main() {
       await controller.requestOtpForEnable();
       final secondRequest = await controller.requestOtpForEnable();
 
-      expect(secondRequest, isFalse);
+      expect(secondRequest, isTrue);
       expect(repository.requestCount, 1);
+      expect(controller.hasPendingOtp.value, isTrue);
     });
 
     test('keeps resend available after a failed OTP request', () async {
@@ -71,6 +73,7 @@ void main() {
       expect(repository.requestCount, 1);
       expect(controller.isRequestingOtp.value, isFalse);
       expect(controller.canResend.value, isTrue);
+      expect(controller.hasPendingOtp.value, isFalse);
     });
 
     test('reset starts a clean activation flow', () async {

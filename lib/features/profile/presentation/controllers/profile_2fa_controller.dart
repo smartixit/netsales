@@ -27,6 +27,7 @@ class Profile2faController extends GetxController {
   final RxBool isDisabling = false.obs;
   final RxInt cooldownSeconds = 0.obs;
   final RxBool canResend = true.obs;
+  final RxBool hasPendingOtp = false.obs;
 
   final otpController = TextEditingController();
   final disablePasswordController = TextEditingController();
@@ -64,11 +65,13 @@ class Profile2faController extends GetxController {
   }
 
   Future<bool> requestOtpForEnable() async {
-    if (!canResend.value || isRequestingOtp.value) return false;
+    if (isRequestingOtp.value) return false;
+    if (!canResend.value) return hasPendingOtp.value;
     isRequestingOtp.value = true;
     try {
       await requestTwoFactorOtpUseCase();
       if (isClosed) return false;
+      hasPendingOtp.value = true;
       _startCooldown();
       CustomSnackbar.show(
         title: 'تم إرسال الرمز',
@@ -125,6 +128,7 @@ class Profile2faController extends GetxController {
       if (isClosed) return;
       await _notifyProfileController(enabled: true);
       if (isClosed) return;
+      _clearEnableOtpFlow();
       await CustomAnimationOverlay.showSuccess(
         message: 'تم تفعيل التحقق بخطوتين',
       );
@@ -196,7 +200,12 @@ class Profile2faController extends GetxController {
   }
 
   void resetEnableFlow() {
+    _clearEnableOtpFlow();
+  }
+
+  void _clearEnableOtpFlow() {
     otpController.clear();
+    hasPendingOtp.value = false;
     cooldownSeconds.value = 0;
     canResend.value = true;
     _cooldownTimer?.cancel();
