@@ -8,6 +8,7 @@ import 'package:netsales/core/models/user_model.dart';
 import 'package:netsales/core/models/user_session_model.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/api_service.dart';
+import 'package:netsales/core/services/app_cache_service.dart';
 import 'package:netsales/core/services/device_service.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/services/push_notification_service.dart';
@@ -246,11 +247,14 @@ class SessionService extends GetxService {
     _isAccessBlocked.value = false;
     _isAuthenticated.value = false;
     final storage = StorageService.instance;
+    final appCache= AppCacheService.instance;
+
     await storage.clearSession();
     await storage.remove(StorageKeys.userId);
     await storage.remove(StorageKeys.userData);
     await storage.remove(StorageKeys.permissionsStorage);
     await storage.setLoggedIn(false);
+    await appCache.clearAllCache();
 
     final previousUserId = _user.value?.userId;
     if (previousUserId != null) {

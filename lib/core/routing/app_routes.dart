@@ -8,6 +8,8 @@ abstract final class AppRoutes {
   // مسار البداية والتحقق الأولي
   static const String initial = '/splash';
 
+  static const String aboutDeveloper = '/about-developer';
+
   // مسارات المصادقة العامة (Public / Auth Routes)
   static const String onboarding = '/onboarding';
   static const String welcome = '/welcome';

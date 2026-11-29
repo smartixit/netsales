@@ -7,6 +7,8 @@ import 'package:netsales/core/enums/app_workspace.dart';
 import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/routing/app_routes.dart';
+import 'package:netsales/core/services/app_cache_service.dart';
+import 'package:netsales/core/services/package_info_service.dart';
 import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/services/theme_service.dart';
 import 'package:netsales/core/services/url_launcher_service.dart';
@@ -22,8 +24,10 @@ import 'package:netsales/features/profile/presentation/controllers/profile_2fa_c
 import 'package:netsales/features/profile/presentation/widgets/change_password_sheet.dart';
 import 'package:netsales/features/profile/presentation/widgets/disable_2fa_sheet.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
+import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
+import 'package:netsales/widgets/toasts/custom_toast.dart';
 
 /// مُنسِّق وحدة مركز الحساب — يدير الحالة، الجلسة، المظهر، والتنقل.
 class ProfileController extends GetxController {
@@ -51,6 +55,9 @@ class ProfileController extends GetxController {
 
   int _loadRevision = 0;
 
+  final RxString appCacheSize = ''.obs;
+  final RxBool isClearingCache = false.obs;
+
   // -------------------------------------------------------------------------
   // Computed
   // -------------------------------------------------------------------------
@@ -62,6 +69,10 @@ class ProfileController extends GetxController {
         '';
     return name.isEmpty ? 'المستخدم' : name;
   }
+
+  String get displayAppName => PackageInfoService.to.appName;
+  String get displayAppVersion =>
+      '$displayAppName - ${PackageInfoService.to.displayVersion}';
 
   bool get isDarkMode =>
       Get.isRegistered<ThemeService>() && ThemeService.to.isDarkMode;
@@ -75,6 +86,7 @@ class ProfileController extends GetxController {
     super.onInit();
     _syncTwoFactorState();
     unawaited(loadProfile());
+    loadAppCacherSize();
   }
 
   @override
@@ -82,6 +94,46 @@ class ProfileController extends GetxController {
     avatarFile.dispose();
     super.onClose();
   }
+
+  Future<void> loadAppCacherSize() async {
+    try {
+      appCacheSize.value = await AppCacheService.instance
+          .getFormattedCacheSize();
+    } catch (_) {
+      appCacheSize.value = '0.00';
+    }
+  }
+
+  Future<void> clearAppCache() async {
+    try {
+      if (isClearingCache.value) return;
+      isClearingCache.value = true;
+
+      await AppCacheService.instance.clearMediaCache();
+      await loadAppCacherSize();
+
+      CustomToast.show(message: 'تم تفريغ ذاكرة التخزين المؤقت بنجاح');
+    } catch (_) {
+      CustomSnackbar.show(
+        type: SnackType.error,
+        title: 'خطأ',
+        message: 'تعذر تفريغ ذاكرة التخزين المؤقت بالكامل',
+      );
+    } finally {
+      isClearingCache.value = false;
+    }
+  }
+
+  void confirmClearAppCacheDialog() {
+    CustomDialog.confirmation(
+      title: 'مسح التخزين المؤقت',
+      message: 'هل ترغب في تفريغ ذاكرة التخزين المؤقت للصور والملفات؟\nسيتم إعادة تنزيل الصور والمرفقات تلقائياً عند الحاجة إليها.',
+      confirmLabel: 'مسح',
+      onConfirm: clearAppCache,
+    );
+  }
+
+  void goToAboutDeveloper() => Get.toNamed<void>(AppRoutes.aboutDeveloper);
 
   void _syncTwoFactorState() {
     final enabled =

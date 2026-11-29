@@ -114,6 +114,12 @@ abstract final class AppPages {
       binding: SplashBinding(),
     ),
 
+    GetPage(
+      name: AppRoutes.aboutDeveloper,
+      page: () => const Placeholder(),
+      // binding: SplashBinding(),
+    ),
+
     // Not Found
     GetPage(name: AppRoutes.notFound, page: () => const CustomNotFoundState()),
 
