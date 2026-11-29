@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/themes/app_motion.dart';
+import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/features/auth/domain/usecases/request_password_reset_use_case.dart';
 import 'package:netsales/features/auth/domain/usecases/verify_reset_otp_use_case.dart';
@@ -47,12 +48,7 @@ class VerifyOtpController extends GetxController {
   }
 
   /// رقم الهاتف مقنعاً لحماية الخصوصية (مثال: 772***781)
-  String get maskedPhone {
-    if (phone.length == 9) {
-      return '${phone.substring(0, 3)}***${phone.substring(6)}';
-    }
-    return phone;
-  }
+  String get maskedPhone => TextFormatter.maskPhone(phone);
 
   void _startCooldownTimer() {
     canResend.value = false;
