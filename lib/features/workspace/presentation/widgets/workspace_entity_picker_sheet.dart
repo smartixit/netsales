@@ -167,6 +167,17 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
 
           if (currentWorkspace == AppWorkspace.network &&
               currentSegment == 0 &&
+              controller.canViewNetworks) ...[
+            SizedBox(height: AppSpacing.sm),
+            CustomButton.secondary(
+              text: 'إدارة شبكاتي',
+              prefix: Icons.settings_rounded,
+              width: double.infinity,
+              onPressed: controller.openNetworkDirectory,
+            ),
+          ],
+          if (currentWorkspace == AppWorkspace.network &&
+              currentSegment == 0 &&
               controller.canCreateNetwork) ...[
             SizedBox(height: AppSpacing.sm),
             CustomButton.primary(
@@ -174,6 +185,17 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
               prefix: Icons.add_rounded,
               width: double.infinity,
               onPressed: controller.openNetworkCreation,
+            ),
+          ],
+          if (currentWorkspace == AppWorkspace.pos &&
+              currentSegment == 1 &&
+              controller.canViewPos) ...[
+            SizedBox(height: AppSpacing.sm),
+            CustomButton.secondary(
+              text: 'إدارة نقاط بيعي',
+              prefix: Icons.settings_rounded,
+              width: double.infinity,
+              onPressed: controller.openPosDirectory,
             ),
           ],
           if (currentWorkspace == AppWorkspace.pos &&
