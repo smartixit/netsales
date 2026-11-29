@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
-import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/commercial/presentation/controllers/network_directory_controller.dart';
+import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales/features/commercial/presentation/widgets/commercial_entity_card.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
-import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
@@ -14,8 +14,6 @@ import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_bar.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
-import 'package:netsales/widgets/images/custom_cached_image.dart';
-import 'package:netsales/widgets/badges/custom_status_badge.dart';
 
 class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
   const NetworkDirectoryScreen({super.key, this.embedded = false});
@@ -83,7 +81,7 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                 skeleton: CustomStateSkeleton(
                   layout: CustomStateSkeletonLayout.list,
                   itemCount: 5,
-                  cardHeight: 90,
+                  cardHeight: 152,
                   hasLeading: true,
                 ),
               ),
@@ -113,81 +111,30 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
             delegate: SliverChildBuilderDelegate(
               (context, index) {
                 final network = controller.networks[index];
-                if (controller.showArchived.value) {
-                  return CustomSurfaceCard(
-                    margin: EdgeInsets.only(bottom: AppSpacing.sm),
-                    padding: EdgeInsets.all(AppSpacing.md),
-                    child: Row(
-                      children: [
-                        CustomCachedImage.logo(
-                          url: network.networkProfileLogoUrl,
-                          size: 52,
-                          fallbackText: network.displayName,
-                        ),
-                        AppSpacing.hMd,
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(network.displayName, style: Theme.of(context).textTheme.titleMedium),
-                              AppSpacing.vXxs,
-                              Text(network.displayLocation, style: Theme.of(context).textTheme.bodySmall),
-                              AppSpacing.vXs,
-                              CustomStatusBadge(
-                                label: network.statusLabel ?? network.typedStatus.label,
-                                tone: network.typedStatus.tone,
-                                isCompact: true,
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (controller.canRestore)
-                          CustomButton.secondary(
-                            text: 'استعادة',
-                            prefix: Icons.restore_rounded,
-                            onPressed: controller.isRestoring.value
-                                ? null
-                                : () => controller.restoreNetwork(network),
-                          ),
-                      ],
+                return Obx(
+                  () => CommercialEntityCard(
+                    key: ValueKey<int>(network.networkId),
+                    displayName: network.displayName,
+                    reference: network.displayReference,
+                    logoUrl: network.networkProfileLogoUrl,
+                    ownerName: network.displayOwnerName,
+                    phone: network.displayPhone,
+                    location: network.displayLocation,
+                    status: EnumPresentationRegistry.resolveNetworkStatus(
+                      network.typedStatus,
+                      serverLabel: network.statusLabel,
                     ),
-                  );
-                }
-                return GestureDetector(
-                  onTap: () async {
-                    final changed = await Get.toNamed<bool>(AppRoutes.networkEntityDetails.replaceFirst(':id', network.networkId.toString()));
-                    if (changed == true) await controller.refreshDirectory();
-                  },
-                  child: CustomSurfaceCard(
-                  margin: EdgeInsets.only(bottom: AppSpacing.sm),
-                  padding: EdgeInsets.all(AppSpacing.md),
-                  child: Row(
-                    children: [
-                      CustomCachedImage.logo(
-                        url: network.networkProfileLogoUrl,
-                        size: 52,
-                        fallbackText: network.displayName,
-                      ),
-                      AppSpacing.hMd,
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(network.displayName, style: Theme.of(context).textTheme.titleMedium),
-                            AppSpacing.vXxs,
-                            Text(network.displayLocation, style: Theme.of(context).textTheme.bodySmall),
-                            AppSpacing.vXs,
-                            CustomStatusBadge(
-                              label: network.statusLabel ?? network.typedStatus.label,
-                              tone: network.typedStatus.tone,
-                              isCompact: true,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(Icons.chevron_left_rounded, color: context.colors.onSurfaceVariant),
-                    ],
-                  ),
+                    isArchived: controller.showArchived.value,
+                    isRestoring: controller.isRestoring.value,
+                    onTap: controller.showArchived.value ? null : () async {
+                      final changed = await Get.toNamed<bool>(
+                        AppRoutes.networkEntityDetails.replaceFirst(':id', network.networkId.toString()),
+                      );
+                      if (changed == true) await controller.refreshDirectory();
+                    },
+                    onRestore: controller.canRestore
+                        ? () => controller.restoreNetwork(network)
+                        : null,
                   ),
                 );
               },
