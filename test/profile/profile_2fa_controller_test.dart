@@ -55,7 +55,7 @@ void main() {
       expect(controller.isRequestingOtp.value, isFalse);
     });
 
-    test('does not resend while the cooldown is active', () async {
+    test('reopens a pending OTP flow without sending another code', () async {
       await controller.requestOtpForEnable();
       final secondRequest = await controller.requestOtpForEnable();
 
