@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
-import 'package:netsales/widgets/cards/custom_executive_transaction_card.dart';
+import 'package:netsales/widgets/badges/custom_status_badge.dart';
+import 'package:netsales/widgets/cards/custom_executive_card.dart';
+import 'package:netsales/widgets/cards/executive_card_header.dart';
+import 'package:netsales/widgets/cards/executive_metrics_strip.dart';
+import 'package:netsales/widgets/cards/models/executive_card_metric_data.dart';
 
-/// بطاقة عضو مساحة العمل بنظام الأكورديون القيادي (Membership Card - Executive Edition)
-///
-/// تستهلك المكون القيادي الموحد [CustomExecutiveTransactionCard]:
-/// حواف 24.r، ظلال مزدوجة بمسحة زمردية، شريط ترويسة بمعرف العضو ورقم الهاتف
-/// وشارات الحالة المعتمدة من [EnumPresentationRegistry]، وأكورديون تفاعلي أنيق.
+/// Workspace membership card composed from shared executive card primitives.
 class MembershipCard extends StatelessWidget {
   const MembershipCard({
     super.key,
@@ -37,44 +37,55 @@ class MembershipCard extends StatelessWidget {
       serverLabel: member.displayRoleName,
     );
 
-    // final actorLabel = member.isOwner ? 'المالك المعتمد لمساحة العمل' : null;
-    // final displayName = TextFormatter.twoNames(
-    //   member.displayFullName,
-    //   fallback: member.displayFullName,
-    // );
-
-    return CustomExecutiveTransactionCard(
-      reference: member.displayFullName,
-      dateLabel: member.formattedJoinedDate,
-      partyName: role.label,
-      // partyLogoUrl: member.profileLogo,
-      partyPhone: member.displayPhoneNumber,
-      isPartyVerified: member.isOwner,
-      // actorLabel: actorLabel,
-      statusPresentation: status,
-      // typePresentation: role,
-      // secondaryReference: 'عضوية #${member.fullName}',
-      items: const [],
-      metrics: [
-        ExecutiveCardMetricData(
-          label: 'الدور الوظيفي',
-          value: member.displayRoleName,
-        ),
-        ExecutiveCardMetricData(
-          label: 'رقم الهاتف',
-          value: member.displayPhoneNumber,
-        ),
-        ExecutiveCardMetricData(
-          label: 'حالة العضوية',
-          value: status.label,
-          isEmphasized: true,
-          textColor: status.tone.color(context),
-        ),
-      ],
-      actions: actions,
+    return CustomExecutiveCard(
       onTap: onDetails,
-      isExpanded: isExpanded,
-      onToggleExpand: onToggleExpand,
+      header: ExecutiveCardHeader(
+        title: Text(
+          member.displayFullName,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: Theme.of(context).textTheme.titleSmall?.copyWith(
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+        subtitle: ExecutiveCardIdentity(
+          name: member.displayRoleName,
+          imageUrl: member.user?.profilePictureUrl,
+          verified: member.isOwner,
+          details: [
+            Text(
+              member.displayPhoneNumber,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ],
+        ),
+        metadata: [
+          ExecutiveCardMetadata(
+            icon: Icons.calendar_today_rounded,
+            child: Text(member.formattedJoinedDate),
+          ),
+        ],
+        badges: [
+          CustomStatusBadge.fromPresentation(status),
+          CustomStatusBadge.fromPresentation(role),
+        ],
+        accentColor: status.tone.color(context),
+      ),
+      content: ExecutiveMetricsStrip(
+        metrics: [
+          ExecutiveCardMetricData(label: 'الدور الوظيفي', value: member.displayRoleName),
+          ExecutiveCardMetricData(label: 'رقم الهاتف', value: member.displayPhoneNumber),
+          ExecutiveCardMetricData(
+            label: 'حالة العضوية',
+            value: status.label,
+            isEmphasized: true,
+            textColor: status.tone.color(context),
+          ),
+        ],
+      ),
+      footer: actions,
     );
   }
 }
