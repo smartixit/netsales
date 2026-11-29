@@ -103,6 +103,7 @@ abstract class BaseMembershipsController extends GetxController {
   Future<void> loadInitialData() => refreshMembers();
 
   Future<void> refreshMembers() async {
+    members.clear();
     await Future.wait([loadMembers(), loadAssignableRoles()]);
   }
 
