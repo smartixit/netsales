@@ -47,7 +47,7 @@ class MembershipCard extends StatelessWidget {
       reference: member.displayFullName,
       dateLabel: member.formattedJoinedDate,
       partyName: role.label,
-      // partyLogoUrl: member.profileLogo,
+      partyLogoUrl: member.user?.profilePictureUrl,
       partyPhone: member.displayPhoneNumber,
       isPartyVerified: member.isOwner,
       // actorLabel: actorLabel,

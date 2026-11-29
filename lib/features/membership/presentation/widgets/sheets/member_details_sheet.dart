@@ -51,7 +51,7 @@ class MemberDetailsSheet extends GetView<BaseMembershipsController> {
           child: Column(
             children: [
               CustomAvatarBadge(
-                imageUrl: controller.profileLogoUrl,
+                imageUrl: member.user?.profilePictureUrl,
                 initials: avatarInitials,
                 size: AvatarBadgeSize.lg,
               ),
