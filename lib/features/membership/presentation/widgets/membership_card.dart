@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
 import 'package:netsales/widgets/cards/custom_executive_transaction_card.dart';
 
@@ -37,23 +38,23 @@ class MembershipCard extends StatelessWidget {
       serverLabel: member.displayRoleName,
     );
 
-    final actorLabel = member.isOwner ? 'المالك المعتمد لمساحة العمل' : null;
-    final displayName = TextFormatter.twoNames(
-      member.displayFullName,
-      fallback: member.displayFullName,
-    );
+    // final actorLabel = member.isOwner ? 'المالك المعتمد لمساحة العمل' : null;
+    // final displayName = TextFormatter.twoNames(
+    //   member.displayFullName,
+    //   fallback: member.displayFullName,
+    // );
 
     return CustomExecutiveTransactionCard(
-      reference: member.displayReference,
+      reference: member.displayFullName,
       dateLabel: member.formattedJoinedDate,
-      partyName: displayName,
-      partyLogoUrl: member.user?.profilePictureUrl,
+      partyName: role.label,
+      // partyLogoUrl: member.profileLogo,
       partyPhone: member.displayPhoneNumber,
       isPartyVerified: member.isOwner,
-      actorLabel: actorLabel,
+      // actorLabel: actorLabel,
       statusPresentation: status,
-      typePresentation: role,
-      secondaryReference: 'عضوية #${member.id}',
+      // typePresentation: role,
+      // secondaryReference: 'عضوية #${member.fullName}',
       items: const [],
       metrics: [
         ExecutiveCardMetricData(
