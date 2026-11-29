@@ -31,17 +31,20 @@ void main() {
   late _ProfileRepositoryStub repository;
   late Profile2faController controller;
 
-  setUp(() {
+  setUp(() async {
     Get.testMode = true;
-    Get.reset();
+    await Get.reset();
     repository = _ProfileRepositoryStub();
     controller = Profile2faController(
       requestTwoFactorOtpUseCase: RequestTwoFactorOtpUseCase(repository),
       toggleTwoFactorUseCase: ToggleTwoFactorUseCase(repository),
     );
+    Get.put<Profile2faController>(controller);
   });
 
-  tearDown(Get.reset);
+  tearDown(() async {
+    await Get.reset();
+  });
 
   group('Profile 2FA OTP lifecycle', () {
     test('requests the initial OTP and starts the cooldown', () async {
