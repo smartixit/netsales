@@ -81,7 +81,7 @@ class ExecutiveCardItemsAccordion extends StatelessWidget {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
-                            '$title',
+                            title,
                             style: AppTypography.labelLarge.copyWith(
                               color: colors.onSurface,
                               fontWeight: FontWeight.w700,
