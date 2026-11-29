@@ -7,6 +7,7 @@ import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
@@ -70,6 +71,7 @@ abstract class BaseMembershipsController extends GetxController {
   int get activeMembersCount => _activeMembersCount;
   int get suspendedMembersCount => _suspendedMembersCount;
   int get invitedMembersCount => _invitedMembersCount;
+  String? get profileLogoUrl => SessionService.to.currentUser?.userProfileLogo;
 
   List<CustomSearchFilterOption<String?>> get filterOptions => [
     const CustomSearchFilterOption<String?>(label: 'جميع الحالات', value: null, icon: Icons.all_inbox_rounded),

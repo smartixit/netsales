@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
+import 'package:netsales/features/membership/presentation/controllers/base_memberships_controller.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
@@ -14,7 +17,7 @@ import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/images/custom_avatar_badge.dart';
 
 /// واجهة سفلية تصريحية بحتة لعرض الملف التعريفي للعضو (Member Details Presentation Sheet)
-class MemberDetailsSheet extends StatelessWidget {
+class MemberDetailsSheet extends GetView<BaseMembershipsController> {
   const MemberDetailsSheet({
     super.key,
     required this.member,
@@ -49,7 +52,7 @@ class MemberDetailsSheet extends StatelessWidget {
           child: Column(
             children: [
               CustomAvatarBadge(
-                imageUrl: member.user?.profilePictureUrl,
+                imageUrl: controller.profileLogoUrl,
                 initials: avatarInitials,
                 size: AvatarBadgeSize.lg,
               ),
@@ -100,30 +103,30 @@ class MemberDetailsSheet extends StatelessWidget {
           padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
           child: Column(
             children: [
-              CustomInfoListTile(
-                leading: Icon(
-                  Icons.fingerprint_rounded,
-                  size: 20.r,
-                  color: colors.onSurfaceVariant,
-                ),
-                title: Text(
-                  'معرف المستخدم',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                trailing: Text(
-                  member.displayReference,
-                  style: AppTypography.bodyMedium.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colors.onSurface,
-                  ),
-                ),
-              ),
-              Divider(
-                height: 1,
-                color: colors.outlineVariant.withValues(alpha: .3),
-              ),
+              // CustomInfoListTile(
+              //   leading: Icon(
+              //     Icons.fingerprint_rounded,
+              //     size: 20.r,
+              //     color: colors.onSurfaceVariant,
+              //   ),
+              //   title: Text(
+              //     'معرف المستخدم',
+              //     style: AppTypography.bodySmall.copyWith(
+              //       color: colors.onSurfaceVariant,
+              //     ),
+              //   ),
+              //   trailing: Text(
+              //     member.displayReference,
+              //     style: AppTypography.bodyMedium.copyWith(
+              //       fontWeight: FontWeight.bold,
+              //       color: colors.onSurface,
+              //     ),
+              //   ),
+              // ),
+              // Divider(
+              //   height: 1,
+              //   color: colors.outlineVariant.withValues(alpha: .3),
+              // ),
               CustomInfoListTile(
                 leading: Icon(
                   Icons.phone_outlined,
@@ -138,7 +141,7 @@ class MemberDetailsSheet extends StatelessWidget {
                 ),
                 trailing: Text(
                   member.displayPhoneNumber,
-                  style: AppTypography.bodyMedium.copyWith(
+                  style: AppTypography.bodySmall.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colors.onSurface,
                   ),
@@ -164,7 +167,7 @@ class MemberDetailsSheet extends StatelessWidget {
                   ),
                   trailing: Text(
                     member.user!.email!,
-                    style: AppTypography.bodyMedium.copyWith(
+                    style: AppTypography.bodySmall.copyWith(
                       fontWeight: FontWeight.bold,
                       color: colors.onSurface,
                     ),
@@ -189,7 +192,7 @@ class MemberDetailsSheet extends StatelessWidget {
                 ),
                 trailing: Text(
                   member.formattedJoinedDate,
-                  style: AppTypography.bodyMedium.copyWith(
+                  style: AppTypography.bodySmall.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colors.onSurface,
                   ),

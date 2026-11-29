@@ -27,7 +27,12 @@ import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
 /// - واجهة تصريحية بحتة (Pure Declarative UI) خالية تماماً من منطق الأعمال والشروط المتفرعة.
 /// - تعتمد نمط الاستراتيجية (Strategy Pattern) باستهلاك العقد المعماري الموحد [BaseMembershipsController].
 class MembershipsScreen extends GetView<BaseMembershipsController> {
-  const MembershipsScreen({super.key, this.embedded = false, this.isNetwork, this.controllerTag});
+  const MembershipsScreen({
+    super.key,
+    this.embedded = false,
+    this.isNetwork,
+    this.controllerTag,
+  });
 
   final bool embedded;
   final bool? isNetwork;
@@ -77,26 +82,52 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
 
               Obx(() {
                 final colors = context.colors;
-                final active = EnumPresentationRegistry.resolveMembershipStatus(MembershipStatus.active);
-                final suspended = EnumPresentationRegistry.resolveMembershipStatus(MembershipStatus.suspended);
-                final invited = EnumPresentationRegistry.resolveMembershipStatus(MembershipStatus.invited);
+                final active = EnumPresentationRegistry.resolveMembershipStatus(
+                  MembershipStatus.active,
+                );
+                final suspended =
+                    EnumPresentationRegistry.resolveMembershipStatus(
+                      MembershipStatus.suspended,
+                    );
+                final invited =
+                    EnumPresentationRegistry.resolveMembershipStatus(
+                      MembershipStatus.invited,
+                    );
                 final kpiCards = [
-                  CustomKpiCardData(label: 'الكل', count: controller.totalMembersCount,
-                    icon: Icons.people_alt_rounded, accentColor: colors.primary, statusKey: null),
-                  CustomKpiCardData(label: active.label, count: controller.activeMembersCount,
+                  CustomKpiCardData(
+                    label: 'الكل',
+                    count: controller.totalMembersCount,
+                    icon: Icons.people_alt_rounded,
+                    accentColor: colors.primary,
+                    statusKey: null,
+                  ),
+                  CustomKpiCardData(
+                    label: active.label,
+                    count: controller.activeMembersCount,
                     icon: active.icon ?? Icons.check_circle_rounded,
-                    accentColor: active.tone.color(context), statusKey: MembershipStatus.active.wireValue),
-                  CustomKpiCardData(label: suspended.label, count: controller.suspendedMembersCount,
+                    accentColor: active.tone.color(context),
+                    statusKey: MembershipStatus.active.wireValue,
+                  ),
+                  CustomKpiCardData(
+                    label: suspended.label,
+                    count: controller.suspendedMembersCount,
                     icon: suspended.icon ?? Icons.pause_circle_outline_rounded,
-                    accentColor: suspended.tone.color(context), statusKey: MembershipStatus.suspended.wireValue),
-                  CustomKpiCardData(label: invited.label, count: controller.invitedMembersCount,
+                    accentColor: suspended.tone.color(context),
+                    statusKey: MembershipStatus.suspended.wireValue,
+                  ),
+                  CustomKpiCardData(
+                    label: invited.label,
+                    count: controller.invitedMembersCount,
                     icon: invited.icon ?? Icons.hourglass_top_rounded,
-                    accentColor: invited.tone.color(context), statusKey: MembershipStatus.invited.wireValue),
+                    accentColor: invited.tone.color(context),
+                    statusKey: MembershipStatus.invited.wireValue,
+                  ),
                 ];
 
                 return CustomSearchFilterBar<String?>(
                   kpiCards: kpiCards,
-                  isKpiLoading: controller.isLoading.value && controller.members.isEmpty,
+                  isKpiLoading:
+                      controller.isLoading.value && controller.members.isEmpty,
                   selectedKpiKey: controller.statusFilter.value,
                   onKpiSelected: controller.setStatusFilter,
                   searchController: controller.searchController,
@@ -189,10 +220,12 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
                     isNetworkView: controller.isNetworkView,
                     onDetails: () => actions.openMemberDetails(member),
                     onMoreActions: () => actions.showMemberActions(member),
-                    onChangeRole: controller.canChangeMemberRole && !member.isOwner
+                    onChangeRole:
+                        controller.canChangeMemberRole && !member.isOwner
                         ? () => actions.openChangeRoleSheet(member)
                         : null,
-                    onToggleStatus: controller.canChangeMemberStatus && !member.isOwner
+                    onToggleStatus:
+                        controller.canChangeMemberStatus && !member.isOwner
                         ? () => actions.promptToggleMemberStatus(member)
                         : null,
                     onRemove: controller.canRemoveMember && !member.isOwner

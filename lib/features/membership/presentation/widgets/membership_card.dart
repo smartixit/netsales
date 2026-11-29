@@ -38,23 +38,23 @@ class MembershipCard extends StatelessWidget {
       serverLabel: member.displayRoleName,
     );
 
-    final actorLabel = member.isOwner ? 'المالك المعتمد لمساحة العمل' : null;
-    final displayName = TextFormatter.twoNames(
-      member.displayFullName,
-      fallback: member.displayFullName,
-    );
+    // final actorLabel = member.isOwner ? 'المالك المعتمد لمساحة العمل' : null;
+    // final displayName = TextFormatter.twoNames(
+    //   member.displayFullName,
+    //   fallback: member.displayFullName,
+    // );
 
     return CustomExecutiveTransactionCard(
-      reference: member.displayReference,
+      reference: member.displayFullName,
       dateLabel: member.formattedJoinedDate,
-      partyName: displayName,
-      partyLogoUrl: member.user?.profilePictureUrl,
+      partyName: role.label,
+      // partyLogoUrl: member.profileLogo,
       partyPhone: member.displayPhoneNumber,
       isPartyVerified: member.isOwner,
-      actorLabel: actorLabel,
+      // actorLabel: actorLabel,
       statusPresentation: status,
-      typePresentation: role,
-      secondaryReference: 'عضوية #${member.id}',
+      // typePresentation: role,
+      // secondaryReference: 'عضوية #${member.fullName}',
       items: const [],
       metrics: [
         ExecutiveCardMetricData(
