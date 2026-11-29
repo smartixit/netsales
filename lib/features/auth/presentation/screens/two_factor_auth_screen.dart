@@ -4,8 +4,9 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/features/auth/presentation/controllers/two_factor_auth_controller.dart';
 import 'package:netsales/features/auth/presentation/widgets/otp/two_factor_device_card.dart';
-import 'package:netsales/features/auth/presentation/widgets/otp/two_factor_form_card.dart';
-import 'package:netsales/features/auth/presentation/widgets/otp/two_factor_header_section.dart';
+import 'package:netsales/core/utils/form_validators.dart';
+import 'package:netsales/widgets/forms/otp_verification_form_card.dart';
+import 'package:netsales/widgets/forms/otp_verification_header.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 
 /// واجهة التحقق بخطوتين وتأكيد الجهاز (TwoFactorAuthScreen)
@@ -33,20 +34,43 @@ class TwoFactorAuthScreen extends GetView<TwoFactorAuthController> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // 1. قسم الترويسة والأيقونة الأمنية
-            TwoFactorHeaderSection(maskedPhone: controller.maskedPhone),
+            OtpVerificationHeader(
+              icon: Icons.security_rounded,
+              title: 'التحقق بخطوتين (2FA)',
+              description: 'تم إرسال رمز الأمان المكون من 6 أرقام إلى',
+              maskedPhone: controller.maskedPhone,
+            ),
 
             AppSpacing.vLg,
 
-            // 2. بطاقة معلومات الجهاز المطلوب تأكيده
             TwoFactorDeviceCard(
               displayDeviceName: controller.displayDeviceName,
             ),
 
             AppSpacing.vLg,
 
-            // 3. بطاقة نموذج إدخال رمز التحقق
-            const TwoFactorFormCard(),
+            Obx(
+              () => OtpVerificationFormCard(
+                formKey: controller.formKey,
+                otpController: controller.otpController,
+                validator: (value) => FormValidators.otpValidator(
+                  fieldName: 'رمز الأمان',
+                  length: 6,
+                )(value),
+                onCompleted: (pin) => controller.submitOtp(pin),
+                onSubmit: () => controller.submitOtp(),
+                onResend: controller.resendOtp,
+                canResend: controller.canResend.value,
+                cooldownLabel: 'إعادة إرسال الرمز بعد ${controller.cooldownSeconds.value} ثانية',
+                resendLabel: 'إعادة إرسال رمز الأمان',
+                isResending: controller.isResending.value,
+                submitLabel: 'تأكيد الجهاز والدخول',
+                submitIcon: Icons.lock_open_rounded,
+                isLoading: controller.isLoading.value,
+                onCancel: controller.cancelAndGoBack,
+                cancelLabel: 'إلغاء والعودة لتسجيل الدخول',
+              ),
+            ),
 
             AppSpacing.vLg,
           ],
