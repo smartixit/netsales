@@ -74,7 +74,7 @@ class CustomExecutiveCard extends StatelessWidget {
                   children: [
                     ?content,
                     if (content != null && footer != null)
-                      SizedBox(height: footerSpacing ?? AppSpacing.vSm),
+                      SizedBox(height: footerSpacing ?? AppSpacing.sm),
                     ?footer,
                   ],
                 ),
