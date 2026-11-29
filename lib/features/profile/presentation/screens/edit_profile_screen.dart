@@ -3,8 +3,9 @@ import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/profile/presentation/controllers/profile_edit_form_controller.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
-import 'package:netsales/widgets/cards/custom_surface_card.dart';
+import 'package:netsales/widgets/containers/custom_section_container.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
+import 'package:netsales/widgets/inputs/custom_phone_field.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
 
 /// شاشة تعديل الملف الشخصي — نقيّة عبر [GetView<ProfileEditFormController>].
@@ -24,12 +25,13 @@ class EditProfileScreen extends GetView<ProfileEditFormController> {
         ),
         child: Form(
           key: controller.formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CustomSurfaceCard(
-                padding: EdgeInsets.all(AppSpacing.lg),
-                child: Column(
+          child: CustomSectionContainer(
+            icon: Icons.person,
+            title: 'المعلومات الشخصية',
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Column(
                   children: [
                     CustomTextField(
                       controller: controller.fullNameController,
@@ -40,14 +42,11 @@ class EditProfileScreen extends GetView<ProfileEditFormController> {
                       validator: controller.fullNameValidator,
                     ),
                     AppSpacing.vMd,
-                    CustomTextField(
+                    CustomPhoneField(
                       controller: controller.phoneController,
                       label: 'رقم الهاتف',
                       hint: '7XXXXXXXX',
-                      prefixIcon: const Icon(Icons.phone_outlined),
-                      keyboardType: TextInputType.phone,
                       textInputAction: TextInputAction.next,
-                      validator: controller.phoneValidator,
                     ),
                     AppSpacing.vMd,
                     CustomTextField(
@@ -63,19 +62,19 @@ class EditProfileScreen extends GetView<ProfileEditFormController> {
                     ),
                   ],
                 ),
-              ),
-              AppSpacing.vXl,
-              Obx(
-                () => CustomButton(
-                  text: 'حفظ التعديلات',
-                  variant: AppButtonVariant.primary,
-                  icon: Icons.check_rounded,
-                  width: double.infinity,
-                  loading: controller.isLoading.value,
-                  onPressed: controller.submit,
+                AppSpacing.vXl,
+                Obx(
+                  () => CustomButton(
+                    text: 'حفظ التعديلات',
+                    variant: AppButtonVariant.primary,
+                    icon: Icons.check_rounded,
+                    width: double.infinity,
+                    loading: controller.isLoading.value,
+                    onPressed: controller.submit,
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
