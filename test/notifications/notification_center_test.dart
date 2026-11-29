@@ -258,8 +258,7 @@ void main() {
       );
 
       mockRepo.unreadCountValue = 3;
-      controller.onNewNotificationReceived(incomingPush);
-      await controller.fetchUnreadCount();
+      await controller.onNewNotificationReceived(incomingPush);
 
       expect(controller.unreadCount.value, equals(3));
       expect(controller.notifications.length, equals(originalLength + 1));
