@@ -9,7 +9,7 @@ import 'package:netsales/features/membership/presentation/controllers/network_me
 import 'package:netsales/features/membership/presentation/controllers/pos_memberships_controller.dart';
 import 'package:netsales/features/membership/presentation/flows/membership_presentation_coordinator.dart';
 import 'package:netsales/features/membership/presentation/widgets/membership_card.dart';
-import 'package:netsales/features/membership/presentation/widgets/membership_card_actions.dart';
+import 'package:netsales/features/membership/presentation/widgets/membership_card_action_bar.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
@@ -204,36 +204,29 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
               final memberIndex = index ~/ 2;
               final member = controller.members[memberIndex];
 
-              return Obx(() {
-                final isExpanded =
-                    controller.expandedMemberId.value == member.id;
-
-                return MembershipCard(
-                  key: ValueKey<String>('workspace-member-${member.id}'),
-                  member: member,
+              return MembershipCard(
+                key: ValueKey<String>('workspace-member-${member.id}'),
+                member: member,
+                onDetails: () => actions.openMemberDetails(member),
+                actions: MembershipCardActionBar(
                   isNetworkView: controller.isNetworkView,
-                  isExpanded: isExpanded,
-                  onToggleExpand: () => controller.toggleAccordion(member.id),
+                  isActive: member.isActive,
+                  isOwner: member.isOwner,
                   onDetails: () => actions.openMemberDetails(member),
-                  actions: MembershipCardActions(
-                    member: member,
-                    isNetworkView: controller.isNetworkView,
-                    onDetails: () => actions.openMemberDetails(member),
-                    onMoreActions: () => actions.showMemberActions(member),
-                    onChangeRole:
-                        controller.canChangeMemberRole && !member.isOwner
-                        ? () => actions.openChangeRoleSheet(member)
-                        : null,
-                    onToggleStatus:
-                        controller.canChangeMemberStatus && !member.isOwner
-                        ? () => actions.promptToggleMemberStatus(member)
-                        : null,
-                    onRemove: controller.canRemoveMember && !member.isOwner
-                        ? () => actions.promptRemoveMember(member)
-                        : null,
-                  ),
-                );
-              });
+                  onMoreActions: () => actions.showMemberActions(member),
+                  onChangeRole:
+                      controller.canChangeMemberRole && !member.isOwner
+                      ? () => actions.openChangeRoleSheet(member)
+                      : null,
+                  onToggleStatus:
+                      controller.canChangeMemberStatus && !member.isOwner
+                      ? () => actions.promptToggleMemberStatus(member)
+                      : null,
+                  onRemove: controller.canRemoveMember && !member.isOwner
+                      ? () => actions.promptRemoveMember(member)
+                      : null,
+                ),
+              );
             }, childCount: memberCount == 0 ? 0 : memberCount * 2 - 1),
           );
         }),

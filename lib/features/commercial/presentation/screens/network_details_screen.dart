@@ -7,7 +7,9 @@ import 'package:netsales/features/commercial/presentation/controllers/network_de
 import 'package:netsales/features/commercial/presentation/controllers/network_directory_controller.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
-import 'package:netsales/widgets/cards/custom_surface_card.dart';
+import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales/widgets/cards/custom_executive_card.dart';
+import 'package:netsales/widgets/cards/executive_card_header.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
@@ -38,37 +40,29 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
         padding: EdgeInsets.all(AppSpacing.md),
         children: [
           CustomPageHeroCard(
-            title: network.displayName,
-            subtitle: 'ملف الكيان وبياناته الأساسية',
+            title: 'بيانات الشبكة',
+            subtitle: 'الهوية والبيانات الأساسية للكيان',
             icon: Icons.hub_rounded,
           ),
           AppSpacing.vMd,
-          CustomSurfaceCard(
-            padding: EdgeInsets.all(AppSpacing.md),
-            child: Column(
+          CustomExecutiveCard(
+            header: ExecutiveCardHeader(
+              leading: CustomCachedImage.logo(url: network.networkProfileLogoUrl, size: 68,
+                fallbackText: network.displayName),
+              title: Text(network.displayName,
+                style: Theme.of(context).textTheme.titleLarge),
+              subtitle: ExecutiveCardMetadata(icon: Icons.tag_rounded,
+                child: Text(network.displayReference)),
+              badges: [
+                CustomStatusBadge.fromPresentation(
+                  EnumPresentationRegistry.resolveNetworkStatus(
+                    network.typedStatus, serverLabel: network.statusLabel),
+                ),
+              ],
+            ),
+            content: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(children: [
-                  CustomCachedImage.logo(
-                    url: network.networkProfileLogoUrl,
-                    size: 68,
-                    fallbackText: network.displayName,
-                  ),
-                  AppSpacing.hMd,
-                  Expanded(child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(network.displayName, style: Theme.of(context).textTheme.titleLarge),
-                      AppSpacing.vXs,
-                      CustomStatusBadge(
-                        label: network.statusLabel ?? network.typedStatus.label,
-                        tone: network.typedStatus.tone,
-                      ),
-                    ],
-                  )),
-                ]),
-                AppSpacing.vMd,
-                _DetailLine(label: 'الرقم المرجعي', value: network.displayReference),
                 _DetailLine(label: 'المالك', value: network.displayOwnerName),
                 _DetailLine(label: 'رقم الهاتف', value: network.displayPhone),
                 _DetailLine(label: 'البريد الإلكتروني', value: network.networkEmail ?? 'غير محدد'),

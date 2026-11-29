@@ -403,6 +403,12 @@ void main() {
     );
 
     test('Scenario 15: Category filtering updates filteredNotifications and toggles cleanly', () async {
+      Future<void> waitForNotificationRefresh() async {
+        while (controller.isLoading.value) {
+          await Future<void>.delayed(Duration.zero);
+        }
+      }
+
       await controller.loadInitialData();
 
       expect(controller.filteredNotifications.length, equals(3));
@@ -420,6 +426,7 @@ void main() {
 
       // Toggle off
       controller.setFilter(NotificationFilter.financial);
+      await waitForNotificationRefresh();
       expect(controller.selectedFilter.value, equals(NotificationFilter.all));
       expect(controller.filteredNotifications.length, equals(3));
 
@@ -433,6 +440,7 @@ void main() {
 
       // Reset filters clears category
       controller.resetFilters();
+      await waitForNotificationRefresh();
       expect(controller.selectedFilter.value, equals(NotificationFilter.all));
       expect(controller.filteredNotifications.length, equals(3));
     });

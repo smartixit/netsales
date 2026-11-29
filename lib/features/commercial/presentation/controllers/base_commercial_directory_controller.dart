@@ -93,9 +93,6 @@ abstract class BaseCommercialDirectoryController extends GetxController {
   /// وحدة التحكم النصية بحقل البحث
   TextEditingController get searchController;
 
-  /// معرف الرابط المفتوح في الأكورديون حالياً
-  RxnInt get expandedLinkId;
-
   /// إعادة تحديث البيانات والقائمة من البداية
   Future<void> refreshDirectory();
 
@@ -108,8 +105,6 @@ abstract class BaseCommercialDirectoryController extends GetxController {
   /// مسح كافة الفلاتر والبحث
   void resetFilters();
 
-  /// تبديل فتح وإغلاق أكورديون بطاقة الشريك
-  void toggleAccordion(int linkId);
 
 
 }

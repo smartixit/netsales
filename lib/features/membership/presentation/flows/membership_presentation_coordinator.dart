@@ -1,12 +1,16 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
 import 'package:netsales/features/membership/presentation/controllers/base_memberships_controller.dart';
+import 'package:netsales/features/membership/presentation/flows/membership_sheet_lifecycle.dart';
 import 'package:netsales/features/membership/presentation/widgets/membership_action_dialogs.dart';
 import 'package:netsales/features/membership/presentation/widgets/sheets/add_member_sheet.dart';
 import 'package:netsales/features/membership/presentation/widgets/sheets/change_member_role_sheet.dart';
 import 'package:netsales/features/membership/presentation/widgets/sheets/member_details_sheet.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
@@ -40,8 +44,16 @@ class MembershipPresentationCoordinator {
     );
     final statusNotifier = ValueNotifier<String?>('ACTIVE');
     final isSubmitting = false.obs;
+    final lifecycle = MembershipSheetLifecycle(
+      disposers: [
+        phoneController.dispose,
+        roleNotifier.dispose,
+        statusNotifier.dispose,
+        isSubmitting.close,
+      ],
+    );
 
-    CustomBottomSheet.show<void>(
+    final sheet = CustomBottomSheet.show<void>(
       title: 'إضافة عضو جديد',
       subtitle: 'أدخل رقم هاتف العضو المسجل وحدد الدور والصلاحيات',
       leadingIcon: Icons.person_add_alt_1_rounded,
@@ -52,9 +64,12 @@ class MembershipPresentationCoordinator {
         roleNotifier: roleNotifier,
         statusNotifier: statusNotifier,
         isSubmitting: isSubmitting,
-        onSubmit: () async {
-          if (!controller.canAddMember) return;
-          if (!formKey.currentState!.validate()) return;
+        onSubmit: () {
+          if (lifecycle.isClosed || isSubmitting.value) return;
+          if (!controller.canAddMember ||
+              formKey.currentState?.validate() != true) {
+            return;
+          }
 
           final roleId = roleNotifier.value;
           if (roleId == null) {
@@ -66,38 +81,38 @@ class MembershipPresentationCoordinator {
             return;
           }
 
+          final phoneNumber = phoneController.text.trim();
+          final status = statusNotifier.value;
           isSubmitting.value = true;
-          try {
-            await controller.addMember(
-              phoneNumber: phoneController.text.trim(),
-              roleId: roleId,
-              status: statusNotifier.value,
-            );
-            Get.back<void>();
-            CustomSnackbar.show(
-              title: 'تمت الإضافة بنجاح',
-              message: controller.isNetworkView
-                  ? 'تمت إضافة العضو للشبكة وتعيين الدور بنجاح.'
-                  : 'تمت إضافة العضو لنقطة البيع وتعيين الدور بنجاح.',
-              type: SnackType.success,
-            );
-          } catch (error) {
-            CustomSnackbar.show(
-              title: 'فشلت إضافة العضو',
-              message: AppException.sanitizeMessage(error),
-              type: SnackType.error,
-            );
-          } finally {
-            isSubmitting.value = false;
-          }
+
+          unawaited(
+            lifecycle.run(() async {
+              try {
+                await _executeMutation(
+                  loadingMessage: 'جارٍ إضافة العضو...',
+                  successMessage: controller.isNetworkView
+                      ? 'تمت إضافة العضو إلى الشبكة بنجاح.'
+                      : 'تمت إضافة العضو إلى نقطة البيع بنجاح.',
+                  errorTitle: 'فشلت إضافة العضو',
+                  operation: () => controller.addMember(
+                    phoneNumber: phoneNumber,
+                    roleId: roleId,
+                    status: status,
+                  ),
+                  onSuccess: () {
+                    if (!lifecycle.isClosed) Get.back<void>();
+                  },
+                );
+              } finally {
+                isSubmitting.value = false;
+              }
+            }),
+          );
         },
       ),
-    ).whenComplete(() {
-      phoneController.dispose();
-      roleNotifier.dispose();
-      statusNotifier.dispose();
-      isSubmitting.close();
-    });
+    );
+
+    _closeLifecycleWhenSheetDismisses(sheet, lifecycle);
   }
 
   void openChangeRoleSheet(WorkspaceMemberEntity member) {
@@ -113,8 +128,15 @@ class MembershipPresentationCoordinator {
                 : null),
     );
     final isSubmitting = false.obs;
+    final lifecycle = MembershipSheetLifecycle(
+      disposers: [
+        reasonController.dispose,
+        roleNotifier.dispose,
+        isSubmitting.close,
+      ],
+    );
 
-    CustomBottomSheet.show<void>(
+    final sheet = CustomBottomSheet.show<void>(
       title: 'تعديل الدور الوظيفي',
       subtitle: 'ترقية أو تغيير صلاحيات ${member.displayFullName}',
       leadingIcon: Icons.manage_accounts_rounded,
@@ -125,9 +147,12 @@ class MembershipPresentationCoordinator {
         reasonController: reasonController,
         roleNotifier: roleNotifier,
         isSubmitting: isSubmitting,
-        onSubmit: () async {
-          if (!controller.canChangeMemberRole) return;
-          if (!formKey.currentState!.validate()) return;
+        onSubmit: () {
+          if (lifecycle.isClosed || isSubmitting.value) return;
+          if (!controller.canChangeMemberRole ||
+              formKey.currentState?.validate() != true) {
+            return;
+          }
 
           final roleId = roleNotifier.value;
           if (roleId == null) {
@@ -139,36 +164,35 @@ class MembershipPresentationCoordinator {
             return;
           }
 
+          final reason = reasonController.text.trim();
           isSubmitting.value = true;
-          try {
-            final reason = reasonController.text.trim();
-            await controller.changeMemberRole(
-              member,
-              roleId,
-              reason.isEmpty ? null : reason,
-            );
-            Get.back<void>();
-            CustomSnackbar.show(
-              title: 'تم تحديث الدور',
-              message: 'تم تحديث دور وصلاحيات العضو ${member.displayFullName} بنجاح.',
-              type: SnackType.success,
-            );
-          } catch (error) {
-            CustomSnackbar.show(
-              title: 'فشل تحديث الدور',
-              message: AppException.sanitizeMessage(error),
-              type: SnackType.error,
-            );
-          } finally {
-            isSubmitting.value = false;
-          }
+
+          unawaited(
+            lifecycle.run(() async {
+              try {
+                await _executeMutation(
+                  loadingMessage: 'جارٍ تحديث دور العضو...',
+                  successMessage: 'تم تحديث دور وصلاحيات العضو بنجاح.',
+                  errorTitle: 'فشل تحديث الدور',
+                  operation: () => controller.changeMemberRole(
+                    member,
+                    roleId,
+                    reason.isEmpty ? null : reason,
+                  ),
+                  onSuccess: () {
+                    if (!lifecycle.isClosed) Get.back<void>();
+                  },
+                );
+              } finally {
+                isSubmitting.value = false;
+              }
+            }),
+          );
         },
       ),
-    ).whenComplete(() {
-      reasonController.dispose();
-      roleNotifier.dispose();
-      isSubmitting.close();
-    });
+    );
+
+    _closeLifecycleWhenSheetDismisses(sheet, lifecycle);
   }
 
   void showMemberActions(WorkspaceMemberEntity member) {
@@ -210,28 +234,24 @@ class MembershipPresentationCoordinator {
 
   void promptToggleMemberStatus(WorkspaceMemberEntity member) {
     if (!controller.canChangeMemberStatus || member.isOwner) return;
-    final nextStatus = member.isActive ? 'SUSPENDED' : 'ACTIVE';
+    final wasActive = member.isActive;
+    final nextStatus = wasActive ? 'SUSPENDED' : 'ACTIVE';
 
     MembershipActionDialogs.showToggleStatusDialog(
       memberName: member.displayFullName,
-      willSuspend: member.isActive,
+      willSuspend: wasActive,
       onConfirm: (reason) async {
-        try {
-          await controller.changeMemberStatus(member, nextStatus, reason);
-          CustomSnackbar.show(
-            title: member.isActive ? 'تم إيقاف العضوية' : 'تم تفعيل العضوية',
-            message: member.isActive
-                ? 'تم إيقاف صلاحيات ${member.displayFullName} مؤقتاً.'
-                : 'تمت إعادة تفعيل حساب ${member.displayFullName} بنجاح.',
-            type: SnackType.success,
-          );
-        } catch (error) {
-          CustomSnackbar.show(
-            title: 'فشل تعديل حالة العضوية',
-            message: AppException.sanitizeMessage(error),
-            type: SnackType.error,
-          );
-        }
+        await _executeMutation(
+          loadingMessage: wasActive
+              ? 'جارٍ إيقاف العضوية...'
+              : 'جارٍ تفعيل العضوية...',
+          successMessage: wasActive
+              ? 'تم إيقاف عضوية ${member.displayFullName} مؤقتاً.'
+              : 'تم تفعيل عضوية ${member.displayFullName} بنجاح.',
+          errorTitle: 'فشل تعديل حالة العضوية',
+          operation: () =>
+              controller.changeMemberStatus(member, nextStatus, reason),
+        );
       },
     );
   }
@@ -242,23 +262,73 @@ class MembershipPresentationCoordinator {
     MembershipActionDialogs.showRemoveMemberDialog(
       memberName: member.displayFullName,
       onConfirm: (reason) async {
-        try {
-          await controller.removeMember(member, reason);
-          CustomSnackbar.show(
-            title: 'تم إنهاء العضوية',
-            message: controller.isNetworkView
-                ? 'تمت إزالة ${member.displayFullName} من قائمة أعضاء الشبكة بنجاح.'
-                : 'تمت إزالة ${member.displayFullName} من طاقم نقطة البيع بنجاح.',
-            type: SnackType.success,
-          );
-        } catch (error) {
-          CustomSnackbar.show(
-            title: 'فشل إنهاء العضوية',
-            message: AppException.sanitizeMessage(error),
-            type: SnackType.error,
-          );
-        }
+        await _executeMutation(
+          loadingMessage: 'جارٍ إنهاء عضوية ${member.displayFullName}...',
+          successMessage: controller.isNetworkView
+              ? 'تمت إزالة ${member.displayFullName} من أعضاء الشبكة.'
+              : 'تمت إزالة ${member.displayFullName} من طاقم نقطة البيع.',
+          errorTitle: 'فشل إنهاء العضوية',
+          operation: () => controller.removeMember(member, reason),
+        );
       },
+    );
+  }
+
+  Future<void> _executeMutation({
+    required String loadingMessage,
+    required String successMessage,
+    required String errorTitle,
+    required Future<void> Function() operation,
+    VoidCallback? onSuccess,
+  }) async {
+    Object? failure;
+    var failed = false;
+
+    try {
+      await CustomAnimationOverlay.showLoading(message: loadingMessage);
+      await operation();
+    } catch (error) {
+      failure = error;
+      failed = true;
+    } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        try {
+          await CustomAnimationOverlay.hide();
+        } catch (_) {
+          // Do not mask the original mutation result with an overlay cleanup error.
+        }
+      }
+    }
+
+    if (failed) {
+      CustomSnackbar.show(
+        title: errorTitle,
+        message: AppException.sanitizeMessage(failure),
+        type: SnackType.error,
+      );
+      return;
+    }
+
+    onSuccess?.call();
+    try {
+      await CustomAnimationOverlay.showSuccess(message: successMessage);
+    } catch (_) {
+      // The backend mutation already succeeded; animation failure must not
+      // be reported as a failed business operation.
+    }
+  }
+
+  void _closeLifecycleWhenSheetDismisses(
+    Future<dynamic> sheet,
+    MembershipSheetLifecycle lifecycle,
+  ) {
+    unawaited(
+      sheet.then<void>(
+        (_) => lifecycle.close(),
+        onError: (Object error, StackTrace stackTrace) {
+          lifecycle.close();
+        },
+      ),
     );
   }
 }

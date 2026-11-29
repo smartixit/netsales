@@ -63,9 +63,6 @@ class PosCommercialDirectoryController
   @override
   final TextEditingController searchController = TextEditingController();
 
-  @override
-  final RxnInt expandedLinkId = RxnInt();
-
   final authorizedPosList = <PosEntity>[].obs;
   final selectedPosId = RxnInt();
 
@@ -319,15 +316,6 @@ class PosCommercialDirectoryController
     searchQuery.value = '';
     statusFilter.value = null;
     loadLinks(isRefresh: true, clearOnStart: true);
-  }
-
-  @override
-  void toggleAccordion(int linkId) {
-    if (expandedLinkId.value == linkId) {
-      expandedLinkId.value = null;
-    } else {
-      expandedLinkId.value = linkId;
-    }
   }
 
   @override
