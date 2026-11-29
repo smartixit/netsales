@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/services/session_service.dart';
+import 'package:netsales/core/themes/app_motion.dart';
 import 'package:netsales/core/utils/form_validators.dart';
 import 'package:netsales/features/profile/domain/entities/profile_security_params.dart';
 import 'package:netsales/features/profile/domain/usecases/profile_security_use_cases.dart';
@@ -95,7 +96,7 @@ class Profile2faController extends GetxController {
     cooldownSeconds.value = 60;
     canResend.value = false;
     _cooldownTimer?.cancel();
-    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _cooldownTimer = Timer.periodic(AppMotion.cooldownTick, (timer) {
       if (isClosed) {
         timer.cancel();
         return;
