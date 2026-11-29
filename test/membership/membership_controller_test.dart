@@ -156,7 +156,6 @@ void main() {
 
       expect(controller.pageTitle, 'إدارة أعضاء الشبكة');
       expect(controller.isNetworkView, isTrue);
-
       expect(controller.totalMembersCount, 4);
       expect(controller.activeMembersCount, 2);
       expect(controller.suspendedMembersCount, 1);
