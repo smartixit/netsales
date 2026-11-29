@@ -9,7 +9,7 @@ import 'package:netsales/features/membership/presentation/controllers/network_me
 import 'package:netsales/features/membership/presentation/controllers/pos_memberships_controller.dart';
 import 'package:netsales/features/membership/presentation/flows/membership_presentation_coordinator.dart';
 import 'package:netsales/features/membership/presentation/widgets/membership_card.dart';
-import 'package:netsales/features/membership/presentation/widgets/membership_card_actions.dart';
+import 'package:netsales/features/membership/presentation/widgets/membership_card_action_bar.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
@@ -208,9 +208,10 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
                 key: ValueKey<String>('workspace-member-${member.id}'),
                 member: member,
                 onDetails: () => actions.openMemberDetails(member),
-                actions: MembershipCardActions(
-                  member: member,
+                actions: MembershipCardActionBar(
                   isNetworkView: controller.isNetworkView,
+                  isActive: member.isActive,
+                  isOwner: member.isOwner,
                   onDetails: () => actions.openMemberDetails(member),
                   onMoreActions: () => actions.showMemberActions(member),
                   onChangeRole:
