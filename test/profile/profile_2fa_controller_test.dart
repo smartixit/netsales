@@ -31,9 +31,9 @@ void main() {
   late _ProfileRepositoryStub repository;
   late Profile2faController controller;
 
-  setUp(() async {
+  setUp(() {
     Get.testMode = true;
-    await Get.reset();
+    Get.reset();
     repository = _ProfileRepositoryStub();
     controller = Profile2faController(
       requestTwoFactorOtpUseCase: RequestTwoFactorOtpUseCase(repository),
@@ -42,8 +42,8 @@ void main() {
     Get.put<Profile2faController>(controller);
   });
 
-  tearDown(() async {
-    await Get.reset();
+  tearDown(() {
+    Get.reset();
   });
 
   group('Profile 2FA OTP lifecycle', () {
