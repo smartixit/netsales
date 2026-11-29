@@ -54,7 +54,7 @@ class NavBadgeIconWidget extends StatelessWidget {
           top: -2.h,
           end: -6.w,
           child: Semantics(
-            label: 'طلبات قيد الانتظار: \${item.badgeCount}',
+            label: 'طلبات قيد الانتظار: ${item.badgeCount}',
             liveRegion: true,
             child: AnimatedScale(
               scale: 1,
