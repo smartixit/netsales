@@ -46,7 +46,6 @@ class WorkspaceMemberEntity {
   String get fullName => displayFullName;
   String get phoneNumber => displayPhoneNumber;
   String? get roleKey => role?.roleKey;
-  String? get profileLogo => user?.profilePictureUrl;
 
   String get displayFullName => user?.fullName ?? 'مستخدم #$userId';
 
