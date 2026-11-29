@@ -52,7 +52,6 @@ abstract class BaseMembershipsController extends GetxController {
   final RxnString statusFilter = RxnString();
   final RxString searchQuery = ''.obs;
   final TextEditingController searchController = TextEditingController();
-  final RxnInt expandedMemberId = RxnInt();
   final RxnString _nextCursor = RxnString();
 
   Worker? _searchWorker;
@@ -248,10 +247,6 @@ abstract class BaseMembershipsController extends GetxController {
     searchQuery.value = '';
     _startSearchDebounce();
     unawaited(loadMembers());
-  }
-
-  void toggleAccordion(int memberId) {
-    expandedMemberId.value = expandedMemberId.value == memberId ? null : memberId;
   }
 
   Future<void> addMember({required String phoneNumber, required int roleId, String? status}) async {

@@ -1,14 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
-import 'package:netsales/core/utils/form_validators.dart';
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/inputs/custom_dropdown.dart';
-import 'package:netsales/widgets/inputs/custom_text_field.dart';
+import 'package:netsales/widgets/inputs/custom_phone_field.dart';
 
-/// واجهة سفلية تصريحية بحتة لإدخال بيانات العضو الجديد (Add Member Presentation Sheet)
+/// واجهة سفلية تصريحية لإدخال بيانات العضو الجديد.
 class AddMemberSheet extends StatelessWidget {
   const AddMemberSheet({
     super.key,
@@ -37,17 +35,14 @@ class AddMemberSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CustomTextField(
-            controller: phoneController,
-            label: 'رقم هاتف المستخدم',
-            hint: 'أدخل رقم هاتف العضو المسجل بالمنظومة...',
-            keyboardType: TextInputType.phone,
-            prefixIcon: const Icon(Icons.phone_outlined),
-            isRequired: true,
-            inputFormatters: [
-              FilteringTextInputFormatter.allow(RegExp(r'^[0-9+]*$')),
-            ],
-            validator: FormValidators.phoneValidator(fieldName: 'رقم الهاتف'),
+          Obx(
+            () => CustomPhoneField(
+              controller: phoneController,
+              label: 'رقم هاتف المستخدم',
+              hint: '77XXXXXXX',
+              textInputAction: TextInputAction.next,
+              enabled: !isSubmitting.value,
+            ),
           ),
           AppSpacing.vMd,
           CustomDropdown<int>(
@@ -62,8 +57,8 @@ class AddMemberSheet extends StatelessWidget {
                   ),
                 )
                 .toList(),
-            onChanged: (val) {
-              if (val != null) roleNotifier.value = val;
+            onChanged: (value) {
+              if (value != null) roleNotifier.value = value;
             },
           ),
           AppSpacing.vMd,
@@ -79,8 +74,8 @@ class AddMemberSheet extends StatelessWidget {
               ),
               DropdownItem(value: 'SUSPENDED', child: Text('موقوف مؤقتاً')),
             ],
-            onChanged: (val) {
-              if (val != null) statusNotifier.value = val;
+            onChanged: (value) {
+              if (value != null) statusNotifier.value = value;
             },
           ),
           AppSpacing.vLg,
