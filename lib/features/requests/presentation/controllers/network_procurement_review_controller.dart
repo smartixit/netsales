@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:netsales/core/services/request_status_change_notifier.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/enums/sale_type.dart';
@@ -1041,6 +1042,7 @@ class NetworkProcurementReviewController
         paidAmount: paidAmount,
       );
       lastApprovalResult.value = approvalResult;
+      RequestStatusChangeNotifier.instance.notifyChanged();
 
       final approvedRequest = approvalResult.request;
       final index = requests.indexWhere((r) => r.requestId == requestId);
@@ -1133,6 +1135,7 @@ class NetworkProcurementReviewController
       final index = requests.indexWhere((r) => r.requestId == requestId);
       if (index != -1) {
         requests[index] = rejected;
+      RequestStatusChangeNotifier.instance.notifyChanged();
       }
 
       await CustomAnimationOverlay.showSuccess(

@@ -29,11 +29,12 @@ class NetworkWorkspaceShell extends GetView<NetworkWorkspaceController> {
         activeIcon: Icons.dashboard_rounded,
         content: NetworkWorkspaceDashboard(controller: controller),
       ),
-      const WorkspaceNavItem(
+      WorkspaceNavItem(
         label: 'الطلبات',
         icon: Icons.receipt_long_outlined,
         activeIcon: Icons.receipt_long_rounded,
         content: ProcurementOrdersScreen(embedded: true, isNetwork: true),
+        badgeCount: controller.pendingRequestsCount,
       ),
       const WorkspaceNavItem(
         label: 'نقاط البيع',

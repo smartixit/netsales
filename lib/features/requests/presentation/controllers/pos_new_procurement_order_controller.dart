@@ -3,6 +3,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:netsales/core/services/request_status_change_notifier.dart';
 import 'package:netsales/core/enums/sale_type.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
@@ -1381,6 +1382,7 @@ class PosNewProcurementOrderController extends GetxController {
         payload,
         idempotencyKey: _resolveCreateIdempotencyKey(payload),
       );
+      RequestStatusChangeNotifier.instance.notifyChanged();
       clearProcurementCart();
       clearVoucherQuantity();
 

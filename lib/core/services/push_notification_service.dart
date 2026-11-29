@@ -16,6 +16,7 @@ import 'package:netsales/core/enums/notification_type.dart';
 import 'package:netsales/core/services/api_service.dart';
 import 'package:netsales/core/services/device_service.dart';
 import 'package:netsales/core/services/session_service.dart';
+import 'package:netsales/core/services/request_status_change_notifier.dart';
 import 'package:netsales/core/services/sound_service.dart';
 import 'package:netsales/core/services/storage_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
@@ -363,6 +364,14 @@ class PushNotificationService extends GetxService {
       _showLocalNotification(message);
       // إطلاق النغمة المميزة فورياً عبر مجرى المنبه لتجاوز الوضع الصامت/الهزاز
       SoundService.instance.playSound();
+
+      final notificationType = message.data['notification_type']?.toString();
+      if (notificationType == 'VOUCHER_REQUEST_CREATED' ||
+          notificationType == 'VOUCHER_REQUEST_APPROVED' ||
+          notificationType == 'VOUCHER_REQUEST_REJECTED' ||
+          notificationType == 'VOUCHER_REQUEST_CANCELLED') {
+        RequestStatusChangeNotifier.instance.notifyChanged();
+      }
 
       // تحديث عداد الإشعارات وقائمة مركز الإشعارات لحظياً
       if (Get.isRegistered<NotificationController>()) {
