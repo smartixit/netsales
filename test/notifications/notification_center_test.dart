@@ -7,6 +7,7 @@ import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/workspace_service.dart';
+import 'package:netsales/core/services/notification_count_change_notifier.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/notifications/data/models/notification_item_model.dart';
 import 'package:netsales/features/notifications/domain/entities/notification_item_entity.dart';
@@ -242,7 +243,30 @@ void main() {
       },
     );
 
-    test('Scenario 8: Foreground push arrival increments unread counter and prepends notification', () async {
+    test('Unread-count invalidation refreshes from server after controller initialization', () async {
+      controller.onInit();
+      await Future<void>.delayed(Duration.zero);
+      expect(controller.unreadCount.value, equals(2));
+
+      mockRepo.unreadCountValue = 7;
+      NotificationCountChangeNotifier.instance.notifyChanged();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(controller.unreadCount.value, equals(7));
+      controller.onClose();
+    });
+
+    test('Unread-count refresh failure preserves the last confirmed value', () async {
+      await controller.loadInitialData();
+      expect(controller.unreadCount.value, equals(2));
+
+      mockRepo.shouldThrow = true;
+      await controller.fetchUnreadCount();
+
+      expect(controller.unreadCount.value, equals(2));
+    });
+
+    test('Scenario 8: Foreground push refreshes authoritative unread count and prepends notification', () async {
       await controller.loadInitialData();
       expect(controller.unreadCount.value, equals(2));
       final originalLength = controller.notifications.length;
@@ -257,7 +281,8 @@ void main() {
         createdAt: DateTime.now(),
       );
 
-      controller.onNewNotificationReceived(incomingPush);
+      mockRepo.unreadCountValue = 3;
+      await controller.onNewNotificationReceived(incomingPush);
 
       expect(controller.unreadCount.value, equals(3));
       expect(controller.notifications.length, equals(originalLength + 1));

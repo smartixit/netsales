@@ -15,6 +15,7 @@ import 'package:netsales/features/membership/presentation/bindings/membership_bi
 import 'package:netsales/features/profile/presentation/bindings/profile_binding.dart';
 import 'package:netsales/features/reports/presentation/bindings/operational_reports_binding.dart';
 import 'package:netsales/features/requests/domain/usecases/get_requests_use_case.dart';
+import 'package:netsales/features/requests/domain/usecases/get_request_status_summary_use_case.dart';
 import 'package:netsales/features/requests/presentation/bindings/pos_procurement_orders_binding.dart';
 import 'package:netsales/features/wallet/data/datasources/pos_wallet_remote_data_source.dart';
 import 'package:netsales/features/wallet/data/datasources/pos_wallet_remote_data_source_impl.dart';
@@ -61,6 +62,7 @@ class PosWorkspaceBinding extends Bindings {
         getPosNetworksListUseCase: Get.find<GetPosNetworksListUseCase>(),
         getPosInvoicesUseCase: Get.find<GetPosInvoicesUseCase>(),
         getRequestsUseCase: Get.find<GetRequestsUseCase>(),
+        getRequestStatusSummaryUseCase: Get.find<GetRequestStatusSummaryUseCase>(),
         previewNetworkPosLinkChallengeUseCase:
             Get.find<PreviewNetworkPosLinkChallengeUseCase>(),
         confirmNetworkPosLinkChallengeUseCase:

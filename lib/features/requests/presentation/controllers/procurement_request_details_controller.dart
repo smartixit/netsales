@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:netsales/core/services/request_status_change_notifier.dart';
 import 'package:netsales/core/enums/app_workspace.dart';
 import 'package:netsales/core/enums/sale_type.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
@@ -142,6 +143,7 @@ class ProcurementRequestDetailsController extends GetxController {
 
       final cancelled = await cancelUseCase(current.requestId);
       request.value = cancelled;
+      RequestStatusChangeNotifier.instance.notifyChanged();
 
       Get.back<void>();
       await CustomAnimationOverlay.showSuccess(
@@ -188,6 +190,7 @@ class ProcurementRequestDetailsController extends GetxController {
         paidAmount: paidAmount,
       );
       request.value = result.request;
+      RequestStatusChangeNotifier.instance.notifyChanged();
 
       Get.back<void>();
       await CustomAnimationOverlay.showSuccess(
@@ -230,6 +233,7 @@ class ProcurementRequestDetailsController extends GetxController {
 
       final rejected = await rejectUseCase(current.requestId, reason);
       request.value = rejected;
+      RequestStatusChangeNotifier.instance.notifyChanged();
 
       Get.back<void>();
       await CustomAnimationOverlay.showSuccess(

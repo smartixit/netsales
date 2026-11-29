@@ -28,6 +28,7 @@ void main() {
       label: 'الطلبات',
       icon: Icons.receipt_outlined,
       activeIcon: Icons.receipt,
+      badgeCount: 3,
       content: Text('Requests'),
     ),
     const WorkspaceNavItem(
@@ -79,6 +80,11 @@ void main() {
     }
     expect(find.text('المزيد'), findsNothing);
     expect(find.byKey(const ValueKey('nav_item_4')), findsNothing);
+  });
+
+  testWidgets('requests tab renders its pending count badge', (tester) async {
+    await pumpAt(tester, const Size(375, 812));
+    expect(find.text('3'), findsOneWidget);
   });
 
   testWidgets('narrow 320dp phone keeps all four destinations without overflow', (

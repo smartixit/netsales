@@ -29,6 +29,8 @@ import 'package:netsales/features/invoices/domain/entities/invoice_entity.dart';
 import 'package:netsales/features/invoices/domain/usecases/get_pos_invoices_use_case.dart';
 import 'package:netsales/features/requests/domain/entities/request_entity.dart';
 import 'package:netsales/features/requests/domain/usecases/get_requests_use_case.dart';
+import 'package:netsales/features/requests/domain/usecases/get_request_status_summary_use_case.dart';
+import 'package:netsales/core/services/request_status_change_notifier.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_by_network_and_pos_use_case.dart';
 import 'package:netsales/features/workspace/presentation/mappers/pos_active_supply_order_mapper.dart';
@@ -47,6 +49,7 @@ class PosWorkspaceController extends GetxController {
     required this.getPosNetworksListUseCase,
     required this.getPosInvoicesUseCase,
     required this.getRequestsUseCase,
+    this.getRequestStatusSummaryUseCase,
     required this.previewNetworkPosLinkChallengeUseCase,
     required this.confirmNetworkPosLinkChallengeUseCase,
     this.getPosWalletByNetworkAndPosUseCase,
@@ -56,6 +59,7 @@ class PosWorkspaceController extends GetxController {
   final GetPosNetworksListUseCase getPosNetworksListUseCase;
   final GetPosInvoicesUseCase getPosInvoicesUseCase;
   final GetRequestsUseCase getRequestsUseCase;
+  final GetRequestStatusSummaryUseCase? getRequestStatusSummaryUseCase;
   final PreviewNetworkPosLinkChallengeUseCase
   previewNetworkPosLinkChallengeUseCase;
   final ConfirmNetworkPosLinkChallengeUseCase
@@ -71,6 +75,7 @@ class PosWorkspaceController extends GetxController {
   final Rxn<NetworkPosLinkEntity> selectedNetworkLink =
       Rxn<NetworkPosLinkEntity>();
   final Rxn<PosWalletEntity> activeWallet = Rxn<PosWalletEntity>();
+  final RxnInt pendingRequestsCount = RxnInt();
 
   final RxList<InvoiceEntity> recentInvoices = <InvoiceEntity>[].obs;
   final RxList<RequestEntity> recentRequests = <RequestEntity>[].obs;
@@ -91,6 +96,8 @@ class PosWorkspaceController extends GetxController {
   int _posGeneration = 0;
   int _networkGeneration = 0;
   int _scopedDataGeneration = 0;
+  int _pendingRequestSummaryRevision = 0;
+  StreamSubscription<void>? _requestStatusSubscription;
 
   String get userName {
     final name = SessionService.to.currentUser?.userFullName.trim() ?? '';
@@ -175,6 +182,14 @@ class PosWorkspaceController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    RequestStatusChangeNotifier.instance.startObservingAppLifecycle();
+    _requestStatusSubscription = RequestStatusChangeNotifier.instance.changes
+        .listen((_) {
+          if (WorkspaceService.to.activeWorkspace == AppWorkspace.pos &&
+              activePos.value?.posId != null) {
+            unawaited(refreshPendingRequestCount());
+          }
+        });
     userProfileLogo.value = SessionService.to.currentUser?.userProfileLogo;
     ever(SessionService.to.user, (user) => userProfileLogo.value = user?.userProfileLogo);
     unawaited(_initializeWorkspace());
@@ -198,12 +213,18 @@ class PosWorkspaceController extends GetxController {
   Future<void> loadWorkspace() async {
     await loadPosTenants();
     final posId = activePos.value?.posId;
-    if (posId != null) await loadNetworks(posId);
+    if (posId != null) {
+      await Future.wait([
+        loadNetworks(posId),
+        refreshPendingRequestCount(posId: posId),
+      ]);
+    }
   }
 
   Future<void> loadPosTenants() async {
     if (isLoadingPos.value) return;
     final generation = ++_posGeneration;
+    _invalidatePendingRequestCount();
     isLoadingPos.value = true;
     posError.value = null;
     availablePos.clear();
@@ -227,6 +248,7 @@ class PosWorkspaceController extends GetxController {
 
       activePos.value = selected;
       WorkspaceService.to.bindActiveMembership(RoleScope.pos, selected?.posId);
+      if (selected == null) _invalidatePendingRequestCount();
 
       if (selected == null) {
         await WorkspaceService.to.clearActivePosId();
@@ -237,6 +259,7 @@ class PosWorkspaceController extends GetxController {
       if (generation != _posGeneration || isClosed) return;
       availablePos.clear();
       activePos.value = null;
+      _invalidatePendingRequestCount();
       WorkspaceService.to.bindActiveMembership(RoleScope.pos, null);
       _clearNetworkContext();
       posError.value = AppException.sanitizeMessage(
@@ -255,10 +278,14 @@ class PosWorkspaceController extends GetxController {
     if (activePos.value?.posId == pos.posId) return;
 
     activePos.value = pos;
+    _invalidatePendingRequestCount();
     WorkspaceService.to.bindActiveMembership(RoleScope.pos, pos.posId);
     _clearNetworkContext();
     await WorkspaceService.to.saveActivePosId(pos.posId);
-    await loadNetworks(pos.posId);
+    await Future.wait([
+      loadNetworks(pos.posId),
+      refreshPendingRequestCount(posId: pos.posId),
+    ]);
   }
 
   Future<void> selectPosById(int? posId) async {
@@ -476,6 +503,43 @@ class PosWorkspaceController extends GetxController {
         isLoadingRecentData.value = false;
       }
     }
+  }
+
+  @override
+  void onClose() {
+    _posGeneration++;
+    _networkGeneration++;
+    _scopedDataGeneration++;
+    _pendingRequestSummaryRevision++;
+    unawaited(_requestStatusSubscription?.cancel());
+    super.onClose();
+  }
+
+  Future<void> refreshPendingRequestCount({int? posId}) async {
+    final targetPosId = posId ?? activePos.value?.posId;
+    if (targetPosId == null) {
+      _invalidatePendingRequestCount();
+      return;
+    }
+
+    final revision = ++_pendingRequestSummaryRevision;
+    try {
+      final summary = await getRequestStatusSummaryUseCase?.call(posId: targetPosId);
+      if (summary == null) return;
+      if (revision != _pendingRequestSummaryRevision ||
+          activePos.value?.posId != targetPosId ||
+          isClosed) {
+        return;
+      }
+      pendingRequestsCount.value = summary.pending;
+    } catch (_) {
+      // Preserve the last confirmed count for the same active POS on failure.
+    }
+  }
+
+  void _invalidatePendingRequestCount() {
+    _pendingRequestSummaryRevision++;
+    pendingRequestsCount.value = null;
   }
 
   Future<void> retryNetworks() async {

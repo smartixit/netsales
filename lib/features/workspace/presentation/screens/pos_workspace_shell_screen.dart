@@ -28,11 +28,12 @@ class PosWorkspaceShell extends GetView<PosWorkspaceController> {
         activeIcon: Icons.storefront_rounded,
         content: PosWorkspaceDashboard(controller: controller),
       ),
-      const WorkspaceNavItem(
+      WorkspaceNavItem(
         label: 'الطلبات',
         icon: Icons.receipt_long_outlined,
         activeIcon: Icons.receipt_long_rounded,
         content: ProcurementOrdersScreen(embedded: true),
+        badgeCount: controller.pendingRequestsCount.value,
       ),
       const WorkspaceNavItem(
         label: 'فواتيري',
