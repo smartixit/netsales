@@ -1,8 +1,11 @@
 import 'dart:async';
 
 import 'package:get/get.dart';
+import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/app_workspace.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/routing/app_routes.dart';
+import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
@@ -35,12 +38,25 @@ class WorkspaceEntityPickerController extends GetxController {
   final RxInt selectedSegment = 0.obs;
 
   int _generation = 0;
+  bool _reloadRequested = false;
 
   List<WorkspaceNetworkPickerItemViewModel> get networkItems =>
       WorkspaceNetworkPickerMapper.map(networks);
 
   List<WorkspacePosPickerItemViewModel> get posItems =>
       WorkspacePosPickerMapper.map(pointsOfSale);
+
+  bool get canCreateNetwork =>
+      PermissionService.to.can(AppPermissions.networksCreate);
+
+  bool get canCreatePos =>
+      PermissionService.to.can(AppPermissions.posCreate);
+
+  bool get canViewNetworks =>
+      PermissionService.to.can(AppPermissions.networksView);
+
+  bool get canViewPos =>
+      PermissionService.to.can(AppPermissions.posView);
 
   void prepareForWorkspace(AppWorkspace workspace) {
     selectedSegment.value = workspace == AppWorkspace.network ? 0 : 1;
@@ -49,8 +65,41 @@ class WorkspaceEntityPickerController extends GetxController {
     }
   }
 
+  Future<void> openNetworkCreation() async {
+    if (!canCreateNetwork || isClosed) return;
+    Get.back<void>();
+    final created = await Get.toNamed<bool>(AppRoutes.networkEntityCreate);
+    if (created == true && !isClosed) {
+      await loadEntities(forceSkeleton: true);
+    }
+  }
+
+  Future<void> openPosCreation() async {
+    if (!canCreatePos || isClosed) return;
+    Get.back<void>();
+    final created = await Get.toNamed<bool>(AppRoutes.posEntityCreate);
+    if (created == true && !isClosed) {
+      await loadEntities(forceSkeleton: true);
+    }
+  }
+
+  Future<void> openNetworkDirectory() async {
+    if (!canViewNetworks || isClosed) return;
+    Get.back<void>();
+    await Get.toNamed<void>(AppRoutes.networkEntityDirectory);
+  }
+
+  Future<void> openPosDirectory() async {
+    if (!canViewPos || isClosed) return;
+    Get.back<void>();
+    await Get.toNamed<void>(AppRoutes.posEntityDirectory);
+  }
+
   Future<void> loadEntities({bool forceSkeleton = false}) async {
-    if (isLoading.value) return;
+    if (isLoading.value) {
+      _reloadRequested = true;
+      return;
+    }
     final generation = ++_generation;
     if (forceSkeleton || (networks.isEmpty && pointsOfSale.isEmpty)) {
       isLoading.value = true;
@@ -88,6 +137,10 @@ class WorkspaceEntityPickerController extends GetxController {
     } finally {
       if (generation == _generation && !isClosed) {
         isLoading.value = false;
+        if (_reloadRequested) {
+          _reloadRequested = false;
+          unawaited(loadEntities(forceSkeleton: true));
+        }
       }
     }
   }
