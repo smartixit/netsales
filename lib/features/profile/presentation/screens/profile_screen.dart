@@ -40,7 +40,7 @@ class ProfileScreen extends GetView<ProfileController> {
               child: Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   AppSpacing.cardPadding,
-                  AppSpacing.appBarHeight + AppSpacing.md,
+                  AppSpacing.appBarHeight + AppSpacing.xxl,
                   AppSpacing.cardPadding,
                   AppSpacing.xl,
                 ),
@@ -62,7 +62,7 @@ class ProfileScreen extends GetView<ProfileController> {
               child: Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   AppSpacing.cardPadding,
-                  AppSpacing.appBarHeight + AppSpacing.md,
+                  AppSpacing.appBarHeight + AppSpacing.xxl,
                   AppSpacing.cardPadding,
                   AppSpacing.xl,
                 ),
@@ -80,7 +80,7 @@ class ProfileScreen extends GetView<ProfileController> {
               child: Padding(
                 padding: EdgeInsetsDirectional.fromSTEB(
                   AppSpacing.cardPadding,
-                  AppSpacing.appBarHeight + AppSpacing.md,
+                  AppSpacing.appBarHeight + AppSpacing.xxl,
                   AppSpacing.cardPadding,
                   AppSpacing.xl,
                 ),
