@@ -1,4 +1,6 @@
+import 'dart:developer';
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -105,6 +107,7 @@ class NetworkWalletStatementController extends GetxController
       // 2. جلب الصفحة الأولى من قيود دفتر الأستاذ
       await _fetchLogsPage(isInitial: true);
     } catch (e) {
+      log(e.toString());
       errorMessage.value = AppException.sanitizeMessage(e);
     } finally {
       isLoading.value = false;
