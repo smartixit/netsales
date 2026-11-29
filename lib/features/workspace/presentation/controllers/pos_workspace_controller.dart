@@ -102,7 +102,7 @@ class PosWorkspaceController extends GetxController {
   String get welcomeGreeting => GreetingFormatter.greeting();
   String get todayFormatted => DateFormatter.fullDate(DateTime.now());
   String get activePosName => activePos.value?.posName ?? '';
-  String? get userProfileLogo => SessionService.to.currentUser?.userProfileLogo;
+  final Rxn<String> userProfileLogo = Rxn<String>();
   String get userInitials => TextFormatter.avatarInitials(userName);
 
   /// الهوية المرئية لنقطة البيع المعروضة في شريط مساحة العمل
@@ -175,6 +175,8 @@ class PosWorkspaceController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    userProfileLogo.value = SessionService.to.currentUser?.userProfileLogo;
+    ever(SessionService.to.user, (user) => userProfileLogo.value = user?.userProfileLogo);
     unawaited(_initializeWorkspace());
   }
 

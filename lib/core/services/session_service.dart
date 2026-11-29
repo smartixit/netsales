@@ -32,6 +32,9 @@ class SessionService extends GetxService {
   bool _handlingUnauthorized = false;
 
   UserModel? get currentUser => _user.value;
+
+  /// Reactive handle to the authenticated user (for Obx/ever listeners).
+  Rxn<UserModel> get user => _user;
   UserSessionModel? get currentSession => _session.value;
   String? get currentSessionId =>
       _session.value?.sessionId ?? StorageService.instance.sessionId;

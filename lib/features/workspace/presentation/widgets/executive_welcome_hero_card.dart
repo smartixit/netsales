@@ -11,7 +11,7 @@ class ExecutiveWelcomeHeroCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return WorkspaceWelcomeHero(
       userName: controller.userName,
-      userAvatarUrl: controller.userProfileLogo,
+      userAvatarUrl: controller.userProfileLogo.value,
       userInitials: controller.userInitials,
       role: controller.userRole,
       dateText: controller.todayFormatted,

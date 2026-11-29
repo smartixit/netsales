@@ -90,7 +90,7 @@ class NetworkWorkspaceController extends GetxController {
   String get userRole => rolePresentation.label;
   String get welcomeGreeting => GreetingFormatter.greeting();
   String get todayFormatted => DateFormatter.fullDate(DateTime.now());
-  String? get userProfileLogo => SessionService.to.currentUser?.userProfileLogo;
+  final Rxn<String> userProfileLogo = Rxn<String>();
   String get userInitials => TextFormatter.avatarInitials(userName);
 
   /// الهوية المرئية للمنشأة/الشبكة المعروضة في شريط مساحة العمل
@@ -117,6 +117,8 @@ class NetworkWorkspaceController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    userProfileLogo.value = SessionService.to.currentUser?.userProfileLogo;
+    ever(SessionService.to.user, (user) => userProfileLogo.value = user?.userProfileLogo);
     unawaited(_initializeWorkspace());
   }
 
