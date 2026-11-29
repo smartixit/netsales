@@ -17,6 +17,7 @@ import 'package:netsales/features/auth/presentation/bindings/two_factor_auth_bin
 import 'package:netsales/features/auth/presentation/bindings/verify_otp_binding.dart';
 import 'package:netsales/features/profile/presentation/screens/edit_profile_screen.dart';
 import 'package:netsales/features/profile/presentation/screens/profile_screen.dart';
+import 'package:netsales/features/profile/presentation/screens/profile_two_factor_verification_screen.dart';
 import 'package:netsales/features/user_devices/presentation/bindings/user_devices_binding.dart';
 import 'package:netsales/features/user_devices/presentation/screens/user_devices_screen.dart';
 import 'package:netsales/features/user_sessions/presentation/bindings/user_sessions_binding.dart';
@@ -225,6 +226,12 @@ abstract final class AppPages {
     GetPage(
       name: AppRoutes.profile,
       page: () => const ProfileScreen(),
+      binding: ProfileBinding(),
+      middlewares: [AuthGuard()],
+    ),
+    GetPage(
+      name: AppRoutes.profileTwoFactorVerification,
+      page: () => const ProfileTwoFactorVerificationScreen(),
       binding: ProfileBinding(),
       middlewares: [AuthGuard()],
     ),
