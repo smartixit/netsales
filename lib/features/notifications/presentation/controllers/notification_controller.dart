@@ -435,12 +435,14 @@ class NotificationController extends GetxController {
     }
   }
 
-  void onNewNotificationReceived([NotificationItemEntity? newItem]) {
-    // The count is refreshed from the server by the push invalidation signal.
+  Future<void> onNewNotificationReceived([
+    NotificationItemEntity? newItem,
+  ]) async {
+    await fetchUnreadCount();
     if (newItem != null) {
       notifications.insert(0, newItem);
     } else {
-      unawaited(loadNotifications(isRefresh: true));
+      await loadNotifications(isRefresh: true);
     }
   }
 }
