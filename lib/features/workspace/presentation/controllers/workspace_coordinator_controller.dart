@@ -76,10 +76,6 @@ class WorkspaceCoordinatorController extends GetxController {
   String? get currentUserProfileLogo =>
       SessionService.to.currentUser?.userProfileLogo;
 
-  void openSecuritySettings() => Get.toNamed<void>(AppRoutes.securitySettings);
-
-  void openActiveSessions() => Get.toNamed<void>(AppRoutes.activeSessions);
-
   void toggleTheme() => ThemeService.to.toggleTheme();
 
   Future<void> toggleWorkspace() async {
