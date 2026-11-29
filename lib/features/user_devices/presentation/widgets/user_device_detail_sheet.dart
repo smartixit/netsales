@@ -45,7 +45,13 @@ class UserDeviceDetailSheet extends StatelessWidget {
             CustomDetailInfoTile(
               icon: Icons.fingerprint_rounded,
               label: 'المعرف الفريد (UUID)',
-              value: TextFormatter.mask(device.deviceUuid),
+              value: TextFormatter.mask(
+              device.deviceUuid,
+              startVisible: 6,
+              endVisible: 4,
+              maskChar: '...',
+              collapseMask: true,
+            ),
             ),
             const CustomDetailInfoDivider(),
             CustomDetailInfoTile(

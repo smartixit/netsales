@@ -3,7 +3,7 @@ import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/profile/presentation/controllers/change_password_controller.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
-import 'package:netsales/widgets/inputs/custom_text_field.dart';
+import 'package:netsales/widgets/inputs/custom_password_field.dart';
 
 /// محتوى نافذة تغيير كلمة المرور — نقي عبر [GetView].
 class ChangePasswordSheet extends GetView<ChangePasswordController> {
@@ -17,32 +17,26 @@ class ChangePasswordSheet extends GetView<ChangePasswordController> {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CustomTextField(
+          CustomPasswordField(
             controller: controller.currentPasswordController,
             label: 'كلمة المرور الحالية',
             hint: 'أدخل كلمة المرور الحالية',
-            obscureText: true,
-            enablePasswordToggle: true,
             textInputAction: TextInputAction.next,
             validator: controller.currentPasswordValidator,
           ),
           AppSpacing.vMd,
-          CustomTextField(
+          CustomPasswordField.newPassword(
             controller: controller.newPasswordController,
             label: 'كلمة المرور الجديدة',
             hint: '6 أحرف على الأقل',
-            obscureText: true,
-            enablePasswordToggle: true,
             textInputAction: TextInputAction.next,
             validator: controller.newPasswordValidator,
           ),
           AppSpacing.vMd,
-          CustomTextField(
+          CustomPasswordField.confirm(
             controller: controller.confirmPasswordController,
             label: 'تأكيد كلمة المرور الجديدة',
             hint: 'أعد كتابة كلمة المرور الجديدة',
-            obscureText: true,
-            enablePasswordToggle: true,
             textInputAction: TextInputAction.done,
             validator: controller.confirmPasswordValidator,
             onFieldSubmitted: (_) => controller.submit(),

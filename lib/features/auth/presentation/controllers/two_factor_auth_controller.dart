@@ -7,6 +7,7 @@ import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/core/themes/app_motion.dart';
+import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/auth/domain/usecases/resend_otp_use_case.dart';
 import 'package:netsales/features/auth/domain/usecases/verify_two_factor_use_case.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
@@ -66,12 +67,7 @@ class TwoFactorAuthController extends GetxController {
   }
 
   /// إخفاء أرقام الهاتف لحماية الخصوصية والأمان السيادي
-  String get maskedPhone {
-    if (phone.length == 9) {
-      return '${phone.substring(0, 3)}***${phone.substring(6)}';
-    }
-    return phone;
-  }
+  String get maskedPhone => TextFormatter.maskPhone(phone);
 
   /// اسم الجهاز للعرض التوجيهي
   String get displayDeviceName {

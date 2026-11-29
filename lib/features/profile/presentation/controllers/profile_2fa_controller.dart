@@ -3,6 +3,9 @@ import 'dart:async';
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/services/session_service.dart';
+import 'package:netsales/core/themes/app_motion.dart';
+import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/core/utils/form_validators.dart';
 import 'package:netsales/features/profile/domain/entities/profile_security_params.dart';
 import 'package:netsales/features/profile/domain/usecases/profile_security_use_cases.dart';
@@ -10,7 +13,7 @@ import 'package:netsales/features/profile/presentation/controllers/profile_contr
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
-/// مُنسِّق دورة حياة التحقق بخطوتين (تفعيل / تعطيل) عبر طبقة Domain UseCases.
+/// Coordinates profile two-factor activation and deactivation use cases.
 class Profile2faController extends GetxController {
   Profile2faController({
     required this.requestTwoFactorOtpUseCase,
@@ -20,16 +23,12 @@ class Profile2faController extends GetxController {
   final RequestTwoFactorOtpUseCase requestTwoFactorOtpUseCase;
   final ToggleTwoFactorUseCase toggleTwoFactorUseCase;
 
-  // ---------------------------------------------------------------------------
-  // State
-  // ---------------------------------------------------------------------------
-
   final RxBool isRequestingOtp = false.obs;
   final RxBool isEnabling = false.obs;
   final RxBool isDisabling = false.obs;
-  final RxBool otpSent = false.obs;
   final RxInt cooldownSeconds = 0.obs;
   final RxBool canResend = true.obs;
+  final RxBool hasPendingOtp = false.obs;
 
   final otpController = TextEditingController();
   final disablePasswordController = TextEditingController();
@@ -38,19 +37,21 @@ class Profile2faController extends GetxController {
 
   Timer? _cooldownTimer;
 
-  // ---------------------------------------------------------------------------
-  // Validators (مُوحدة من FormValidators)
-  // ---------------------------------------------------------------------------
-
   FormFieldValidator<String> get otpValidator =>
       FormValidators.otpValidator(length: 6);
 
   FormFieldValidator<String> get passwordValidator =>
       FormValidators.required(fieldName: 'كلمة المرور الحالية');
 
-  // ---------------------------------------------------------------------------
-  // Lifecycle
-  // ---------------------------------------------------------------------------
+  String get maskedPhone {
+    final profilePhone = Get.isRegistered<ProfileController>()
+        ? Get.find<ProfileController>().profile.value?.phoneNumber
+        : null;
+    final sessionPhone = Get.isRegistered<SessionService>()
+        ? SessionService.to.currentUser?.userPhoneNumber
+        : null;
+    return TextFormatter.maskPhone(profilePhone ?? sessionPhone);
+  }
 
   @override
   void onClose() {
@@ -60,23 +61,23 @@ class Profile2faController extends GetxController {
     super.onClose();
   }
 
-  // ---------------------------------------------------------------------------
-  // Request OTP (Enable Flow — Step 1)
-  // ---------------------------------------------------------------------------
-
-  Future<void> requestOtpForEnable() async {
-    if (!canResend.value || isRequestingOtp.value) return;
+  Future<bool> requestOtpForEnable() async {
+    if (isRequestingOtp.value) return false;
+    if (!canResend.value) return hasPendingOtp.value;
     isRequestingOtp.value = true;
     try {
       await requestTwoFactorOtpUseCase();
-      otpSent.value = true;
+      if (isClosed) return false;
+      hasPendingOtp.value = true;
       _startCooldown();
       CustomSnackbar.show(
         title: 'تم إرسال الرمز',
         message: 'تحقق من رسائل هاتفك للحصول على رمز التحقق.',
         type: SnackType.success,
       );
+      return true;
     } catch (error) {
+      if (isClosed) return false;
       CustomSnackbar.show(
         title: 'تعذّر إرسال الرمز',
         message: AppException.sanitizeMessage(
@@ -85,8 +86,9 @@ class Profile2faController extends GetxController {
         ),
         type: SnackType.error,
       );
+      return false;
     } finally {
-      isRequestingOtp.value = false;
+      if (!isClosed) isRequestingOtp.value = false;
     }
   }
 
@@ -94,42 +96,42 @@ class Profile2faController extends GetxController {
     cooldownSeconds.value = 60;
     canResend.value = false;
     _cooldownTimer?.cancel();
-    _cooldownTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+    _cooldownTimer = Timer.periodic(AppMotion.cooldownTick, (timer) {
       if (isClosed) {
         timer.cancel();
         return;
       }
-      cooldownSeconds.value--;
-      if (cooldownSeconds.value <= 0) {
-        timer.cancel();
+      if (cooldownSeconds.value > 0) cooldownSeconds.value--;
+      if (cooldownSeconds.value == 0) {
         canResend.value = true;
+        timer.cancel();
       }
     });
   }
 
-  // ---------------------------------------------------------------------------
-  // Enable 2FA (Step 2 — submit OTP)
-  // ---------------------------------------------------------------------------
-
-  Future<void> enableTwoFactor() async {
-    if (!(enableFormKey.currentState?.validate() ?? false)) return;
+  Future<void> enableTwoFactor([String? pin]) async {
+    if (isEnabling.value) return;
+    if (pin != null) otpController.text = pin;
+    final otp = otpController.text.trim();
+    if (otp.length != 6) return;
     isEnabling.value = true;
     try {
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ تفعيل التحقق بخطوتين...',
       );
       await toggleTwoFactorUseCase(
-        ToggleTwoFactorParams(
-          enable: true,
-          otp: otpController.text.trim(),
-        ),
+        ToggleTwoFactorParams(enable: true, otp: otp),
       );
-      _notifyProfileController(enabled: true);
+      if (isClosed) return;
+      await _notifyProfileController(enabled: true);
+      if (isClosed) return;
+      _clearEnableOtpFlow();
       await CustomAnimationOverlay.showSuccess(
         message: 'تم تفعيل التحقق بخطوتين',
       );
-      Get.back<void>();
+      if (!isClosed) Get.back<void>();
     } catch (error) {
+      if (isClosed) return;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
@@ -142,16 +144,19 @@ class Profile2faController extends GetxController {
         type: SnackType.error,
       );
     } finally {
-      isEnabling.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      if (!isClosed) isEnabling.value = false;
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Disable 2FA
-  // ---------------------------------------------------------------------------
-
+  /// Password confirmation is retained to match the existing backend contract.
   Future<void> disableTwoFactor() async {
-    if (!(disableFormKey.currentState?.validate() ?? false)) return;
+    if (isDisabling.value ||
+        !(disableFormKey.currentState?.validate() ?? false)) {
+      return;
+    }
     isDisabling.value = true;
     try {
       await CustomAnimationOverlay.showLoading(
@@ -163,12 +168,15 @@ class Profile2faController extends GetxController {
           currentPassword: disablePasswordController.text,
         ),
       );
-      _notifyProfileController(enabled: false);
+      if (isClosed) return;
+      await _notifyProfileController(enabled: false);
+      if (isClosed) return;
       await CustomAnimationOverlay.showSuccess(
         message: 'تم تعطيل التحقق بخطوتين',
       );
-      Get.back<void>();
+      if (!isClosed) Get.back<void>();
     } catch (error) {
+      if (isClosed) return;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
@@ -181,17 +189,20 @@ class Profile2faController extends GetxController {
         type: SnackType.error,
       );
     } finally {
-      isDisabling.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      if (!isClosed) isDisabling.value = false;
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Reset
-  // ---------------------------------------------------------------------------
-
   void resetEnableFlow() {
+    _clearEnableOtpFlow();
+  }
+
+  void _clearEnableOtpFlow() {
     otpController.clear();
-    otpSent.value = false;
+    hasPendingOtp.value = false;
     cooldownSeconds.value = 0;
     canResend.value = true;
     _cooldownTimer?.cancel();
@@ -201,9 +212,9 @@ class Profile2faController extends GetxController {
     disablePasswordController.clear();
   }
 
-  void _notifyProfileController({required bool enabled}) {
+  Future<void> _notifyProfileController({required bool enabled}) async {
     if (Get.isRegistered<ProfileController>()) {
-      Get.find<ProfileController>().onTwoFactorToggled(enabled);
+      await Get.find<ProfileController>().onTwoFactorToggled(enabled);
     }
   }
 }

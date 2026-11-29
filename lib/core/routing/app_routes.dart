@@ -98,6 +98,8 @@ abstract final class AppRoutes {
   static const String userDevices = '/security/devices';
   static const String userSessions = '/security/sessions';
   static const String profile = '/profile';
+  static const String profileTwoFactorVerification =
+      '/profile/security/two-factor/verify';
   static const String editProfile = '/profile/edit';
 
   /// Developer-only reusable DataGrid showcase.

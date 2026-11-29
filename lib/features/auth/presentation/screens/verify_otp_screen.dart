@@ -3,8 +3,9 @@ import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/features/auth/presentation/controllers/verify_otp_controller.dart';
-import 'package:netsales/features/auth/presentation/widgets/otp/verify_otp_form_card.dart';
-import 'package:netsales/features/auth/presentation/widgets/otp/verify_otp_header_section.dart';
+import 'package:netsales/core/utils/form_validators.dart';
+import 'package:netsales/widgets/forms/otp_verification_form_card.dart';
+import 'package:netsales/widgets/forms/otp_verification_header.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 
 /// واجهة التحقق من رمز الاستعادة OTP المعتمدة على Pinput (VerifyOtpScreen)
@@ -33,15 +34,37 @@ class VerifyOtpScreen extends GetView<VerifyOtpController> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // 1. قسم الترويسة ورقم الهاتف المقنع
-            VerifyOtpHeaderSection(
+            OtpVerificationHeader(
+              icon: Icons.sms_rounded,
+              title: 'رمز التحقق',
+              description: 'تم إرسال رمز التحقق المكون من 6 أرقام إلى',
               maskedPhone: controller.maskedPhone,
-              onChangePhone: controller.goToChangePhone,
+              actionLabel: 'تغيير الرقم',
+              onAction: controller.goToChangePhone,
             ),
 
             AppSpacing.vXl,
 
-            // 2. بطاقة نموذج إدخال الرمز
-            const VerifyOtpFormCard(),
+            Obx(
+              () => OtpVerificationFormCard(
+                formKey: controller.formKey,
+                otpController: controller.otpController,
+                validator: (value) => FormValidators.otpValidator(
+                  fieldName: 'رمز التحقق',
+                  length: 6,
+                )(value),
+                onCompleted: (pin) => controller.submitOtp(pin),
+                onSubmit: () => controller.submitOtp(),
+                onResend: controller.resendOtp,
+                canResend: controller.canResend.value,
+                cooldownLabel: 'إعادة إرسال الرمز بعد ${controller.cooldownSeconds.value} ثانية',
+                resendLabel: 'إعادة إرسال رمز التحقق',
+                isResending: controller.isResending.value,
+                submitLabel: 'التحقق وتأكيد الاستعادة',
+                submitIcon: Icons.check_circle_outline_rounded,
+                isLoading: controller.isLoading.value,
+              ),
+            ),
 
             AppSpacing.vLg,
           ],

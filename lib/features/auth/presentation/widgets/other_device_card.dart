@@ -6,6 +6,7 @@ import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
+import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/auth/domain/entities/user_device_entity.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 
@@ -20,12 +21,7 @@ class OtherDeviceCard extends StatelessWidget {
   final UserDeviceEntity device;
   final VoidCallback onDisconnect;
 
-  String _formatDeviceUuid(String uuid) {
-    if (uuid.length <= 12) return uuid;
-    return '${uuid.substring(0, 6)}...${uuid.substring(uuid.length - 4)}';
-  }
-
-  String _formatLastUsed(String rawDate) {
+String _formatLastUsed(String rawDate) {
     try {
       final parsed = DateTime.parse(rawDate);
       return DateFormatter.smart(parsed);
@@ -87,7 +83,13 @@ class OtherDeviceCard extends StatelessWidget {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  'المعرف: ${_formatDeviceUuid(device.deviceUuid)}',
+                  'المعرف: ${TextFormatter.mask(
+                    device.deviceUuid,
+                    startVisible: 6,
+                    endVisible: 4,
+                    maskChar: '...',
+                    collapseMask: true,
+                  )}',
                   style: AppTypography.badgeText.copyWith(
                     color: colors.outline,
                   ),

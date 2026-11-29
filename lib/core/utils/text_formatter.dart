@@ -147,6 +147,35 @@ class TextFormatter {
     return '${trimmed.characters.take(maxLength).string}$ellipsis';
   }
 
+  /// حجب رقم الهاتف بعد إزالة رمز الدولة والفواصل.
+  ///
+  /// يعتمد آخر 9 أرقام كرقم محلي، ولا يعرض القيم القصيرة مكشوفة.
+  static String maskPhone(
+    String? phone, {
+    int localNumberLength = 9,
+    int startVisible = 3,
+    int endVisible = 3,
+    String maskChar = '*',
+  }) {
+    final digits = phone?.replaceAll(RegExp(r'\D'), '') ?? '';
+    if (digits.isEmpty) return '';
+
+    final localNumber = digits.length > localNumberLength
+        ? digits.substring(digits.length - localNumberLength)
+        : digits;
+
+    if (localNumber.length <= startVisible + endVisible) {
+      return maskChar * localNumber.length;
+    }
+
+    return mask(
+      localNumber,
+      startVisible: startVisible,
+      endVisible: endVisible,
+      maskChar: maskChar,
+    );
+  }
+
   /// حجب جزء من النص لحماية البيانات الحساسة (مثل أرقام الهواتف أو الكروت).
   ///
   /// مثال:
@@ -156,6 +185,7 @@ class TextFormatter {
     int startVisible = 3,
     int endVisible = 2,
     String maskChar = '*',
+    bool collapseMask = false,
   }) {
     if (text == null || text.isEmpty) return '';
     if (text.length <= startVisible + endVisible) return text;
@@ -163,7 +193,7 @@ class TextFormatter {
     final start = text.substring(0, startVisible);
     final end = text.substring(text.length - endVisible);
     final maskLength = text.length - (startVisible + endVisible);
-    final masked = maskChar * maskLength;
+    final masked = collapseMask ? maskChar : maskChar * maskLength;
 
     return '$start$masked$end';
   }
@@ -238,11 +268,13 @@ extension TextFormatterExtensions on String? {
     int startVisible = 3,
     int endVisible = 2,
     String maskChar = '*',
+    bool collapseMask = false,
   }) => TextFormatter.mask(
     this,
     startVisible: startVisible,
     endVisible: endVisible,
     maskChar: maskChar,
+    collapseMask: collapseMask,
   );
 }
 
