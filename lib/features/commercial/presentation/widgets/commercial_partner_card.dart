@@ -90,6 +90,12 @@ class CommercialPartnerCard extends StatelessWidget {
             icon: Icons.link_rounded,
             child: Text('ارتباط #${link.networkPosId}'),
           ),
+          ExecutiveCardMetadata(
+            icon: Icons.business_outlined,
+            child: Text(
+              isNetworkView ? 'نقطة بيع مرتبطة' : 'مزود شبكة معتمد',
+            ),
+          ),
         ],
         badges: [
           CustomStatusBadge.fromPresentation(status),
