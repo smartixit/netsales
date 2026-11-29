@@ -373,7 +373,6 @@ class PushNotificationService extends GetxService {
         '📥 [PushNotificationService] Foreground Message received: ${message.notification?.title}',
       );
       _showLocalNotification(message);
-      NotificationCountChangeNotifier.instance.notifyChanged();
       // إطلاق النغمة المميزة فورياً عبر مجرى المنبه لتجاوز الوضع الصامت/الهزاز
       SoundService.instance.playSound();
 
@@ -381,7 +380,7 @@ class PushNotificationService extends GetxService {
 
       // تحديث عداد الإشعارات وقائمة مركز الإشعارات لحظياً
       if (Get.isRegistered<NotificationController>()) {
-        NotificationController.to.onNewNotificationReceived();
+        unawaited(NotificationController.to.onNewNotificationReceived());
       }
     });
 
