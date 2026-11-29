@@ -84,12 +84,12 @@ String _formatLastUsed(String rawDate) {
                 SizedBox(height: 2.h),
                 Text(
                   'المعرف: ${TextFormatter.mask(
-                  device.deviceUuid,
-                  startVisible: 6,
-                  endVisible: 4,
-                  maskChar: '...',
-                  collapseMask: true,
-                )}',
+                    device.deviceUuid,
+                    startVisible: 6,
+                    endVisible: 4,
+                    maskChar: '...',
+                    collapseMask: true,
+                  )}',
                   style: AppTypography.badgeText.copyWith(
                     color: colors.outline,
                   ),

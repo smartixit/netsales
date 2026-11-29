@@ -112,12 +112,12 @@ class CurrentDeviceCard extends StatelessWidget {
             children: [
               Text(
                 'المعرف: ${TextFormatter.mask(
-                  device.deviceUuid,
-                  startVisible: 6,
-                  endVisible: 4,
-                  maskChar: '...',
-                  collapseMask: true,
-                )}',
+                    device.deviceUuid,
+                    startVisible: 6,
+                    endVisible: 4,
+                    maskChar: '...',
+                    collapseMask: true,
+                  )}',
                 style: AppTypography.bodySmall.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
