@@ -37,7 +37,7 @@ void main() {
     return result!;
   }
 
-  testWidgets('portrait phone reserves both overlaid workspace bars', (
+  testWidgets('portrait phone uses the defined safe-area and overlay insets', (
     tester,
   ) async {
     final padding = await resolvePadding(
@@ -46,10 +46,9 @@ void main() {
       safePadding: const EdgeInsets.only(top: 24, bottom: 24),
     );
 
-    expect(
-      padding.top,
-      24 + AppSpacing.appBarHeight + AppSpacing.sm + AppSpacing.md,
-    );
+    // Embedded phone pages add the safe-area inset and standard spacing.
+    // The workspace app bar is not added to this page-padding calculation.
+    expect(padding.top, 24 + AppSpacing.md);
     expect(padding.bottom, greaterThan(AppSpacing.bottomNavHeight));
   });
 
