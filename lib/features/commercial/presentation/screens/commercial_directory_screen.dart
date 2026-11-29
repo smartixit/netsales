@@ -209,34 +209,24 @@ class CommercialDirectoryScreen
               final linkIndex = index ~/ 2;
               final link = controller.links[linkIndex];
 
-              return Obx(() {
-                final isExpanded =
-                    controller.expandedLinkId.value == link.networkPosId;
-
-                return CommercialPartnerCard(
-                  key: ValueKey<String>('commercial-link-${link.networkPosId}'),
+              return CommercialPartnerCard(
+                key: ValueKey<int>(link.networkPosId),
+                link: link,
+                isNetworkView: controller.isNetworkView,
+                onTap: () => presentation.openPartnerDetails(link),
+                actions: CommercialPartnerCardActions(
                   link: link,
                   isNetworkView: controller.isNetworkView,
-                  isExpanded: isExpanded,
-                  onToggleExpand: () =>
-                      controller.toggleAccordion(link.networkPosId),
-                  onTap: controller.canViewPartnerWallet
-                      ? () => controller.openPosWalletStatement(link)
-                      : () => presentation.openPartnerDetails(link),
-                  actions: CommercialPartnerCardActions(
-                    link: link,
-                    isNetworkView: controller.isNetworkView,
-                    onViewDetails: () => presentation.openPartnerDetails(link),
-                    onMoreActions: () => presentation.showPartnerActions(link),
-                    onToggleStatus: controller.canTogglePartnerLink
-                        ? () => presentation.togglePartnerStatus(link)
-                        : null,
-                    onDelete: controller.canDeletePartnerLink
-                        ? () => presentation.unlinkPartner(link)
-                        : null,
-                  ),
-                );
-              });
+                  onViewDetails: () => presentation.openPartnerDetails(link),
+                  onMoreActions: () => presentation.showPartnerActions(link),
+                  onToggleStatus: controller.canTogglePartnerLink
+                      ? () => presentation.togglePartnerStatus(link)
+                      : null,
+                  onDelete: controller.canDeletePartnerLink
+                      ? () => presentation.unlinkPartner(link)
+                      : null,
+                ),
+              );
             }, childCount: linkCount == 0 ? 0 : (linkCount * 2) - 1),
           );
         }),
