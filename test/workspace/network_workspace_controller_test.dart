@@ -9,6 +9,8 @@ import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/repositories/commercial_repository.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_networks_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
+import 'package:netsales/features/workspace/presentation/controllers/workspace_entity_picker_controller.dart';
 import 'package:netsales/features/workspace/domain/entities/network_workspace_overview_entity.dart';
 import 'package:netsales/features/workspace/domain/repositories/network_workspace_repository.dart';
 import 'package:netsales/features/workspace/domain/usecases/get_network_workspace_overview_use_case.dart';
@@ -156,5 +158,51 @@ void main() {
 
     expect(controller.selectedNetworkId.value, 20);
     expect(controller.overview.value?.networkId, 20);
+  });
+
+  group('Workspace entity picker directory permissions', () {
+    late WorkspaceEntityPickerController pickerController;
+
+    setUp(() {
+      pickerController = WorkspaceEntityPickerController(
+        getMyNetworksUseCase: GetMyNetworksUseCase(
+          _MultipleNetworksRepository(),
+        ),
+        getMyPosUseCase: GetMyPosUseCase(_MultipleNetworksRepository()),
+      );
+    });
+
+    tearDown(() {
+      pickerController.onClose();
+      PermissionService.to.clearWorkspaceContext();
+    });
+
+    test('network management visibility does not require create permission', () {
+      PermissionService.to.setWorkspaceContext(
+        scope: RoleScope.network,
+        tenantId: 10,
+        roleKey: 'NETWORK_OWNER',
+        permissions: const [AppPermissions.networksView],
+      );
+
+      expect(pickerController.canViewNetworks, isTrue);
+      expect(pickerController.canCreateNetwork, isFalse);
+      expect(pickerController.canViewPos, isFalse);
+      expect(pickerController.canCreatePos, isFalse);
+    });
+
+    test('POS management visibility does not require create permission', () {
+      PermissionService.to.setWorkspaceContext(
+        scope: RoleScope.pos,
+        tenantId: 20,
+        roleKey: 'POS_AGENT',
+        permissions: const [AppPermissions.posView],
+      );
+
+      expect(pickerController.canViewPos, isTrue);
+      expect(pickerController.canCreatePos, isFalse);
+      expect(pickerController.canViewNetworks, isFalse);
+      expect(pickerController.canCreateNetwork, isFalse);
+    });
   });
 }
