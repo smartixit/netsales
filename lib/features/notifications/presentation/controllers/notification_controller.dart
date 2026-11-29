@@ -216,6 +216,7 @@ class NotificationController extends GetxController {
     final revision = ++_loadRevision;
     if (isRefresh) {
       nextCursor.value = null;
+      notifications.clear();
     }
     isLoading.value = true;
     errorMessage.value = null;
