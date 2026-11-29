@@ -52,6 +52,12 @@ class WorkspaceEntityPickerController extends GetxController {
   bool get canCreatePos =>
       PermissionService.to.can(AppPermissions.posCreate);
 
+  bool get canViewNetworks =>
+      PermissionService.to.can(AppPermissions.networksView);
+
+  bool get canViewPos =>
+      PermissionService.to.can(AppPermissions.posView);
+
   void prepareForWorkspace(AppWorkspace workspace) {
     selectedSegment.value = workspace == AppWorkspace.network ? 0 : 1;
     if (networks.isEmpty && pointsOfSale.isEmpty && !isLoading.value) {
@@ -75,6 +81,18 @@ class WorkspaceEntityPickerController extends GetxController {
     if (created == true && !isClosed) {
       await loadEntities(forceSkeleton: true);
     }
+  }
+
+  Future<void> openNetworkDirectory() async {
+    if (!canViewNetworks || isClosed) return;
+    Get.back<void>();
+    await Get.toNamed<void>(AppRoutes.networkEntityDirectory);
+  }
+
+  Future<void> openPosDirectory() async {
+    if (!canViewPos || isClosed) return;
+    Get.back<void>();
+    await Get.toNamed<void>(AppRoutes.posEntityDirectory);
   }
 
   Future<void> loadEntities({bool forceSkeleton = false}) async {
