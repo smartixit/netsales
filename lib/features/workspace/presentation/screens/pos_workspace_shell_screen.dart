@@ -34,6 +34,7 @@ class PosWorkspaceShell extends GetView<PosWorkspaceController> {
         activeIcon: Icons.receipt_long_rounded,
         content: ProcurementOrdersScreen(embedded: true),
         badgeCount: controller.pendingRequestsCount.value,
+        badgeCount: controller.pendingRequestsCount.value,
       ),
       const WorkspaceNavItem(
         label: 'فواتيري',

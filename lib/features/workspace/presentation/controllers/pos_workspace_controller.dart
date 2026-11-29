@@ -49,7 +49,7 @@ class PosWorkspaceController extends GetxController {
     required this.getPosNetworksListUseCase,
     required this.getPosInvoicesUseCase,
     required this.getRequestsUseCase,
-    required this.getRequestStatusSummaryUseCase,
+    this.getRequestStatusSummaryUseCase,
     required this.previewNetworkPosLinkChallengeUseCase,
     required this.confirmNetworkPosLinkChallengeUseCase,
     this.getPosWalletByNetworkAndPosUseCase,
@@ -59,7 +59,7 @@ class PosWorkspaceController extends GetxController {
   final GetPosNetworksListUseCase getPosNetworksListUseCase;
   final GetPosInvoicesUseCase getPosInvoicesUseCase;
   final GetRequestsUseCase getRequestsUseCase;
-  final GetRequestStatusSummaryUseCase getRequestStatusSummaryUseCase;
+  final GetRequestStatusSummaryUseCase? getRequestStatusSummaryUseCase;
   final PreviewNetworkPosLinkChallengeUseCase
   previewNetworkPosLinkChallengeUseCase;
   final ConfirmNetworkPosLinkChallengeUseCase
@@ -524,7 +524,8 @@ class PosWorkspaceController extends GetxController {
 
     final revision = ++_pendingRequestSummaryRevision;
     try {
-      final summary = await getRequestStatusSummaryUseCase(posId: targetPosId);
+      final summary = await getRequestStatusSummaryUseCase?.call(posId: targetPosId);
+      if (summary == null) return;
       if (revision != _pendingRequestSummaryRevision ||
           activePos.value?.posId != targetPosId ||
           isClosed) {

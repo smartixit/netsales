@@ -35,6 +35,7 @@ class NetworkWorkspaceShell extends GetView<NetworkWorkspaceController> {
         activeIcon: Icons.receipt_long_rounded,
         content: ProcurementOrdersScreen(embedded: true, isNetwork: true),
         badgeCount: controller.pendingRequestsCount,
+        badgeCount: controller.pendingRequestsCount,
       ),
       const WorkspaceNavItem(
         label: 'نقاط البيع',
