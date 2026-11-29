@@ -6,12 +6,12 @@ import 'package:netsales/features/notifications/presentation/controllers/notific
 import 'package:netsales/features/workspace/presentation/bindings/workspace_coordinator_binding.dart';
 
 void main() {
-  setUp(() async {
-    await Get.reset();
+  setUp(() {
+    Get.reset();
   });
 
-  tearDown(() async {
-    await Get.reset();
+  tearDown(() {
+    Get.reset();
   });
 
   test('workspace coordination registers notification badge dependencies', () {
