@@ -159,7 +159,13 @@ class UserDeviceCard extends StatelessWidget {
                   ),
                   CustomCardInfoItem(
                     icon: Icons.fingerprint_rounded,
-                    text: TextFormatter.mask(device.deviceUuid),
+                    text: TextFormatter.mask(
+              device.deviceUuid,
+              startVisible: 6,
+              endVisible: 4,
+              maskChar: '...',
+              collapseMask: true,
+            ),
                     isMonospace: true,
                     color: colors.primary,
                   ),

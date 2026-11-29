@@ -44,7 +44,13 @@ class UserSessionEntity extends Equatable {
     return '${agent.substring(0, 39)}...';
   }
 
-  String get shortDeviceUuid => TextFormatter.mask(deviceUuid);
+  String get shortDeviceUuid => TextFormatter.mask(
+    deviceUuid,
+    startVisible: 6,
+    endVisible: 4,
+    maskChar: '...',
+    collapseMask: true,
+  );
 
   String get formattedLastActivity => _formatSmart(lastActivityAt);
 
