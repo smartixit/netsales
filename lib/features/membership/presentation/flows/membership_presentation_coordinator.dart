@@ -319,7 +319,7 @@ class MembershipPresentationCoordinator {
   }
 
   void _closeLifecycleWhenSheetDismisses(
-    Future<void?> sheet,
+    Future<dynamic> sheet,
     MembershipSheetLifecycle lifecycle,
   ) {
     unawaited(

@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
-import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/cards/custom_executive_card.dart';
@@ -46,19 +45,19 @@ class CommercialPartnerCard extends StatelessWidget {
           ExecutiveCardMetadata(icon: Icons.phone_outlined,
             child: Text(phone, maxLines: 1, overflow: TextOverflow.ellipsis)),
           ExecutiveCardMetadata(icon: Icons.person_outline_rounded,
-            child: Text('المالك: ' + owner, maxLines: 1, overflow: TextOverflow.ellipsis)),
+            child: Text('المالك: $owner', maxLines: 1, overflow: TextOverflow.ellipsis)),
           ExecutiveCardMetadata(icon: Icons.location_on_outlined,
             child: Text(location, maxLines: 1, overflow: TextOverflow.ellipsis)),
           ExecutiveCardMetadata(icon: Icons.calendar_today_rounded,
             child: Text(link.formattedLinkedDate)),
           ExecutiveCardMetadata(icon: Icons.link_rounded,
-            child: Text('رقم الارتباط: ' + link.networkPosId.toString())),
+            child: Text('رقم الارتباط: ${link.networkPosId}')),
         ],
         badges: [
-          CustomStatusBadge(label: 'الارتباط: ' + linkStatus.label,
+          CustomStatusBadge(label: 'الارتباط: ${linkStatus.label}',
             tone: linkStatus.tone, icon: linkStatus.icon, isCompact: true),
           if (entityStatus != null)
-            CustomStatusBadge(label: 'الكيان: ' + entityStatus.label,
+            CustomStatusBadge(label: 'الكيان: ${entityStatus.label}',
               tone: entityStatus.tone, icon: entityStatus.icon, isCompact: true),
         ],
         accentColor: linkStatus.tone.color(context),
