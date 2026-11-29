@@ -45,7 +45,7 @@ void main() {
       expect(model.statusRaw, 'ACTIVE');
       expect(model.lastEventSeq, 3);
       expect(model.isOwner, isTrue);
-      expect(model.profileLogo, 'https://example.test/avatar.png');
+      expect(model.user?.profilePictureUrl, 'https://example.test/avatar.png');
       expect(model.statusLabel, 'نشط');
     });
 
