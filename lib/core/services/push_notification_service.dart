@@ -17,6 +17,7 @@ import 'package:netsales/core/services/api_service.dart';
 import 'package:netsales/core/services/device_service.dart';
 import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/services/request_status_change_notifier.dart';
+import 'package:netsales/core/services/notification_count_change_notifier.dart';
 import 'package:netsales/core/services/sound_service.dart';
 import 'package:netsales/core/services/storage_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
@@ -372,6 +373,7 @@ class PushNotificationService extends GetxService {
         '📥 [PushNotificationService] Foreground Message received: ${message.notification?.title}',
       );
       _showLocalNotification(message);
+      NotificationCountChangeNotifier.instance.notifyChanged();
       // إطلاق النغمة المميزة فورياً عبر مجرى المنبه لتجاوز الوضع الصامت/الهزاز
       SoundService.instance.playSound();
 
@@ -386,6 +388,7 @@ class PushNotificationService extends GetxService {
     // 2. التفاعل مع النقر على الإشعار عند عودة التطبيق من الخلفية (Background)
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       log('👆 [PushNotificationService] Notification clicked from background.');
+      NotificationCountChangeNotifier.instance.notifyChanged();
       _notifyRequestBadgeRefresh(message.data);
       _handleMessageNavigation(message);
     });
@@ -399,6 +402,8 @@ class PushNotificationService extends GetxService {
         log(
           '🚀 [PushNotificationService] App launched from terminated state via notification.',
         );
+        NotificationCountChangeNotifier.instance.notifyChanged();
+        _notifyRequestBadgeRefresh(initialMessage.data);
         _handleMessageNavigation(initialMessage);
       }
     } catch (e) {
