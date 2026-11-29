@@ -102,30 +102,6 @@ class MemberDetailsSheet extends GetView<BaseMembershipsController> {
           padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
           child: Column(
             children: [
-              // CustomInfoListTile(
-              //   leading: Icon(
-              //     Icons.fingerprint_rounded,
-              //     size: 20.r,
-              //     color: colors.onSurfaceVariant,
-              //   ),
-              //   title: Text(
-              //     'معرف المستخدم',
-              //     style: AppTypography.bodySmall.copyWith(
-              //       color: colors.onSurfaceVariant,
-              //     ),
-              //   ),
-              //   trailing: Text(
-              //     member.displayReference,
-              //     style: AppTypography.bodyMedium.copyWith(
-              //       fontWeight: FontWeight.bold,
-              //       color: colors.onSurface,
-              //     ),
-              //   ),
-              // ),
-              // Divider(
-              //   height: 1,
-              //   color: colors.outlineVariant.withValues(alpha: .3),
-              // ),
               CustomInfoListTile(
                 leading: Icon(
                   Icons.phone_outlined,
