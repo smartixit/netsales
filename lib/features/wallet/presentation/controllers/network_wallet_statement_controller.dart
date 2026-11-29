@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -11,6 +12,7 @@ import 'package:netsales/features/wallet/domain/usecases/get_network_wallet_logs
 import 'package:netsales/features/wallet/domain/usecases/get_network_wallet_use_case.dart';
 import 'package:netsales/features/wallet/presentation/controllers/wallet_filter_controller.dart';
 import 'package:netsales/features/workspace/presentation/controllers/network_workspace_controller.dart';
+import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 /// متحكم كشف حساب ودفتر أستاذ محفظة مزود الشبكة (Network Wallet Statement Controller)
 ///
@@ -105,6 +107,7 @@ class NetworkWalletStatementController extends GetxController
       // 2. جلب الصفحة الأولى من قيود دفتر الأستاذ
       await _fetchLogsPage(isInitial: true);
     } catch (e) {
+      log(e.toString());
       errorMessage.value = AppException.sanitizeMessage(e);
     } finally {
       isLoading.value = false;

@@ -135,20 +135,6 @@ class WelcomeScreen extends GetView<WelcomeController> {
             // 5. الفاصل الأنيق الموحد (CustomLabeledDivider)
             const CustomLabeledDivider(label: 'لديك حساب بالفعل؟'),
 
-            AppSpacing.vSm,
-
-            Padding(
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              child: Text(
-                'سجّل الدخول أولاً، ثم أضف شبكة أو نقطة بيع أخرى من قائمة الكيانات داخل مساحة العمل.',
-                style: AppTypography.bodySmall.copyWith(
-                  color: colors.onSurfaceVariant,
-                  height: 1.4,
-                ),
-                textAlign: TextAlign.center,
-              ),
-            ),
-
             AppSpacing.vMd,
 
             // 6. زر تسجيل الدخول الرئيسي
