@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/themes/app_motion.dart';
+import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/core/utils/form_validators.dart';
 import 'package:netsales/features/profile/domain/entities/profile_security_params.dart';
 import 'package:netsales/features/profile/domain/usecases/profile_security_use_cases.dart';
@@ -49,11 +50,7 @@ class Profile2faController extends GetxController {
     final sessionPhone = Get.isRegistered<SessionService>()
         ? SessionService.to.currentUser?.userPhoneNumber
         : null;
-    final phone = profilePhone ?? sessionPhone ?? '';
-    final digits = phone.replaceAll(RegExp(r'[^0-9]'), '');
-    if (digits.length < 9) return phone;
-    final localPhone = digits.substring(digits.length - 9);
-    return '${localPhone.substring(0, 3)}***${localPhone.substring(6)}';
+    return TextFormatter.maskPhone(profilePhone ?? sessionPhone);
   }
 
   @override

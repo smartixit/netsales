@@ -5,6 +5,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/auth/domain/entities/user_device_entity.dart';
 import 'package:netsales/widgets/badges/custom_chip.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
@@ -15,12 +16,7 @@ class CurrentDeviceCard extends StatelessWidget {
 
   final UserDeviceEntity device;
 
-  String _formatDeviceUuid(String uuid) {
-    if (uuid.length <= 12) return uuid;
-    return '${uuid.substring(0, 6)}...${uuid.substring(uuid.length - 4)}';
-  }
-
-  @override
+@override
   Widget build(BuildContext context) {
     final colors = context.colors;
 
@@ -115,7 +111,13 @@ class CurrentDeviceCard extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'المعرف: ${_formatDeviceUuid(device.deviceUuid)}',
+                'المعرف: ${TextFormatter.mask(
+                  device.deviceUuid,
+                  startVisible: 6,
+                  endVisible: 4,
+                  maskChar: '...',
+                  collapseMask: true,
+                )}',
                 style: AppTypography.bodySmall.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
