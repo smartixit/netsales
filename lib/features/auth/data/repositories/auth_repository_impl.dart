@@ -3,7 +3,6 @@ import 'package:netsales/core/enums/app_workspace.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/user_model.dart';
 import 'package:netsales/core/models/user_session_model.dart';
-import 'package:netsales/core/services/device_service.dart';
 import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/features/auth/data/datasources/auth_remote_data_source.dart';
@@ -397,49 +396,4 @@ class AuthRepositoryImpl implements AuthRepository {
     }
   }
 
-  @override
-  Future<void> requestTwoFactorOtp({
-    String? deviceUuid,
-    String? appHash,
-  }) async {
-    final resolvedDeviceUuid =
-        deviceUuid ??
-        (Get.isRegistered<DeviceService>()
-            ? DeviceService.to.deviceUuid
-            : null);
-
-    final response = await _remoteDataSource.requestTwoFactorOtp(
-      deviceUuid: resolvedDeviceUuid,
-      appHash: appHash,
-    );
-    if (!response.success) {
-      throw AppException(response.message);
-    }
-  }
-
-  @override
-  Future<void> toggleTwoFactor({
-    required bool enable,
-    String? otp,
-    String? currentPassword,
-    String? deviceUuid,
-    String? appHash,
-  }) async {
-    final resolvedDeviceUuid =
-        deviceUuid ??
-        (Get.isRegistered<DeviceService>()
-            ? DeviceService.to.deviceUuid
-            : null);
-
-    final response = await _remoteDataSource.toggleTwoFactor(
-      enable: enable,
-      otp: otp,
-      currentPassword: currentPassword,
-      deviceUuid: resolvedDeviceUuid,
-      appHash: appHash,
-    );
-    if (!response.success) {
-      throw AppException(response.message);
-    }
-  }
 }
