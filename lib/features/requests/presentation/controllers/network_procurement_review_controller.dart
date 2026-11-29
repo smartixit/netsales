@@ -1135,8 +1135,8 @@ class NetworkProcurementReviewController
       final index = requests.indexWhere((r) => r.requestId == requestId);
       if (index != -1) {
         requests[index] = rejected;
-      RequestStatusChangeNotifier.instance.notifyChanged();
       }
+      RequestStatusChangeNotifier.instance.notifyChanged();
 
       await CustomAnimationOverlay.showSuccess(
         message: 'تم رفض طلب الكروت وتوثيق السبب بنجاح',
