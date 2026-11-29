@@ -53,7 +53,14 @@ class NavBadgeIconWidget extends StatelessWidget {
         PositionedDirectional(
           top: -2.h,
           end: -6.w,
-          child: Container(
+          child: Semantics(
+            label: 'طلبات قيد الانتظار: \${item.badgeCount}',
+            liveRegion: true,
+            child: AnimatedScale(
+              scale: 1,
+              duration: AppMotion.fast,
+              curve: AppMotion.springy,
+              child: Container(
             padding: EdgeInsets.symmetric(
               horizontal: AppSpacing.xxs,
               vertical: 1.h,
@@ -70,6 +77,8 @@ class NavBadgeIconWidget extends StatelessWidget {
                 color: colors.onError,
                 fontSize: 9.sp,
                 height: 1.1,
+              ),
+              ),
               ),
             ),
           ),
