@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:netsales/core/di/register_lazy_if_absent.dart';
 import 'package:netsales/features/notifications/data/datasources/notification_remote_data_source.dart';
 import 'package:netsales/features/notifications/data/datasources/notification_remote_data_source_impl.dart';
 import 'package:netsales/features/notifications/data/repositories/notification_repository_impl.dart';
@@ -13,41 +14,41 @@ class NotificationBinding extends Bindings {
   @override
   void dependencies() {
     // Data Source
-    Get.lazyPut<NotificationRemoteDataSource>(
+    registerLazyIfAbsent<NotificationRemoteDataSource>(
       () => const NotificationRemoteDataSourceImpl(),
       fenix: true,
     );
 
     // Repository
-    Get.lazyPut<NotificationRepository>(
+    registerLazyIfAbsent<NotificationRepository>(
       () =>
           NotificationRepositoryImpl(Get.find<NotificationRemoteDataSource>()),
       fenix: true,
     );
 
     // Use Cases
-    Get.lazyPut(
+    registerLazyIfAbsent<GetMyNotificationsUseCase>(
       () => GetMyNotificationsUseCase(Get.find<NotificationRepository>()),
       fenix: true,
     );
-    Get.lazyPut(
+    registerLazyIfAbsent<GetUnreadNotificationsCountUseCase>(
       () => GetUnreadNotificationsCountUseCase(
         Get.find<NotificationRepository>(),
       ),
       fenix: true,
     );
-    Get.lazyPut(
+    registerLazyIfAbsent<MarkNotificationAsReadUseCase>(
       () => MarkNotificationAsReadUseCase(Get.find<NotificationRepository>()),
       fenix: true,
     );
-    Get.lazyPut(
+    registerLazyIfAbsent<MarkAllNotificationsAsReadUseCase>(
       () =>
           MarkAllNotificationsAsReadUseCase(Get.find<NotificationRepository>()),
       fenix: true,
     );
 
     // Controller
-    Get.lazyPut<NotificationController>(
+    registerLazyIfAbsent<NotificationController>(
       () => NotificationController(
         getMyNotificationsUseCase: Get.find<GetMyNotificationsUseCase>(),
         getUnreadNotificationsCountUseCase:
