@@ -21,6 +21,7 @@ class NavBadgeIconWidget extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final badgeCount = item.badgeCount ?? 0;
 
     final iconWidget = AnimatedSwitcher(
       duration: AppMotion.fast,
@@ -42,10 +43,6 @@ class NavBadgeIconWidget extends StatelessWidget {
       ),
     );
 
-    if (item.badgeCount == null || item.badgeCount! <= 0) {
-      return iconWidget;
-    }
-
     return Stack(
       clipBehavior: Clip.none,
       children: [
@@ -54,32 +51,46 @@ class NavBadgeIconWidget extends StatelessWidget {
           top: -2.h,
           end: -6.w,
           child: Semantics(
-            label: 'طلبات قيد الانتظار: ${item.badgeCount}',
-            liveRegion: true,
-            child: AnimatedScale(
-              scale: 1,
+            label: badgeCount > 0
+                ? 'طلبات قيد الانتظار: $badgeCount'
+                : null,
+            liveRegion: badgeCount > 0,
+            child: AnimatedSwitcher(
               duration: AppMotion.fast,
-              curve: AppMotion.springy,
-              child: Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.xxs,
-              vertical: 1.h,
-            ),
-            decoration: BoxDecoration(
-              color: colors.error,
-              borderRadius: BorderRadius.circular(AppRadius.full),
-            ),
-            constraints: BoxConstraints(minWidth: 14.r, minHeight: 14.r),
-            child: Text(
-              item.badgeCount! > 99 ? '99+' : '${item.badgeCount}',
-              textAlign: TextAlign.center,
-              style: AppTypography.labelSmall.copyWith(
-                color: colors.onError,
-                fontSize: 9.sp,
-                height: 1.1,
-              ),
-              ),
-              ),
+              switchInCurve: AppMotion.springy,
+              switchOutCurve: AppMotion.standard,
+              transitionBuilder: (child, animation) {
+                return ScaleTransition(
+                  scale: animation,
+                  child: FadeTransition(opacity: animation, child: child),
+                );
+              },
+              child: badgeCount > 0
+                  ? Container(
+                      key: ValueKey('badge_$badgeCount'),
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppSpacing.xxs,
+                        vertical: 1.h,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.error,
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                      ),
+                      constraints: BoxConstraints(
+                        minWidth: 14.r,
+                        minHeight: 14.r,
+                      ),
+                      child: Text(
+                        badgeCount > 99 ? '99+' : '$badgeCount',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: colors.onError,
+                          fontSize: 9.sp,
+                          height: 1.1,
+                        ),
+                      ),
+                    )
+                  : const SizedBox.shrink(key: ValueKey('badge_empty')),
             ),
           ),
         ),
