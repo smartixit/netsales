@@ -32,11 +32,6 @@ class MembershipCard extends StatelessWidget {
       member.status,
       serverLabel: member.statusLabel,
     );
-    final role = EnumPresentationRegistry.resolveRoleKey(
-      member.typedRoleKey,
-      serverLabel: member.displayRoleName,
-    );
-
     return CustomExecutiveCard(
       onTap: onDetails,
       header: ExecutiveCardHeader(
@@ -69,7 +64,6 @@ class MembershipCard extends StatelessWidget {
         ],
         badges: [
           CustomStatusBadge.fromPresentation(status),
-          CustomStatusBadge.fromPresentation(role),
         ],
         accentColor: status.tone.color(context),
       ),
