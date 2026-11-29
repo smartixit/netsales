@@ -133,7 +133,9 @@ class WelcomeScreen extends GetView<WelcomeController> {
             AppSpacing.vLg,
 
             // 5. الفاصل الأنيق الموحد (CustomLabeledDivider)
-            const CustomLabeledDivider(label: 'أو إذا كان لديك حساب بالفعل'),
+            const CustomLabeledDivider(
+              label: 'لديك حساب؟ سجّل الدخول لإضافة شبكة أو نقطة بيع أخرى',
+            ),
 
             AppSpacing.vMd,
 
