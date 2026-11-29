@@ -2,11 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
-import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/commercial/presentation/controllers/pos_directory_controller.dart';
+import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales/features/commercial/presentation/widgets/commercial_entity_card.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
-import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
@@ -14,8 +14,6 @@ import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_bar.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
-import 'package:netsales/widgets/images/custom_cached_image.dart';
-import 'package:netsales/widgets/badges/custom_status_badge.dart';
 
 class PosDirectoryScreen extends GetView<PosDirectoryController> {
   const PosDirectoryScreen({super.key, this.embedded = false});
@@ -83,7 +81,7 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                 skeleton: CustomStateSkeleton(
                   layout: CustomStateSkeletonLayout.list,
                   itemCount: 5,
-                  cardHeight: 90,
+                  cardHeight: 152,
                   hasLeading: true,
                 ),
               ),
@@ -113,81 +111,35 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
             delegate: SliverChildBuilderDelegate(
               (context, index) {
                 final pos = controller.points[index];
-                if (controller.showArchived.value) {
-                  return CustomSurfaceCard(
-                    margin: EdgeInsets.only(bottom: AppSpacing.sm),
-                    padding: EdgeInsets.all(AppSpacing.md),
-                    child: Row(
-                      children: [
-                        CustomCachedImage.logo(
-                          url: pos.posProfileLogoUrl,
-                          size: 52,
-                          fallbackText: pos.displayName,
-                        ),
-                        AppSpacing.hMd,
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(pos.displayName, style: Theme.of(context).textTheme.titleMedium),
-                              AppSpacing.vXxs,
-                              Text(pos.displayLocation, style: Theme.of(context).textTheme.bodySmall),
-                              AppSpacing.vXs,
-                              CustomStatusBadge(
-                                label: pos.statusLabel ?? pos.typedStatus.label,
-                                tone: pos.typedStatus.tone,
-                                isCompact: true,
-                              ),
-                            ],
-                          ),
-                        ),
-                        if (controller.canRestore)
-                          CustomButton.secondary(
-                            text: 'استعادة',
-                            prefix: Icons.restore_rounded,
-                            onPressed: controller.isRestoring.value
-                                ? null
-                                : () => controller.restorePos(pos),
-                          ),
-                      ],
+                return Obx(
+                  () => CommercialEntityCard(
+                    key: ValueKey<int>(pos.posId),
+                    displayName: pos.displayName,
+                    reference: pos.displayReference,
+                    logoUrl: pos.posProfileLogoUrl,
+                    ownerName: pos.displayOwnerName,
+                    phone: pos.displayPhone,
+                    location: pos.displayLocation,
+                    status: EnumPresentationRegistry.resolvePosStatus(
+                      pos.typedStatus,
+                      serverLabel: pos.statusLabel,
                     ),
-                  );
-                }
-                return GestureDetector(
-                  onTap: () async {
-                    final changed = await Get.toNamed<bool>(AppRoutes.posEntityDetails.replaceFirst(':id', pos.posId.toString()));
-                    if (changed == true) await controller.refreshDirectory();
-                  },
-                  child: CustomSurfaceCard(
-                  margin: EdgeInsets.only(bottom: AppSpacing.sm),
-                  padding: EdgeInsets.all(AppSpacing.md),
-                  child: Row(
-                    children: [
-                      CustomCachedImage.logo(
-                        url: pos.posProfileLogoUrl,
-                        size: 52,
-                        fallbackText: pos.displayName,
-                      ),
-                      AppSpacing.hMd,
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(pos.displayName, style: Theme.of(context).textTheme.titleMedium),
-                            AppSpacing.vXxs,
-                            Text(pos.displayLocation, style: Theme.of(context).textTheme.bodySmall),
-                            AppSpacing.vXs,
-                            CustomStatusBadge(
-                              label: pos.statusLabel ?? pos.typedStatus.label,
-                              tone: pos.typedStatus.tone,
-                              isCompact: true,
-                            ),
-                          ],
-                        ),
-                      ),
-                      Icon(Icons.chevron_left_rounded, color: context.colors.onSurfaceVariant),
-                    ],
-                  ),
+                    isArchived: controller.showArchived.value,
+                    isRestoring: controller.isRestoring.value,
+                    onTap: controller.showArchived.value
+                        ? null
+                        : () async {
+                            final changed = await Get.toNamed<bool>(
+                              AppRoutes.posEntityDetails.replaceFirst(
+                                ':id',
+                                pos.posId.toString(),
+                              ),
+                            );
+                            if (changed == true) await controller.refreshDirectory();
+                          },
+                    onRestore: controller.canRestore
+                        ? () => controller.restorePos(pos)
+                        : null,
                   ),
                 );
               },
