@@ -36,7 +36,7 @@ class CommercialPartnerCard extends StatelessWidget {
     return CustomExecutiveCard(
       onTap: onTap,
       header: ExecutiveCardHeader(
-        leading: CustomCachedImage.logo(url: logo, size: 54, fallbackText: name),
+        leading: CustomCachedImage.logo(url: logo, size: 54),
         title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w900)),
         subtitle: ExecutiveCardMetadata(icon: Icons.tag_rounded,
