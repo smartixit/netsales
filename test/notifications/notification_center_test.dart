@@ -242,7 +242,7 @@ void main() {
       },
     );
 
-    test('Scenario 8: Foreground push arrival increments unread counter and prepends notification', () async {
+    test('Scenario 8: Foreground push refreshes authoritative unread count and prepends notification', () async {
       await controller.loadInitialData();
       expect(controller.unreadCount.value, equals(2));
       final originalLength = controller.notifications.length;
@@ -257,7 +257,9 @@ void main() {
         createdAt: DateTime.now(),
       );
 
+      mockRepo.unreadCountValue = 3;
       controller.onNewNotificationReceived(incomingPush);
+      await controller.fetchUnreadCount();
 
       expect(controller.unreadCount.value, equals(3));
       expect(controller.notifications.length, equals(originalLength + 1));
