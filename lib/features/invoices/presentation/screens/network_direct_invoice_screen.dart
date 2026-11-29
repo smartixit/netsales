@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/enums/sale_type.dart';
@@ -14,7 +13,7 @@ import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/forms/custom_checkout_bar.dart';
 import 'package:netsales/widgets/forms/custom_section_heading.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
-import 'package:netsales/widgets/inputs/custom_text_field.dart';
+import 'package:netsales/widgets/inputs/custom_amount_field.dart';
 
 /// مساحة إنشاء وإصدار فاتورة بيع مباشرة لنقطة بيع (NetworkDirectInvoiceScreen)
 ///
@@ -28,7 +27,6 @@ class NetworkDirectInvoiceScreen
 
   @override
   Widget build(BuildContext context) {
-
     return Obx(() {
       final gross = controller.checkoutGrossAmount;
       final discount = controller.checkoutDiscountAmount;
@@ -137,20 +135,11 @@ class NetworkDirectInvoiceScreen
                         const DirectInvoiceSaleTypeSelector(),
                         if (isCredit) ...[
                           AppSpacing.vSm,
-                          CustomTextField(
+                          CustomAmountField(
                             controller: controller.paidAmountController,
-                            label: 'الدفعة النقدية المقبوضة (اختياري)',
+                            label: 'الدفعة النقدية (اختياري)',
                             hint: 'أدخل المبلغ المسلَّم نقداً',
                             isRequired: false,
-                            keyboardType: const TextInputType.numberWithOptions(
-                              decimal: true,
-                            ),
-                            prefixIcon: const Icon(Icons.payments_outlined),
-                            inputFormatters: [
-                              FilteringTextInputFormatter.allow(
-                                RegExp(r'^\d*\.?\d*'),
-                              ),
-                            ],
                             validator: FormValidators.amountValidator(
                               fieldName: 'المبلغ المقبوض',
                               isRequired: false,

@@ -9,6 +9,7 @@ import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/utils/form_validators.dart';
 import 'package:netsales/features/requests/domain/entities/package_price_change_entity.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
+import 'package:netsales/widgets/inputs/custom_amount_field.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
 
 /// نوافذ الحوار التفاعلية لقرارات اعتماد، رفض، وإلغاء طلبات التوريد
@@ -42,19 +43,11 @@ class ProcurementActionDialogs {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (isCredit) ...[
-                CustomTextField(
+                CustomAmountField(
                   controller: paidAmountController,
                   label: 'الدفعة النقدية (اختياري)',
-                  hint:
-                      'أدخل المبلغ المسلَّم نقداً',
+                  hint: 'أدخل المبلغ المسلَّم نقداً',
                   isRequired: false,
-                  keyboardType: const TextInputType.numberWithOptions(
-                    decimal: true,
-                  ),
-                  prefixIcon: const Icon(Icons.payments_outlined),
-                  inputFormatters: [
-                    FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-                  ],
                   validator: FormValidators.amountValidator(
                     fieldName: 'المبلغ المقبوض',
                     isRequired: false,

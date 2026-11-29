@@ -25,6 +25,7 @@ import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/images/custom_avatar_badge.dart';
+import 'package:netsales/widgets/inputs/custom_amount_field.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
 import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
 import 'package:netsales/widgets/pickers/custom_color_picker.dart';
@@ -105,8 +106,9 @@ class NetworkRequestModificationFooter
                 text: 'تراجع',
                 icon: Icons.undo_rounded,
                 size: AppButtonSize.medium,
-                onPressed:
-                    isBusy ? null : controller.resetModificationToOriginal,
+                onPressed: isBusy
+                    ? null
+                    : controller.resetModificationToOriginal,
               ),
             ),
             AppSpacing.hSm,
@@ -133,8 +135,9 @@ class NetworkRequestModificationFooter
                 text: 'تراجع',
                 icon: Icons.undo_rounded,
                 size: AppButtonSize.medium,
-                onPressed:
-                    isBusy ? null : controller.resetModificationToOriginal,
+                onPressed: isBusy
+                    ? null
+                    : controller.resetModificationToOriginal,
               ),
             ),
             AppSpacing.hSm,
@@ -162,10 +165,7 @@ class NetworkRequestModificationFooter
             top: BorderSide(color: colors.outlineVariant.withValues(alpha: .4)),
           ),
         ),
-        child: SafeArea(
-          top: false,
-          child: content,
-        ),
+        child: SafeArea(top: false, child: content),
       );
     });
   }
@@ -760,20 +760,13 @@ class _NetworkRequestApprovalNotesSection
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           if (isCredit) ...[
-            CustomTextField(
+            CustomAmountField(
               controller: controller.modificationPaidAmountController,
-              label: 'الدفعة النقدية المقبوضة كاش (اختياري)',
-              hint: 'أدخل المبلغ المسلَّم نقداً يداً بيد (0 إن لم يُدفع شيء)',
+              label: 'الدفعة النقدية (اختياري)',
+              hint: 'أدخل المبلغ المسلَّم نقداً',
               isRequired: false,
-              keyboardType: const TextInputType.numberWithOptions(
-                decimal: true,
-              ),
-              prefixIcon: const Icon(Icons.payments_outlined),
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d*')),
-              ],
               validator: FormValidators.amountValidator(
-                fieldName: 'المبلغ المقبوض كاش',
+                fieldName: 'المبلغ المقبوض',
                 isRequired: false,
                 minValue: 0,
                 maxValue: maxAmount,
