@@ -11,6 +11,7 @@ import 'package:netsales/features/workspace/presentation/controllers/workspace_e
 import 'package:netsales/features/workspace/presentation/widgets/workspace_network_picker_tile.dart';
 import 'package:netsales/features/workspace/presentation/widgets/workspace_pos_picker_tile.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
+import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/indicators/custom_segmented_bar.dart';
 import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
@@ -163,6 +164,29 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
                           )),
             ),
           ),
+
+          if (currentWorkspace == AppWorkspace.network &&
+              currentSegment == 0 &&
+              controller.canCreateNetwork) ...[
+            SizedBox(height: AppSpacing.sm),
+            CustomButton.primary(
+              text: 'إضافة شبكة أخرى',
+              prefix: Icons.add_rounded,
+              width: double.infinity,
+              onPressed: controller.openNetworkCreation,
+            ),
+          ],
+          if (currentWorkspace == AppWorkspace.pos &&
+              currentSegment == 1 &&
+              controller.canCreatePos) ...[
+            SizedBox(height: AppSpacing.sm),
+            CustomButton.primary(
+              text: 'إضافة نقطة بيع أخرى',
+              prefix: Icons.add_rounded,
+              width: double.infinity,
+              onPressed: controller.openPosCreation,
+            ),
+          ],
 
           // زر التبديل المباشر بين مساحتي العمل إذا كان مصرحاً له
           if (controller.canSwitchWorkspace) ...[
