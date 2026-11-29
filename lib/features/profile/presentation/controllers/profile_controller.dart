@@ -21,7 +21,6 @@ import 'package:netsales/features/profile/presentation/controllers/change_passwo
 import 'package:netsales/features/profile/presentation/controllers/profile_2fa_controller.dart';
 import 'package:netsales/features/profile/presentation/widgets/change_password_sheet.dart';
 import 'package:netsales/features/profile/presentation/widgets/disable_2fa_sheet.dart';
-import 'package:netsales/features/profile/presentation/widgets/enable_2fa_sheet.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
@@ -289,32 +288,39 @@ class ProfileController extends GetxController {
   }
 
   Future<void> onTwoFactorSwitchRequested(bool enable) async {
-    final twoFaController = Get.isRegistered<Profile2faController>()
-        ? Get.find<Profile2faController>()
-        : null;
+    final twoFaController = Get.find<Profile2faController>();
 
     if (enable) {
-      twoFaController?.resetEnableFlow();
-      await CustomBottomSheet.show<void>(
-        title: 'تفعيل التحقق بخطوتين',
-        subtitle: 'سنرسل رمز تحقق إلى هاتفك المسجّل لتأكيد التفعيل.',
-        child: const Enable2faSheet(),
-      );
-    } else {
-      twoFaController?.resetDisableFlow();
-      await CustomBottomSheet.show<void>(
-        title: 'تعطيل التحقق بخطوتين',
-        subtitle: 'أدخل كلمة المرور الحالية لتأكيد تعطيل الحماية الإضافية.',
-        child: const Disable2faSheet(),
-      );
+      twoFaController.resetEnableFlow();
+      final otpRequested = await twoFaController.requestOtpForEnable();
+      if (!otpRequested || isClosed) return;
+
+      await Get.toNamed<void>(AppRoutes.profileTwoFactorVerification);
+      return;
     }
+
+    twoFaController.resetDisableFlow();
+    await CustomBottomSheet.show<void>(
+      title: 'تعطيل التحقق بخطوتين',
+      subtitle: 'أدخل كلمة المرور الحالية لتأكيد تعطيل الحماية الإضافية.',
+      child: const Disable2faSheet(),
+    );
   }
 
-  void onTwoFactorToggled(bool enabled) {
+  Future<void> onTwoFactorToggled(bool enabled) async {
     isTwoFactorEnabled.value = enabled;
     final current = profile.value;
     if (current != null) {
       profile.value = current.copyWith(twoFactorEnabled: enabled);
+    }
+
+    if (Get.isRegistered<SessionService>()) {
+      final currentUser = SessionService.to.currentUser;
+      if (currentUser != null) {
+        await SessionService.to.updateCurrentUser(
+          currentUser.copyWith(user2faEnabled: enabled),
+        );
+      }
     }
   }
 
