@@ -204,36 +204,28 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
               final memberIndex = index ~/ 2;
               final member = controller.members[memberIndex];
 
-              return Obx(() {
-                final isExpanded =
-                    controller.expandedMemberId.value == member.id;
-
-                return MembershipCard(
-                  key: ValueKey<String>('workspace-member-${member.id}'),
+              return MembershipCard(
+                key: ValueKey<String>('workspace-member-${member.id}'),
+                member: member,
+                onDetails: () => actions.openMemberDetails(member),
+                actions: MembershipCardActions(
                   member: member,
                   isNetworkView: controller.isNetworkView,
-                  isExpanded: isExpanded,
-                  onToggleExpand: () => controller.toggleAccordion(member.id),
                   onDetails: () => actions.openMemberDetails(member),
-                  actions: MembershipCardActions(
-                    member: member,
-                    isNetworkView: controller.isNetworkView,
-                    onDetails: () => actions.openMemberDetails(member),
-                    onMoreActions: () => actions.showMemberActions(member),
-                    onChangeRole:
-                        controller.canChangeMemberRole && !member.isOwner
-                        ? () => actions.openChangeRoleSheet(member)
-                        : null,
-                    onToggleStatus:
-                        controller.canChangeMemberStatus && !member.isOwner
-                        ? () => actions.promptToggleMemberStatus(member)
-                        : null,
-                    onRemove: controller.canRemoveMember && !member.isOwner
-                        ? () => actions.promptRemoveMember(member)
-                        : null,
-                  ),
-                );
-              });
+                  onMoreActions: () => actions.showMemberActions(member),
+                  onChangeRole:
+                      controller.canChangeMemberRole && !member.isOwner
+                      ? () => actions.openChangeRoleSheet(member)
+                      : null,
+                  onToggleStatus:
+                      controller.canChangeMemberStatus && !member.isOwner
+                      ? () => actions.promptToggleMemberStatus(member)
+                      : null,
+                  onRemove: controller.canRemoveMember && !member.isOwner
+                      ? () => actions.promptRemoveMember(member)
+                      : null,
+                ),
+              );
             }, childCount: memberCount == 0 ? 0 : memberCount * 2 - 1),
           );
         }),
