@@ -329,18 +329,13 @@ class PosCommercialDirectoryController
   List<CustomSearchFilterOption<int?>> get scopeFilterOptions =>
       initialPosId != null || authorizedPosList.length <= 1
           ? const []
-          : [
-              const CustomSearchFilterOption<int?>(
-                label: 'نقطة البيع الافتراضية',
-                value: null,
-                icon: Icons.all_inbox_rounded,
-              ),
-              ...authorizedPosList.map((pos) => CustomSearchFilterOption<int?>(
-                label: pos.posName,
-                value: pos.posId,
-                icon: Icons.storefront_rounded,
-              )),
-            ];
+          : authorizedPosList
+                .map((pos) => CustomSearchFilterOption<int?>(
+                      label: pos.posName,
+                      value: pos.posId,
+                      icon: Icons.storefront_rounded,
+                    ))
+                .toList(growable: false);
 
   @override
   void onScopeFilterChanged(int? id) => onPosFilterChanged(id);
