@@ -39,6 +39,8 @@ class MockRequestRepository implements RequestRepository {
   bool shouldThrow = false;
   int approvalCalls = 0;
   int rejectionCalls = 0;
+  int cancelCalls = 0;
+  int deleteCalls = 0;
   int? lastRequestedNetworkId;
 
   MockRequestRepository(this.items);
@@ -119,6 +121,7 @@ class MockRequestRepository implements RequestRepository {
 
   @override
   Future<RequestEntity> cancelRequest(int requestId) async {
+    cancelCalls++;
     final index = items.indexWhere((r) => r.requestId == requestId);
     final existing = items[index];
     final updated = RequestEntity(
@@ -230,6 +233,7 @@ class MockRequestRepository implements RequestRepository {
 
   @override
   Future<bool> deleteRequest(int requestId) async {
+    deleteCalls++;
     items.removeWhere((r) => r.requestId == requestId);
     return true;
   }
@@ -423,6 +427,17 @@ void main() {
       expect(ordersController.canEditOrder, isFalse);
       expect(ordersController.canCancelOrder, isTrue);
       expect(ordersController.canDeleteOrder, isFalse);
+    });
+
+    test('duplicate POS request mutations are ignored while one is active', () async {
+      ordersController.isProcessingMutation.value = true;
+
+      await ordersController.cancelRequest(1);
+      await ordersController.deleteRequest(1);
+
+      expect(mockRequestRepo.cancelCalls, 0);
+      expect(mockRequestRepo.deleteCalls, 0);
+      expect(mockRequestRepo.items.first.isPending, isTrue);
     });
 
     test('Initializes state and loads requests with cursor', () async {
