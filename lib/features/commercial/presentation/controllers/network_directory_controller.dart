@@ -169,8 +169,9 @@ class NetworkDirectoryController extends GetxController {
     if (cursor == null ||
         cursor.isEmpty ||
         isLoadingMore.value ||
-        _requestInFlight)
+        _requestInFlight) {
       return;
+    }
     final revision = _revision;
     isLoadingMore.value = true;
     loadMoreError.value = null;
