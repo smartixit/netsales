@@ -90,6 +90,9 @@ class NetworkWalletStatementController extends GetxController
   Future<void> loadWalletAndLogs({bool isRefresh = false}) async {
     final revision = ++_requestRevision;
     if (!isRefresh) isLoading.value = true;
+    isLoadingMore.value = false;
+    nextCursor.value = null;
+    hasMore.value = false;
     errorMessage.value = null;
 
     final netId = _resolvedNetworkId ?? 0;
@@ -207,6 +210,27 @@ class NetworkWalletStatementController extends GetxController
     toDate.value = null;
     nextCursor.value = null;
     loadWalletAndLogs(isRefresh: true);
+  }
+
+  @override
+  void clearSearch() {
+    _searchDebounceTimer?.cancel();
+    if (searchController.text.isEmpty && searchQuery.value.isEmpty) return;
+    searchController.clear();
+    searchQuery.value = '';
+    loadWalletAndLogs(isRefresh: true);
+  }
+
+  @override
+  void clearFilters() {
+    _searchDebounceTimer?.cancel();
+    final changed = searchController.text.isNotEmpty ||
+        searchQuery.value.isNotEmpty ||
+        selectedOperationType.value != null;
+    searchController.clear();
+    searchQuery.value = '';
+    selectedOperationType.value = null;
+    if (changed) loadWalletAndLogs(isRefresh: true);
   }
 
   /// البحث المؤجل (Debounced Search)
