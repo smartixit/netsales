@@ -386,18 +386,38 @@ class ProfileController extends GetxController {
     final twoFaController = Get.find<Profile2faController>();
 
     if (enable) {
-      await CustomAnimationOverlay.showLoading();
-      if (!twoFaController.hasPendingOtp.value) {
-        twoFaController.resetEnableFlow();
-      }
-      final otpRequested = await twoFaController.requestOtpForEnable();
-      if (!otpRequested || isClosed) return;
+      if (isPreparingTwoFactor.value) return;
 
-      await Get.toNamed<void>(AppRoutes.profileTwoFactorVerification);
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
+      try {
+        isPreparingTwoFactor.value = true;
+        await CustomAnimationOverlay.showLoading(
+          message: 'جاري تجهيز التحقق بخطوتين...',
+        );
+        if (!twoFaController.hasPendingOtp.value) {
+          twoFaController.resetEnableFlow();
+        }
+        final otpRequested = await twoFaController.requestOtpForEnable();
+        if (!otpRequested || isClosed) return;
 
+        await Get.toNamed<void>(AppRoutes.profileTwoFactorVerification);
+      } on AppException catch (error) {
+        CustomSnackbar.show(
+          title: 'تعذر بدء التحقق بخطوتين',
+          message: error.message,
+          type: SnackType.error,
+        );
+      } catch (error) {
+        CustomSnackbar.show(
+          title: 'خطأ غير متوقع',
+          message: AppException.sanitizeMessage(error),
+          type: SnackType.error,
+        );
+      } finally {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+        isPreparingTwoFactor.value = false;
+      }
       return;
     }
 
