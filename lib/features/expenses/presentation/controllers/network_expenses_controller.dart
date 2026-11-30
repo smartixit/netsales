@@ -308,7 +308,8 @@ class NetworkExpensesController extends GetxController {
     BuildContext context,
     ExpenseEntity expense,
   ) async {
-    if (!canDeleteExpense || isDeleting.value) return;
+    if (!canDeleteExpense || isDeleting.value || isClosed) return;
+
     final confirmed = await CustomDialog.show(
       type: DialogType.danger,
       title: 'حذف سند المصروف',
@@ -318,80 +319,65 @@ class NetworkExpensesController extends GetxController {
       cancelLabel: 'إلغاء',
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || isClosed || isDeleting.value) return;
 
+    var deleted = false;
     try {
       isDeleting.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري حذف سند المصروف واسترداد المبلغ...',
       );
       await deleteExpenseUseCase(expense.expenseId);
-      expenses.removeWhere((e) => e.expenseId == expense.expenseId);
-      await _loadSummary();
+      if (isClosed) return;
 
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم حذف سند المصروف واسترداد مبلغه لمحفظة الشبكة بنجاح.',
-      );
+      expenses.removeWhere((item) => item.expenseId == expense.expenseId);
+      deleted = true;
     } on AppException catch (error) {
-      CustomSnackbar.show(
-        title: 'تعذر حذف المصروف',
-        message: error.message,
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف المصروف',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف المصروف',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر حذف سند المصروف واسترداد مبلغه.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-      isDeleting.value = false;
+      if (!isClosed) isDeleting.value = false;
+    }
+
+    if (!deleted || isClosed) return;
+
+    // The delete/refund mutation is already committed. Summary refresh is
+    // secondary and must not turn the confirmed financial operation into a
+    // false failure message.
+    try {
+      await _loadSummary();
+    } catch (_) {}
+
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حذف سند المصروف واسترداد مبلغه لمحفظة الشبكة بنجاح.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم حذف سند المصروف',
+        message: 'تم الحذف والاسترداد، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
     }
   }
 
-  List<CustomKpiCardData> buildKpiCards(BuildContext context) {
-    final colors = context.colors;
-    final s = summary.value;
-
-    return [
-      CustomKpiCardData(
-        label: 'إجمالي المصروفات',
-        count: s?.totalCount ?? expenses.length,
-        icon: Icons.account_balance_wallet_rounded,
-        accentColor: colors.primary,
-        statusKey: 'total',
-      ),
-      CustomKpiCardData(
-        label: 'مصروفات الشهر',
-        count: (s?.thisMonthAmount ?? 0).toInt(),
-        icon: Icons.calendar_month_rounded,
-        accentColor: colors.secondary,
-        statusKey: 'month',
-      ),
-      CustomKpiCardData(
-        label: 'صرف اليوم',
-        count: (s?.todayAmount ?? 0).toInt(),
-        icon: Icons.today_rounded,
-        accentColor: colors.primary,
-        statusKey: 'today',
-      ),
-    ];
-  }
-
-
-  Widget buildCardActions(BuildContext context, ExpenseEntity expense) {
-    return ExpenseCardActions(
-      expense: expense,
-      onDetails: () => openExpenseDetails(expense),
-      onEdit: canEditExpense ? () => onEditExpense(expense) : null,
-      onPrint: () => printExpense(expense),
-      onShare: () => shareExpense(expense),
-      onDelete: canDeleteExpense
-          ? () => confirmDeleteExpense(context, expense)
-          : null,
-    );
-  }
 }
