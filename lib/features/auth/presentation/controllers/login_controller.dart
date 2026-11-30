@@ -115,13 +115,15 @@ class LoginController extends GetxController {
         await CustomAnimationOverlay.showLoading(
           message: 'جاري تسجيل الدخول...',
         );
-        fcmToken = await PushNotificationService.instance.getOrFetchFcmToken();
+        final resolvedFcmToken = await PushNotificationService.instance
+            .getOrFetchFcmToken();
+        fcmToken = resolvedFcmToken;
         authResult = await loginUseCase.execute(
           LoginParams(
             phoneNumber: phone,
             password: password,
             deviceUuid: device.deviceUuid,
-            fcmToken: fcmToken,
+            fcmToken: resolvedFcmToken,
             deviceName: device.deviceName,
             deviceType: device.deviceType,
           ),
