@@ -252,49 +252,68 @@ class PackageCatalogController extends GetxController {
 
   /// تبديل حالة تفعيل الباقة
   Future<void> togglePackageStatus(PackageEntity package) async {
+    if (!canEditPackage ||
+        isTogglingStatus.value ||
+        isDeleting.value ||
+        isClosed) {
+      return;
+    }
+
+    PackageEntity? updated;
     try {
       isTogglingStatus.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري تحديث حالة الباقة...',
       );
-
-      final updated = await togglePackageStatusUseCase(package.packageId);
+      updated = await togglePackageStatusUseCase(package.packageId);
+      if (isClosed) return;
 
       final index = packages.indexWhere(
-        (p) => p.packageId == package.packageId,
+        (item) => item.packageId == package.packageId,
       );
-      if (index != -1) {
-        packages[index] = updated;
+      if (index != -1) packages[index] = updated;
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر تعديل الحالة',
+          message: error.message,
+          type: SnackType.error,
+        );
       }
-
-      CustomSnackbar.show(
-        title: 'تم التحديث بنجاح',
-        message: updated.isActive
-            ? 'تم تفعيل باقة "${updated.packageName}" بنجاح'
-            : 'تم تعطيل باقة "${updated.packageName}" بنجاح',
-        type: SnackType.success,
-      );
-    } on AppException catch (e) {
-      CustomSnackbar.show(
-        title: 'تعذر تعديل الحالة',
-        message: e.message,
-        type: SnackType.error,
-      );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: e.toString(),
-        type: SnackType.error,
-      );
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر تعديل الحالة',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر تحديث حالة الباقة.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
-      isTogglingStatus.value = false;
+      if (!isClosed) isTogglingStatus.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
     }
+
+    if (updated == null || isClosed) return;
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: updated.isActive
+            ? 'تم تفعيل باقة "${updated.packageName}" بنجاح'
+            : 'تم تعطيل باقة "${updated.packageName}" بنجاح',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم تحديث الباقة',
+        message: 'تم حفظ الحالة الجديدة، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
   }
 
-  /// حذف باقة كروت من النظام
   Future<void> deletePackage(PackageEntity package) async {
     try {
       isDeleting.value = true;
