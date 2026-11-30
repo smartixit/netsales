@@ -41,18 +41,13 @@ class NetworkWalletRemoteDataSourceImpl
     return _apiService.get<List<NetworkWalletLogModel>>(
       ApiConstants.networkWalletLogs(walletId),
       queryParameters: query,
-      fromJson: (data) {
-        if (data is List) {
-          return data
-              .map(
-                (item) => NetworkWalletLogModel.fromJson(
-                  item as Map<String, dynamic>,
-                ),
-              )
-              .toList();
-        }
-        return [];
-      },
+      fromJson: (data) => (data as List<dynamic>)
+          .map(
+            (item) => NetworkWalletLogModel.fromJson(
+              item as Map<String, dynamic>,
+            ),
+          )
+          .toList(),
     );
   }
 }
