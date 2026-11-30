@@ -492,9 +492,20 @@ class ProfileController extends GetxController {
     if (Get.isRegistered<SessionService>()) {
       final currentUser = SessionService.to.currentUser;
       if (currentUser != null) {
-        await SessionService.to.updateCurrentUser(
-          currentUser.copyWith(user2faEnabled: enabled),
-        );
+        try {
+          await SessionService.to.updateCurrentUser(
+            currentUser.copyWith(user2faEnabled: enabled),
+          );
+        } catch (_) {
+          CustomSnackbar.show(
+            title: enabled
+                ? 'تم تفعيل التحقق بخطوتين'
+                : 'تم تعطيل التحقق بخطوتين',
+            message:
+                'تم تغيير إعداد الحماية على الخادم، لكن تعذرت مزامنة الجلسة المحلية.',
+            type: SnackType.warning,
+          );
+        }
       }
     }
   }
