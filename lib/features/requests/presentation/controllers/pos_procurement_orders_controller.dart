@@ -461,31 +461,56 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
   }
 
   Future<void> deleteRequest(int requestId) async {
-    if (!canDeleteOrder) return;
+    if (!canDeleteOrder || isProcessingMutation.value || isClosed) return;
+
+    var succeeded = false;
     try {
+      isProcessingMutation.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري حذف طلب التوريد من السجل...',
       );
       await deleteRequestUseCase(requestId);
+      if (isClosed) return;
+
       requests.removeWhere((request) => request.requestId == requestId);
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم حذف طلب التوريد بنجاح',
-      );
+      succeeded = true;
     } on AppException catch (error) {
-      CustomSnackbar.show(
-        title: 'تعذر حذف الطلب',
-        message: error.message,
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف الطلب',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: 'تعذر إتمام عملية الحذف: $error',
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف الطلب',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر حذف طلب التوريد.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
+      if (!isClosed) isProcessingMutation.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
+      }
+    }
+
+    if (succeeded && !isClosed) {
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم حذف طلب التوريد بنجاح.',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم حذف الطلب',
+          message: 'تم الحذف، لكن تعذر عرض حركة النجاح.',
+          type: SnackType.info,
+        );
       }
     }
   }
