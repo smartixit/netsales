@@ -527,17 +527,16 @@ class ProfileController extends GetxController {
 
   Future<void> logout() async {
     if (_isLoggingOut) return;
-    _isLoggingOut = true;
 
     try {
-      await CustomAnimationOverlay.showLoading(message: 'جارٍ تسجيل الخروج...');
+      _isLoggingOut = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جارٍ تسجيل الخروج...',
+      );
       if (!Get.isRegistered<SessionService>()) return;
 
       await SessionService.to.terminateSession();
 
-      // Remove the loading route before replacing the navigation stack.
-      // offAllNamed while the overlay is still on the root Navigator can
-      // leave its route racing the login transition.
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
@@ -545,10 +544,20 @@ class ProfileController extends GetxController {
       if (Get.currentRoute != AppRoutes.login) {
         await Get.offAllNamed<void>(AppRoutes.login);
       }
-    } catch (_) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
-        title: 'فشل تسجيل الخروج',
-        message: 'حدث خطأ أثناء عملية تسجيل الخروج.',
+        title: 'تعذر تسجيل الخروج',
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع أثناء تسجيل الخروج',
+        message: AppException.sanitizeMessage(
+          error,
+          fallback: 'حدث خطأ أثناء عملية تسجيل الخروج.',
+        ),
+        type: SnackType.error,
       );
     } finally {
       if (CustomAnimationOverlay.isShowing) {
@@ -557,4 +566,5 @@ class ProfileController extends GetxController {
       _isLoggingOut = false;
     }
   }
+
 }
