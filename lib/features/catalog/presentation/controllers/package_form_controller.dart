@@ -336,24 +336,28 @@ class PackageFormController extends GetxController {
 
   /// إرسال النموذج وحفظ التعديلات أو إنشاء الباقة الجديدة
   Future<void> submitForm() async {
+    if (isSaving.value || isClosed) return;
+
+    if (selectedNetworkId.value == null) {
+      CustomSnackbar.show(
+        title: 'تنبيه',
+        message: 'يرجى تحديد شبكة الكروت التابعة للباقة أولاً.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+    if (formKey.currentState?.validate() != true) return;
+
+    final editing = isEditing.value;
+    var saved = false;
+    isSaving.value = true;
     try {
-      if (selectedNetworkId.value == null) {
-        CustomSnackbar.show(
-          title: 'تنبيه',
-          message: 'يرجى تحديد شبكة الكروت التابعة للباقة أولاً.',
-          type: SnackType.warning,
-        );
-        return;
-      }
-      if (!formKey.currentState!.validate()) return;
-      isSaving.value = true;
       await CustomAnimationOverlay.showLoading(
-        message: isEditing.value
+        message: editing
             ? 'جاري حفظ تعديلات الباقة...'
             : 'جاري إنشاء باقة الكروت الجديدة...',
       );
 
-      // تحويل القيم المدخلة للوحدات المعتمدة عبر PackageSpecFormatter
       final rawBalance = double.tryParse(balanceController.text.trim()) ?? 0.0;
       final balanceInBytes = PackageSpecFormatter.toCanonicalBytes(
         rawBalance,
@@ -378,13 +382,14 @@ class PackageFormController extends GetxController {
 
       final voucherCount =
           int.tryParse(voucherCountController.text.trim()) ?? 1;
-      final voucherPrice = double.tryParse(AmountFormatter.clean(priceController.text)) ?? 0.0;
+      final voucherPrice =
+          double.tryParse(AmountFormatter.clean(priceController.text)) ?? 0.0;
       final cashDiscount =
           double.tryParse(cashDiscountController.text.trim()) ?? 0.0;
       final creditDiscount =
           double.tryParse(creditDiscountController.text.trim()) ?? 0.0;
 
-      if (isEditing.value) {
+      if (editing) {
         final updateInput = UpdatePackageInput(
           packageName: nameController.text.trim(),
           packageColor: selectedColor.value,
@@ -399,7 +404,6 @@ class PackageFormController extends GetxController {
           packageDefaultCreditDiscount: creditDiscount,
           status: status.value,
         );
-
         await updatePackageUseCase(packageId.value!, updateInput);
       } else {
         final createInput = CreatePackageInput(
@@ -415,36 +419,54 @@ class PackageFormController extends GetxController {
           packageDefaultCreditDiscount: creditDiscount,
           status: status.value,
         );
-
         await createPackageUseCase(createInput);
       }
 
+      if (isClosed) return;
+      saved = true;
       if (Get.isRegistered<PackageCatalogController>()) {
         unawaited(Get.find<PackageCatalogController>().refreshCatalog());
       }
-
-      await CustomAnimationOverlay.showSuccess(
-        message: isEditing.value ? 'تم التعديل بنجاح' : 'تم الإنشاء بنجاح',
-      );
-
-      Get.back<void>();
-    } on AppException catch (e) {
-      CustomSnackbar.show(
-        title: 'خطأ',
-        message: e.message,
-        type: SnackType.error,
-      );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: AppException.sanitizeMessage(e),
-        type: SnackType.error,
-      );
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حفظ الباقة',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حفظ الباقة',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر حفظ بيانات الباقة.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
-      isSaving.value = false;
+      if (!isClosed) isSaving.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
     }
+
+    if (!saved || isClosed) return;
+
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: editing ? 'تم تعديل الباقة بنجاح.' : 'تم إنشاء الباقة بنجاح.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: editing ? 'تم تعديل الباقة' : 'تم إنشاء الباقة',
+        message: 'تم حفظ البيانات، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+
+    if (!isClosed) Get.back<void>();
   }
 }
