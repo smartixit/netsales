@@ -12,7 +12,7 @@ class RepaintBoundaryCaptureService {
     required BuildContext context,
     required GlobalKey boundaryKey,
     String? preloadAsset,
-    double pixelRatio = 3,
+    double pixelRatio = 2,
   }) async {
     if (preloadAsset != null) {
       await precacheImage(AssetImage(preloadAsset), context);
