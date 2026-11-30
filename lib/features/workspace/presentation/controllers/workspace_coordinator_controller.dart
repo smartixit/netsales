@@ -132,7 +132,7 @@ class WorkspaceCoordinatorController extends GetxController {
           type: SnackType.error,
         );
       }
-      _restoreWorkspace(previousWorkspace, user);
+      await _restoreWorkspace(previousWorkspace, user);
     } finally {
       if (!isClosed) isLoading.value = false;
     }
