@@ -199,11 +199,14 @@ class Profile2faController extends GetxController {
 
   Future<void> disableTwoFactor() async {
     if (isDisabling.value ||
+        isClosed ||
         !(disableFormKey.currentState?.validate() ?? false)) {
       return;
     }
-    isDisabling.value = true;
+
+    var disabled = false;
     try {
+      isDisabling.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ تعطيل التحقق بخطوتين...',
       );
@@ -214,35 +217,49 @@ class Profile2faController extends GetxController {
         ),
       );
       if (isClosed) return;
+
       await _notifyProfileController(enabled: false);
       if (isClosed) return;
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تعطيل التحقق بخطوتين',
-      );
-      if (!isClosed) Get.back<void>();
+      disabled = true;
     } on AppException catch (error) {
-      if (isClosed) return;
-      CustomSnackbar.show(
-        title: 'تعذّر التعطيل',
-        message: error.message,
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذّر التعطيل',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
-      if (isClosed) return;
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: AppException.sanitizeMessage(
-          error,
-          fallback: 'تأكد من كلمة المرور وحاول مجدّدًا.',
-        ),
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذّر التعطيل',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تأكد من كلمة المرور وحاول مجدّدًا.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
       if (!isClosed) isDisabling.value = false;
     }
+
+    if (!disabled || isClosed) return;
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تعطيل التحقق بخطوتين.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم تعطيل الحماية',
+        message: 'تم تعطيل التحقق بخطوتين، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+    if (!isClosed) Get.back<void>();
   }
 
   void resetEnableFlow() {
