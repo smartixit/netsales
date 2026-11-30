@@ -158,6 +158,8 @@ void main() {
         },
       });
       final locatedJson = locatedModel.toJson();
+      expect(locatedJson['governorate'], isA<Map<String, dynamic>>());
+      expect(locatedJson['directorate'], isA<Map<String, dynamic>>());
       final restored = NetworkModel.fromJson(locatedJson);
       expect(restored.governorate?.governorateName, 'صنعاء');
       expect(restored.directorate?.directorateName, 'التحرير');
@@ -195,6 +197,8 @@ void main() {
         },
       });
       final locatedJson = locatedModel.toJson();
+      expect(locatedJson['governorate'], isA<Map<String, dynamic>>());
+      expect(locatedJson['directorate'], isA<Map<String, dynamic>>());
       final restored = PosModel.fromJson(locatedJson);
       expect(restored.governorate?.governorateName, 'عدن');
       expect(restored.directorate?.directorateName, 'المنصورة');
