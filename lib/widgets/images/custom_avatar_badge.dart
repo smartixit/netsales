@@ -8,6 +8,7 @@ import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
 
 /// الأحجام القياسية لويدجيت الأفاتار والشعار الموحد
 enum AvatarBadgeSize {
+  xs(20, 8, 3),
   sm(36, 12, 5),
   md(52, 16, 6),
   lg(72, 22, 8);
