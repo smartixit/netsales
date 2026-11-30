@@ -4,6 +4,7 @@ import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/features/wallet/presentation/controllers/wallet_filter_controller.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_bar.dart';
+import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 
 /// البحث والتصفية في سجل حركات المحفظة عبر المكون الموحد [CustomSearchFilterBar].
 class PosWalletFilterRibbon extends StatelessWidget {
@@ -25,6 +26,7 @@ class PosWalletFilterRibbon extends StatelessWidget {
     return Obx(
       () => CustomSearchFilterBar<WalletOperationType?>(
         searchController: controller.searchController,
+        searchQuery: controller.searchQuery.value,
         searchHint: 'ابحث في بيان الحركة...',
         onSearchChanged: controller.onSearchChanged,
         selectedFilter: controller.selectedOperationType.value,
