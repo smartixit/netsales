@@ -6,7 +6,7 @@ import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_preview_entity.dart';
-import 'package:netsales/features/commercial/presentation/widgets/commercial_detail_row.dart';
+import 'package:netsales/widgets/cards/custom_detail_info_section.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
@@ -60,86 +60,56 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: colors.primary.withValues(alpha: .06),
-              borderRadius: BorderRadius.circular(16.r),
-              border: Border.all(
-                color: colors.primary.withValues(alpha: .25),
-                width: 1.0,
-              ),
+          CustomDetailInfoSection(
+            title: 'بيانات مزود الشبكة المعتمد',
+            icon: Icons.verified_rounded,
+            trailing: CustomStatusBadge(
+              label: statusPres.label,
+              tone: statusPres.tone,
+              icon: statusPres.icon,
+              isCompact: true,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      Icons.verified_rounded,
-                      color: colors.primary,
-                      size: 22.r,
-                    ),
-                    SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: Text(
-                        'بيانات مزود الشبكة المعتمد',
-                        style: AppTypography.titleSmall.copyWith(
-                          fontWeight: FontWeight.bold,
-                          color: colors.primary,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                    ),
-                    SizedBox(width: AppSpacing.xs),
-                    Flexible(
-                      child: Align(
-                        alignment: AlignmentDirectional.centerEnd,
-                        child: CustomStatusBadge(
-                          label: statusPres.label,
-                          tone: statusPres.tone,
-                          icon: statusPres.icon,
-                          isCompact: true,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                SizedBox(height: AppSpacing.sm),
-                Text(
+            padding: EdgeInsets.symmetric(
+              horizontal: AppSpacing.md,
+              vertical: AppSpacing.sm,
+            ),
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                child: Text(
                   preview.displayNetworkName,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
+                  softWrap: true,
                   style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.bold,
                     color: colors.onSurface,
                   ),
                 ),
-                SizedBox(height: AppSpacing.xs),
-                CommercialDetailRow(
-                  icon: Icons.tag_rounded,
-                  label: 'المعرف المرجعي:',
-                  value: preview.displayNetworkReference,
-                ),
-                CommercialDetailRow(
-                  icon: Icons.phone_outlined,
-                  label: 'هاتف الدعم:',
-                  value: preview.displayNetworkPhone,
-                ),
-                CommercialDetailRow(
-                  icon: Icons.location_on_outlined,
-                  label: 'الموقع الجغرافي:',
-                  value: preview.displayNetworkLocation,
-                ),
-                CommercialDetailRow(
-                  icon: Icons.timer_outlined,
-                  label: 'صلاحية الدعوة:',
-                  value: preview.formattedExpiry,
-                ),
-              ],
-            ),
+              ),
+              CustomDetailInfoDivider(),
+              CustomDetailInfoTile(
+                icon: Icons.tag_rounded,
+                label: 'المعرف المرجعي',
+                value: preview.displayNetworkReference,
+              ),
+              CustomDetailInfoDivider(),
+              CustomDetailInfoTile(
+                icon: Icons.phone_outlined,
+                label: 'هاتف الدعم',
+                value: preview.displayNetworkPhone,
+              ),
+              CustomDetailInfoDivider(),
+              CustomDetailInfoTile(
+                icon: Icons.location_on_outlined,
+                label: 'الموقع الجغرافي',
+                value: preview.displayNetworkLocation,
+              ),
+              CustomDetailInfoDivider(),
+              CustomDetailInfoTile(
+                icon: Icons.timer_outlined,
+                label: 'صلاحية الدعوة',
+                value: preview.formattedExpiry,
+              ),
+            ],
           ),
           SizedBox(height: AppSpacing.lg),
           Row(
