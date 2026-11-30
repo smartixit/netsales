@@ -1126,8 +1126,7 @@ class NetworkProcurementReviewController
     } catch (_) {
       CustomSnackbar.show(
         title: 'تم اعتماد الطلب بنجاح',
-        message:
-            'تم إنشاء الفاتورة، لكن تعذر عرض ملخص الاعتماد. يمكنك فتحها من قائمة الفواتير.',
+        message: 'تم إنشاء الفاتورة، لكن تعذر عرض ملخص الاعتماد. يمكنك فتحها من قائمة الفواتير.',
         type: SnackType.info,
       );
     }
