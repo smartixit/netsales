@@ -257,50 +257,79 @@ class PackageDetailsController extends GetxController {
 
   Future<void> deletePackage() async {
     final current = package.value;
-    if (current == null) return;
+    if (current == null ||
+        !canDeletePackage ||
+        isDeleting.value ||
+        isTogglingStatus.value ||
+        isClosed) {
+      return;
+    }
 
+    var deleted = false;
     try {
       isDeleting.value = true;
-      await CustomAnimationOverlay.showLoading(message: 'جاري حذف الباقة...');
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري حذف الباقة...',
+      );
+      deleted = await deletePackageUseCase(current.packageId);
+      if (isClosed) return;
 
-      final success = await deletePackageUseCase(current.packageId);
-
-      if (success) {
-        if (Get.isRegistered<PackageCatalogController>()) {
-          Get.find<PackageCatalogController>().packages.removeWhere(
-            (p) => p.packageId == current.packageId,
-          );
-        }
-
-        CustomSnackbar.show(
-          title: 'تم الحذف بنجاح',
-          message: 'تم حذف باقة "${current.packageName}" بنجاح',
-          type: SnackType.success,
+      if (deleted && Get.isRegistered<PackageCatalogController>()) {
+        Get.find<PackageCatalogController>().packages.removeWhere(
+          (item) => item.packageId == current.packageId,
         );
-
-        Get.back<void>();
       }
-    } on AppException catch (e) {
-      CustomSnackbar.show(
-        title: 'تعذر حذف الباقة',
-        message: e.message,
-        type: SnackType.error,
-      );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: e.toString(),
-        type: SnackType.error,
-      );
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف الباقة',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف الباقة',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر حذف الباقة المحددة.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
-      isDeleting.value = false;
+      if (!isClosed) isDeleting.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
     }
+
+    if (isClosed) return;
+    if (!deleted) {
+      CustomSnackbar.show(
+        title: 'لم يتم حذف الباقة',
+        message: 'لم يؤكد الخادم حذف الباقة المحددة.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حذف باقة "${current.packageName}" بنجاح.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم حذف الباقة',
+        message: 'تم الحذف، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+
+    if (!isClosed) Get.back<void>();
   }
 
-  /// الانتقال لشاشة التعديل
   void navigateToEdit() {
     final current = package.value;
     if (current == null) return;
