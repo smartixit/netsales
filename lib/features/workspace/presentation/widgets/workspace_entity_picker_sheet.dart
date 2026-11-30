@@ -48,30 +48,35 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
       final activeNetId = controller.activeNetworkId;
       final activePosId = controller.activePosId;
       final currentSegment = controller.selectedSegment.value;
+      final availableWorkspaces = controller.availableWorkspaces;
+      final selectedWorkspace = controller.selectedWorkspace;
 
       return Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           // شريط التبديل التفاعلي الموحد (CustomSegmentedBar)
-          CustomSegmentedBar(
-            selectedIndex: currentSegment,
-            onSegmentChanged: (idx) => controller.selectedSegment.value = idx,
-            items: [
-              CustomSegmentItem(
-                label: 'شبكاتك',
-                count: isLoading && networks.isEmpty ? 0 : networks.length,
-                icon: Icons.hub_rounded,
-              ),
-              CustomSegmentItem(
-                label: 'نقاط البيع',
-                count: isLoading && pointsOfSale.isEmpty
-                    ? 0
-                    : pointsOfSale.length,
-                icon: Icons.storefront_rounded,
-              ),
-            ],
-          ),
+          if (availableWorkspaces.length > 1)
+            CustomSegmentedBar(
+              selectedIndex: currentSegment,
+              onSegmentChanged: controller.selectWorkspaceSegment,
+              items: [
+                if (controller.canAccessNetworkWorkspace)
+                  CustomSegmentItem(
+                    label: 'شبكاتك',
+                    count: isLoading && networks.isEmpty ? 0 : networks.length,
+                    icon: Icons.hub_rounded,
+                  ),
+                if (controller.canAccessPosWorkspace)
+                  CustomSegmentItem(
+                    label: 'نقاط البيع',
+                    count: isLoading && pointsOfSale.isEmpty
+                        ? 0
+                        : pointsOfSale.length,
+                    icon: Icons.storefront_rounded,
+                  ),
+              ],
+            ),
           SizedBox(height: AppSpacing.md),
 
           // قائمة الكيانات المعروضة مع Skeleton Shimmer فوري عند التحميل
@@ -123,7 +128,7 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
                       title: 'تعذر تحميل البيانات',
                       subtitle: errorMessage,
                     )
-                  : currentSegment == 0
+                  : selectedWorkspace == AppWorkspace.network
                   ? (networks.isEmpty
                         ? const CustomEmptyState(
                             icon: Icons.hub_outlined,
@@ -165,8 +170,8 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
             ),
           ),
 
-          if (currentWorkspace == AppWorkspace.network &&
-              currentSegment == 0 &&
+          if (selectedWorkspace == AppWorkspace.network &&
+              currentWorkspace == AppWorkspace.network &&
               controller.canViewNetworks) ...[
             SizedBox(height: AppSpacing.sm),
             CustomButton.secondary(
@@ -176,8 +181,8 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
               onPressed: controller.openNetworkDirectory,
             ),
           ],
-          if (currentWorkspace == AppWorkspace.network &&
-              currentSegment == 0 &&
+          if (selectedWorkspace == AppWorkspace.network &&
+              currentWorkspace == AppWorkspace.network &&
               controller.canCreateNetwork) ...[
             SizedBox(height: AppSpacing.sm),
             CustomButton.primary(
@@ -187,8 +192,8 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
               onPressed: controller.openNetworkCreation,
             ),
           ],
-          if (currentWorkspace == AppWorkspace.pos &&
-              currentSegment == 1 &&
+          if (selectedWorkspace == AppWorkspace.pos &&
+              currentWorkspace == AppWorkspace.pos &&
               controller.canViewPos) ...[
             SizedBox(height: AppSpacing.sm),
             CustomButton.secondary(
@@ -198,8 +203,8 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
               onPressed: controller.openPosDirectory,
             ),
           ],
-          if (currentWorkspace == AppWorkspace.pos &&
-              currentSegment == 1 &&
+          if (selectedWorkspace == AppWorkspace.pos &&
+              currentWorkspace == AppWorkspace.pos &&
               controller.canCreatePos) ...[
             SizedBox(height: AppSpacing.sm),
             CustomButton.primary(
