@@ -64,22 +64,33 @@ class Profile2faController extends GetxController {
   Future<bool> requestOtpForEnable() async {
     if (isRequestingOtp.value) return false;
     if (!canResend.value) return hasPendingOtp.value;
-    isRequestingOtp.value = true;
+
     try {
+      isRequestingOtp.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري إرسال رمز التحقق...',
+      );
       await requestTwoFactorOtpUseCase();
       if (isClosed) return false;
+
       hasPendingOtp.value = true;
       _startCooldown();
-      CustomSnackbar.show(
-        title: 'تم إرسال الرمز',
-        message: 'تحقق من رسائل هاتفك للحصول على رمز التحقق.',
-        type: SnackType.success,
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم إرسال رمز التحقق بنجاح.',
       );
       return true;
+    } on AppException catch (error) {
+      if (isClosed) return false;
+      CustomSnackbar.show(
+        title: 'تعذر إرسال رمز التحقق',
+        message: error.message,
+        type: SnackType.error,
+      );
+      return false;
     } catch (error) {
       if (isClosed) return false;
       CustomSnackbar.show(
-        title: 'تعذّر إرسال الرمز',
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(
           error,
           fallback: 'حدث خطأ أثناء إرسال رمز التحقق.',
@@ -88,6 +99,9 @@ class Profile2faController extends GetxController {
       );
       return false;
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       if (!isClosed) isRequestingOtp.value = false;
     }
   }
