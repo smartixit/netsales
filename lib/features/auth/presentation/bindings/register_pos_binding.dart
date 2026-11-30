@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:netsales/core/di/register_lazy_if_absent.dart';
 import 'package:netsales/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:netsales/features/auth/data/datasources/auth_remote_data_source_impl.dart';
 import 'package:netsales/features/auth/data/repositories/auth_repository_impl.dart';
@@ -13,7 +14,10 @@ class RegisterPosBinding extends Bindings {
   @override
   void dependencies() {
     if (!Get.isRegistered<AuthRemoteDataSource>()) {
-      Get.lazyPut<AuthRemoteDataSource>(() => const AuthRemoteDataSourceImpl());
+      registerLazyIfAbsent<AuthRemoteDataSource>(
+      () => const AuthRemoteDataSourceImpl(),
+      fenix: true,
+    );
     }
 
     if (!Get.isRegistered<AuthRepository>()) {
