@@ -9,6 +9,7 @@ import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
+import 'package:netsales/widgets/cards/custom_kpi_card_data.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 
 /// سلوك مشترك موحد لإدارة العضويات؛ تختلف الشبكة ونقطة البيع فقط في بوابات UseCases.
@@ -69,6 +70,52 @@ abstract class BaseMembershipsController extends GetxController {
   int get activeMembersCount => _activeMembersCount;
   int get suspendedMembersCount => _suspendedMembersCount;
   int get invitedMembersCount => _invitedMembersCount;
+
+
+  List<CustomKpiCardData> buildKpiCards(BuildContext context) {
+    final colors = context.colors;
+    final active = EnumPresentationRegistry.resolveMembershipStatus(
+      MembershipStatus.active,
+    );
+    final suspended = EnumPresentationRegistry.resolveMembershipStatus(
+      MembershipStatus.suspended,
+    );
+    final invited = EnumPresentationRegistry.resolveMembershipStatus(
+      MembershipStatus.invited,
+    );
+
+    return [
+      CustomKpiCardData(
+        label: 'الكل',
+        count: totalMembersCount,
+        icon: Icons.people_alt_rounded,
+        accentColor: colors.primary,
+        statusKey: null,
+      ),
+      CustomKpiCardData(
+        label: active.label,
+        count: activeMembersCount,
+        icon: active.icon ?? Icons.check_circle_rounded,
+        accentColor: active.tone.color(context),
+        statusKey: MembershipStatus.active.wireValue,
+      ),
+      CustomKpiCardData(
+        label: suspended.label,
+        count: suspendedMembersCount,
+        icon: suspended.icon ?? Icons.pause_circle_outline_rounded,
+        accentColor: suspended.tone.color(context),
+        statusKey: MembershipStatus.suspended.wireValue,
+      ),
+      CustomKpiCardData(
+        label: invited.label,
+        count: invitedMembersCount,
+        icon: invited.icon ?? Icons.hourglass_top_rounded,
+        accentColor: invited.tone.color(context),
+        statusKey: MembershipStatus.invited.wireValue,
+      ),
+    ];
+  }
+
 
   List<CustomSearchFilterOption<String?>> get filterOptions => [
     const CustomSearchFilterOption<String?>(label: 'جميع الحالات', value: null, icon: Icons.all_inbox_rounded),
