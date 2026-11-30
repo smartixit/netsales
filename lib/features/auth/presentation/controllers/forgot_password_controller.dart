@@ -19,41 +19,42 @@ class ForgotPasswordController extends GetxController {
 
   /// إرسال طلب رمز التحقق
   Future<void> submit() async {
+    if (isLoading.value) return;
     final form = formKey.currentState;
-    if (form == null || !form.validate()) {
-      return;
-    }
+    if (form == null || !form.validate()) return;
 
     try {
       isLoading.value = true;
-      await CustomAnimationOverlay.showLoading();
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري إرسال رمز استعادة كلمة المرور...',
+      );
 
       final phone = phoneController.text.trim();
       await requestPasswordResetUseCase.execute(phone);
-
-      // الحارس يمنع عرض النجاح والتنقّل بعد إغلاق الشاشة أثناء الطلب.
       if (isClosed) return;
 
       await CustomAnimationOverlay.showSuccess(
         message: 'تم إرسال رمز التحقق بنجاح!',
       );
-
-      // الحارس يمنع التنقّل إذا أُغلقت الشاشة أثناء عرض النجاح.
       if (isClosed) return;
 
-      // الانتقال لشاشة التحقق من الرمز مع تمرير رقم الهاتف
       await Get.toNamed<void>(AppRoutes.verifyOtp, arguments: {'phone': phone});
-    } catch (error) {
-      await CustomAnimationOverlay.hide();
+    } on AppException catch (error) {
       if (isClosed) return;
-      final cleanMessage = AppException.sanitizeMessage(error);
       CustomSnackbar.show(
         title: 'تعذر إرسال الرمز',
-        message: cleanMessage,
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
