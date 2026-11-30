@@ -180,6 +180,96 @@ void main() {
       );
     });
 
+
+    test('workspace access is scope-specific and not inferred from entity visibility', () {
+      final networkOnly = UserModel.fromJson({
+        'user_id': 101,
+        'user_full_name': 'Network-only',
+        'user_phone_number': '700000101',
+        'workspace_roles': [
+          {
+            'scope': 'NETWORK',
+            'tenant_id': 10,
+            'role_key': 'NETWORK_OWNER',
+            'role_name': 'Network Owner',
+            'permissions': ['pos.view'],
+          },
+        ],
+      });
+      final posOnly = UserModel.fromJson({
+        'user_id': 102,
+        'user_full_name': 'POS-only',
+        'user_phone_number': '700000102',
+        'workspace_roles': [
+          {
+            'scope': 'POS',
+            'tenant_id': 20,
+            'role_key': 'POS_AGENT',
+            'role_name': 'POS Agent',
+          },
+        ],
+      });
+      final dual = UserModel.fromJson({
+        'user_id': 103,
+        'user_full_name': 'Dual',
+        'user_phone_number': '700000103',
+        'workspace_roles': [
+          {
+            'scope': 'NETWORK',
+            'tenant_id': 10,
+            'role_key': 'NETWORK_OWNER',
+            'role_name': 'Network Owner',
+          },
+          {
+            'scope': 'POS',
+            'tenant_id': 20,
+            'role_key': 'POS_AGENT',
+            'role_name': 'POS Agent',
+          },
+        ],
+      });
+      final service = WorkspaceService.instance;
+
+      expect(service.hasNetworkWorkspace(networkOnly), isTrue);
+      expect(service.hasPosWorkspace(networkOnly), isFalse);
+      expect(service.canSwitchWorkspace(networkOnly), isFalse);
+
+      expect(service.hasNetworkWorkspace(posOnly), isFalse);
+      expect(service.hasPosWorkspace(posOnly), isTrue);
+
+      expect(service.hasNetworkWorkspace(dual), isTrue);
+      expect(service.hasPosWorkspace(dual), isTrue);
+      expect(service.canSwitchWorkspace(dual), isTrue);
+    });
+
+    test('invalid tenant memberships and platform users cannot enter workspaces', () {
+      final invalidTenant = UserModel.fromJson({
+        'user_id': 104,
+        'user_full_name': 'Invalid tenant',
+        'user_phone_number': '700000104',
+        'workspace_roles': [
+          {
+            'scope': 'POS',
+            'tenant_id': 0,
+            'role_key': 'POS_AGENT',
+            'role_name': 'POS Agent',
+          },
+        ],
+      });
+      final platform = UserModel.fromJson({
+        'user_id': 105,
+        'user_full_name': 'Platform',
+        'user_phone_number': '700000105',
+        'role_key': 'SUPPORT_AGENT',
+      });
+      final service = WorkspaceService.instance;
+
+      expect(service.hasPosWorkspace(invalidTenant), isFalse);
+      expect(service.hasNetworkWorkspace(invalidTenant), isFalse);
+      expect(service.hasNetworkWorkspace(platform), isFalse);
+      expect(service.hasPosWorkspace(platform), isFalse);
+    });
+
     test('honors the saved workspace when the account has both scopes', () {
       final user = UserModel.fromJson({
         'user_id': 11,

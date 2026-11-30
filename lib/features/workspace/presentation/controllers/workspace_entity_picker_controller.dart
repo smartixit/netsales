@@ -6,6 +6,7 @@ import 'package:netsales/core/enums/app_workspace.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/permission_service.dart';
+import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
@@ -58,9 +59,38 @@ class WorkspaceEntityPickerController extends GetxController {
   bool get canViewPos =>
       PermissionService.to.can(AppPermissions.posView);
 
+  bool get canAccessNetworkWorkspace =>
+      WorkspaceService.to.hasNetworkWorkspace(SessionService.to.currentUser);
+
+  bool get canAccessPosWorkspace =>
+      WorkspaceService.to.hasPosWorkspace(SessionService.to.currentUser);
+
+  List<AppWorkspace> get availableWorkspaces => [
+    if (canAccessNetworkWorkspace) AppWorkspace.network,
+    if (canAccessPosWorkspace) AppWorkspace.pos,
+  ];
+
+  AppWorkspace? get selectedWorkspace {
+    final workspaces = availableWorkspaces;
+    if (workspaces.isEmpty) return null;
+    final index = selectedSegment.value.clamp(0, workspaces.length - 1).toInt();
+    return workspaces[index];
+  }
+
+  void selectWorkspaceSegment(int index) {
+    if (index >= 0 && index < availableWorkspaces.length) {
+      selectedSegment.value = index;
+    }
+  }
+
   void prepareForWorkspace(AppWorkspace workspace) {
-    selectedSegment.value = workspace == AppWorkspace.network ? 0 : 1;
-    if (networks.isEmpty && pointsOfSale.isEmpty && !isLoading.value) {
+    final available = availableWorkspaces;
+    selectedSegment.value = available.indexOf(workspace);
+    if (selectedSegment.value < 0) selectedSegment.value = 0;
+    final needsNetworkLoad =
+        available.contains(AppWorkspace.network) && networks.isEmpty;
+    final needsPosLoad = available.contains(AppWorkspace.pos) && pointsOfSale.isEmpty;
+    if ((needsNetworkLoad || needsPosLoad) && !isLoading.value) {
       unawaited(loadEntities());
     }
   }
@@ -96,6 +126,15 @@ class WorkspaceEntityPickerController extends GetxController {
   }
 
   Future<void> loadEntities({bool forceSkeleton = false}) async {
+    final accessNetwork = canAccessNetworkWorkspace;
+    final accessPos = canAccessPosWorkspace;
+    if (!accessNetwork) networks.clear();
+    if (!accessPos) pointsOfSale.clear();
+    if (!accessNetwork && !accessPos) {
+      errorMessage.value = null;
+      isLoading.value = false;
+      return;
+    }
     if (isLoading.value) {
       _reloadRequested = true;
       return;
@@ -113,19 +152,25 @@ class WorkspaceEntityPickerController extends GetxController {
       List<NetworkEntity>? networkResult;
       List<PosEntity>? posResult;
       await Future.wait<void>([
-        getMyNetworksUseCase().then<void>(
-          (value) => networkResult = value,
-          onError: (Object error) => networkFailure = error,
-        ),
-        getMyPosUseCase().then<void>(
-          (value) => posResult = value,
-          onError: (Object error) => posFailure = error,
-        ),
+        if (accessNetwork)
+          getMyNetworksUseCase().then<void>(
+            (value) => networkResult = value,
+            onError: (Object error) => networkFailure = error,
+          ),
+        if (accessPos)
+          getMyPosUseCase().then<void>(
+            (value) => posResult = value,
+            onError: (Object error) => posFailure = error,
+          ),
       ]);
 
       if (generation != _generation || isClosed) return;
-      networks.assignAll(networkResult ?? const <NetworkEntity>[]);
-      pointsOfSale.assignAll(posResult ?? const <PosEntity>[]);
+      if (accessNetwork) {
+        networks.assignAll(networkResult ?? const <NetworkEntity>[]);
+      }
+      if (accessPos) {
+        pointsOfSale.assignAll(posResult ?? const <PosEntity>[]);
+      }
 
       final failure = networkFailure ?? posFailure;
       if (failure != null) {
@@ -173,6 +218,7 @@ class WorkspaceEntityPickerController extends GetxController {
   }
 
   Future<void> selectNetworkById(int networkId) async {
+    if (!canAccessNetworkWorkspace) return;
     final network = networks.firstWhereOrNull(
       (item) => item.networkId == networkId,
     );
@@ -196,6 +242,7 @@ class WorkspaceEntityPickerController extends GetxController {
   }
 
   Future<void> selectPosById(int posId) async {
+    if (!canAccessPosWorkspace) return;
     final pos = pointsOfSale.firstWhereOrNull((item) => item.posId == posId);
     if (pos == null) return;
 
