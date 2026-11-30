@@ -4,6 +4,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/commercial/presentation/controllers/base_commercial_directory_controller.dart';
 import 'package:netsales/features/commercial/presentation/flows/commercial_presentation_coordinator.dart';
 import 'package:netsales/features/commercial/presentation/widgets/commercial_partner_card.dart';
+import 'package:netsales/features/commercial/presentation/widgets/commercial_directory_search_filter_header.dart';
 import 'package:netsales/features/commercial/presentation/widgets/commercial_partner_card_actions.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
@@ -11,7 +12,6 @@ import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
-import 'package:netsales/widgets/inputs/custom_search_filter_bar.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
 
@@ -76,33 +76,9 @@ class CommercialDirectoryScreen
                 ),
               ),
 
-              Obx(
-                () => CustomSearchFilterBar<String?>(
-                  kpiCards: controller.buildKpiCards(context),
-                  isKpiLoading:
-                      controller.isLoading.value && controller.links.isEmpty,
-                  selectedKpiKey: controller.statusFilter.value,
-                  onKpiSelected: controller.setStatusFilter,
-                  searchController: controller.searchController,
-                  searchQuery: controller.searchQuery.value,
-                  searchHint: controller.searchHint,
-                  selectedFilter: controller.statusFilter.value,
-                  filterOptions: controller.filterOptions,
-                  onFilterChanged: controller.setStatusFilter,
-                  onClearSearch: controller.searchController.clear,
-                  hasActiveFilters:
-                      controller.statusFilter.value != null ||
-                      controller.selectedScopeId.value != null ||
-                      controller.searchQuery.value.trim().isNotEmpty,
-                  onClearAll: controller.resetFilters,
-                ),
+              CommercialDirectorySearchFilterHeader(
+                controller: controller,
               ),
-
-              Obx(
-                () => controller.buildExtraFilters(context) ??
-                    const SizedBox.shrink(),
-              ),
-              SizedBox(height: AppSpacing.sm),
             ],
           ),
         ),
