@@ -18,6 +18,7 @@ void main() {
     Future<void> pumpAmountField(
       WidgetTester tester, {
       bool showCurrency = true,
+      int decimalPlaces = 2,
     }) async {
       await tester.pumpWidget(
         ScreenUtilInit(
@@ -31,6 +32,7 @@ void main() {
                     controller: amountController,
                     label: 'المبلغ',
                     showCurrency: showCurrency,
+                    decimalPlaces: decimalPlaces,
                   ),
                 ),
               ),
@@ -39,6 +41,27 @@ void main() {
         ),
       );
     }
+
+    testWidgets('uses a decimal keypad when fractional amounts are allowed', (
+      tester,
+    ) async {
+      await pumpAmountField(tester);
+
+      final field = tester.widget<TextFormField>(find.byType(TextFormField));
+      expect(
+        field.keyboardType,
+        const TextInputType.numberWithOptions(decimal: true),
+      );
+    });
+
+    testWidgets('uses an integer keypad when decimal places are disabled', (
+      tester,
+    ) async {
+      await pumpAmountField(tester, decimalPlaces: 0);
+
+      final field = tester.widget<TextFormField>(find.byType(TextFormField));
+      expect(field.keyboardType, TextInputType.number);
+    });
 
     testWidgets('shows amount words when the controller contains a value', (
       tester,

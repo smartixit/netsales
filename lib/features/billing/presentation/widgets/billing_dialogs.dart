@@ -8,6 +8,7 @@ import 'package:netsales/features/billing/presentation/widgets/billing_trial_pol
 import 'package:netsales/features/billing/presentation/widgets/billing_invoice_details_content.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/inputs/custom_dropdown.dart';
+import 'package:netsales/widgets/inputs/custom_amount_field.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
 import 'package:netsales/widgets/pickers/custom_file_picker.dart';
 import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
@@ -304,12 +305,11 @@ class BillingDialogs {
                   hint: 'اختر وسيلة الدفع',
                 ),
               ),
-              CustomTextField(
+              CustomAmountField(
                 controller: amount,
                 label: 'المبلغ ($currencyCode)',
-                keyboardType: const TextInputType.numberWithOptions(
-                  decimal: true,
-                ),
+                decimalPlaces: decimalPlaces,
+                showCurrency: false,
               ),
               CustomTextField(
                 controller: reference,
