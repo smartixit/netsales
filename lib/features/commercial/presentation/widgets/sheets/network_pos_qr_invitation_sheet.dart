@@ -310,8 +310,8 @@ class NetworkPosQrInvitationSheet extends StatelessWidget {
           return Positioned(
             left: 0,
             top: 0,
-            child: Offstage(
-              offstage: true,
+            child: Opacity(
+              opacity: 0.01,
               child: RepaintBoundary(
                 key: _shareCardKey,
                 child: CommercialInvitationShareCard(
