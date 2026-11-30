@@ -11,6 +11,7 @@ import 'package:netsales/features/commercial/domain/usecases/create_pos_use_case
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_details_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/update_pos_use_case.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class PosFormController extends GetxController {
@@ -139,8 +140,13 @@ class PosFormController extends GetxController {
     final directorate = selectedDirectorate.value;
     if (governorate == null || directorate == null) return;
 
-    isSaving.value = true;
     try {
+      isSaving.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: isEditing
+            ? 'جاري تحديث بيانات نقطة البيع...'
+            : 'جاري إنشاء نقطة البيع...',
+      );
       final payload = <String, dynamic>{
         'pos_name': nameController.text.trim(),
         'pos_email': emailController.text.trim().isEmpty
@@ -158,21 +164,26 @@ class PosFormController extends GetxController {
       } else {
         await createPos(payload);
       }
-      CustomSnackbar.show(
-        type: SnackType.success,
-        title: isEditing ? 'تم تحديث نقطة البيع' : 'تم إنشاء نقطة البيع',
-        message: isEditing
-            ? 'حُدثت بيانات نقطة البيع بنجاح.'
-            : 'أُنشئت نقطة البيع بنجاح.',
+      await CustomAnimationOverlay.showSuccess(
+        message: isEditing ? 'تم تحديث بيانات نقطة البيع بنجاح.' : 'تم إنشاء نقطة البيع بنجاح.',
       );
       Get.back(result: true);
-    } catch (error) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
         type: SnackType.error,
         title: 'تعذر حفظ نقطة البيع',
+        message: error.message,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        type: SnackType.error,
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(error),
       );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       if (!isClosed) isSaving.value = false;
     }
   }
