@@ -12,10 +12,6 @@ import 'package:netsales/features/commercial/presentation/controllers/network_fo
 class NetworkFormBinding extends Bindings {
   @override
   void dependencies() {
-    registerLazyIfAbsent<AuthRemoteDataSource>(
-      () => const AuthRemoteDataSourceImpl(),
-      fenix: true,
-    );
     if (!Get.isRegistered<AuthRepository>()) {
       Get.lazyPut<AuthRepository>(() => AuthRepositoryImpl(
         Get.find<AuthRemoteDataSource>(),
