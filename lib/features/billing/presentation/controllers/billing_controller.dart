@@ -491,7 +491,9 @@ class BillingController extends GetxController {
       successMessage: 'تم إنشاء حساب الفوترة بنجاح.',
       errorTitle: 'تعذر إنشاء حساب الفوترة',
       errorFallback: 'تعذر إنشاء حساب الفوترة.',
-      mutation: () => useCases.createAccount(network, currencyId),
+      mutation: () async {
+        await useCases.createAccount(network, currencyId);
+      },
       refreshAfterSuccess: load,
     );
   }
@@ -909,7 +911,9 @@ class BillingController extends GetxController {
       successMessage: 'تم تحديث حساب الفوترة بنجاح.',
       errorTitle: 'تعذر تحديث حساب الفوترة',
       errorFallback: 'تعذر تحديث حساب الفوترة.',
-      mutation: () => useCases.updateAccount(id, data),
+      mutation: () async {
+        await useCases.updateAccount(id, data);
+      },
       refreshAfterSuccess: loadAccountData,
     );
   }
@@ -923,7 +927,9 @@ class BillingController extends GetxController {
       successMessage: 'تمت إضافة جهة الاتصال بنجاح.',
       errorTitle: 'تعذرت إضافة جهة الاتصال',
       errorFallback: 'تعذرت إضافة جهة الاتصال.',
-      mutation: () => useCases.createContact(id, data),
+      mutation: () async {
+        await useCases.createContact(id, data);
+      },
       refreshAfterSuccess: loadAccountData,
     );
   }
@@ -937,7 +943,9 @@ class BillingController extends GetxController {
       successMessage: 'تم تحديث جهة الاتصال بنجاح.',
       errorTitle: 'تعذر تحديث جهة الاتصال',
       errorFallback: 'تعذر تحديث جهة الاتصال.',
-      mutation: () => useCases.updateContact(id, contactId, data),
+      mutation: () async {
+        await useCases.updateContact(id, contactId, data);
+      },
       refreshAfterSuccess: loadAccountData,
     );
   }
@@ -951,7 +959,9 @@ class BillingController extends GetxController {
       successMessage: 'تم حذف جهة الاتصال بنجاح.',
       errorTitle: 'تعذر حذف جهة الاتصال',
       errorFallback: 'تعذر حذف جهة الاتصال.',
-      mutation: () => useCases.deleteContact(id, contactId),
+      mutation: () async {
+        await useCases.deleteContact(id, contactId);
+      },
       refreshAfterSuccess: loadAccountData,
     );
   }
@@ -968,7 +978,9 @@ class BillingController extends GetxController {
       successMessage: 'تم إنشاء الاشتراك بنجاح.',
       errorTitle: 'تعذر إنشاء الاشتراك',
       errorFallback: 'تعذر إنشاء الاشتراك.',
-      mutation: () => useCases.purchase(id, priceId),
+      mutation: () async {
+        await useCases.purchase(id, priceId);
+      },
       refreshAfterSuccess: () async {
         await loadAccountData();
         if (subscriptionsWereLoaded) await refreshSubscriptions();
@@ -1024,7 +1036,9 @@ class BillingController extends GetxController {
           : 'تم إلغاء الاشتراك بنجاح.',
       errorTitle: 'تعذر إلغاء الاشتراك',
       errorFallback: 'تعذر إلغاء الاشتراك.',
-      mutation: () => useCases.cancel(id, atPeriodEnd),
+      mutation: () async {
+        await useCases.cancel(id, atPeriodEnd);
+      },
       refreshAfterSuccess: () async {
         await loadAccountData();
         if (subscriptionsWereLoaded) await refreshSubscriptions();
