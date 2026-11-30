@@ -404,8 +404,7 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
     if (!canCancelOrder ||
         isProcessingMutation.value ||
         isClosed ||
-        request == null ||
-        !request.isPending) {
+        (request != null && !request.isPending)) {
       return;
     }
 
@@ -476,8 +475,7 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
     if (!canDeleteOrder ||
         isProcessingMutation.value ||
         isClosed ||
-        request == null ||
-        !request.isCancelled) {
+        (request != null && !request.isCancelled)) {
       return;
     }
 
