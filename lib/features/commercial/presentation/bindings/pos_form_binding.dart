@@ -14,12 +14,10 @@ import 'package:netsales/features/commercial/presentation/controllers/pos_form_c
 class PosFormBinding extends Bindings {
   @override
   void dependencies() {
-    if (!Get.isRegistered<AuthRemoteDataSource>()) {
-      registerLazyIfAbsent<AuthRemoteDataSource>(
+    registerLazyIfAbsent<AuthRemoteDataSource>(
       () => const AuthRemoteDataSourceImpl(),
       fenix: true,
     );
-    }
     if (!Get.isRegistered<AuthRepository>()) {
       Get.lazyPut<AuthRepository>(() => AuthRepositoryImpl(Get.find<AuthRemoteDataSource>()));
     }
