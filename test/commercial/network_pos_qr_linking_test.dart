@@ -89,7 +89,7 @@ void main() {
             home: Scaffold(
               body: NetworkPosLinkConfirmSheet(
                 preview: preview,
-                onConfirm: () {},
+                onConfirm: () async => true,
               ),
             ),
           ),
@@ -125,7 +125,7 @@ void main() {
               home: Scaffold(
                 body: NetworkPosLinkConfirmSheet(
                   preview: preview,
-                  onConfirm: () {},
+                  onConfirm: () async => true,
                 ),
               ),
             ),
