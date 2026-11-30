@@ -10,6 +10,7 @@ import 'package:netsales/features/expenses/domain/entities/expense_entity.dart';
 import 'package:netsales/features/expenses/domain/usecases/delete_expense_use_case.dart';
 import 'package:netsales/features/expenses/domain/usecases/expense_document_use_case.dart';
 import 'package:netsales/features/expenses/domain/usecases/get_expense_details_use_case.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/media_gallery/media_gallery_viewer.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
@@ -224,7 +225,7 @@ class ExpenseDetailsController extends GetxController {
 
   /// تأكيد وحذف المصروف واسترداد مبلغه للمحفظة
   Future<void> confirmDelete(BuildContext context) async {
-    if (!canDeleteExpense) return;
+    if (!canDeleteExpense || isDeleting.value) return;
     final exp = expense.value;
     if (exp == null) return;
 
@@ -239,22 +240,32 @@ class ExpenseDetailsController extends GetxController {
 
     if (confirmed != true) return;
 
-    isDeleting.value = true;
     try {
+      isDeleting.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري حذف سند المصروف واسترداد المبلغ...',
+      );
       await deleteExpenseUseCase(exp.expenseId);
-      CustomSnackbar.show(
-        title: 'تم الحذف بنجاح',
+      await CustomAnimationOverlay.showSuccess(
         message: 'تم حذف سند المصروف واسترداد مبلغه لمحفظة الشبكة بنجاح.',
-        type: SnackType.success,
       );
       Get.back(result: true);
-    } catch (e) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر حذف المصروف',
-        message: AppException.sanitizeMessage(e),
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isDeleting.value = false;
     }
   }
