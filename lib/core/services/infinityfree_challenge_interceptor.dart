@@ -6,7 +6,6 @@ import 'package:dio/dio.dart';
 import 'package:netsales/core/config/app_environment.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/services/api_request_replay_state.dart';
-import 'package:netsales/core/services/app_crypto_service.dart';
 import 'package:netsales/core/services/infinityfree_challenge_solver.dart';
 import 'package:sodium/sodium.dart' show KeyPair;
 
