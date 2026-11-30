@@ -270,6 +270,12 @@ abstract final class AppPages {
       middlewares: [AuthGuard()],
     ),
 
+    GetPage(
+      name: AppRoutes.smsSettings,
+      page: () => const Placeholder(),
+      // binding:
+    ),
+
     // ========================================================================
     // 6. مسارات الكيانات والعلاقات التجارية (Commercial Entities & Relationships)
     // ========================================================================
@@ -282,7 +288,9 @@ abstract final class AppPages {
       }),
       middlewares: [
         AuthGuard(),
-        PermissionGuardMiddleware(requiredPermission: AppPermissions.networksCreate),
+        PermissionGuardMiddleware(
+          requiredPermission: AppPermissions.networksCreate,
+        ),
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
@@ -295,7 +303,9 @@ abstract final class AppPages {
       }),
       middlewares: [
         AuthGuard(),
-        PermissionGuardMiddleware(requiredPermission: AppPermissions.networksEdit),
+        PermissionGuardMiddleware(
+          requiredPermission: AppPermissions.networksEdit,
+        ),
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
@@ -308,7 +318,9 @@ abstract final class AppPages {
       }),
       middlewares: [
         AuthGuard(),
-        PermissionGuardMiddleware(requiredPermission: AppPermissions.networksView),
+        PermissionGuardMiddleware(
+          requiredPermission: AppPermissions.networksView,
+        ),
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
@@ -363,7 +375,9 @@ abstract final class AppPages {
       }),
       middlewares: [
         AuthGuard(),
-        PermissionGuardMiddleware(requiredPermission: AppPermissions.networksView),
+        PermissionGuardMiddleware(
+          requiredPermission: AppPermissions.networksView,
+        ),
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
@@ -395,7 +409,9 @@ abstract final class AppPages {
       }),
       middlewares: [
         AuthGuard(),
-        PermissionGuardMiddleware(requiredPermission: AppPermissions.networkMembersView),
+        PermissionGuardMiddleware(
+          requiredPermission: AppPermissions.networkMembersView,
+        ),
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
@@ -411,7 +427,9 @@ abstract final class AppPages {
       }),
       middlewares: [
         AuthGuard(),
-        PermissionGuardMiddleware(requiredPermission: AppPermissions.posMembersView),
+        PermissionGuardMiddleware(
+          requiredPermission: AppPermissions.posMembersView,
+        ),
         WorkspaceGuard(targetWorkspace: AppWorkspace.pos),
       ],
     ),
@@ -437,7 +455,9 @@ abstract final class AppPages {
       }),
       middlewares: [
         AuthGuard(),
-        PermissionGuardMiddleware(requiredPermission: AppPermissions.networksView),
+        PermissionGuardMiddleware(
+          requiredPermission: AppPermissions.networksView,
+        ),
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
@@ -461,9 +481,7 @@ abstract final class AppPages {
       binding: CommercialBinding(),
       middlewares: [
         AuthGuard(),
-        PermissionGuardMiddleware(
-          requiredPermission: AppPermissions.posView,
-        ),
+        PermissionGuardMiddleware(requiredPermission: AppPermissions.posView),
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
@@ -599,9 +617,7 @@ abstract final class AppPages {
       binding: InvoiceBinding(),
       middlewares: [
         AuthGuard(),
-        PermissionGuardMiddleware(
-          requiredPermission: AppPermissions.salesView,
-        ),
+        PermissionGuardMiddleware(requiredPermission: AppPermissions.salesView),
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
@@ -611,9 +627,7 @@ abstract final class AppPages {
       binding: InvoiceBinding(),
       middlewares: [
         AuthGuard(),
-        PermissionGuardMiddleware(
-          requiredPermission: AppPermissions.salesView,
-        ),
+        PermissionGuardMiddleware(requiredPermission: AppPermissions.salesView),
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
@@ -623,9 +637,7 @@ abstract final class AppPages {
       binding: InvoiceBinding(),
       middlewares: [
         AuthGuard(),
-        PermissionGuardMiddleware(
-          requiredPermission: AppPermissions.salesView,
-        ),
+        PermissionGuardMiddleware(requiredPermission: AppPermissions.salesView),
         WorkspaceGuard(targetWorkspace: AppWorkspace.pos),
       ],
     ),
@@ -635,9 +647,7 @@ abstract final class AppPages {
       binding: InvoiceBinding(),
       middlewares: [
         AuthGuard(),
-        PermissionGuardMiddleware(
-          requiredPermission: AppPermissions.salesView,
-        ),
+        PermissionGuardMiddleware(requiredPermission: AppPermissions.salesView),
         WorkspaceGuard(targetWorkspace: AppWorkspace.pos),
       ],
     ),

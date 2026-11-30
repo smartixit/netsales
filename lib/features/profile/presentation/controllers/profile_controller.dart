@@ -135,6 +135,7 @@ class ProfileController extends GetxController {
   }
 
   void goToAboutDeveloper() => Get.toNamed<void>(AppRoutes.aboutDeveloper);
+  void goToSmsSettings() => Get.toNamed<void>(AppRoutes.smsSettings);
 
   void _syncTwoFactorState() {
     final enabled =

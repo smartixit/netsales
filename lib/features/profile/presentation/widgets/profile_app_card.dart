@@ -17,6 +17,13 @@ class ProfileAppCard extends GetView<ProfileController> {
       title: 'التطبيق',
       children: [
         ProfileSettingsTile(
+          icon: Icons.sms_outlined,
+          title: 'إعدادات الرسائل النصية',
+          subtitle: 'ضبط إعدادات إشعارات الرسائل النصية',
+          color: colors.primary,
+          onTap: controller.goToSmsSettings,
+        ),
+        ProfileSettingsTile(
           icon: Icons.system_update_alt_rounded,
           title: 'التحقق من التحديثات',
           subtitle: 'التأكد من وجود إصدار جديد للتطبيق',
