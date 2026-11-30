@@ -247,7 +247,7 @@ class NetworkCommercialDirectoryController
   }
 
   void onNetworkFilterChanged(int? networkId) {
-    if (networkId == null || selectedNetworkId.value == networkId) return;
+    if (selectedNetworkId.value == networkId) return;
     selectedNetworkId.value = networkId;
     loadLinks(isRefresh: true, clearOnStart: true);
   }
@@ -389,6 +389,7 @@ class NetworkCommercialDirectoryController
     searchController.clear();
     searchQuery.value = '';
     statusFilter.value = null;
+    selectedNetworkId.value = null;
     loadLinks(isRefresh: true, clearOnStart: true);
   }
 
@@ -426,11 +427,18 @@ class NetworkCommercialDirectoryController
   List<CustomSearchFilterOption<int?>> get scopeFilterOptions =>
       initialNetworkId != null || authorizedNetworks.length <= 1
           ? const []
-          : authorizedNetworks.map((network) => CustomSearchFilterOption<int?>(
+          : [
+              const CustomSearchFilterOption<int?>(
+                label: 'كل الشبكات',
+                value: null,
+                icon: Icons.all_inbox_rounded,
+              ),
+              ...authorizedNetworks.map((network) => CustomSearchFilterOption<int?>(
                 label: network.networkName,
                 value: network.networkId,
                 icon: Icons.hub_rounded,
-              )).toList(growable: false);
+              )),
+            ];
 
   @override
   void onScopeFilterChanged(int? id) => onNetworkFilterChanged(id);
