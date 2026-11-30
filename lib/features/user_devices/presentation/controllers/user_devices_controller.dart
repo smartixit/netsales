@@ -338,6 +338,8 @@ class UserDevicesController extends GetxController {
   }
 
   Future<void> logoutOtherDevices() async {
+    if (isActionLoading.value || isClosed) return;
+
     final confirmed = await CustomDialog.show(
       type: DialogType.danger,
       title: 'تسجيل الخروج من كافة الأجهزة الأخرى',
@@ -346,30 +348,40 @@ class UserDevicesController extends GetxController {
       confirmLabel: 'تأكيد إنهاء الجلسات',
       cancelLabel: 'إلغاء',
     );
+    if (confirmed != true || isClosed || isActionLoading.value) return;
 
-    if (confirmed != true) return;
-
-    isActionLoading.value = true;
     try {
+      isActionLoading.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ إنهاء الجلسات الأخرى...',
       );
       await _logoutOtherDevicesUseCase();
+      if (isClosed) return;
+
       await CustomAnimationOverlay.showSuccess(
-        message: 'تم تسجيل الخروج من كافة الأجهزة الأخرى بنجاح',
+        message: 'تم تسجيل الخروج من كافة الأجهزة الأخرى بنجاح.',
       );
-      await loadDevices();
-    } catch (e) {
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
+      if (!isClosed) await loadDevices();
+    } on AppException catch (error) {
+      if (isClosed) return;
       CustomSnackbar.show(
         title: 'تعذر إنهاء الجلسات',
-        message: AppException.sanitizeMessage(e),
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'تعذر إنهاء الجلسات',
+        message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
-      isActionLoading.value = false;
+      if (!isClosed) isActionLoading.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
     }
   }
+
 }
