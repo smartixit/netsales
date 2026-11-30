@@ -119,19 +119,19 @@ class RegisterPosController extends GetxController {
 
   /// إرسال طلب تسجيل نقطة البيع
   Future<void> submitRegistration() async {
+    if (isLoading.value) return;
     final form = formKey.currentState;
-    if (form == null || !form.validate()) {
-      return;
-    }
+    if (form == null || !form.validate()) return;
 
     try {
       isLoading.value = true;
-      await CustomAnimationOverlay.showLoading();
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري إرسال طلب تسجيل نقطة البيع...',
+      );
 
       final device = DeviceService.to;
       final fcmToken = await PushNotificationService.instance
           .getOrFetchFcmToken();
-      // لا تُرسل طلب التسجيل إذا غادر المستخدم الشاشة أثناء جلب رمز الإشعارات.
       if (isClosed) return;
 
       final params = RegisterPosParams(
@@ -157,18 +157,20 @@ class RegisterPosController extends GetxController {
         deviceName: device.deviceName,
         deviceType: device.deviceType,
       );
-
       final result = await registerPosUseCase.execute(params);
-
-      // الحارس يمنع الحوار والتنقّل بعد إغلاق الشاشة أثناء الطلب.
       if (isClosed) return;
 
-      await CustomAnimationOverlay.hide();
-
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم استلام طلب تسجيل نقطة البيع بنجاح.',
+      );
       await SoundService.instance.playSound(
         soundPath: 'sounds/netsales_success.wav',
       );
-      // إظهار حوار التأكيد والاعتماد بحالة PENDING مع خيار الدعم الهادئ والانتقال بعده لصفحة تسجيل الدخول
+      if (isClosed) return;
+
       await CustomDialog.showPending(
         title: 'تم استلام طلبكم بنجاح',
         message:
@@ -178,28 +180,31 @@ class RegisterPosController extends GetxController {
         secondaryActionIcon: Icons.support_agent_rounded,
         onSecondaryAction: () => UrlLauncherService.openWhatsApp(
           phoneNumber: PublicSettingsService.instance.supportWhatsApp,
-          message: 'مرحباً فريق الدعم، لقد قمت بتقديم طلب تسجيل نقطة بيع جديدة في نظام NetSales وأود الاستفسار عن حالة الطلب.',
+          message:
+              'مرحباً فريق الدعم، لقد قمت بتقديم طلب تسجيل نقطة بيع جديدة في نظام NetSales وأود الاستفسار عن حالة الطلب.',
         ),
         onConfirm: () => Get.offAllNamed<void>(AppRoutes.login),
       );
-
-      // قد تُغلق الشاشة أثناء عرض الحوار، فلا يجوز التنقّل بعد ذلك.
       if (isClosed) return;
-
       if (Get.currentRoute != AppRoutes.login) {
         await Get.offAllNamed<void>(AppRoutes.login);
       }
-    } catch (e) {
-      // الحارس يمنع إظهار التنبيه بعد إغلاق الشاشة أثناء الطلب.
+    } on AppException catch (error) {
       if (isClosed) return;
-      final cleanMessage = AppException.sanitizeMessage(e);
       CustomSnackbar.show(
         type: SnackType.error,
         title: 'تعذر إتمام طلب التسجيل',
-        message: cleanMessage,
+        message: error.message,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        type: SnackType.error,
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
       );
     } finally {
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
