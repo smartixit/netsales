@@ -12,12 +12,13 @@ class RepaintBoundaryCaptureService {
     required BuildContext context,
     required GlobalKey boundaryKey,
     String? preloadAsset,
-    double pixelRatio = 1,
+    double pixelRatio = 2,
   }) async {
     if (preloadAsset != null) {
       await precacheImage(AssetImage(preloadAsset), context);
     }
 
+    await WidgetsBinding.instance.endOfFrame;
     final bytes = await NetSalesChartsExportAdapter.capturePng(
       boundaryKey,
       pixelRatio: pixelRatio,
