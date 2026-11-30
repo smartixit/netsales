@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
+import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
 import 'package:netsales/core/enums/linking_challenge_status.dart';
 import 'package:netsales/core/enums/network_status.dart';
 import 'package:netsales/core/enums/pos_status.dart';
@@ -19,6 +21,15 @@ void main() {
         networkUuid: 'NET-2026-UUID-1234',
         networkName: 'شبكة الأمل',
         networkPhoneNumber: '771234567',
+        governorate: GovernorateEntity(
+          governorateId: 1,
+          governorateName: 'صنعاء',
+        ),
+        directorate: DirectorateEntity(
+          directorateId: 1,
+          governorateId: 1,
+          directorateName: 'حدة',
+        ),
         status: 'ACTIVE',
 
         networkAddress: 'شارع حدة',
