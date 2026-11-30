@@ -266,107 +266,167 @@ class ProfileController extends GetxController {
 
   Future<void> uploadAvatar(File file) async {
     final userId = profile.value?.userId;
-    if (userId == null || isUploadingAvatar.value) return;
+    if (userId == null || isUploadingAvatar.value || isClosed) return;
 
+    String? uploadedAvatarUrl;
+    var sessionSynced = true;
     try {
       isUploadingAvatar.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ رفع الصورة الشخصية...',
       );
-      final newUrl = await updateAvatarUseCase(
+      uploadedAvatarUrl = await updateAvatarUseCase(
         UpdateAvatarParams(userId: userId, avatar: file),
       );
+      if (isClosed) return;
 
-      final current = profile.value;
-      if (current != null && newUrl.isNotEmpty) {
-        profile.value = current.copyWith(avatarUrl: newUrl);
-      }
-
-      final currentUserModel = SessionService.to.currentUser;
-      if (currentUserModel != null && newUrl.isNotEmpty) {
-        await SessionService.to.updateCurrentUser(
-          currentUserModel.copyWith(userProfileLogo: newUrl),
+      final currentProfile = profile.value;
+      if (currentProfile != null && uploadedAvatarUrl!.isNotEmpty) {
+        profile.value = currentProfile.copyWith(
+          avatarUrl: uploadedAvatarUrl,
         );
       }
 
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تحديث الصورة الشخصية بنجاح.',
-      );
+      final currentUser = SessionService.to.currentUser;
+      if (currentUser != null && uploadedAvatarUrl!.isNotEmpty) {
+        try {
+          await SessionService.to.updateCurrentUser(
+            currentUser.copyWith(userProfileLogo: uploadedAvatarUrl),
+          );
+        } catch (_) {
+          sessionSynced = false;
+        }
+      }
     } on AppException catch (error) {
-      avatarFile.value = null;
-      CustomSnackbar.show(
-        title: 'تعذر رفع الصورة',
-        message: error.message,
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        avatarFile.value = null;
+        CustomSnackbar.show(
+          title: 'تعذر رفع الصورة',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
-      avatarFile.value = null;
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: AppException.sanitizeMessage(
-          error,
-          fallback: 'حدث خطأ أثناء رفع الصورة.',
-        ),
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        avatarFile.value = null;
+        CustomSnackbar.show(
+          title: 'تعذر رفع الصورة',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'حدث خطأ أثناء رفع الصورة.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-      isUploadingAvatar.value = false;
+      if (!isClosed) isUploadingAvatar.value = false;
+    }
+
+    if (uploadedAvatarUrl == null || isClosed) return;
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تحديث الصورة الشخصية بنجاح.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم تحديث الصورة',
+        message: 'تم رفع الصورة، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+
+    if (!sessionSynced && !isClosed) {
+      CustomSnackbar.show(
+        title: 'تم رفع الصورة',
+        message:
+            'تم تحديث الصورة على الخادم، لكن تعذر مزامنة صورة الجلسة المحلية. أعد فتح التطبيق لتحديثها.',
+        type: SnackType.warning,
+      );
     }
   }
 
   Future<void> submitProfileUpdate(UpdateProfileParams params) async {
-    if (isUpdatingProfile.value) return;
+    if (isUpdatingProfile.value || isClosed) return;
 
+    ProfileEntity? updatedProfile;
+    var sessionSynced = true;
     try {
       isUpdatingProfile.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ حفظ تعديلات الملف الشخصي...',
       );
-      final updated = await updateProfileUseCase(params);
+      updatedProfile = await updateProfileUseCase(params);
+      if (isClosed) return;
 
-      profile.value = updated;
-      isTwoFactorEnabled.value = updated.twoFactorEnabled;
+      profile.value = updatedProfile;
+      isTwoFactorEnabled.value = updatedProfile.twoFactorEnabled;
 
-      final currentUserModel = SessionService.to.currentUser;
-      if (currentUserModel != null) {
-        await SessionService.to.updateCurrentUser(
-          currentUserModel.copyWith(
-            userFullName: updated.fullName,
-            userPhoneNumber: updated.phoneNumber,
-            userEmail: updated.email,
-            userProfileLogo: updated.avatarUrl,
-          ),
+      final currentUser = SessionService.to.currentUser;
+      if (currentUser != null) {
+        try {
+          await SessionService.to.updateCurrentUser(
+            currentUser.copyWith(
+              userFullName: updatedProfile.fullName,
+              userPhoneNumber: updatedProfile.phoneNumber,
+              userEmail: updatedProfile.email,
+              userProfileLogo: updatedProfile.avatarUrl,
+            ),
+          );
+        } catch (_) {
+          sessionSynced = false;
+        }
+      }
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حفظ التعديلات',
+          message: error.message,
+          type: SnackType.error,
         );
       }
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم حفظ تعديلات الملف الشخصي بنجاح.',
-      );
-    } on AppException catch (error) {
-      CustomSnackbar.show(
-        title: 'تعذر حفظ التعديلات',
-        message: error.message,
-        type: SnackType.error,
-      );
       rethrow;
     } catch (error) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: AppException.sanitizeMessage(
-          error,
-          fallback: 'حدث خطأ أثناء تحديث بياناتك.',
-        ),
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حفظ التعديلات',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'حدث خطأ أثناء تحديث بياناتك.',
+          ),
+          type: SnackType.error,
+        );
+      }
       rethrow;
     } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-      isUpdatingProfile.value = false;
+      if (!isClosed) isUpdatingProfile.value = false;
+    }
+
+    if (updatedProfile == null || isClosed) return;
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حفظ تعديلات الملف الشخصي بنجاح.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم تحديث الملف الشخصي',
+        message: 'تم حفظ التعديلات، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+
+    if (!sessionSynced && !isClosed) {
+      CustomSnackbar.show(
+        title: 'تم تحديث الملف الشخصي',
+        message:
+            'تم حفظ البيانات على الخادم، لكن تعذرت مزامنة بعض بيانات الجلسة المحلية. أعد فتح التطبيق لتحديثها.',
+        type: SnackType.warning,
+      );
     }
   }
 
