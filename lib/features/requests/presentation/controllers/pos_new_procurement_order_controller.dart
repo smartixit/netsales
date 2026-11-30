@@ -1180,25 +1180,30 @@ class PosNewProcurementOrderController extends GetxController {
 
   /// إرسال تحديثات الطلب المعلق إلى الخادم
   Future<void> updateOrder() async {
-    if (!canEditOrder) return;
+    if (!canEditOrder || isSubmitting.value || isClosed) return;
+
+    final requestId = editingRequestId.value;
+    final updateUseCase = updateRequestUseCase;
+    if (!isEditing.value || requestId == null || updateUseCase == null) {
+      CustomSnackbar.show(
+        title: 'تعذر تعديل الطلب',
+        message: 'بيانات الطلب المراد تعديله غير مكتملة.',
+        type: SnackType.error,
+      );
+      return;
+    }
+
+    if (procurementCart.isEmpty) {
+      CustomSnackbar.show(
+        title: 'سلة التوريد فارغة',
+        message: 'أضف باقة واحدة على الأقل إلى الطلب قبل إرسال التعديل.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
+    var updated = false;
     try {
-      final requestId = editingRequestId.value;
-      if (requestId == null || updateRequestUseCase == null) {
-        CustomSnackbar.show(
-          title: 'خطأ في عملية التعديل',
-          message: 'معرف الطلب المراد تعديله غير متوفر.',
-          type: SnackType.error,
-        );
-      }
-
-      if (procurementCart.isEmpty) {
-        CustomSnackbar.show(
-          title: 'سلة التوريد فارغة',
-          message: 'أضف باقة واحدة على الأقل إلى الطلب قبل إرسال التعديل.',
-          type: SnackType.warning,
-        );
-      }
-
       isSubmitting.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري تحديث بيانات طلب التوريد...',
@@ -1218,37 +1223,67 @@ class PosNewProcurementOrderController extends GetxController {
             .toList(growable: false),
       };
 
-      await updateRequestUseCase!(requestId!, payload);
+      await updateUseCase(requestId, payload);
+      if (isClosed) return;
+
       isEditing.value = false;
       editingRequestId.value = null;
       clearProcurementCart();
       clearVoucherQuantity();
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم حفظ تعديلات طلب التوريد بنجاح',
-      );
-      Get.back<void>();
-    } on AppException catch (e) {
-      CustomSnackbar.show(
-        title: 'فشل تعديل الطلب',
-        message: e.message,
-        type: SnackType.error,
-      );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: 'تعذر تعديل طلب التوريد: $e',
-        type: SnackType.error,
-      );
+      updated = true;
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'فشل تعديل الطلب',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'فشل تعديل الطلب',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر تعديل طلب التوريد.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
-      isSubmitting.value = false;
+      if (!isClosed) isSubmitting.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
     }
+
+    if (!updated || isClosed) return;
+
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حفظ تعديلات طلب التوريد بنجاح.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم حفظ التعديلات',
+        message: 'تم تحديث الطلب، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+
+    if (!isClosed) {
+      try {
+        Get.back<void>();
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم تحديث الطلب',
+          message: 'تم حفظ التعديلات، لكن تعذر إغلاق شاشة التعديل تلقائياً.',
+          type: SnackType.info,
+        );
+      }
+    }
   }
 
-  /// إرسال وتقديم طلب التوريد الجديد إلى الخادم
   Future<void> submitOrder() async {
     if (!canCreateOrder) return;
     if (formKey.currentState != null && !formKey.currentState!.validate()) {
