@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/invoice_payment_status.dart';
+import 'package:netsales/core/enums/sale_type.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/routing/app_routes.dart';
@@ -15,6 +16,7 @@ import 'package:netsales/features/invoices/presentation/controllers/base_invoice
 import 'package:netsales/features/invoices/presentation/widgets/invoice_card_actions.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_kpi_card_data.dart';
+import 'package:netsales/widgets/inputs/custom_dropdown.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
@@ -380,7 +382,27 @@ class NetworkInvoicesController extends BaseInvoicesController {
 
   @override
   Widget? buildExtraFilters(BuildContext context) {
-    return null;
+    final cash = EnumPresentationRegistry.resolveSaleType(SaleType.cash);
+    final credit = EnumPresentationRegistry.resolveSaleType(SaleType.credit);
+
+    return CustomDropdown<String?>(
+      label: 'نوع البيع',
+      searchEnabled: false,
+      isRequired: false,
+      rxValue: selectedSaleType,
+      items: [
+        const DropdownItem<String?>(value: null, child: Text('جميع الأنواع')),
+        DropdownItem<String?>(
+          value: SaleType.cash.wireValue,
+          child: Text(cash.label),
+        ),
+        DropdownItem<String?>(
+          value: SaleType.credit.wireValue,
+          child: Text(credit.label),
+        ),
+      ],
+      onChanged: (_) => loadInvoices(isRefresh: true),
+    );
   }
 
   @override
