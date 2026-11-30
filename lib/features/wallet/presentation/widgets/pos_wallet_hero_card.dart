@@ -87,7 +87,7 @@ class PosWalletHeroCard extends StatelessWidget {
                     SizedBox(height: AppSpacing.xxs),
                     Text(
                       wallet.networkName?.trim().isNotEmpty == true
-                          ? 'ضمن شبكة ${wallet.networkName}'
+                          ? 'ضمن ${wallet.networkName}'
                           : 'الحساب التشغيلي لنقطة البيع',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
