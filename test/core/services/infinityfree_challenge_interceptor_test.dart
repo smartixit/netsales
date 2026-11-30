@@ -231,7 +231,7 @@ void main() {
             _headerValue(request.headers, 'X-Device-Uuid'),
             'device-test-value',
           );
-          expect(_headerValue(request.headers, 'X-Client-Public-Key'), 'a' * 64);
+          expect(_headerValue(request.headers, 'X-Client-Public-Key'), 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
           expect(_headerValue(request.headers, 'Authorization'), isNull);
           expect(body, isNull);
           return _text('verification accepted', 200);
@@ -248,7 +248,7 @@ void main() {
           headers: {
             'X-Session-Id': 'session-test-value',
             'X-Device-Uuid': 'device-test-value',
-            'X-Client-Public-Key': 'a' * 64,
+            'X-Client-Public-Key': 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
             'Authorization': 'must-not-be-forwarded',
           },
         ),
@@ -263,7 +263,7 @@ void main() {
       expect(probe.uri.queryParameters, {'i': '1'});
       expect(probe.header('X-Session-Id'), 'session-test-value');
       expect(probe.header('X-Device-Uuid'), 'device-test-value');
-      expect(probe.header('X-Client-Public-Key'), 'a' * 64);
+      expect(probe.header('X-Client-Public-Key'), 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa');
       expect(probe.header('Authorization'), isNull);
       expect(probe.header('X-Bypass-Encryption'), isNull);
       expect(replay.method, 'GET');
