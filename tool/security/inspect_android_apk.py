@@ -33,6 +33,7 @@ def main() -> int:
     parser.add_argument("--mapping", type=Path)
     parser.add_argument("--decompiled-dir", type=Path)
     parser.add_argument("--jadx-exit-status", type=int, default=0)
+    parser.add_argument("--dart-symbols-dir", type=Path)
     parser.add_argument("--report", required=True, type=Path)
     args = parser.parse_args()
 
@@ -130,6 +131,11 @@ def main() -> int:
         findings.append("Potential embedded secrets detected: " + ", ".join(secret_hits))
 
     mapping_present = bool(args.mapping and args.mapping.is_file())
+    dart_symbol_files = (
+        list(args.dart_symbols_dir.glob("*.symbols"))
+        if args.dart_symbols_dir and args.dart_symbols_dir.is_dir()
+        else []
+    )
     exported_text = "\n".join(
         f"- {tag}: {name} (permission: {permission or 'none'})"
         for tag, name, permission in exported
@@ -147,6 +153,7 @@ def main() -> int:
         f"- Allow backup: {allow_backup}",
         f"- Cleartext traffic: {cleartext}",
         f"- R8 mapping file present: {mapping_present}",
+        f"- Dart obfuscation symbol files present: {len(dart_symbol_files)}",
         f"- DEX files inspected: {len(dex_names)}",
         f"- JADX exit status: {args.jadx_exit_status}",
         f"- JADX Java files decompiled: {len(decompiled_java)}",
@@ -181,6 +188,9 @@ def main() -> int:
             "- REVIEW: JADX returned a non-zero exit status after emitting partial decompilation. "
             "Inspect jadx.log and the generated Java output; do not treat this as a complete decompilation."
         )
+
+    if not dart_symbol_files:
+        findings.append("No Dart obfuscation symbol files were produced by the release build.")
 
     if not mapping_present:
         report.append(
