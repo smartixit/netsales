@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:netsales/core/enums/app_workspace.dart';
+import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/enums/role_key.dart';
 import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation.dart';
@@ -11,6 +12,7 @@ import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/auth/domain/usecases/logout_use_case.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
+import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 /// Coordinates workspace navigation and shared session actions.
 ///
@@ -86,7 +88,11 @@ class WorkspaceCoordinatorController extends GetxController {
   }
 
   Future<void> switchWorkspace(AppWorkspace workspace) async {
-    if (workspace == WorkspaceService.to.activeWorkspace) return;
+    if (isLoading.value || isClosed) return;
+
+    final previousWorkspace = WorkspaceService.to.activeWorkspace;
+    if (workspace == previousWorkspace) return;
+
     final user = Get.isRegistered<SessionService>()
         ? SessionService.to.currentUser
         : null;
@@ -96,20 +102,51 @@ class WorkspaceCoordinatorController extends GetxController {
     if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true) {
       Get.back<void>();
     }
+
     try {
       await WorkspaceService.to.setActiveWorkspace(workspace);
-
+      if (isClosed) return;
 
       final route = workspace == AppWorkspace.network
           ? AppRoutes.networkWorkspace
           : AppRoutes.posWorkspace;
       await Get.offAllNamed<void>(route);
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر التبديل بين مساحات العمل',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+      _restoreWorkspace(previousWorkspace, user);
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر التبديل بين مساحات العمل',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر حفظ مساحة العمل المحددة.',
+          ),
+          type: SnackType.error,
+        );
+      }
+      _restoreWorkspace(previousWorkspace, user);
     } finally {
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
+    }
+  }
+
+  void _restoreWorkspace(AppWorkspace workspace, dynamic user) {
+    WorkspaceService.to.currentWorkspace.value = workspace;
+    if (user != null) {
+      WorkspaceService.to.bindDefaultActiveMembership(user);
     }
   }
 
   Future<void> logout() async {
+    if (isLoading.value || isClosed) return;
+
     isLoading.value = true;
     try {
       await CustomAnimationOverlay.showLoading();
@@ -120,14 +157,21 @@ class WorkspaceCoordinatorController extends GetxController {
         await SessionService.to.terminateSession();
       }
     } catch (_) {
+      // Keep logout available while offline: local session termination is the
+      // required fallback when the remote logout request fails.
       if (Get.isRegistered<SessionService>()) {
         await SessionService.to.terminateSession();
       }
     } finally {
-      if (Get.isRegistered<WorkspaceService>()) {
-        await WorkspaceService.to.setActiveWorkspace(AppWorkspace.network);
+      try {
+        if (Get.isRegistered<WorkspaceService>()) {
+          await WorkspaceService.to.setActiveWorkspace(AppWorkspace.network);
+        }
+      } catch (_) {
+        // Session termination and navigation must not be blocked by a local
+        // workspace-preference persistence failure.
       }
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
