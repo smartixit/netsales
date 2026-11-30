@@ -54,6 +54,7 @@ class ProfileController extends GetxController {
   final ValueNotifier<File?> avatarFile = ValueNotifier<File?>(null);
 
   int _loadRevision = 0;
+  bool _isLoggingOut = false;
 
   final RxString appCacheSize = ''.obs;
   final RxBool isClearingCache = false.obs;
@@ -463,10 +464,23 @@ class ProfileController extends GetxController {
   }
 
   Future<void> logout() async {
+    if (_isLoggingOut) return;
+    _isLoggingOut = true;
+
     try {
       await CustomAnimationOverlay.showLoading(message: 'جارٍ تسجيل الخروج...');
-      if (Get.isRegistered<SessionService>()) {
-        await SessionService.to.terminateSession();
+      if (!Get.isRegistered<SessionService>()) return;
+
+      await SessionService.to.terminateSession();
+
+      // Remove the loading route before replacing the navigation stack.
+      // offAllNamed while the overlay is still on the root Navigator can
+      // leave its route racing the login transition.
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+
+      if (Get.currentRoute != AppRoutes.login) {
         await Get.offAllNamed<void>(AppRoutes.login);
       }
     } catch (_) {
@@ -478,6 +492,7 @@ class ProfileController extends GetxController {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
+      _isLoggingOut = false;
     }
   }
 }
