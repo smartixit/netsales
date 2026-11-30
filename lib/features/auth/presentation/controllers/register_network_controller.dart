@@ -219,6 +219,9 @@ class RegisterNetworkController extends GetxController {
           ),
           onConfirm: () => Get.offAllNamed<void>(AppRoutes.login),
         );
+        if (!isClosed && Get.currentRoute != AppRoutes.login) {
+          await Get.offAllNamed<void>(AppRoutes.login);
+        }
       } catch (_) {
         CustomSnackbar.show(
           title: 'تم استلام طلب التسجيل',
