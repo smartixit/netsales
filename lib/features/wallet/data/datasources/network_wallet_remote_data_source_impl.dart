@@ -27,7 +27,7 @@ class NetworkWalletRemoteDataSourceImpl
   @override
   Future<ApiResponse<NetworkWalletModel>> getWalletById(int walletId) {
     return _apiService.get<NetworkWalletModel>(
-      '/network-wallets/$walletId',
+      ApiConstants.networkWallet(walletId),
       fromJson: (data) =>
           NetworkWalletModel.fromJson(data as Map<String, dynamic>),
     );
