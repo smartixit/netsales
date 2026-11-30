@@ -1064,6 +1064,7 @@ class OperationalReportsController extends GetxController {
         posId == _queryPosId &&
         identical(criteriaSnapshot, criteria.value);
 
+    var succeeded = false;
     isExportActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ إرسال طلب تجهيز ملف التقرير...');
@@ -1074,13 +1075,16 @@ class OperationalReportsController extends GetxController {
         criteria: criteriaSnapshot,
       );
       if (!isCurrentRequest()) return;
-
       exportJob.value = result;
-      CustomSnackbar.show(
-        title: 'تم استلام طلب التصدير',
-        message: 'أُرسل التقرير إلى المعالجة. حدّث الحالة عند اكتمال التجهيز.',
-        type: SnackType.success,
-      );
+      succeeded = true;
+    } on AppException catch (error) {
+      if (isCurrentRequest()) {
+        CustomSnackbar.show(
+          title: 'تعذر طلب التصدير',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
       if (isCurrentRequest()) {
         CustomSnackbar.show(
@@ -1094,8 +1098,17 @@ class OperationalReportsController extends GetxController {
       }
     } finally {
       if (isCurrentRequest()) isExportActionRunning.value = false;
-    
       await _endActionLoading();
+    }
+
+    if (succeeded && isCurrentRequest()) {
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم استلام طلب التصدير وإرساله للمعالجة.',
+        );
+      } catch (_) {
+        // The export job was accepted by the server.
+      }
     }
   }
 
