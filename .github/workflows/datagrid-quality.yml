@@ -81,6 +81,11 @@ jobs:
           test/requests/procurement_requests_controller_test.dart
           lib/features/requests/presentation/controllers/network_procurement_review_controller.dart
 
+      - name: Temporary changed-file Dart format diagnostic
+        run: |
+          dart format lib/features/catalog/presentation/controllers/package_catalog_controller.dart lib/features/catalog/presentation/controllers/package_details_controller.dart lib/features/catalog/presentation/controllers/package_form_controller.dart lib/features/invoices/presentation/controllers/network_direct_invoice_controller.dart lib/features/requests/presentation/controllers/network_procurement_review_controller.dart lib/features/requests/presentation/controllers/pos_new_procurement_order_controller.dart lib/features/requests/presentation/controllers/pos_procurement_orders_controller.dart lib/features/requests/presentation/controllers/procurement_request_details_controller.dart lib/features/workspace/presentation/controllers/workspace_coordinator_controller.dart test/requests/procurement_requests_controller_test.dart
+          git diff -- lib/features/catalog/presentation/controllers/package_catalog_controller.dart lib/features/catalog/presentation/controllers/package_details_controller.dart lib/features/catalog/presentation/controllers/package_form_controller.dart lib/features/invoices/presentation/controllers/network_direct_invoice_controller.dart lib/features/requests/presentation/controllers/network_procurement_review_controller.dart lib/features/requests/presentation/controllers/pos_new_procurement_order_controller.dart lib/features/requests/presentation/controllers/pos_procurement_orders_controller.dart lib/features/requests/presentation/controllers/procurement_request_details_controller.dart lib/features/workspace/presentation/controllers/workspace_coordinator_controller.dart test/requests/procurement_requests_controller_test.dart
+
       - name: Verify Dart formatting
         if: github.head_ref != 'chore/pub-dependency-maintenance' && github.ref_name != 'chore/pub-dependency-maintenance'
         run: >-
