@@ -58,3 +58,13 @@ A source review or unit test does not establish that the live deployed host has 
 - The current Gradle release block does not enable R8 minification; absence of an R8 mapping file is recorded as a review finding, not treated as proof of protection.
 - JADX does not reconstruct Flutter Dart AOT business logic from `libapp.so`; Dart AOT dynamic/static analysis and runtime instrumentation remain separate evidence requirements.
 - This pipeline is newly added and has not yet completed on the current PR head.
+
+
+## Server public-key substitution trust-chain finding
+
+Source review of `AppCryptoService._syncServerPublicKeys` found that the client accepts syntactically valid X25519 and Ed25519 public keys from `/security/public-keys` and writes them to persistent storage before authenticating the keyset with an independent trust anchor. `verifyDigitalSignature` uses the Ed25519 public key obtained from that same response, so it does not independently authenticate that response.
+
+- Current protection: HTTPS certificate validation by the platform trust store; the production HTTP client does not accept bad certificates.
+- Expected result for an untrusted-certificate MITM: TLS handshake must fail and no attacker keyset may be cached.
+- Residual gap: there is no separately pinned root signing key or signed keyset/rotation chain. An attacker able to terminate TLS using a certificate accepted by the device trust store could replace both public keys and poison the persisted cache.
+- Status: **not passed**. This requires an out-of-band root signing key, backend secret provisioning, keyset signatures, key rotation/overlap policy, and an integration test. We did not invent or embed a signing secret in source control, and did not claim this protection exists.
