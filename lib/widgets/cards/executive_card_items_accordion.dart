@@ -125,23 +125,31 @@ class ExecutiveCardItemsAccordion extends StatelessWidget {
               ),
             ),
           ),
-          if (isExpanded)
-            Padding(
-              padding: EdgeInsets.fromLTRB(10.r, 0, 10.r, 10.r),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Divider(
-                    color: colors.outlineVariant.withValues(alpha: .25),
-                    height: 1,
-                  ),
-                  for (final item in items) ...[
-                    AppSpacing.vSm,
-                    _ExecutiveItemRow(item: item),
-                  ],
-                ],
-              ),
+          ClipRect(
+            child: AnimatedSize(
+              duration: const Duration(milliseconds: 300),
+              curve: Curves.fastOutSlowIn,
+              alignment: Alignment.topCenter,
+              child: isExpanded
+                  ? Padding(
+                      padding: EdgeInsets.fromLTRB(10.r, 0, 10.r, 10.r),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Divider(
+                            color: colors.outlineVariant.withValues(alpha: .25),
+                            height: 1,
+                          ),
+                          for (final item in items) ...[
+                            AppSpacing.vSm,
+                            _ExecutiveItemRow(item: item),
+                          ],
+                        ],
+                      ),
+                    )
+                  : const SizedBox.shrink(),
             ),
+          ),
         ],
       ),
     );
