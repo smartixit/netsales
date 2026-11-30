@@ -79,12 +79,12 @@ abstract class BaseCommercialDirectoryController extends GetxController {
 
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.sm),
-      child: CustomDropdown<int?>(
+      child: CustomDropdown<int>(
         label: scopeFilterLabel,
         searchEnabled: false,
         rxValue: selectedScopeId,
-        items: options.map((option) => DropdownItem<int?>(
-          value: option.value,
+        items: options.map((option) => DropdownItem<int>(
+          value: option.value!,
           child: Text(option.label),
         )).toList(growable: false),
         onChanged: onScopeFilterChanged,
