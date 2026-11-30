@@ -66,34 +66,42 @@ class VerifyOtpController extends GetxController {
 
   /// إعادة إرسال رمز التحقق
   Future<void> resendOtp() async {
-    if (!canResend.value || isResending.value) return;
+    if (!canResend.value || isResending.value || isClosed) return;
 
     try {
       isResending.value = true;
-      await requestPasswordResetUseCase.execute(phone);
-      // قد تُغلق الشاشة أثناء الإرسال، فلا يجوز بدء مؤقت دورة إعادة الإرسال بعد
-      // أن ألغاه onClose، وإلا بقي مؤقتاً دورياً لا يُلغى أبداً.
-      if (isClosed) return;
-      _startCooldownTimer();
-
-      CustomSnackbar.show(
-        title: 'تم إرسال الرمز',
-        message: 'تم إرسال رمز تحقق جديد إلى هاتفك عبر رسالة SMS.',
-        type: SnackType.success,
+      await CustomAnimationOverlay.showLoading(
+        message: 'جارٍ إعادة إرسال رمز التحقق...',
       );
-    } catch (error) {
-      final cleanMessage = AppException.sanitizeMessage(error);
+      await requestPasswordResetUseCase.execute(phone);
+      if (isClosed) return;
+
+      _startCooldownTimer();
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم إرسال رمز تحقق جديد إلى هاتفك.',
+      );
+    } on AppException catch (error) {
+      if (isClosed) return;
       CustomSnackbar.show(
         title: 'تعذر إعادة الإرسال',
-        message: cleanMessage,
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'تعذر إعادة الإرسال',
+        message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
-      isResending.value = false;
+      if (!isClosed) isResending.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
     }
   }
 
-  /// إرسال رمز التحقق والتحقق مع الخادم لتوليد كلمة المرور المؤقتة
   Future<void> submitOtp([String? pin]) async {
     if (pin != null && pin.isNotEmpty) {
       otpController.text = pin;
