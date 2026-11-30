@@ -68,32 +68,50 @@ class VerifyOtpController extends GetxController {
   Future<void> resendOtp() async {
     if (!canResend.value || isResending.value || isClosed) return;
 
+    var sent = false;
+    isResending.value = true;
     try {
-      isResending.value = true;
-      await CustomAnimationOverlay.showLoading(
-        message: 'جارٍ إعادة إرسال رمز التحقق...',
-      );
-      await requestPasswordResetUseCase.execute(phone);
-      if (isClosed) return;
+      try {
+        await CustomAnimationOverlay.showLoading(
+          message: 'جارٍ إعادة إرسال رمز التحقق...',
+        );
+        await requestPasswordResetUseCase.execute(phone);
+        _startCooldownTimer();
+        sent = true;
+      } on AppException catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر إعادة الإرسال',
+            message: error.message,
+            type: SnackType.error,
+          );
+        }
+      } catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر إعادة الإرسال',
+            message: AppException.sanitizeMessage(error),
+            type: SnackType.error,
+          );
+        }
+      } finally {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+      }
 
-      _startCooldownTimer();
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم إرسال رمز تحقق جديد إلى هاتفك.',
-      );
-    } on AppException catch (error) {
-      if (isClosed) return;
-      CustomSnackbar.show(
-        title: 'تعذر إعادة الإرسال',
-        message: error.message,
-        type: SnackType.error,
-      );
-    } catch (error) {
-      if (isClosed) return;
-      CustomSnackbar.show(
-        title: 'تعذر إعادة الإرسال',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
+      if (!sent || isClosed) return;
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم إرسال رمز تحقق جديد إلى هاتفك.',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم إرسال الرمز',
+          message: 'تم الإرسال، لكن تعذر عرض حركة النجاح.',
+          type: SnackType.info,
+        );
+      }
     } finally {
       if (!isClosed) isResending.value = false;
       if (CustomAnimationOverlay.isShowing) {
