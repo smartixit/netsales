@@ -1,4 +1,3 @@
-import 'dart:developer';
 
 import 'package:netsales/features/auth/data/models/directorate_model.dart';
 import 'package:netsales/features/auth/data/models/governorate_model.dart';
@@ -27,7 +26,6 @@ class PosModel extends PosEntity {
   });
 
   factory PosModel.fromJson(Map<String, dynamic> json) {
-    log(json.toString());
     String? ownerFullName;
     if (json['owner'] is Map<String, dynamic>) {
       ownerFullName = json['owner']['user_full_name']?.toString();

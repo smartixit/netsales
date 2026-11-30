@@ -62,10 +62,8 @@ class MediaGalleryHeaderOverlay extends StatelessWidget {
             tooltip: 'إغلاق',
             dimension: 38.r,
             iconSize: 20.r,
-            foregroundColor: colors.onSurface,
-            backgroundColor: colors.surfaceContainerHighest.withValues(
-              alpha: 0.4,
-            ),
+            foregroundColor: colors.surface,
+            backgroundColor: Colors.transparent,
             onPressed: onClose,
           ),
 
@@ -83,7 +81,7 @@ class MediaGalleryHeaderOverlay extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                   style: AppTypography.titleSmall.copyWith(
                     fontWeight: FontWeight.bold,
-                    color: colors.onSurface,
+                    color: colors.surface,
                   ),
                 ),
                 if (totalCount > 1) ...[
@@ -100,7 +98,7 @@ class MediaGalleryHeaderOverlay extends StatelessWidget {
                     child: Text(
                       '${currentIndex + 1} من $totalCount',
                       style: AppTypography.labelSmall.copyWith(
-                        color: colors.primary,
+                        color: colors.surface,
                         fontWeight: FontWeight.bold,
                       ),
                     ),
@@ -117,10 +115,8 @@ class MediaGalleryHeaderOverlay extends StatelessWidget {
             dimension: 38.r,
             iconSize: 18.r,
             loading: isDownloading,
-            foregroundColor: colors.onSurface,
-            backgroundColor: colors.surfaceContainerHighest.withValues(
-              alpha: 0.4,
-            ),
+            foregroundColor: colors.surface,
+            backgroundColor: Colors.transparent,
             onPressed: isDownloading ? null : onDownload,
           ),
 
@@ -132,10 +128,8 @@ class MediaGalleryHeaderOverlay extends StatelessWidget {
             dimension: 38.r,
             iconSize: 18.r,
             loading: isSharing,
-            foregroundColor: colors.onSurface,
-            backgroundColor: colors.surfaceContainerHighest.withValues(
-              alpha: 0.4,
-            ),
+            foregroundColor: colors.surface,
+            backgroundColor: Colors.transparent,
             onPressed: isSharing ? null : onShare,
           ),
 
@@ -147,10 +141,8 @@ class MediaGalleryHeaderOverlay extends StatelessWidget {
             dimension: 38.r,
             iconSize: 18.r,
             loading: isPrinting,
-            foregroundColor: colors.onSurface,
-            backgroundColor: colors.surfaceContainerHighest.withValues(
-              alpha: 0.4,
-            ),
+            foregroundColor: colors.surface,
+            backgroundColor: Colors.transparent,
             onPressed: isPrinting ? null : onPrint,
           ),
         ],
