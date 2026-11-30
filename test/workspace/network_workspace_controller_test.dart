@@ -1,6 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
+import 'package:netsales/core/models/user_model.dart';
 import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/services/session_service.dart';
@@ -175,6 +176,53 @@ void main() {
     tearDown(() {
       pickerController.onClose();
       PermissionService.to.clearWorkspaceContext();
+    });
+
+
+    test('network-only workspace picker does not offer POS workspace tab', () {
+      SessionService.to.user.value = UserModel.fromJson({
+        'user_id': 700,
+        'user_full_name': 'Network Scope',
+        'user_phone_number': '700000700',
+        'workspace_roles': [
+          {
+            'scope': 'NETWORK',
+            'tenant_id': 10,
+            'role_key': 'NETWORK_OWNER',
+            'role_name': 'Network Owner',
+          },
+        ],
+      });
+
+      expect(pickerController.availableWorkspaces, [AppWorkspace.network]);
+      expect(pickerController.canAccessPosWorkspace, isFalse);
+    });
+
+    test('dual-scope user receives both picker tabs', () {
+      SessionService.to.user.value = UserModel.fromJson({
+        'user_id': 701,
+        'user_full_name': 'Dual Scope',
+        'user_phone_number': '700000701',
+        'workspace_roles': [
+          {
+            'scope': 'NETWORK',
+            'tenant_id': 10,
+            'role_key': 'NETWORK_OWNER',
+            'role_name': 'Network Owner',
+          },
+          {
+            'scope': 'POS',
+            'tenant_id': 20,
+            'role_key': 'POS_AGENT',
+            'role_name': 'POS Agent',
+          },
+        ],
+      });
+
+      expect(
+        pickerController.availableWorkspaces,
+        [AppWorkspace.network, AppWorkspace.pos],
+      );
     });
 
     test(
