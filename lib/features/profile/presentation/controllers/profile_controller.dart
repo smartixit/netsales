@@ -288,7 +288,7 @@ class ProfileController extends GetxController {
       }
 
       final currentUser = SessionService.to.currentUser;
-      if (currentUser != null && uploadedAvatarUrl!.isNotEmpty) {
+      if (currentUser != null && uploadedAvatarUrl.isNotEmpty) {
         try {
           await SessionService.to.updateCurrentUser(
             currentUser.copyWith(userProfileLogo: uploadedAvatarUrl),
