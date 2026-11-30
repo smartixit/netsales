@@ -340,15 +340,19 @@ class CustomBottomSheet extends StatelessWidget {
     VoidCallback? onCancel,
     bool isDestructive = false,
     bool isDismissible = true,
-  }) {
-    return Get.bottomSheet<T>(
+  }) async {
+    var confirmed = false;
+    final result = await Get.bottomSheet<T>(
       CustomBottomSheet.confirmation(
         title: title,
         message: message,
         leadingIcon: leadingIcon,
         confirmLabel: confirmLabel,
         cancelLabel: cancelLabel,
-        onConfirm: onConfirm,
+        // Defer the external action until the sheet route has fully popped.
+        // Starting navigation from the button callback races the bottom-sheet
+        // route transition and can trip Navigator's _debugLocked assertion.
+        onConfirm: () => confirmed = true,
         onCancel: onCancel,
         isDestructive: isDestructive,
       ),
@@ -356,6 +360,11 @@ class CustomBottomSheet extends StatelessWidget {
       isDismissible: isDismissible,
       backgroundColor: Colors.transparent,
     );
+
+    if (confirmed) {
+      onConfirm?.call();
+    }
+    return result;
   }
 
   @override
