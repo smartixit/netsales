@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/enums/pos_status.dart';
+import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/models/paginated_list.dart';
@@ -10,6 +12,7 @@ import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_page_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_trashed_pos_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/restore_pos_use_case.dart';
+import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class PosDirectoryController extends GetxController {
@@ -44,6 +47,16 @@ class PosDirectoryController extends GetxController {
 
   bool get hasMore => _nextCursor != null && _nextCursor!.isNotEmpty;
 
+  List<CustomSearchFilterOption<String?>> get filterOptions => [
+    const CustomSearchFilterOption<String?>(value: null, label: 'الكل'),
+    for (final status in PosStatus.values.where((status) => status != PosStatus.unknown))
+      CustomSearchFilterOption<String?>(
+        value: status.wireValue,
+        label: EnumPresentationRegistry.resolvePosStatus(status).label,
+        icon: EnumPresentationRegistry.resolvePosStatus(status).icon,
+      ),
+  ];
+
   @override
   void onInit() {
     super.onInit();
@@ -62,6 +75,7 @@ class PosDirectoryController extends GetxController {
 
   void toggleArchiveView() {
     showArchived.toggle();
+    statusFilter.value = null;
     points.clear();
     _nextCursor = null;
     refreshDirectory();
