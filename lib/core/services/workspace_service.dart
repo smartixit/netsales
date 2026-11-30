@@ -136,6 +136,19 @@ class WorkspaceService extends GetxService {
     return hasNetworkRole ? AppWorkspace.network : AppWorkspace.pos;
   }
 
+  bool canAccessWorkspace(UserModel? user, AppWorkspace workspace) {
+    if (user == null || user.isPlatformUser) return false;
+    return workspace == AppWorkspace.network
+        ? _hasNetworkScope(user)
+        : _hasPosScope(user);
+  }
+
+  bool hasNetworkWorkspace(UserModel? user) =>
+      canAccessWorkspace(user, AppWorkspace.network);
+
+  bool hasPosWorkspace(UserModel? user) =>
+      canAccessWorkspace(user, AppWorkspace.pos);
+
   bool canSwitchWorkspace(UserModel? user) =>
       user != null &&
       !user.isPlatformUser &&
@@ -275,6 +288,12 @@ class WorkspaceService extends GetxService {
   }
 
   Future<void> setActiveWorkspace(AppWorkspace workspace) async {
+    final user = Get.isRegistered<SessionService>()
+        ? SessionService.to.currentUser
+        : null;
+    if (!canAccessWorkspace(user, workspace)) {
+      throw StateError('User is not authorized for ${workspace.name} workspace.');
+    }
     final workspaceChanged = currentWorkspace.value != workspace;
     currentWorkspace.value = workspace;
     if (workspaceChanged) {
