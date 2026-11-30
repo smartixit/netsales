@@ -99,7 +99,7 @@ class PosNetworkLinkingFlow {
           if (!linked) return false;
 
           await CustomAnimationOverlay.showSuccess(
-            message: 'تم ربط نقطة البيع بنجاح مع ${preview.displayNetworkName}',
+            message: 'تم ربط نقطة البيع بنجاح مع ${previewResult.displayNetworkName}',
           );
           return true;
         } on AppException catch (error) {
