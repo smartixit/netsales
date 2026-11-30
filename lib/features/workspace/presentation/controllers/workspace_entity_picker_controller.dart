@@ -87,9 +87,10 @@ class WorkspaceEntityPickerController extends GetxController {
     final available = availableWorkspaces;
     selectedSegment.value = available.indexOf(workspace);
     if (selectedSegment.value < 0) selectedSegment.value = 0;
-    if ((available.any((item) => item == AppWorkspace.network) && networks.isEmpty ||
-         available.any((item) => item == AppWorkspace.pos) && pointsOfSale.isEmpty) &&
-        !isLoading.value) {
+    final needsNetworkLoad =
+        available.contains(AppWorkspace.network) && networks.isEmpty;
+    final needsPosLoad = available.contains(AppWorkspace.pos) && pointsOfSale.isEmpty;
+    if ((needsNetworkLoad || needsPosLoad) && !isLoading.value) {
       unawaited(loadEntities());
     }
   }
@@ -164,8 +165,12 @@ class WorkspaceEntityPickerController extends GetxController {
       ]);
 
       if (generation != _generation || isClosed) return;
-      if (accessNetwork) networks.assignAll(networkResult ?? const <NetworkEntity>[]);
-      if (accessPos) pointsOfSale.assignAll(posResult ?? const <PosEntity>[]);
+      if (accessNetwork) {
+        networks.assignAll(networkResult ?? const <NetworkEntity>[]);
+      }
+      if (accessPos) {
+        pointsOfSale.assignAll(posResult ?? const <PosEntity>[]);
+      }
 
       final failure = networkFailure ?? posFailure;
       if (failure != null) {
