@@ -343,18 +343,23 @@ class NotificationController extends GetxController {
   }
 
   Future<void> markAllAsRead() async {
-    if (unreadCount.value == 0 && notifications.every((n) => n.isRead)) {
+    if (isMarkingAllRead.value ||
+        isClosed ||
+        (unreadCount.value == 0 && notifications.every((n) => n.isRead))) {
       return;
     }
 
     isMarkingAllRead.value = true;
     final previousUnread = unreadCount.value;
     final previousList = List<NotificationItemEntity>.from(notifications);
+    var succeeded = false;
 
     unreadCount.value = 0;
     notifications.assignAll(
       notifications.map(
-        (n) => n.isRead ? n : n.copyWith(isRead: true, readAt: DateTime.now()),
+        (notification) => notification.isRead
+            ? notification
+            : notification.copyWith(isRead: true, readAt: DateTime.now()),
       ),
     );
 
@@ -362,31 +367,46 @@ class NotificationController extends GetxController {
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ تعليم كافة الإشعارات كمقروءة...',
       );
-
       await markAllNotificationsAsReadUseCase();
-      unawaited(fetchUnreadCount());
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تعليم جميع الإشعارات كمقروءة بنجاح.',
-      );
-    } catch (e) {
-      unreadCount.value = previousUnread;
-      notifications.assignAll(previousList);
+      succeeded = true;
+    } on AppException catch (error) {
+      if (!isClosed) {
+        unreadCount.value = previousUnread;
+        notifications.assignAll(previousList);
+        CustomSnackbar.show(
+          title: 'تعذر تحديث الإشعارات',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!isClosed) {
+        unreadCount.value = previousUnread;
+        notifications.assignAll(previousList);
+        CustomSnackbar.show(
+          title: 'تعذر تحديث الإشعارات',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر تعليم الإشعارات كمقروءة.',
+          ),
+          type: SnackType.error,
+        );
+      }
+    } finally {
+      if (!isClosed) isMarkingAllRead.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-      CustomSnackbar.show(
-        title: 'فشل التحديث',
-        message: AppException.sanitizeMessage(
-          e,
-          fallback: 'تعذر تعليم الإشعارات كمقروءة.',
-        ),
-        type: SnackType.error,
-      );
-    } finally {
-      isMarkingAllRead.value = false;
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
+    }
+
+    if (succeeded && !isClosed) {
+      unawaited(fetchUnreadCount());
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم تعليم جميع الإشعارات كمقروءة بنجاح.',
+        );
+      } catch (_) {
+        // The server mutation already succeeded.
       }
     }
   }
