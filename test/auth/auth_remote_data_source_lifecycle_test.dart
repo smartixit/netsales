@@ -20,32 +20,43 @@ void main() {
     Get.testMode = false;
   });
 
-  test('auth remote data source survives login route dependency disposal', () async {
-    InitialBinding().dependencies();
-    LoginBinding().dependencies();
+  test(
+    'auth remote data source survives login route dependency disposal',
+    () async {
+      InitialBinding().dependencies();
+      LoginBinding().dependencies();
 
-    final firstInstance = Get.find<AuthRemoteDataSource>();
-    expect(firstInstance, isA<AuthRemoteDataSource>());
+      final firstInstance = Get.find<AuthRemoteDataSource>();
+      expect(firstInstance, isA<AuthRemoteDataSource>());
 
-    await Get.delete<AuthRemoteDataSource>();
+      await Get.delete<AuthRemoteDataSource>();
 
-    final recreatedInstance = Get.find<AuthRemoteDataSource>();
-    expect(recreatedInstance, isA<AuthRemoteDataSource>());
-    expect(recreatedInstance, isNot(same(firstInstance)));
-  });
+      final recreatedInstance = Get.find<AuthRemoteDataSource>();
+      expect(recreatedInstance, isA<AuthRemoteDataSource>());
+      expect(recreatedInstance, isNot(same(firstInstance)));
+    },
+  );
 
-  test('profile and workspace entity picker can resolve auth dependencies after relogin', () {
-    InitialBinding().dependencies();
-    LoginBinding().dependencies();
+  test(
+    'profile and entity picker resolve dependencies after relogin',
+    () async {
+      InitialBinding().dependencies();
+      LoginBinding().dependencies();
 
-    ProfileBinding().dependencies();
-    CommercialBinding().dependencies();
-    WorkspaceEntityPickerBinding().dependencies();
+      await Get.delete<AuthRemoteDataSource>();
 
-    expect(Get.find<ProfileRemoteDataSource>(), isA<ProfileRemoteDataSource>());
-    expect(
-      Get.find<WorkspaceEntityPickerController>(),
-      isA<WorkspaceEntityPickerController>(),
-    );
-  });
+      ProfileBinding().dependencies();
+      CommercialBinding().dependencies();
+      WorkspaceEntityPickerBinding().dependencies();
+
+      expect(
+        Get.find<ProfileRemoteDataSource>(),
+        isA<ProfileRemoteDataSource>(),
+      );
+      expect(
+        Get.find<WorkspaceEntityPickerController>(),
+        isA<WorkspaceEntityPickerController>(),
+      );
+    },
+  );
 }
