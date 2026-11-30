@@ -1,7 +1,5 @@
 import 'package:get/get.dart';
-import 'package:netsales/core/di/register_lazy_if_absent.dart';
 import 'package:netsales/features/auth/data/datasources/auth_remote_data_source.dart';
-import 'package:netsales/features/auth/data/datasources/auth_remote_data_source_impl.dart';
 import 'package:netsales/features/auth/data/repositories/auth_repository_impl.dart';
 import 'package:netsales/features/auth/domain/repositories/auth_repository.dart';
 import 'package:netsales/features/auth/domain/usecases/reset_password_use_case.dart';
@@ -12,11 +10,6 @@ import 'package:netsales/features/auth/presentation/controllers/reset_password_c
 class ResetPasswordBinding extends Bindings {
   @override
   void dependencies() {
-    registerLazyIfAbsent<AuthRemoteDataSource>(
-      () => const AuthRemoteDataSourceImpl(),
-      fenix: true,
-    );
-
     if (!Get.isRegistered<AuthRepository>()) {
       Get.lazyPut<AuthRepository>(
         () => AuthRepositoryImpl(Get.find<AuthRemoteDataSource>()),
