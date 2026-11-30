@@ -5,6 +5,7 @@ import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_details_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/delete_pos_use_case.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class PosDetailsController extends GetxController {
@@ -15,6 +16,7 @@ class PosDetailsController extends GetxController {
   final pos = Rxn<PosEntity>();
   final isLoading = false.obs;
   final errorMessage = RxnString();
+  final isDeleting = false.obs;
   int? posId;
   bool get canEdit => PermissionService.to.can(AppPermissions.posEdit);
   int _revision = 0;
@@ -36,21 +38,34 @@ class PosDetailsController extends GetxController {
 
   Future<void> deleteEntity() async {
     final id = posId;
-    if (id == null || !canDelete) return;
+    if (id == null || !canDelete || isDeleting.value) return;
     try {
+      isDeleting.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري نقل نقطة البيع إلى المحذوفات...',
+      );
       await _deleteEntity(id);
-      CustomSnackbar.show(
-        type: SnackType.success,
-        title: 'تم نقل نقطة البيع إلى المحذوفات',
-        message: 'يمكن استعادتها وفق صلاحيات الاستعادة المعتمدة.',
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم نقل نقطة البيع إلى المحذوفات بنجاح.',
       );
       Get.back(result: true);
-    } catch (error) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
         type: SnackType.error,
         title: 'تعذر حذف نقطة البيع',
+        message: error.message,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        type: SnackType.error,
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(error),
       );
+    } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      isDeleting.value = false;
     }
   }
 
