@@ -24,8 +24,9 @@ class PackagePricingFormSection extends GetView<PackageFormController> {
           // سعر الكرت الأساسي
           CustomAmountField(
             controller: controller.priceController,
-            label: 'سعر الكرت الأساسي (فئة الكرت)',
+            label: 'سعر الكرت الأساسي',
             hint: 'مثال: 500',
+            fieldName: 'سعر الكرت',
             prefixIcon: const Icon(Icons.attach_money_rounded),
             isRequired: true,
             textInputAction: TextInputAction.next,

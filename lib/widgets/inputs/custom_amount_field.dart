@@ -22,6 +22,7 @@ class CustomAmountField extends StatefulWidget {
     this.isRequired = true,
     this.decimalPlaces = 2,
     this.textInputAction = TextInputAction.next,
+    this.fieldName = 'المبلغ'
   });
 
   final TextEditingController controller;
@@ -36,6 +37,7 @@ class CustomAmountField extends StatefulWidget {
   final bool enabled;
   final bool isRequired;
   final bool showCurrency;
+  final String fieldName;
 
   /// إظهار فاصل الآلاف (،) أثناء الكتابة (أفتراضي true لحقول المبالغ).
   final bool groupThousands;
@@ -101,7 +103,7 @@ class _CustomAmountFieldState extends State<CustomAmountField> {
           validator:
               widget.validator ??
               FormValidators.amountValidator(
-                fieldName: 'المبلغ',
+                fieldName: widget.fieldName,
                 minValue: 0,
               ),
           onChanged: widget.onChanged,
