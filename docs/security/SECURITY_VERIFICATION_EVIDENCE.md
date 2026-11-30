@@ -3,7 +3,7 @@
 **Phase:** NetSales Security Verification & Adversarial Testing  
 **Baseline backend SHA:** 4312d4aba1932f330da74504f13f9ab4538da63f  
 **Baseline Flutter SHA:** 82fd871e8d5954d6730766334adf420a18b86c1e  
-**Status:** In progress — source review and first automated regression tests added; tests have not yet been executed in a local runtime.
+**Status:** In progress — Flutter CI run 46503029118 completed. The two new `AppEnvironment` security tests passed. The full suite failed on two other tests: `auth_remote_data_source_lifecycle_test.dart` (instance identity assertion) and `custom_bottom_sheet_logout_navigation_test.dart` (10-minute timeout). These are not changed by this security PR. The workflow did not reach a successful full-suite/Android compile gate.
 
 ## Backend source-review observations
 
@@ -38,7 +38,7 @@
 | Device mismatch | Existing SessionSecurityHardeningTest | Existing coverage; rerun pending |
 | Concurrent session invalidation | Not yet proven by deterministic concurrent integration test | Open |
 | File exemption boundaries | New middleware boundary test; FileGateway authorization integration still open | Added; execution pending |
-| TLS invalid certificate | Production default source check only; controlled endpoint test required | Manual evidence pending |
+| TLS invalid certificate | New `app_environment_security_test.dart` confirms production default `allowBadCertificates == false`; no controlled invalid-certificate endpoint test yet | Source-level test passed in CI; dynamic evidence pending |
 | Server public-key substitution | Trust-chain analysis only; controlled substitution test required | Manual evidence pending |
 | APK reverse engineering | Build configuration reviewed; no built release APK available | Manual evidence pending |
 | Integrity/tamper bypass | No rooted test device or instrumented APK available | Manual evidence pending |
