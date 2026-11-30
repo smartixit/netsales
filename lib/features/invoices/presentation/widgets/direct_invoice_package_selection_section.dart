@@ -30,7 +30,6 @@ class DirectInvoicePackageSelectionSection
                 searchController: controller.packageSearchController,
                 searchQuery: controller.packageSearchQuery.value,
                 searchHint: 'اكتب اسم الباقة للبحث...',
-                onSearchChanged: controller.onPackageSearchChanged,
                 onClearSearch: controller.clearPackageSearch,
                 resultsCount: controller.availablePackages.length,
                 recordLabel: 'باقة محمّلة',
