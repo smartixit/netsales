@@ -27,7 +27,6 @@ import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
-import 'package:netsales/widgets/toasts/custom_toast.dart';
 
 /// مُنسِّق وحدة مركز الحساب — يدير الحالة، الجلسة، المظهر، والتنقل.
 class ProfileController extends GetxController {
