@@ -220,9 +220,8 @@ class ExecutiveCardIdentity extends StatelessWidget {
         CustomAvatarBadge(
           imageUrl: imageUrl,
           initials: TextFormatter.avatarInitial(name),
-          size: AvatarBadgeSize.sm,
-          customDimension: 20.r,
-          hasPulse: false,
+          size: AvatarBadgeSize.xs,
+          hasPulse: true,
         ),
         AppSpacing.hXs,
         Flexible(
