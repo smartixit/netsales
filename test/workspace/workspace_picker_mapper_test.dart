@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
+import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/workspace/presentation/mappers/workspace_network_picker_mapper.dart';
@@ -13,7 +15,8 @@ void main() {
         networkName: 'شبكة صنعاء',
         networkPhoneNumber: '777000001',
         networkProfileLogoUrl: 'https://example.test/network.png',
-     
+        governorate: GovernorateEntity(governorateId: 1, governorateName: 'صنعاء'),
+        directorate: DirectorateEntity(directorateId: 1, governorateId: 1, directorateName: 'التحرير'),
         status: 'ACTIVE',
       );
 
@@ -52,6 +55,8 @@ void main() {
         posName: 'متجر صنعاء',
         posPhoneNumber: '711000001',
         posProfileLogoUrl: 'https://example.test/pos.png',
+        governorate: GovernorateEntity(governorateId: 1, governorateName: 'صنعاء'),
+        directorate: DirectorateEntity(directorateId: 2, governorateId: 1, directorateName: 'حدة'),
         status: 'ACTIVE',
       );
 
