@@ -331,7 +331,7 @@ class PosCommercialDirectoryController
           ? const []
           : [
               const CustomSearchFilterOption<int?>(
-                label: 'كل نقاط البيع',
+                label: 'نقطة البيع الافتراضية',
                 value: null,
                 icon: Icons.all_inbox_rounded,
               ),
