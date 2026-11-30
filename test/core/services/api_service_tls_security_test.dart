@@ -60,6 +60,11 @@ void main() {
 
         final api = ApiService.instance.dio;
         final originalBaseUrl = api.options.baseUrl;
+        // The connectivity guard checks public internet access, which is
+        // unrelated to this loopback TLS test. Remove only that guard so the
+        // real Dio adapter and remaining ApiService interceptors are exercised.
+        final connectivityGuard = api.interceptors.first;
+        api.interceptors.removeAt(0);
         api.options.baseUrl = 'https://127.0.0.1:${server.port}';
 
         try {
@@ -82,6 +87,7 @@ void main() {
           );
         } finally {
           api.options.baseUrl = originalBaseUrl;
+          api.interceptors.insert(0, connectivityGuard);
           await subscription.cancel();
           await server.close(force: true);
         }
