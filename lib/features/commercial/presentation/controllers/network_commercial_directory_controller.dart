@@ -696,6 +696,11 @@ class NetworkCommercialDirectoryController
   Future<void> shareInvitation(Future<Uint8List> Function() captureCard) async {
     if (!isInvitationActive || isExportingInvitation.value) return;
     isExportingInvitation.value = true;
+    var didShare = false;
+    var failureMessage = '';
+    await CustomAnimationOverlay.showLoading(
+      message: 'جاري تجهيز بطاقة الدعوة عالية الجودة...',
+    );
     try {
       final bytes = await captureCard();
       final result = await ShareService.instance.shareBytes(
@@ -705,27 +710,30 @@ class NetworkCommercialDirectoryController
         subject: 'دعوة ربط عبر NetSales',
         text: 'امسح رمز الدعوة من داخل تطبيق NetSales.',
       );
-      if (result.status == ShareResultStatus.success) {
-        CustomSnackbar.show(
-          title: 'تمت المشاركة',
-          message: 'تم إرسال بطاقة الدعوة إلى تطبيق المشاركة المختار.',
-          type: SnackType.success,
-        );
-      }
+      didShare = result.status == ShareResultStatus.success;
     } catch (error) {
-      CustomSnackbar.show(
-        title: 'تعذرت المشاركة',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
+      failureMessage = AppException.sanitizeMessage(error);
     } finally {
+      await CustomAnimationOverlay.hide();
       isExportingInvitation.value = false;
+    }
+    if (didShare) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تجهيز ومشاركة بطاقة الدعوة بنجاح.',
+      );
+    } else if (failureMessage.isNotEmpty) {
+      await CustomAnimationOverlay.showError(message: failureMessage);
     }
   }
 
   Future<void> saveInvitation(Future<Uint8List> Function() captureCard) async {
     if (!isInvitationActive || isExportingInvitation.value) return;
     isExportingInvitation.value = true;
+    var didSave = false;
+    var failureMessage = '';
+    await CustomAnimationOverlay.showLoading(
+      message: 'جاري تجهيز وحفظ بطاقة الدعوة عالية الجودة...',
+    );
     try {
       final bytes = await captureCard();
       final result = await FileExportService.instance.saveFile(
@@ -736,21 +744,22 @@ class NetworkCommercialDirectoryController
         autoOpen: false,
         showFeedback: false,
       );
-      CustomSnackbar.show(
-        title: result.isSuccess ? 'تم حفظ الدعوة' : 'تعذر حفظ الدعوة',
-        message: result.isSuccess
-            ? 'تم حفظ بطاقة الدعوة في مجلد تنزيلات NetSales.'
-            : (result.errorMessage ?? 'لم نتمكن من حفظ صورة الدعوة.'),
-        type: result.isSuccess ? SnackType.success : SnackType.error,
-      );
+      didSave = result.isSuccess;
+      if (!didSave) {
+        failureMessage = result.errorMessage ?? 'لم نتمكن من حفظ صورة الدعوة.';
+      }
     } catch (error) {
-      CustomSnackbar.show(
-        title: 'تعذر حفظ الدعوة',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
+      failureMessage = AppException.sanitizeMessage(error);
     } finally {
+      await CustomAnimationOverlay.hide();
       isExportingInvitation.value = false;
+    }
+    if (didSave) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حفظ بطاقة الدعوة في مجلد تنزيلات NetSales.',
+      );
+    } else if (failureMessage.isNotEmpty) {
+      await CustomAnimationOverlay.showError(message: failureMessage);
     }
   }
 
