@@ -80,6 +80,7 @@ class ProfileEditFormController extends GetxController {
   // -------------------------------------------------------------------------
 
   Future<void> submit() async {
+    if (isLoading.value || isClosed) return;
     if (!(formKey.currentState?.validate() ?? false)) return;
 
     final profile = profileController.profile.value;
