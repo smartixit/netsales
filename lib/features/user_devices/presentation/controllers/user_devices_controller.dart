@@ -293,7 +293,7 @@ class UserDevicesController extends GetxController {
   }
 
   Future<void> disconnectDevice(UserDeviceEntity device) async {
-    if (isCurrentDevice(device)) return;
+    if (isCurrentDevice(device) || isActionLoading.value || isClosed) return;
 
     final confirmed = await CustomDialog.show(
       type: DialogType.warning,
@@ -303,28 +303,37 @@ class UserDevicesController extends GetxController {
       confirmLabel: 'تأكيد الفصل',
       cancelLabel: 'إلغاء',
     );
+    if (confirmed != true || isClosed || isActionLoading.value) return;
 
-    if (confirmed != true) return;
-
-    isActionLoading.value = true;
     try {
+      isActionLoading.value = true;
       await CustomAnimationOverlay.showLoading(message: 'جارٍ فصل الجهاز...');
       await _disconnectDeviceUseCase(device.deviceId);
-      allDevices.removeWhere((d) => d.deviceId == device.deviceId);
+      if (isClosed) return;
+
+      allDevices.removeWhere((item) => item.deviceId == device.deviceId);
       await CustomAnimationOverlay.showSuccess(
-        message: 'تم إلغاء اقتران الجهاز بنجاح',
+        message: 'تم إلغاء اقتران الجهاز بنجاح.',
       );
-    } catch (e) {
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
+    } on AppException catch (error) {
+      if (isClosed) return;
       CustomSnackbar.show(
         title: 'تعذر فصل الجهاز',
-        message: AppException.sanitizeMessage(e),
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'تعذر فصل الجهاز',
+        message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
-      isActionLoading.value = false;
+      if (!isClosed) isActionLoading.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
     }
   }
 
