@@ -305,13 +305,14 @@ class NetworkPosQrInvitationSheet extends StatelessWidget {
         ],
           ),
         ),
-        Positioned(
-          left: -2000,
-          top: 0,
-          child: UnconstrainedBox(
-            alignment: Alignment.topLeft,
-            child: Obx(
-              () => RepaintBoundary(
+        Obx(() {
+          if (!isExportingInvitation.value) return const SizedBox.shrink();
+          return Positioned(
+            left: 0,
+            top: 0,
+            child: Offstage(
+              offstage: true,
+              child: RepaintBoundary(
                 key: _shareCardKey,
                 child: CommercialInvitationShareCard(
                   payload: challenge.payload,
@@ -321,8 +322,8 @@ class NetworkPosQrInvitationSheet extends StatelessWidget {
                 ),
               ),
             ),
-          ),
-        ),
+          );
+        }),
       ],
     );
   }
