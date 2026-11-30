@@ -39,6 +39,7 @@ class NetworkWalletStatementController extends GetxController
   @override
   final Rxn<WalletOperationType> selectedOperationType =
       Rxn<WalletOperationType>();
+  @override
   final RxString searchQuery = ''.obs;
   final RxnString fromDate = RxnString();
   final RxnString toDate = RxnString();
