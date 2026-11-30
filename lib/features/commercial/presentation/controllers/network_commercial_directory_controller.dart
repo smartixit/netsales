@@ -427,18 +427,13 @@ class NetworkCommercialDirectoryController
   List<CustomSearchFilterOption<int?>> get scopeFilterOptions =>
       initialNetworkId != null || authorizedNetworks.length <= 1
           ? const []
-          : [
-              const CustomSearchFilterOption<int?>(
-                label: 'الشبكة الافتراضية',
-                value: null,
-                icon: Icons.all_inbox_rounded,
-              ),
-              ...authorizedNetworks.map((network) => CustomSearchFilterOption<int?>(
-                label: network.networkName,
-                value: network.networkId,
-                icon: Icons.hub_rounded,
-              )),
-            ];
+          : authorizedNetworks
+                .map((network) => CustomSearchFilterOption<int?>(
+                      label: network.networkName,
+                      value: network.networkId,
+                      icon: Icons.hub_rounded,
+                    ))
+                .toList(growable: false);
 
   @override
   void onScopeFilterChanged(int? id) => onNetworkFilterChanged(id);
