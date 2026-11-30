@@ -18,6 +18,7 @@ void main() {
       final cleanupGate = Completer<void>();
       var cleanupStarted = false;
       var cleanupCompleted = false;
+      Future<void?>? confirmationFuture;
 
       await tester.pumpWidget(
         ScreenUtilInit(
@@ -31,8 +32,8 @@ void main() {
                   body: Center(
                     child: ElevatedButton(
                       onPressed: () {
-                        unawaited(
-                          CustomBottomSheet.showConfirmation<void>(
+                        confirmationFuture =
+                            CustomBottomSheet.showConfirmation<void>(
                             title: 'تسجيل الخروج',
                             message: 'تأكيد تسجيل الخروج؟',
                             confirmLabel: 'خروج',
@@ -47,8 +48,7 @@ void main() {
                               await Get.offAllNamed<void>('/login');
                               events.add('login');
                             },
-                          ),
-                        );
+                          );
                       },
                       child: const Text('Open confirmation'),
                     ),
@@ -81,6 +81,7 @@ void main() {
 
       cleanupGate.complete();
       await tester.pump();
+      await confirmationFuture;
       await tester.pumpAndSettle();
 
       expect(cleanupCompleted, isTrue);
