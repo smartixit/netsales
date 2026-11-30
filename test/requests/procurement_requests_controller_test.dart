@@ -38,6 +38,7 @@ class MockRequestRepository implements RequestRepository {
   List<RequestEntity> items;
   bool shouldThrow = false;
   int approvalCalls = 0;
+  int rejectionCalls = 0;
   int? lastRequestedNetworkId;
 
   MockRequestRepository(this.items);
@@ -185,6 +186,7 @@ class MockRequestRepository implements RequestRepository {
     int requestId,
     String rejectionReason,
   ) async {
+    rejectionCalls++;
     final index = items.indexWhere((r) => r.requestId == requestId);
     final existing = items[index];
     final updated = RequestEntity(
@@ -607,6 +609,17 @@ void main() {
     test('approveRequest approves pending request and updates list', () async {
       await controller.approveRequest(1, requestNote: 'تم الفحص');
       expect(controller.requests.first.isApproved, true);
+    });
+
+    test('duplicate procurement decisions are ignored while one is active', () async {
+      controller.isProcessingDecision.value = true;
+
+      await controller.approveRequest(1);
+      await controller.rejectRequest(1, 'سبب رفض صالح');
+
+      expect(mockRequestRepo.approvalCalls, 0);
+      expect(mockRequestRepo.rejectionCalls, 0);
+      expect(mockRequestRepo.items.first.isPending, isTrue);
     });
 
     test('stale modification preview is never approved', () async {
