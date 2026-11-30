@@ -378,4 +378,47 @@ class NetworkExpensesController extends GetxController {
     }
   }
 
+
+  List<CustomKpiCardData> buildKpiCards(BuildContext context) {
+    final colors = context.colors;
+    final s = summary.value;
+
+    return [
+      CustomKpiCardData(
+        label: 'إجمالي المصروفات',
+        count: s?.totalCount ?? expenses.length,
+        icon: Icons.account_balance_wallet_rounded,
+        accentColor: colors.primary,
+        statusKey: 'total',
+      ),
+      CustomKpiCardData(
+        label: 'مصروفات الشهر',
+        count: (s?.thisMonthAmount ?? 0).toInt(),
+        icon: Icons.calendar_month_rounded,
+        accentColor: colors.secondary,
+        statusKey: 'month',
+      ),
+      CustomKpiCardData(
+        label: 'صرف اليوم',
+        count: (s?.todayAmount ?? 0).toInt(),
+        icon: Icons.today_rounded,
+        accentColor: colors.primary,
+        statusKey: 'today',
+      ),
+    ];
+  }
+
+
+  Widget buildCardActions(BuildContext context, ExpenseEntity expense) {
+    return ExpenseCardActions(
+      expense: expense,
+      onDetails: () => openExpenseDetails(expense),
+      onEdit: canEditExpense ? () => onEditExpense(expense) : null,
+      onPrint: () => printExpense(expense),
+      onShare: () => shareExpense(expense),
+      onDelete: canDeleteExpense
+          ? () => confirmDeleteExpense(context, expense)
+          : null,
+    );
+  }
 }
