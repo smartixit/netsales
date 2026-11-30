@@ -150,6 +150,7 @@ class MockRequestRepository implements RequestRepository {
     List<RequestModificationLineEntity>? items,
     double? paidAmount,
   }) async {
+    approvalCalls++;
     final index = this.items.indexWhere((r) => r.requestId == requestId);
     final existing = this.items[index];
     final updated = RequestEntity(
