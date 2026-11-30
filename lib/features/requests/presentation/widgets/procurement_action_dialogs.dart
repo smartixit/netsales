@@ -75,7 +75,7 @@ class ProcurementActionDialogs {
         final note = noteController.text.trim().isEmpty
             ? null
             : noteController.text.trim();
-        final rawPaid = double.tryParse(paidAmountController.text.trim());
+        final rawPaid = double.tryParse(AmountFormatter.clean(paidAmountController.text));
         final paid = (rawPaid != null && rawPaid > 0) ? rawPaid : null;
         await onConfirm(note, paid);
       },
