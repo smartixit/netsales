@@ -68,3 +68,8 @@ Source review of `AppCryptoService._syncServerPublicKeys` found that the client 
 - Expected result for an untrusted-certificate MITM: TLS handshake must fail and no attacker keyset may be cached.
 - Residual gap: there is no separately pinned root signing key or signed keyset/rotation chain. An attacker able to terminate TLS using a certificate accepted by the device trust store could replace both public keys and poison the persisted cache.
 - Status: **not passed**. This requires an out-of-band root signing key, backend secret provisioning, keyset signatures, key rotation/overlap policy, and an integration test. We did not invent or embed a signing secret in source control, and did not claim this protection exists.
+
+
+## Application integrity / tamper-control finding
+
+Repository-wide source search for Play Integrity, SafetyNet, root/jailbreak detection, debugger detection, signature verification of the installed APK, and runtime tamper detection found no implementation. Therefore there is currently no app-side integrity control whose disablement or bypass can be tested. This is recorded as a missing security capability, not a passing test. A future control must be server-verified (for example, Play Integrity verdicts bound to a server challenge and request/session) because a local boolean or self-check can be patched in a repackaged APK.
