@@ -16,26 +16,20 @@ class NetworkWalletRemoteDataSourceImpl
   @override
   Future<ApiResponse<NetworkWalletModel>> getWalletByNetworkId(
     int networkId,
-  ) async {
-    final response = await _apiService.get<Map<String, dynamic>>(
+  ) {
+    return _apiService.get<NetworkWalletModel>(
       ApiConstants.networkWalletByNetwork(networkId),
-    );
-
-    return ApiResponse<NetworkWalletModel>.fromJson(
-      response.data as Map<String, dynamic>,
-      (data) => NetworkWalletModel.fromJson(data as Map<String, dynamic>),
+      fromJson: (data) =>
+          NetworkWalletModel.fromJson(data as Map<String, dynamic>),
     );
   }
 
   @override
-  Future<ApiResponse<NetworkWalletModel>> getWalletById(int walletId) async {
-    final response = await _apiService.get<Map<String, dynamic>>(
-      '/network-wallets/$walletId',
-    );
-
-    return ApiResponse<NetworkWalletModel>.fromJson(
-      response.data as Map<String, dynamic>,
-      (data) => NetworkWalletModel.fromJson(data as Map<String, dynamic>),
+  Future<ApiResponse<NetworkWalletModel>> getWalletById(int walletId) {
+    return _apiService.get<NetworkWalletModel>(
+      ApiConstants.networkWallet(walletId),
+      fromJson: (data) =>
+          NetworkWalletModel.fromJson(data as Map<String, dynamic>),
     );
   }
 
@@ -43,26 +37,17 @@ class NetworkWalletRemoteDataSourceImpl
   Future<ApiResponse<List<NetworkWalletLogModel>>> getWalletLogs(
     int walletId, {
     Map<String, dynamic>? query,
-  }) async {
-    final response = await _apiService.get<Map<String, dynamic>>(
+  }) {
+    return _apiService.get<List<NetworkWalletLogModel>>(
       ApiConstants.networkWalletLogs(walletId),
       queryParameters: query,
-    );
-
-    return ApiResponse<List<NetworkWalletLogModel>>.fromJson(
-      response.data as Map<String, dynamic>,
-      (data) {
-        if (data is List) {
-          return data
-              .map(
-                (item) => NetworkWalletLogModel.fromJson(
-                  item as Map<String, dynamic>,
-                ),
-              )
-              .toList();
-        }
-        return [];
-      },
+      fromJson: (data) => (data as List<dynamic>)
+          .map(
+            (item) => NetworkWalletLogModel.fromJson(
+              item as Map<String, dynamic>,
+            ),
+          )
+          .toList(),
     );
   }
 }
