@@ -508,4 +508,5 @@ class PosCommercialDirectoryController
     if (confirmed == true) {
       await loadLinks(isRefresh: true, clearOnStart: true);
     }
-  }}
+  }
+}
