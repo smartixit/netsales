@@ -97,24 +97,21 @@ class LoginController extends GetxController {
 
   /// إرسال طلب تسجيل الدخول المتكامل
   Future<void> submitLogin() async {
+    if (isLoading.value) return;
     final form = formKey.currentState;
-    if (form == null || !form.validate()) {
-      return;
-    }
+    if (form == null || !form.validate()) return;
 
     try {
-      // 1. إطلاق شاشة التحميل المتدفقة مع Lottie Overlay
-      await CustomAnimationOverlay.showLoading();
       isLoading.value = true;
-
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري تسجيل الدخول...',
+      );
 
       final device = DeviceService.to;
       final fcmToken = await PushNotificationService.instance
           .getOrFetchFcmToken();
-      // لا تُكمل عملية الدخول إذا غادر المستخدم الشاشة أثناء جلب رمز الإشعارات.
       if (isClosed) return;
 
-      // 2. تنفيذ حالة الاستخدام الدومينية ببيانات عتادية دقيقة ورمز FCM الفوري
       final result = await loginUseCase.execute(
         LoginParams(
           phoneNumber: phoneController.text,
@@ -125,13 +122,12 @@ class LoginController extends GetxController {
           deviceType: device.deviceType,
         ),
       );
-
-      // الحارس يمنع التنقّل والحفظ وعرض النجاح بعد إغلاق الشاشة أثناء الطلب.
       if (isClosed) return;
 
-      // 3. فحص حالة التحقق الثنائي (2FA)
       if (result.require2fa) {
-        await CustomAnimationOverlay.hide();
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
         await Get.toNamed<void>(
           AppRoutes.twoFactorAuth,
           arguments: {
@@ -147,12 +143,14 @@ class LoginController extends GetxController {
         return;
       }
 
-      // 4. فحص بوابة التغيير الإلزامي لكلمة المرور (Mandatory Password Change Gate)
       if (result.requirePasswordChange) {
-        await CustomAnimationOverlay.hide();
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
         CustomSnackbar.show(
           title: 'تغيير كلمة المرور إلزامي',
-          message: 'تم الدخول بكلمة مرور مؤقتة، يرجى تعيين كلمة مرور جديدة لحسابك للمتابعة.',
+          message:
+              'تم الدخول بكلمة مرور مؤقتة، يرجى تعيين كلمة مرور جديدة لحسابك للمتابعة.',
           type: SnackType.warning,
         );
         await Get.offAllNamed<void>(
@@ -166,46 +164,53 @@ class LoginController extends GetxController {
         return;
       }
 
-      // 5. حالة النجاح المباشر: حفظ الاعتمادات بشكل مشفر وعرض أنيميشن النجاح
       await CredentialService.instance.saveCredentials(
         phone: phoneController.text.trim(),
         password: passwordController.text,
       );
-
       await CustomAnimationOverlay.showSuccess(
         message: 'تم تسجيل الدخول بنجاح. مرحباً بك!',
       );
-
-      // 6. التوجيه الفوري للوحة التحكم
       if (isClosed) return;
       await Get.offAllNamed<void>(AppRoutes.dashboard);
-    } catch (error) {
-      // الحارس يمنع التنبيه والحوار بعد إغلاق الشاشة أثناء الطلب.
+    } on AppException catch (error) {
       if (isClosed) return;
-
-      final cleanMessage = AppException.sanitizeMessage(error);
-
-      // في حال كان الحساب أو الجهاز أو نقطة البيع لا يزال قيد المراجعة والاعتماد
-      if (cleanMessage.contains('قيد المراجعة')) {
-        await _showPendingSupportDialog(cleanMessage);
+      final message = error.message;
+      if (message.contains('قيد المراجعة')) {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+        await _showPendingSupportDialog(message);
         return;
       }
-
       CustomSnackbar.show(
         title: 'تعذر تسجيل الدخول',
-        message: cleanMessage,
+        message: message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      final message = AppException.sanitizeMessage(error);
+      if (message.contains('قيد المراجعة')) {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+        await _showPendingSupportDialog(message);
+        return;
+      }
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: message,
         type: SnackType.error,
       );
     } finally {
-      // 7. الحزام الأمني النهائي: مضمون التنفيذ في كافة السيناريوهات
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
     }
   }
 
-  /// عرض حوار المراجعة والاعتماد المخصص مع قنوات الدعم الفني المباشرة
   Future<void> _showPendingSupportDialog(String message) async {
     await CustomDialog.show(
       type: DialogType.pending,
