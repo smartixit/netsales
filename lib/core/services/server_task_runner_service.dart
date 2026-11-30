@@ -33,8 +33,8 @@ class ServerTaskRunnerService extends GetxService {
       : instance;
 
   // ─── الإعدادات الزمنية الافتراضية ───
-  /// الحد الأدنى الافتراضي بين كل عملية استدراك (5 دقائق) لمنع إجهاد الخادم
-  static const Duration minCatchupInterval = Duration(minutes: 5);
+  /// الحد الأدنى الافتراضي بين كل عملية استدراك (1 دقائق) لمنع إجهاد الخادم
+  static const Duration minCatchupInterval = Duration(minutes: 1);
 
   /// أقصى مدة للتهدئة والتراجع الأسي عند تكرار الفشل (15 دقيقة)
   static const Duration maxBackoffDuration = Duration(minutes: 15);
