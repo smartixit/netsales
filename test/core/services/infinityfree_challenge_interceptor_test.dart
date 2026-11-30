@@ -204,7 +204,9 @@ void main() {
       },
     );
 
-    test('authenticated /auth/me probe preserves session credentials and the response key', () async {
+    test(
+      'authenticated /auth/me probe preserves session credentials and the response key',
+      () async {
       final baseUri = Uri.parse('https://authenticated-me.example');
       final meUri = baseUri.resolve('/api/v1/auth/me');
       final clientPublicKey = List.filled(64, 'a').join();
@@ -278,7 +280,8 @@ void main() {
       expect(replay.header('X-Session-Id'), 'session-test-value');
       expect(replay.header('X-Device-Uuid'), 'device-test-value');
       dio.close(force: true);
-    });
+      },
+    );
 
     test('returns canonical Laravel 401 from authenticated probe as a real session rejection', () async {
       final baseUri = Uri.parse('https://authenticated-rejection.example');
