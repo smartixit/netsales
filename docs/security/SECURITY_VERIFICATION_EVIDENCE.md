@@ -67,7 +67,8 @@ Source review of `AppCryptoService._syncServerPublicKeys` found that the client 
 - Current protection: HTTPS certificate validation by the platform trust store; the production HTTP client does not accept bad certificates.
 - Expected result for an untrusted-certificate MITM: TLS handshake must fail and no attacker keyset may be cached.
 - Residual gap: there is no separately pinned root signing key or signed keyset/rotation chain. An attacker able to terminate TLS using a certificate accepted by the device trust store could replace both public keys and poison the persisted cache.
-- Status: **not passed**. This requires an out-of-band root signing key, backend secret provisioning, keyset signatures, key rotation/overlap policy, and an integration test. We did not invent or embed a signing secret in source control, and did not claim this protection exists.
+- Added `api_service_tls_security_test.dart`: it starts a local HTTPS server with a self-signed certificate that returns a forged X25519/Ed25519 keyset and uses the actual `ApiService`-configured `IOHttpClientAdapter` to verify the handshake fails before the server receives an HTTP request. CI execution is pending.
+- Status: the untrusted-certificate MITM case is **automated but pending CI**. The independent root-key/signature-chain gap remains **not passed**. It requires an out-of-band root signing key, backend secret provisioning, keyset signatures, and a rotation/overlap policy. We did not invent or embed a signing secret in source control.
 
 
 ## Application integrity / tamper-control finding
