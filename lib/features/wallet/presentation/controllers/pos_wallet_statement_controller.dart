@@ -49,6 +49,7 @@ class PosWalletStatementController extends GetxController
   final RxBool hasMore = false.obs;
 
   Timer? _searchDebounceTimer;
+  int _requestRevision = 0;
 
   int? _resolvedNetworkId;
   int? _resolvedPosId;
@@ -61,6 +62,7 @@ class PosWalletStatementController extends GetxController
 
   @override
   void onClose() {
+    _requestRevision++;
     _searchDebounceTimer?.cancel();
     searchController.dispose();
     super.onClose();
@@ -90,9 +92,8 @@ class PosWalletStatementController extends GetxController
 
   /// تحميل بيانات المحفظة والسجلات الأولية
   Future<void> loadWalletAndLogs({bool isRefresh = false}) async {
-    if (!isRefresh) {
-      isLoading.value = true;
-    }
+    final revision = ++_requestRevision;
+    isLoading.value = true;
     errorMessage.value = null;
 
     final netId = _resolvedNetworkId ?? 0;
@@ -100,63 +101,90 @@ class PosWalletStatementController extends GetxController
 
     if (netId <= 0 || pId <= 0) {
       isLoading.value = false;
-      errorMessage.value =
-          'يرجى اختيار نقطة البيع والشبكة المزودة لاستعراض المحفظة.';
+      errorMessage.value = 'يرجى اختيار نقطة البيع والشبكة المزودة لاستعراض المحفظة.';
       return;
     }
 
     try {
-      // 1. جلب بيانات المحفظة المالية
       final walletData = await getPosWalletByNetworkAndPosUseCase(
         networkId: netId,
         posId: pId,
       );
+      if (isClosed || revision != _requestRevision) return;
       wallet.value = walletData;
-
-      // 2. جلب الصفحة الأولى من قيود دفتر الأستاذ
-      await _fetchLogsPage(isInitial: true);
+      await _fetchLogsPage(isInitial: true, revision: revision);
     } catch (e) {
+      if (isClosed || revision != _requestRevision) return;
+      
       errorMessage.value = AppException.sanitizeMessage(e);
     } finally {
-      isLoading.value = false;
+      if (!isClosed && revision == _requestRevision) {
+        isLoading.value = false;
+      }
     }
   }
 
   /// تحميل المزيد من السجلات (Cursor Pagination)
   Future<void> loadMoreLogs() async {
-    if (isLoadingMore.value || !hasMore.value || wallet.value == null) {
+    if (isLoading.value || isLoadingMore.value || !hasMore.value || wallet.value == null) {
       return;
     }
 
+    final revision = _requestRevision;
     isLoadingMore.value = true;
     try {
-      await _fetchLogsPage(isInitial: false);
-    } catch (e) {
-      // لا نلغي القائمة المحملة مسبقاً، فقط نوقف التحميل
+      await _fetchLogsPage(isInitial: false, revision: revision);
+    } catch (_) {
+      // Keep previously loaded ledger rows intact after a transient page failure.
     } finally {
-      isLoadingMore.value = false;
+      if (!isClosed && revision == _requestRevision) {
+        isLoadingMore.value = false;
+      }
     }
   }
 
-  Future<void> _fetchLogsPage({required bool isInitial}) async {
+  Future<void> _fetchLogsPage({
+    required bool isInitial,
+    required int revision,
+  }) async {
     final currentWallet = wallet.value;
     if (currentWallet == null) return;
 
+    final walletId = currentWallet.walletId;
+    final operationType = selectedOperationType.value;
+    final from = fromDate.value;
+    final to = toDate.value;
+    final search = searchQuery.value.trim();
+    final cursor = isInitial ? null : nextCursor.value;
     final PaginatedList<PosWalletLogEntity> pageResult =
         await getPosWalletLogsUseCase(
-          walletId: currentWallet.walletId,
-          operationType: selectedOperationType.value,
-          fromDate: fromDate.value,
-          toDate: toDate.value,
-          search: searchQuery.value.isNotEmpty ? searchQuery.value : null,
-          cursor: isInitial ? null : nextCursor.value,
+          walletId: walletId,
+          operationType: operationType,
+          fromDate: from,
+          toDate: to,
+          search: search.isEmpty ? null : search,
+          cursor: cursor,
           perPage: 15,
         );
+
+    if (isClosed ||
+        revision != _requestRevision ||
+        wallet.value?.walletId != walletId ||
+        operationType != selectedOperationType.value ||
+        from != fromDate.value ||
+        to != toDate.value ||
+        search != searchQuery.value.trim() ||
+        cursor != (isInitial ? null : nextCursor.value)) {
+      return;
+    }
 
     if (isInitial) {
       logs.assignAll(pageResult.items);
     } else {
-      logs.addAll(pageResult.items);
+      final knownIds = logs.map((entry) => entry.logId).toSet();
+      logs.addAll(
+        pageResult.items.where((entry) => knownIds.add(entry.logId)),
+      );
     }
 
     nextCursor.value = pageResult.nextCursor;
