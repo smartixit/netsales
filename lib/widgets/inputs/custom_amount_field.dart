@@ -21,9 +21,11 @@ class CustomAmountField extends StatefulWidget {
     this.groupThousands = true,
     this.isRequired = true,
     this.decimalPlaces = 2,
+    this.textInputAction = TextInputAction.next,
   });
 
   final TextEditingController controller;
+  final TextInputAction textInputAction;
   final String label;
   final String? hint;
   final Widget? prefixIcon;
@@ -91,6 +93,7 @@ class _CustomAmountFieldState extends State<CustomAmountField> {
           controller: widget.controller,
           label: widget.label,
           hint: widget.hint,
+          textInputAction: widget.textInputAction,
           prefixIcon:
               widget.prefixIcon ??
               Icon(Icons.payments_outlined, color: colors.onSurfaceVariant),
