@@ -166,8 +166,7 @@ class VerifyOtpController extends GetxController {
       if (!verified || isClosed) return;
       try {
         await CustomAnimationOverlay.showSuccess(
-          message:
-              'تم التحقق بنجاح! تم إرسال كلمة المرور المؤقتة الجديدة إلى هاتفك عبر رسالة SMS.',
+          message: 'تم التحقق بنجاح! تم إرسال كلمة المرور المؤقتة الجديدة إلى هاتفك عبر رسالة SMS.',
         );
       } catch (_) {
         CustomSnackbar.show(
