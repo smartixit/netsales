@@ -611,11 +611,12 @@ void main() {
 
     test('stale modification preview is never approved', () async {
       controller.editingRequestId.value = 1;
-      controller.modificationLines.assignAll(const [
-        RequestModificationLineEntity(packageId: 5, voucherCount: 20),
-      ]);
-      controller.currentPreview.value =
-          const RequestModificationPreviewEntity(
+      controller.modificationLines
+        ..clear()
+        ..add(
+          const RequestModificationLineEntity(packageId: 5, voucherCount: 20),
+        );
+      controller.currentPreview.value = const RequestModificationPreviewEntity(
         requestId: 1,
         originalTotalAmount: 30000,
         previewTotalAmount: 27000,
