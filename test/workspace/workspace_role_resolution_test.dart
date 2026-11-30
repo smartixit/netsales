@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/enums/app_workspace.dart';
-import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/models/user_model.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/features/auth/data/models/login_response_model.dart';
