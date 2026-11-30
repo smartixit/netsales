@@ -11,6 +11,7 @@ import 'package:netsales/features/commercial/domain/usecases/create_network_use_
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_network_details_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/update_network_use_case.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class NetworkFormController extends GetxController {
@@ -137,8 +138,13 @@ class NetworkFormController extends GetxController {
     final directorate = selectedDirectorate.value;
     if (governorate == null || directorate == null) return;
 
-    isSaving.value = true;
     try {
+      isSaving.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: isEditing
+            ? 'جاري تحديث بيانات الشبكة...'
+            : 'جاري إنشاء الشبكة...',
+      );
       final payload = <String, dynamic>{
         'network_name': nameController.text.trim(),
         'governorate_id': governorate.governorateId,
@@ -153,19 +159,28 @@ class NetworkFormController extends GetxController {
       } else {
         await createNetwork(payload);
       }
-      CustomSnackbar.show(
-        type: SnackType.success,
-        title: isEditing ? 'تم تحديث الشبكة' : 'تم إنشاء الشبكة',
-        message: isEditing ? 'حُدثت بيانات الشبكة بنجاح.' : 'أُنشئت الشبكة بنجاح.',
+      await CustomAnimationOverlay.showSuccess(
+        message: isEditing
+            ? 'تم تحديث بيانات الشبكة بنجاح.'
+            : 'تم إنشاء الشبكة بنجاح.',
       );
       Get.back(result: true);
-    } catch (error) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
         type: SnackType.error,
         title: 'تعذر حفظ الشبكة',
+        message: error.message,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        type: SnackType.error,
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(error),
       );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       if (!isClosed) isSaving.value = false;
     }
   }

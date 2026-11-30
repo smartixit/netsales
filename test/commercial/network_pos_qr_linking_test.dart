@@ -21,10 +21,7 @@ void main() {
             .add(const Duration(minutes: 30))
             .toIso8601String(),
         'consumed_at': null,
-        'network': {
-          'network_id': 15,
-          'network_name': 'شبكة الأمل للاختبار',
-        },
+        'network': {'network_id': 15, 'network_name': 'شبكة الأمل للاختبار'},
         'pos': {
           'pos_id': 25,
           'pos_uuid': 'POS-2611-00025-A1B2',
@@ -67,8 +64,9 @@ void main() {
       expect(preview.isTargeted, isFalse);
     });
 
-    testWidgets('NetworkPosLinkConfirmSheet renders preview network details',
-        (tester) async {
+    testWidgets('NetworkPosLinkConfirmSheet renders preview network details', (
+      tester,
+    ) async {
       final preview = NetworkPosLinkPreviewModel.fromJson({
         'challenge_uuid': 'test-challenge-uuid',
         'is_targeted': false,
@@ -89,7 +87,7 @@ void main() {
             home: Scaffold(
               body: NetworkPosLinkConfirmSheet(
                 preview: preview,
-                onConfirm: () {},
+                onConfirm: () async => true,
               ),
             ),
           ),
@@ -101,7 +99,9 @@ void main() {
       expect(find.text('تأكيد وإتمام الارتباط'), findsOneWidget);
     });
 
-    testWidgets('NetworkPosLinkConfirmSheet fits compact mobile widths', (tester) async {
+    testWidgets('NetworkPosLinkConfirmSheet fits compact mobile widths', (
+      tester,
+    ) async {
       final preview = NetworkPosLinkPreviewModel.fromJson({
         'challenge_uuid': 'test-challenge-uuid',
         'is_targeted': false,
@@ -125,7 +125,7 @@ void main() {
               home: Scaffold(
                 body: NetworkPosLinkConfirmSheet(
                   preview: preview,
-                  onConfirm: () {},
+                  onConfirm: () async => true,
                 ),
               ),
             ),

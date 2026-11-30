@@ -62,34 +62,60 @@ class Profile2faController extends GetxController {
   }
 
   Future<bool> requestOtpForEnable() async {
-    if (isRequestingOtp.value) return false;
+    if (isRequestingOtp.value || isClosed) return false;
     if (!canResend.value) return hasPendingOtp.value;
-    isRequestingOtp.value = true;
+
+    var requested = false;
     try {
+      isRequestingOtp.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري إرسال رمز التحقق...',
+      );
       await requestTwoFactorOtpUseCase();
       if (isClosed) return false;
+
       hasPendingOtp.value = true;
       _startCooldown();
-      CustomSnackbar.show(
-        title: 'تم إرسال الرمز',
-        message: 'تحقق من رسائل هاتفك للحصول على رمز التحقق.',
-        type: SnackType.success,
-      );
-      return true;
+      requested = true;
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر إرسال رمز التحقق',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
-      if (isClosed) return false;
-      CustomSnackbar.show(
-        title: 'تعذّر إرسال الرمز',
-        message: AppException.sanitizeMessage(
-          error,
-          fallback: 'حدث خطأ أثناء إرسال رمز التحقق.',
-        ),
-        type: SnackType.error,
-      );
-      return false;
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر إرسال رمز التحقق',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'حدث خطأ أثناء إرسال رمز التحقق.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       if (!isClosed) isRequestingOtp.value = false;
     }
+
+    if (!requested || isClosed) return false;
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم إرسال رمز التحقق بنجاح.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم إرسال الرمز',
+        message: 'تم إرسال رمز التحقق، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+    return true;
   }
 
   void _startCooldown() {
@@ -110,12 +136,14 @@ class Profile2faController extends GetxController {
   }
 
   Future<void> enableTwoFactor([String? pin]) async {
-    if (isEnabling.value) return;
+    if (isEnabling.value || isClosed) return;
     if (pin != null) otpController.text = pin;
     final otp = otpController.text.trim();
     if (otp.length != 6) return;
-    isEnabling.value = true;
+
+    var enabled = false;
     try {
+      isEnabling.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ تفعيل التحقق بخطوتين...',
       );
@@ -123,42 +151,62 @@ class Profile2faController extends GetxController {
         ToggleTwoFactorParams(enable: true, otp: otp),
       );
       if (isClosed) return;
+
       await _notifyProfileController(enabled: true);
       if (isClosed) return;
       _clearEnableOtpFlow();
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تفعيل التحقق بخطوتين',
-      );
-      if (!isClosed) Get.back<void>();
-    } catch (error) {
-      if (isClosed) return;
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
+      enabled = true;
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذّر التفعيل',
+          message: error.message,
+          type: SnackType.error,
+        );
       }
-      CustomSnackbar.show(
-        title: 'تعذّر التفعيل',
-        message: AppException.sanitizeMessage(
-          error,
-          fallback: 'تأكد من صحة الرمز وحاول مجدّدًا.',
-        ),
-        type: SnackType.error,
-      );
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذّر التفعيل',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تأكد من صحة الرمز وحاول مجدّدًا.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
       if (!isClosed) isEnabling.value = false;
     }
+
+    if (!enabled || isClosed) return;
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تفعيل التحقق بخطوتين.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم تفعيل الحماية',
+        message: 'تم تفعيل التحقق بخطوتين، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+    if (!isClosed) Get.back<void>();
   }
 
-  /// Password confirmation is retained to match the existing backend contract.
   Future<void> disableTwoFactor() async {
     if (isDisabling.value ||
+        isClosed ||
         !(disableFormKey.currentState?.validate() ?? false)) {
       return;
     }
-    isDisabling.value = true;
+
+    var disabled = false;
     try {
+      isDisabling.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ تعطيل التحقق بخطوتين...',
       );
@@ -169,31 +217,49 @@ class Profile2faController extends GetxController {
         ),
       );
       if (isClosed) return;
+
       await _notifyProfileController(enabled: false);
       if (isClosed) return;
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تعطيل التحقق بخطوتين',
-      );
-      if (!isClosed) Get.back<void>();
-    } catch (error) {
-      if (isClosed) return;
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
+      disabled = true;
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذّر التعطيل',
+          message: error.message,
+          type: SnackType.error,
+        );
       }
-      CustomSnackbar.show(
-        title: 'تعذّر التعطيل',
-        message: AppException.sanitizeMessage(
-          error,
-          fallback: 'تأكد من كلمة المرور وحاول مجدّدًا.',
-        ),
-        type: SnackType.error,
-      );
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذّر التعطيل',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تأكد من كلمة المرور وحاول مجدّدًا.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
       if (!isClosed) isDisabling.value = false;
     }
+
+    if (!disabled || isClosed) return;
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تعطيل التحقق بخطوتين.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم تعطيل الحماية',
+        message: 'تم تعطيل التحقق بخطوتين، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+    if (!isClosed) Get.back<void>();
   }
 
   void resetEnableFlow() {

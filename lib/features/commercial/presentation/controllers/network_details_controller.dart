@@ -5,6 +5,7 @@ import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_network_details_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/delete_network_use_case.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class NetworkDetailsController extends GetxController {
@@ -15,6 +16,7 @@ class NetworkDetailsController extends GetxController {
   final network = Rxn<NetworkEntity>();
   final isLoading = false.obs;
   final errorMessage = RxnString();
+  final isDeleting = false.obs;
   int? networkId;
   bool get canEdit => PermissionService.to.can(AppPermissions.networksEdit);
   int _revision = 0;
@@ -31,27 +33,43 @@ class NetworkDetailsController extends GetxController {
   }
 
   bool get canDelete => PermissionService.to.can(AppPermissions.networksDelete);
-  bool get canViewRelationships => PermissionService.to.can(AppPermissions.networksView);
-  bool get canManageMembers => PermissionService.to.can(AppPermissions.networkMembersView);
-  bool get canViewFinancials => PermissionService.to.can(AppPermissions.networkWalletsView);
+  bool get canViewRelationships =>
+      PermissionService.to.can(AppPermissions.networksView);
+  bool get canManageMembers =>
+      PermissionService.to.can(AppPermissions.networkMembersView);
+  bool get canViewFinancials =>
+      PermissionService.to.can(AppPermissions.networkWalletsView);
 
   Future<void> deleteEntity() async {
     final id = networkId;
-    if (id == null || !canDelete) return;
+    if (id == null || !canDelete || isDeleting.value) return;
     try {
+      isDeleting.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري نقل الشبكة إلى المحذوفات...',
+      );
       await _deleteEntity(id);
-      CustomSnackbar.show(
-        type: SnackType.success,
-        title: 'تم نقل الشبكة إلى المحذوفات',
-        message: 'يمكن استعادتها وفق صلاحيات الاستعادة المعتمدة.',
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم نقل الشبكة إلى المحذوفات بنجاح.',
       );
       Get.back(result: true);
-    } catch (error) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
         type: SnackType.error,
         title: 'تعذر حذف الشبكة',
+        message: error.message,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        type: SnackType.error,
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(error),
       );
+    } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      isDeleting.value = false;
     }
   }
 

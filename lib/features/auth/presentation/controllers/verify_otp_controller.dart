@@ -66,78 +66,131 @@ class VerifyOtpController extends GetxController {
 
   /// إعادة إرسال رمز التحقق
   Future<void> resendOtp() async {
-    if (!canResend.value || isResending.value) return;
+    if (!canResend.value || isResending.value || isClosed) return;
 
+    var sent = false;
+    isResending.value = true;
     try {
-      isResending.value = true;
-      await requestPasswordResetUseCase.execute(phone);
-      // قد تُغلق الشاشة أثناء الإرسال، فلا يجوز بدء مؤقت دورة إعادة الإرسال بعد
-      // أن ألغاه onClose، وإلا بقي مؤقتاً دورياً لا يُلغى أبداً.
-      if (isClosed) return;
-      _startCooldownTimer();
+      try {
+        await CustomAnimationOverlay.showLoading(
+          message: 'جارٍ إعادة إرسال رمز التحقق...',
+        );
+        await requestPasswordResetUseCase.execute(phone);
+        _startCooldownTimer();
+        sent = true;
+      } on AppException catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر إعادة الإرسال',
+            message: error.message,
+            type: SnackType.error,
+          );
+        }
+      } catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر إعادة الإرسال',
+            message: AppException.sanitizeMessage(error),
+            type: SnackType.error,
+          );
+        }
+      } finally {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+      }
 
-      CustomSnackbar.show(
-        title: 'تم إرسال الرمز',
-        message: 'تم إرسال رمز تحقق جديد إلى هاتفك عبر رسالة SMS.',
-        type: SnackType.success,
-      );
-    } catch (error) {
-      final cleanMessage = AppException.sanitizeMessage(error);
-      CustomSnackbar.show(
-        title: 'تعذر إعادة الإرسال',
-        message: cleanMessage,
-        type: SnackType.error,
-      );
+      if (!sent || isClosed) return;
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم إرسال رمز تحقق جديد إلى هاتفك.',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم إرسال الرمز',
+          message: 'تم الإرسال، لكن تعذر عرض حركة النجاح.',
+          type: SnackType.info,
+        );
+      }
     } finally {
-      isResending.value = false;
+      if (!isClosed) isResending.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
     }
   }
 
-  /// إرسال رمز التحقق والتحقق مع الخادم لتوليد كلمة المرور المؤقتة
   Future<void> submitOtp([String? pin]) async {
-    if (pin != null && pin.isNotEmpty) {
-      otpController.text = pin;
-    }
+    if (isLoading.value || isClosed) return;
+    if (pin != null && pin.isNotEmpty) otpController.text = pin;
 
     final form = formKey.currentState;
-    if (form == null || !form.validate()) {
-      return;
-    }
+    if (form == null || !form.validate()) return;
 
+    var verified = false;
+    isLoading.value = true;
     try {
-      isLoading.value = true;
-      await CustomAnimationOverlay.showLoading();
+      try {
+        await CustomAnimationOverlay.showLoading();
+        await verifyResetOtpUseCase.execute(
+          VerifyResetOtpParams(
+            phoneNumber: phone,
+            otp: otpController.text.trim(),
+          ),
+        );
+        verified = true;
+      } on AppException catch (error) {
+        if (!isClosed) {
+          otpController.clear();
+          CustomSnackbar.show(
+            title: 'رمز التحقق غير صحيح',
+            message: error.message,
+            type: SnackType.error,
+          );
+        }
+      } catch (error) {
+        if (!isClosed) {
+          otpController.clear();
+          CustomSnackbar.show(
+            title: 'تعذر التحقق من الرمز',
+            message: AppException.sanitizeMessage(error),
+            type: SnackType.error,
+          );
+        }
+      } finally {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+      }
 
-      await verifyResetOtpUseCase.execute(
-        VerifyResetOtpParams(
-          phoneNumber: phone,
-          otp: otpController.text.trim(),
-        ),
-      );
+      if (!verified || isClosed) return;
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم التحقق بنجاح! تم إرسال كلمة المرور المؤقتة الجديدة إلى هاتفك عبر رسالة SMS.',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم التحقق بنجاح',
+          message: 'تم قبول الرمز. يمكنك المتابعة إلى تسجيل الدخول.',
+          type: SnackType.info,
+        );
+      }
 
-      // الحارس يمنع التنقّل وعرض النجاح بعد إغلاق الشاشة أثناء الطلب.
       if (isClosed) return;
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم التحقق بنجاح! تم إرسال كلمة المرور المؤقتة الجديدة إلى هاتفك عبر رسالة SMS.',
-      );
-
-      // التوجيه لشاشة تسجيل الدخول مع تمرير رقم الهاتف للدخول بكلمة المرور المؤقتة
-      if (isClosed) return;
-      await Get.offAllNamed<void>(AppRoutes.login, arguments: {'phone': phone});
-    } catch (error) {
-      await CustomAnimationOverlay.hide();
-      // الحارس يمنع الكتابة في متحكم OTP محرَّر بعد إغلاق الشاشة أثناء الطلب.
-      if (isClosed) return;
-      otpController.clear();
-      final cleanMessage = AppException.sanitizeMessage(error);
-      CustomSnackbar.show(
-        title: 'رمز التحقق غير صحيح',
-        message: cleanMessage,
-        type: SnackType.error,
-      );
+      try {
+        await Get.offAllNamed<void>(
+          AppRoutes.login,
+          arguments: {'phone': phone},
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم التحقق بنجاح',
+          message: 'تعذر فتح شاشة تسجيل الدخول تلقائياً.',
+          type: SnackType.warning,
+        );
+      }
     } finally {
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }

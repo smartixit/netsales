@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:netsales/features/expenses/domain/entities/new_expense_item_input_entity.dart';
 import 'package:netsales/features/expenses/domain/usecases/create_expense_use_case.dart';
 import 'package:netsales/features/expenses/domain/usecases/update_expense_use_case.dart';
 import 'package:netsales/features/expenses/presentation/controllers/network_expense_form_controller.dart';
@@ -68,13 +67,8 @@ void main() {
 
       expect(controller.saveSheetItem(), isTrue);
       expect(controller.items, hasLength(1));
-      expect(
-        controller.items.single,
-        const NewExpenseItemInputEntity(
-          itemStatement: 'صيانة الشبكة',
-          itemAmount: 1250.50,
-        ),
-      );
+      expect(controller.items.single.itemStatement, 'صيانة الشبكة');
+      expect(controller.items.single.itemAmount, 1250.50);
       expect(controller.totalAmount.value, 1250.50);
     },
   );

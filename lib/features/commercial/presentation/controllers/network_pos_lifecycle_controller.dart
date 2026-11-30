@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
+import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/features/catalog/domain/entities/package_entity.dart';
@@ -24,6 +25,7 @@ import 'package:netsales/features/commercial/domain/usecases/get_trashed_network
 import 'package:netsales/features/commercial/domain/usecases/restore_network_pos_link_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/terminate_network_pos_agreement_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/update_network_pos_agreement_draft_use_case.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/inputs/custom_dropdown.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
@@ -63,9 +65,11 @@ class NetworkPosLifecycleController extends GetxController {
   final GetPackagePosDiscountsForPosUseCase getPackagePosDiscountsUseCase;
   final CreatePackagePosDiscountUseCase createPackagePosDiscountUseCase;
   final UpdatePackagePosDiscountUseCase updatePackagePosDiscountUseCase;
-  final TogglePackagePosDiscountStatusUseCase togglePackagePosDiscountStatusUseCase;
+  final TogglePackagePosDiscountStatusUseCase
+  togglePackagePosDiscountStatusUseCase;
   final DeletePackagePosDiscountUseCase deletePackagePosDiscountUseCase;
-  final GetTrashedPackagePosDiscountsForPosUseCase getTrashedPackagePosDiscountsUseCase;
+  final GetTrashedPackagePosDiscountsForPosUseCase
+  getTrashedPackagePosDiscountsUseCase;
   final RestorePackagePosDiscountUseCase restorePackagePosDiscountUseCase;
   final int entityId;
   final bool isNetworkScope;
@@ -130,27 +134,48 @@ class NetworkPosLifecycleController extends GetxController {
   int _discountsRevision = 0;
 
   bool get canViewAgreements => PermissionService.to.can(
-    isNetworkScope ? AppPermissions.networkViewPosAgreements : AppPermissions.posViewNetworkAgreements,
+    isNetworkScope
+        ? AppPermissions.networkViewPosAgreements
+        : AppPermissions.posViewNetworkAgreements,
   );
   bool get canViewEvents => PermissionService.to.can(
-    isNetworkScope ? AppPermissions.networkViewPosLinkEvents : AppPermissions.posViewNetworkLinkEvents,
+    isNetworkScope
+        ? AppPermissions.networkViewPosLinkEvents
+        : AppPermissions.posViewNetworkLinkEvents,
   );
   bool get canManageAgreements => PermissionService.to.can(
-    isNetworkScope ? AppPermissions.networkManagePosAgreements : AppPermissions.posManageNetworkAgreements,
+    isNetworkScope
+        ? AppPermissions.networkManagePosAgreements
+        : AppPermissions.posManageNetworkAgreements,
   );
   bool get canRestoreLinks => PermissionService.to.can(
-    isNetworkScope ? AppPermissions.networkRestorePosLink : AppPermissions.posRestoreNetworkLink,
+    isNetworkScope
+        ? AppPermissions.networkRestorePosLink
+        : AppPermissions.posRestoreNetworkLink,
   );
-  bool get canViewDiscounts => PermissionService.to.can(AppPermissions.voucherPackageDiscountsView);
-  bool get canViewPackageCatalog => PermissionService.to.can(AppPermissions.voucherPackagesView);
+  bool get canViewDiscounts =>
+      PermissionService.to.can(AppPermissions.voucherPackageDiscountsView);
+  bool get canViewPackageCatalog =>
+      PermissionService.to.can(AppPermissions.voucherPackagesView);
   bool get canViewCatalog => canViewDiscounts || canViewPackageCatalog;
-  bool get canViewRelationshipWallet => PermissionService.to.can(AppPermissions.posWalletsView);
-  bool get canCreateDiscount => PermissionService.to.can(AppPermissions.voucherPackageDiscountsCreate);
-  bool get canEditDiscount => PermissionService.to.can(AppPermissions.voucherPackageDiscountsEdit);
-  bool get canToggleDiscount => PermissionService.to.can(AppPermissions.voucherPackageDiscountsToggleStatus);
-  bool get canDeleteDiscount => PermissionService.to.can(AppPermissions.voucherPackageDiscountsDelete);
-  bool get canRestoreDiscount => PermissionService.to.can(AppPermissions.voucherPackageDiscountsRestore);
-  bool get canManageDiscounts => canCreateDiscount || canEditDiscount || canToggleDiscount || canDeleteDiscount;
+  bool get canViewRelationshipWallet =>
+      PermissionService.to.can(AppPermissions.posWalletsView);
+  bool get canCreateDiscount =>
+      PermissionService.to.can(AppPermissions.voucherPackageDiscountsCreate);
+  bool get canEditDiscount =>
+      PermissionService.to.can(AppPermissions.voucherPackageDiscountsEdit);
+  bool get canToggleDiscount => PermissionService.to.can(
+    AppPermissions.voucherPackageDiscountsToggleStatus,
+  );
+  bool get canDeleteDiscount =>
+      PermissionService.to.can(AppPermissions.voucherPackageDiscountsDelete);
+  bool get canRestoreDiscount =>
+      PermissionService.to.can(AppPermissions.voucherPackageDiscountsRestore);
+  bool get canManageDiscounts =>
+      canCreateDiscount ||
+      canEditDiscount ||
+      canToggleDiscount ||
+      canDeleteDiscount;
   bool get canViewArchive => PermissionService.to.can(
     isNetworkScope ? AppPermissions.networksView : AppPermissions.posView,
   );
@@ -181,12 +206,17 @@ class NetworkPosLifecycleController extends GetxController {
     isLoadingAgreements.value = agreements.isEmpty;
     errorMessage.value = null;
     try {
-      final result = await getAgreementsUseCase(networkPosId: networkPosId, perPage: 15);
+      final result = await getAgreementsUseCase(
+        networkPosId: networkPosId,
+        perPage: 15,
+      );
       if (revision != _agreementsRevision) return;
       agreements.assignAll(result.items);
       _agreementsCursor = result.nextCursor;
     } catch (error) {
-      if (revision == _agreementsRevision) errorMessage.value = error.toString();
+      if (revision == _agreementsRevision) {
+        errorMessage.value = error.toString();
+      }
     } finally {
       if (revision == _agreementsRevision) isLoadingAgreements.value = false;
     }
@@ -199,17 +229,25 @@ class NetworkPosLifecycleController extends GetxController {
     final cursor = _agreementsCursor;
     try {
       final result = await getAgreementsUseCase(
-        networkPosId: networkPosId, cursor: cursor, perPage: 15,
+        networkPosId: networkPosId,
+        cursor: cursor,
+        perPage: 15,
       );
       if (revision != _agreementsRevision) return;
       agreements.addAll(result.items);
       _agreementsCursor = result.nextCursor;
     } catch (error) {
       if (revision == _agreementsRevision) {
-        CustomSnackbar.show(title: 'خطأ', message: error.toString(), type: SnackType.error);
+        CustomSnackbar.show(
+          title: 'خطأ',
+          message: error.toString(),
+          type: SnackType.error,
+        );
       }
     } finally {
-      if (revision == _agreementsRevision) isLoadingMoreAgreements.value = false;
+      if (revision == _agreementsRevision) {
+        isLoadingMoreAgreements.value = false;
+      }
     }
   }
 
@@ -222,12 +260,17 @@ class NetworkPosLifecycleController extends GetxController {
     isLoadingEvents.value = events.isEmpty;
     eventsErrorMessage.value = null;
     try {
-      final result = await getEventsUseCase(networkPosId: networkPosId, perPage: 20);
+      final result = await getEventsUseCase(
+        networkPosId: networkPosId,
+        perPage: 20,
+      );
       if (revision != _eventsRevision) return;
       events.assignAll(result.items);
       _eventsCursor = result.nextCursor;
     } catch (error) {
-      if (revision == _eventsRevision) eventsErrorMessage.value = error.toString();
+      if (revision == _eventsRevision) {
+        eventsErrorMessage.value = error.toString();
+      }
     } finally {
       if (revision == _eventsRevision) isLoadingEvents.value = false;
     }
@@ -253,7 +296,9 @@ class NetworkPosLifecycleController extends GetxController {
       packages.assignAll(result.items);
       _packagesCursor = result.nextCursor;
     } catch (error) {
-      if (revision == _packagesRevision) packagesErrorMessage.value = error.toString();
+      if (revision == _packagesRevision) {
+        packagesErrorMessage.value = error.toString();
+      }
     } finally {
       if (revision == _packagesRevision) isLoadingPackages.value = false;
     }
@@ -276,7 +321,11 @@ class NetworkPosLifecycleController extends GetxController {
       _packagesCursor = result.nextCursor;
     } catch (error) {
       if (revision == _packagesRevision) {
-        CustomSnackbar.show(title: 'خطأ', message: error.toString(), type: SnackType.error);
+        CustomSnackbar.show(
+          title: 'خطأ',
+          message: error.toString(),
+          type: SnackType.error,
+        );
       }
     } finally {
       if (revision == _packagesRevision) isLoadingMorePackages.value = false;
@@ -306,7 +355,9 @@ class NetworkPosLifecycleController extends GetxController {
       packageDiscounts.assignAll(result.items);
       _discountsCursor = result.nextCursor;
     } catch (error) {
-      if (revision == _discountsRevision) discountsErrorMessage.value = error.toString();
+      if (revision == _discountsRevision) {
+        discountsErrorMessage.value = error.toString();
+      }
     } finally {
       if (revision == _discountsRevision) isLoadingDiscounts.value = false;
     }
@@ -339,11 +390,14 @@ class NetworkPosLifecycleController extends GetxController {
         trashedDiscountsErrorMessage.value = error.toString();
       }
     } finally {
-      if (revision == _trashedDiscountsRevision) isLoadingTrashedDiscounts.value = false;
+      if (revision == _trashedDiscountsRevision) {
+        isLoadingTrashedDiscounts.value = false;
+      }
     }
   }
 
-  bool get hasMoreTrashedDiscounts => _trashedDiscountsCursor?.isNotEmpty == true;
+  bool get hasMoreTrashedDiscounts =>
+      _trashedDiscountsCursor?.isNotEmpty == true;
 
   Future<void> loadMoreTrashedPackageDiscounts() async {
     if (!hasMoreTrashedDiscounts || isLoadingMoreTrashedDiscounts.value) return;
@@ -362,25 +416,52 @@ class NetworkPosLifecycleController extends GetxController {
       }
     } catch (error) {
       if (revision == _trashedDiscountsRevision) {
-        CustomSnackbar.show(title: 'خطأ', message: error.toString(), type: SnackType.error);
+        CustomSnackbar.show(
+          title: 'خطأ',
+          message: error.toString(),
+          type: SnackType.error,
+        );
       }
     } finally {
-      if (revision == _trashedDiscountsRevision) isLoadingMoreTrashedDiscounts.value = false;
+      if (revision == _trashedDiscountsRevision) {
+        isLoadingMoreTrashedDiscounts.value = false;
+      }
     }
   }
 
   Future<void> restorePackageDiscount(PackagePosDiscountEntity discount) async {
     if (!canRestoreDiscount || isSavingDiscount.value) return;
-    isSavingDiscount.value = true;
+
     try {
+      isSavingDiscount.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري استعادة خصم الباقة...',
+      );
       await restorePackagePosDiscountUseCase(discount.discountId);
-      trashedPackageDiscounts.removeWhere((item) => item.discountId == discount.discountId);
+      trashedPackageDiscounts.removeWhere(
+        (item) => item.discountId == discount.discountId,
+      );
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
-      CustomSnackbar.show(title: 'نجاح', message: 'تمت استعادة خصم الباقة.', type: SnackType.success);
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تمت استعادة خصم الباقة بنجاح.',
+      );
+    } on AppException catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر استعادة خصم الباقة',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      CustomSnackbar.show(title: 'تعذر الاستعادة', message: error.toString(), type: SnackType.error);
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isSavingDiscount.value = false;
     }
   }
@@ -405,7 +486,11 @@ class NetworkPosLifecycleController extends GetxController {
       }
     } catch (error) {
       if (revision == _discountsRevision) {
-        CustomSnackbar.show(title: 'خطأ', message: error.toString(), type: SnackType.error);
+        CustomSnackbar.show(
+          title: 'خطأ',
+          message: error.toString(),
+          type: SnackType.error,
+        );
       }
     } finally {
       if (revision == _discountsRevision) isLoadingMoreDiscounts.value = false;
@@ -422,7 +507,11 @@ class NetworkPosLifecycleController extends GetxController {
   void openDiscountEditor({PackagePosDiscountEntity? discount}) {
     if (discount == null && !canCreateDiscount) return;
     if (discount == null && packages.isEmpty) {
-      CustomSnackbar.show(title: 'لا توجد باقات', message: 'لا توجد باقات نشطة في الشبكة لتخصيص خصم عليها.', type: SnackType.warning);
+      CustomSnackbar.show(
+        title: 'لا توجد باقات',
+        message: 'لا توجد باقات نشطة في الشبكة لتخصيص خصم عليها.',
+        type: SnackType.warning,
+      );
       return;
     }
     if (discount != null && !canEditDiscount) return;
@@ -431,41 +520,55 @@ class NetworkPosLifecycleController extends GetxController {
     discountCreditController.text = discount?.discountCredit.toString() ?? '';
     discountStartController.text = discount?.startDate?.toIso8601String() ?? '';
     discountEndController.text = discount?.endDate?.toIso8601String() ?? '';
-    Get.dialog<void>(CustomDialog(
-      type: DialogType.custom,
-      title: discount == null ? 'تخصيص خصم للباقة' : 'تعديل خصم نقطة البيع',
-      confirmLabel: 'حفظ الخصم',
-      cancelLabel: 'إلغاء',
-      maxWidth: 620,
-      autoCloseOnConfirm: false,
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (discount == null)
-              CustomDropdown<int>(
-                label: 'الباقة',
-                hint: 'اختر الباقة',
-                rxValue: selectedPackageId,
-                items: packages.map((item) => DropdownItem<int>(
-                  value: item.packageId,
-                  child: Text(item.packageName),
-                )).toList(growable: false),
-              )
-            else
-              Align(
-                alignment: Alignment.centerRight,
-                child: Text('الباقة: ${packageNameFor(discount.packageId)}'),
+    Get.dialog<void>(
+      CustomDialog(
+        type: DialogType.custom,
+        title: discount == null ? 'تخصيص خصم للباقة' : 'تعديل خصم نقطة البيع',
+        confirmLabel: 'حفظ الخصم',
+        cancelLabel: 'إلغاء',
+        maxWidth: 620,
+        autoCloseOnConfirm: false,
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (discount == null)
+                CustomDropdown<int>(
+                  label: 'الباقة',
+                  hint: 'اختر الباقة',
+                  rxValue: selectedPackageId,
+                  items: packages
+                      .map(
+                        (item) => DropdownItem<int>(
+                          value: item.packageId,
+                          child: Text(item.packageName),
+                        ),
+                      )
+                      .toList(growable: false),
+                )
+              else
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: Text('الباقة: ${packageNameFor(discount.packageId)}'),
+                ),
+              _agreementField(discountCashController, 'نسبة الخصم النقدي %'),
+              _agreementField(discountCreditController, 'نسبة الخصم الآجل %'),
+              _agreementField(
+                discountStartController,
+                'بداية السريان (اختياري)',
+                required: false,
               ),
-            _agreementField(discountCashController, 'نسبة الخصم النقدي %'),
-            _agreementField(discountCreditController, 'نسبة الخصم الآجل %'),
-            _agreementField(discountStartController, 'بداية السريان (اختياري)', required: false),
-            _agreementField(discountEndController, 'نهاية السريان (اختياري)', required: false),
-          ],
+              _agreementField(
+                discountEndController,
+                'نهاية السريان (اختياري)',
+                required: false,
+              ),
+            ],
+          ),
         ),
+        onConfirm: () => saveDiscount(discount: discount),
       ),
-      onConfirm: () => saveDiscount(discount: discount),
-    ));
+    );
   }
 
   Future<void> saveDiscount({PackagePosDiscountEntity? discount}) async {
@@ -474,23 +577,50 @@ class NetworkPosLifecycleController extends GetxController {
         (discount != null && !canEditDiscount)) {
       return;
     }
-    final cash = double.tryParse(AmountFormatter.clean(discountCashController.text));
-    final credit = double.tryParse(AmountFormatter.clean(discountCreditController.text));
-    if (cash == null || credit == null || cash < 0 || cash > 100 || credit < 0 || credit > 100) {
-      CustomSnackbar.show(title: 'بيانات غير صحيحة', message: 'أدخل نسب خصم رقمية بين 0 و100.', type: SnackType.warning);
+    final cash = double.tryParse(
+      AmountFormatter.clean(discountCashController.text),
+    );
+    final credit = double.tryParse(
+      AmountFormatter.clean(discountCreditController.text),
+    );
+    if (cash == null ||
+        credit == null ||
+        cash < 0 ||
+        cash > 100 ||
+        credit < 0 ||
+        credit > 100) {
+      CustomSnackbar.show(
+        title: 'بيانات غير صحيحة',
+        message: 'أدخل نسب خصم رقمية بين 0 و100.',
+        type: SnackType.warning,
+      );
       return;
     }
     if (discount == null && selectedPackageId.value == null) {
-      CustomSnackbar.show(title: 'اختر الباقة', message: 'يجب تحديد الباقة قبل حفظ الخصم.', type: SnackType.warning);
+      CustomSnackbar.show(
+        title: 'اختر الباقة',
+        message: 'يجب تحديد الباقة قبل حفظ الخصم.',
+        type: SnackType.warning,
+      );
       return;
     }
-    isSavingDiscount.value = true;
+
     try {
+      isSavingDiscount.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: discount == null
+            ? 'جاري إنشاء خصم الباقة...'
+            : 'جاري تحديث خصم الباقة...',
+      );
       final payload = <String, dynamic>{
         'discount_cash': cash,
         'discount_credit': credit,
-        'discount_start_date': discountStartController.text.trim().isEmpty ? null : discountStartController.text.trim(),
-        'discount_end_date': discountEndController.text.trim().isEmpty ? null : discountEndController.text.trim(),
+        'discount_start_date': discountStartController.text.trim().isEmpty
+            ? null
+            : discountStartController.text.trim(),
+        'discount_end_date': discountEndController.text.trim().isEmpty
+            ? null
+            : discountEndController.text.trim(),
       };
       if (discount == null) {
         payload.addAll({
@@ -503,28 +633,68 @@ class NetworkPosLifecycleController extends GetxController {
       } else {
         await updatePackagePosDiscountUseCase(discount.discountId, payload);
       }
+      // Close the loading route before dismissing the editor dialog.
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       Get.back<void>();
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
-      CustomSnackbar.show(title: 'نجاح', message: 'تم حفظ خصم الباقة.', type: SnackType.success);
+      await CustomAnimationOverlay.showSuccess(
+        message: discount == null
+            ? 'تم إنشاء خصم الباقة بنجاح.'
+            : 'تم تحديث خصم الباقة بنجاح.',
+      );
+    } on AppException catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر حفظ خصم الباقة',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      CustomSnackbar.show(title: 'تعذر الحفظ', message: error.toString(), type: SnackType.error);
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isSavingDiscount.value = false;
     }
   }
 
   Future<void> toggleDiscount(PackagePosDiscountEntity discount) async {
     if (!canToggleDiscount || isSavingDiscount.value) return;
-    isSavingDiscount.value = true;
+
     try {
+      isSavingDiscount.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري تحديث حالة خصم الباقة...',
+      );
       await togglePackagePosDiscountStatusUseCase(discount.discountId);
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
-      CustomSnackbar.show(title: 'نجاح', message: 'تم تحديث حالة الخصم.', type: SnackType.success);
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تحديث حالة الخصم بنجاح.',
+      );
+    } on AppException catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر تحديث حالة الخصم',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      CustomSnackbar.show(title: 'خطأ', message: error.toString(), type: SnackType.error);
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isSavingDiscount.value = false;
     }
   }
@@ -538,15 +708,34 @@ class NetworkPosLifecycleController extends GetxController {
       onConfirm: () {},
     ).showDialog();
     if (confirmed != true) return;
-    isSavingDiscount.value = true;
+
     try {
+      isSavingDiscount.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري حذف خصم الباقة...',
+      );
       await deletePackagePosDiscountUseCase(discount.discountId);
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
-      CustomSnackbar.show(title: 'نجاح', message: 'تم حذف الخصم.', type: SnackType.success);
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حذف خصم الباقة بنجاح.',
+      );
+    } on AppException catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر حذف الخصم',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      CustomSnackbar.show(title: 'خطأ', message: error.toString(), type: SnackType.error);
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isSavingDiscount.value = false;
     }
   }
@@ -574,14 +763,20 @@ class NetworkPosLifecycleController extends GetxController {
       archivedLinks.assignAll(result.items);
       _archiveCursor = result.nextCursor;
     } catch (error) {
-      if (revision == _archiveRevision) archiveErrorMessage.value = error.toString();
+      if (revision == _archiveRevision) {
+        archiveErrorMessage.value = error.toString();
+      }
     } finally {
       if (revision == _archiveRevision) isLoadingArchive.value = false;
     }
   }
 
   Future<void> loadMoreArchivedLinks() async {
-    if (_archiveCursor == null || _archiveCursor!.isEmpty || isLoadingMoreArchive.value) return;
+    if (_archiveCursor == null ||
+        _archiveCursor!.isEmpty ||
+        isLoadingMoreArchive.value) {
+      return;
+    }
     isLoadingMoreArchive.value = true;
     final revision = _archiveRevision;
     final cursor = _archiveCursor;
@@ -597,7 +792,11 @@ class NetworkPosLifecycleController extends GetxController {
       _archiveCursor = result.nextCursor;
     } catch (error) {
       if (revision == _archiveRevision) {
-        CustomSnackbar.show(title: 'خطأ', message: error.toString(), type: SnackType.error);
+        CustomSnackbar.show(
+          title: 'خطأ',
+          message: error.toString(),
+          type: SnackType.error,
+        );
       }
     } finally {
       if (revision == _archiveRevision) isLoadingMoreArchive.value = false;
@@ -606,15 +805,36 @@ class NetworkPosLifecycleController extends GetxController {
 
   Future<void> restoreLink(NetworkPosLinkEntity link) async {
     if (!canRestoreLinks || isSaving.value) return;
-    isSaving.value = true;
+
     try {
+      isSaving.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري استعادة العلاقة التجارية...',
+      );
       await restoreLinkUseCase(link.networkPosId);
-      archivedLinks.removeWhere((item) => item.networkPosId == link.networkPosId);
+      archivedLinks.removeWhere(
+        (item) => item.networkPosId == link.networkPosId,
+      );
       await loadEvents(refresh: true);
-      CustomSnackbar.show(title: 'نجاح', message: 'تمت استعادة العلاقة التجارية.', type: SnackType.success);
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تمت استعادة العلاقة التجارية بنجاح.',
+      );
+    } on AppException catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر استعادة العلاقة التجارية',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      CustomSnackbar.show(title: 'تعذر الاستعادة', message: error.toString(), type: SnackType.error);
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isSaving.value = false;
     }
   }
@@ -626,14 +846,20 @@ class NetworkPosLifecycleController extends GetxController {
     final cursor = _eventsCursor;
     try {
       final result = await getEventsUseCase(
-        networkPosId: networkPosId, cursor: cursor, perPage: 20,
+        networkPosId: networkPosId,
+        cursor: cursor,
+        perPage: 20,
       );
       if (revision != _eventsRevision) return;
       events.addAll(result.items);
       _eventsCursor = result.nextCursor;
     } catch (error) {
       if (revision == _eventsRevision) {
-        CustomSnackbar.show(title: 'خطأ', message: error.toString(), type: SnackType.error);
+        CustomSnackbar.show(
+          title: 'خطأ',
+          message: error.toString(),
+          type: SnackType.error,
+        );
       }
     } finally {
       if (revision == _eventsRevision) isLoadingMoreEvents.value = false;
@@ -647,30 +873,44 @@ class NetworkPosLifecycleController extends GetxController {
     termsController.text = agreement?.terms ?? '';
     startsAtController.text = agreement?.startsAt ?? '';
     endsAtController.text = agreement?.endsAt ?? '';
-    Get.dialog<void>(CustomDialog(
-      type: DialogType.custom,
-      title: agreement == null ? 'إنشاء مسودة اتفاقية' : 'تعديل مسودة الاتفاقية',
-      confirmLabel: 'حفظ المسودة',
-      cancelLabel: 'إلغاء',
-      maxWidth: 640,
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-          _agreementField(titleController, 'عنوان الاتفاقية'),
-          _agreementField(referenceController, 'المرجع', required: false),
-          _agreementField(termsController, 'الشروط والأحكام', lines: 5),
-          _agreementField(startsAtController, 'بداية السريان (YYYY-MM-DD HH:mm:ss)', required: false),
-            _agreementField(endsAtController, 'نهاية السريان (YYYY-MM-DD HH:mm:ss)', required: false),
-          ],
+    Get.dialog<void>(
+      CustomDialog(
+        type: DialogType.custom,
+        title: agreement == null
+            ? 'إنشاء مسودة اتفاقية'
+            : 'تعديل مسودة الاتفاقية',
+        confirmLabel: 'حفظ المسودة',
+        cancelLabel: 'إلغاء',
+        maxWidth: 640,
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              _agreementField(titleController, 'عنوان الاتفاقية'),
+              _agreementField(referenceController, 'المرجع', required: false),
+              _agreementField(termsController, 'الشروط والأحكام', lines: 5),
+              _agreementField(
+                startsAtController,
+                'بداية السريان (YYYY-MM-DD HH:mm:ss)',
+                required: false,
+              ),
+              _agreementField(
+                endsAtController,
+                'نهاية السريان (YYYY-MM-DD HH:mm:ss)',
+                required: false,
+              ),
+            ],
+          ),
         ),
+        autoCloseOnConfirm: false,
+        onConfirm: () => saveDraft(agreement: agreement),
       ),
-      autoCloseOnConfirm: false,
-      onConfirm: () => saveDraft(agreement: agreement),
-    ));
+    );
   }
 
-  Widget _agreementField(TextEditingController fieldController, String label, {
+  Widget _agreementField(
+    TextEditingController fieldController,
+    String label, {
     bool required = true,
     int lines = 1,
   }) => Padding(
@@ -688,32 +928,71 @@ class NetworkPosLifecycleController extends GetxController {
     final title = titleController.text.trim();
     final terms = termsController.text.trim();
     if (title.isEmpty || terms.isEmpty) {
-      CustomSnackbar.show(title: 'بيانات ناقصة', message: 'عنوان الاتفاقية والشروط حقول إلزامية.', type: SnackType.warning);
+      CustomSnackbar.show(
+        title: 'بيانات ناقصة',
+        message: 'عنوان الاتفاقية والشروط حقول إلزامية.',
+        type: SnackType.warning,
+      );
       return;
     }
-    isSaving.value = true;
+
     try {
+      isSaving.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: agreement == null
+            ? 'جاري إنشاء مسودة الاتفاقية...'
+            : 'جاري تحديث مسودة الاتفاقية...',
+      );
       final payload = <String, dynamic>{
         'title': title,
-        'reference': referenceController.text.trim().isEmpty ? null : referenceController.text.trim(),
+        'reference': referenceController.text.trim().isEmpty
+            ? null
+            : referenceController.text.trim(),
         'terms': terms,
-        'starts_at': startsAtController.text.trim().isEmpty ? null : startsAtController.text.trim(),
-        'ends_at': endsAtController.text.trim().isEmpty ? null : endsAtController.text.trim(),
+        'starts_at': startsAtController.text.trim().isEmpty
+            ? null
+            : startsAtController.text.trim(),
+        'ends_at': endsAtController.text.trim().isEmpty
+            ? null
+            : endsAtController.text.trim(),
       };
       if (agreement == null) {
         await createDraftUseCase(networkPosId: networkPosId, payload: payload);
       } else {
         await updateDraftUseCase(
-          networkPosId: networkPosId, agreementId: agreement.agreementId, payload: payload,
+          networkPosId: networkPosId,
+          agreementId: agreement.agreementId,
+          payload: payload,
         );
+      }
+      // Close the loading route before dismissing the agreement editor.
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
       }
       Get.back<void>();
       await loadAgreements(refresh: true);
       await loadEvents(refresh: true);
-      CustomSnackbar.show(title: 'نجاح', message: 'تم حفظ مسودة الاتفاقية.', type: SnackType.success);
+      await CustomAnimationOverlay.showSuccess(
+        message: agreement == null
+            ? 'تم إنشاء مسودة الاتفاقية بنجاح.'
+            : 'تم تحديث مسودة الاتفاقية بنجاح.',
+      );
+    } on AppException catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر حفظ مسودة الاتفاقية',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      CustomSnackbar.show(title: 'خطأ', message: error.toString(), type: SnackType.error);
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isSaving.value = false;
     }
   }
@@ -722,13 +1001,17 @@ class NetworkPosLifecycleController extends GetxController {
     if (!canManageAgreements) return;
     final confirmed = await CustomDialog.confirmation(
       title: 'اعتماد الاتفاقية',
-      message: 'سيتم اعتماد الإصدار ${agreement.version} كاتفاقية نشطة للعلاقة. لا يمكن تعديل الإصدار بعد اعتماده.',
+      message:
+          'سيتم اعتماد الإصدار ${agreement.version} كاتفاقية نشطة للعلاقة. لا يمكن تعديل الإصدار بعد اعتماده.',
       confirmLabel: 'اعتماد الاتفاقية',
       onConfirm: () {},
     ).showDialog();
     if (confirmed != true) return;
     await _runAgreementAction(
-      () => activateUseCase(networkPosId: networkPosId, agreementId: agreement.agreementId),
+      () => activateUseCase(
+        networkPosId: networkPosId,
+        agreementId: agreement.agreementId,
+      ),
       'تم اعتماد الاتفاقية.',
     );
   }
@@ -737,13 +1020,17 @@ class NetworkPosLifecycleController extends GetxController {
     if (!canManageAgreements) return;
     final confirmed = await CustomDialog.confirmation(
       title: 'إنهاء الاتفاقية',
-      message: 'سيتم إنهاء الاتفاقية النشطة. لن تُحذف بياناتها أو سجل اعتمادها.',
+      message:
+          'سيتم إنهاء الاتفاقية النشطة. لن تُحذف بياناتها أو سجل اعتمادها.',
       confirmLabel: 'إنهاء الاتفاقية',
       onConfirm: () {},
     ).showDialog();
     if (confirmed != true) return;
     await _runAgreementAction(
-      () => terminateUseCase(networkPosId: networkPosId, agreementId: agreement.agreementId),
+      () => terminateUseCase(
+        networkPosId: networkPosId,
+        agreementId: agreement.agreementId,
+      ),
       'تم إنهاء الاتفاقية.',
     );
   }
@@ -753,15 +1040,32 @@ class NetworkPosLifecycleController extends GetxController {
     String success,
   ) async {
     if (isSaving.value || !canManageAgreements) return;
-    isSaving.value = true;
+
     try {
+      isSaving.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري تنفيذ إجراء الاتفاقية...',
+      );
       await action();
       await loadAgreements(refresh: true);
       await loadEvents(refresh: true);
-      CustomSnackbar.show(title: 'نجاح', message: success, type: SnackType.success);
+      await CustomAnimationOverlay.showSuccess(message: success);
+    } on AppException catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر تنفيذ إجراء الاتفاقية',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      CustomSnackbar.show(title: 'خطأ', message: error.toString(), type: SnackType.error);
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isSaving.value = false;
     }
   }

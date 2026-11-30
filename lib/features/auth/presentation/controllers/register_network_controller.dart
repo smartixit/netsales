@@ -1,4 +1,3 @@
-import 'dart:developer';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -121,88 +120,117 @@ class RegisterNetworkController extends GetxController {
 
   /// إرسال طلب تسجيل الشبكة
   Future<void> submitRegistration() async {
+    if (isLoading.value || isClosed) return;
     final form = formKey.currentState;
-    if (form == null || !form.validate()) {
-      return;
-    }
+    if (form == null || !form.validate()) return;
 
+    String? confirmationMessage;
+    var submitted = false;
+    isLoading.value = true;
     try {
-      isLoading.value = true;
-      await CustomAnimationOverlay.showLoading();
+      try {
+        await CustomAnimationOverlay.showLoading(
+          message: 'جاري إرسال طلب تسجيل الشبكة...',
+        );
+        final device = DeviceService.to;
+        final fcmToken = await PushNotificationService.instance
+            .getOrFetchFcmToken();
+        if (isClosed) return;
 
-      final device = DeviceService.to;
-      final fcmToken = await PushNotificationService.instance
-          .getOrFetchFcmToken();
-      // لا تُرسل طلب التسجيل إذا غادر المستخدم الشاشة أثناء جلب رمز الإشعارات.
-      if (isClosed) return;
-
-      final params = RegisterNetworkParams(
-        networkName: networkNameController.text.trim(),
-        governorateId: selectedGovernorate.value!.governorateId,
-        directorateId: selectedDirectorate.value!.directorateId,
-        networkEmail: networkEmailController.text.trim().isEmpty
-            ? null
-            : networkEmailController.text.trim(),
-        networkAddress: networkAddressController.text.trim().isEmpty
-            ? null
-            : networkAddressController.text.trim(),
-        networkProfileLogoPath: networkLogo.value?.path,
-        userFullName: ownerNameController.text.trim(),
-        userPhoneNumber: phoneController.text.trim(),
-        userPassword: passwordController.text,
-        userEmail: ownerEmailController.text.trim().isEmpty
-            ? null
-            : ownerEmailController.text.trim(),
-        userProfileLogoPath: ownerAvatar.value?.path,
-        deviceUuid: device.deviceUuid,
-        fcmToken: fcmToken,
-        deviceName: device.deviceName,
-        deviceType: device.deviceType,
-      );
-
-      final result = await registerNetworkUseCase.execute(params);
-
-      // الحارس يمنع الحوار والتنقّل بعد إغلاق الشاشة أثناء الطلب.
-      if (isClosed) return;
-
-      await CustomAnimationOverlay.hide();
-
-      await SoundService.instance.playSound(
-        soundPath: 'sounds/netsales_success.wav',
-      );
-      // إظهار حوار التأكيد والاعتماد بحالة PENDING مع خيار الدعم الهادئ والانتقال بعده لصفحة تسجيل الدخول
-      await CustomDialog.showPending(
-        title: 'تم استلام طلبكم بنجاح',
-        message:
-            '${result.message}\nيتم تدقيق ومراجعة الطلب والاعتماد عادة خلال ساعتين إلى 24 ساعة عمل.',
-        confirmLabel: 'الانتقال لتسجيل الدخول',
-        secondaryActionLabel: 'هل لديك استفسار؟ تواصل مع الدعم',
-        secondaryActionIcon: Icons.support_agent_rounded,
-        onSecondaryAction: () => UrlLauncherService.openWhatsApp(
-          phoneNumber: PublicSettingsService.instance.supportWhatsApp,
-          message: 'مرحباً فريق الدعم، لقد قمت بتقديم طلب تسجيل مزود شبكة جديد في نظام NetSales وأود الاستفسار عن حالة الطلب.',
-        ),
-        onConfirm: () => Get.offAllNamed<void>(AppRoutes.login),
-      );
-
-      // قد تُغلق الشاشة أثناء عرض الحوار، فلا يجوز التنقّل بعد ذلك.
-      if (isClosed) return;
-
-      if (Get.currentRoute != AppRoutes.login) {
-        await Get.offAllNamed<void>(AppRoutes.login);
+        final params = RegisterNetworkParams(
+          networkName: networkNameController.text.trim(),
+          governorateId: selectedGovernorate.value!.governorateId,
+          directorateId: selectedDirectorate.value!.directorateId,
+          networkEmail: networkEmailController.text.trim().isEmpty
+              ? null
+              : networkEmailController.text.trim(),
+          networkAddress: networkAddressController.text.trim().isEmpty
+              ? null
+              : networkAddressController.text.trim(),
+          networkProfileLogoPath: networkLogo.value?.path,
+          userFullName: ownerNameController.text.trim(),
+          userPhoneNumber: phoneController.text.trim(),
+          userPassword: passwordController.text,
+          userEmail: ownerEmailController.text.trim().isEmpty
+              ? null
+              : ownerEmailController.text.trim(),
+          userProfileLogoPath: ownerAvatar.value?.path,
+          deviceUuid: device.deviceUuid,
+          fcmToken: fcmToken,
+          deviceName: device.deviceName,
+          deviceType: device.deviceType,
+        );
+        final result = await registerNetworkUseCase.execute(params);
+        confirmationMessage = result.message;
+        submitted = true;
+      } on AppException catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            type: SnackType.error,
+            title: 'تعذر إتمام طلب التسجيل',
+            message: error.message,
+          );
+        }
+      } catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            type: SnackType.error,
+            title: 'تعذر إتمام طلب التسجيل',
+            message: AppException.sanitizeMessage(error),
+          );
+        }
+      } finally {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
       }
-    } catch (e) {
-      // الحارس يمنع إظهار التنبيه بعد إغلاق الشاشة أثناء الطلب.
+
+      if (!submitted || isClosed) return;
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم استلام طلب تسجيل الشبكة بنجاح.',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم استلام طلب التسجيل',
+          message: 'تم إرسال طلب الشبكة بنجاح.',
+          type: SnackType.info,
+        );
+      }
+      try {
+        await SoundService.instance.playSound(
+          soundPath: 'sounds/netsales_success.wav',
+        );
+      } catch (_) {}
+
       if (isClosed) return;
-      final cleanMessage = AppException.sanitizeMessage(e);
-      log(cleanMessage);
-      CustomSnackbar.show(
-        type: SnackType.error,
-        title: 'تعذر إتمام طلب التسجيل',
-        message: cleanMessage,
-      );
+      try {
+        await CustomDialog.showPending(
+          title: 'تم استلام طلبكم بنجاح',
+          message:
+              '${confirmationMessage ?? 'تم استلام الطلب.'}\nيتم تدقيق ومراجعة الطلب والاعتماد عادة خلال ساعتين إلى 24 ساعة عمل.',
+          confirmLabel: 'الانتقال لتسجيل الدخول',
+          secondaryActionLabel: 'هل لديك استفسار؟ تواصل مع الدعم',
+          secondaryActionIcon: Icons.support_agent_rounded,
+          onSecondaryAction: () => UrlLauncherService.openWhatsApp(
+            phoneNumber: PublicSettingsService.instance.supportWhatsApp,
+            message: 'مرحباً فريق الدعم، لقد قمت بتقديم طلب تسجيل مزود شبكة جديد في نظام NetSales وأود الاستفسار عن حالة الطلب.',
+          ),
+          onConfirm: () => Get.offAllNamed<void>(AppRoutes.login),
+        );
+        if (!isClosed && Get.currentRoute != AppRoutes.login) {
+          await Get.offAllNamed<void>(AppRoutes.login);
+        }
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم استلام طلب التسجيل',
+          message: 'سيتم تدقيق الطلب. يمكنك الانتقال لتسجيل الدخول لاحقاً.',
+          type: SnackType.info,
+        );
+        if (!isClosed) await Get.offAllNamed<void>(AppRoutes.login);
+      }
     } finally {
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }

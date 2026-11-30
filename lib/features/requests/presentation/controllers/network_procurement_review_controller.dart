@@ -794,6 +794,7 @@ class NetworkProcurementReviewController
         message: 'تغيرت البنود بعد المعاينة. أعد المعاينة قبل الاعتماد.',
         type: SnackType.warning,
       );
+      return;
     }
     return approveRequest(
       requestId,
@@ -1029,32 +1030,67 @@ class NetworkProcurementReviewController
     List<RequestModificationLineEntity>? items,
     double? paidAmount,
   }) async {
-    if (!canApproveRequests) return;
+    if (!canApproveRequests || isProcessingDecision.value || isClosed) return;
+
+    RequestApprovalResultEntity? approvalResult;
     try {
       isProcessingDecision.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري اعتماد الطلب وتوليد فاتورة المبيعات...',
       );
-      final approvalResult = await approveRequestUseCase(
+      approvalResult = await approveRequestUseCase(
         requestId,
         requestNote: requestNote,
         items: items,
         paidAmount: paidAmount,
       );
+      if (isClosed) return;
+
       lastApprovalResult.value = approvalResult;
       RequestStatusChangeNotifier.instance.notifyChanged();
 
       final approvedRequest = approvalResult.request;
       final index = requests.indexWhere((r) => r.requestId == requestId);
-      if (index != -1) {
-        requests[index] = approvedRequest;
-      }
+      if (index != -1) requests[index] = approvedRequest;
 
       clearModificationEditor();
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'فشل اعتماد الطلب',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'خطأ غير متوقع',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر اعتماد طلب التوريد.',
+          ),
+          type: SnackType.error,
+        );
+      }
+    } finally {
+      if (!isClosed) isProcessingDecision.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+    }
+
+    if (approvalResult == null || isClosed) return;
+
+    try {
       await CustomAnimationOverlay.showSuccess(
         message: 'تم اعتماد الطلب وتوليد الفاتورة والتسوية بنجاح',
       );
-      Get.back<void>();
+      if (isClosed) return;
+
+      if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true) {
+        Get.back<void>();
+      }
 
       if (Get.context != null) {
         await CustomBottomSheet.show<void>(
@@ -1080,7 +1116,7 @@ class NetworkProcurementReviewController
                     Get.back<void>();
                     Get.toNamed<void>(
                       AppRoutes.saleInvoiceDetails,
-                      arguments: approvalResult.invoice.invoiceId,
+                      arguments: approvalResult!.invoice.invoiceId,
                     );
                   },
                 ),
@@ -1089,39 +1125,30 @@ class NetworkProcurementReviewController
           ),
         );
       }
-    } on AppException catch (e) {
+    } catch (_) {
       CustomSnackbar.show(
-        title: 'فشل اعتماد الطلب',
-        message: e.message,
-        type: SnackType.error,
+        title: 'تم اعتماد الطلب بنجاح',
+        message: 'تم إنشاء الفاتورة، لكن تعذر عرض ملخص الاعتماد. يمكنك فتحها من قائمة الفواتير.',
+        type: SnackType.info,
       );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: 'تعذر اعتماد طلب الكروت: $e',
-        type: SnackType.error,
-      );
-    } finally {
-      isProcessingDecision.value = false;
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
     }
   }
 
   /// رفض طلب الكروت مع توثيق السبب الإلزامي
   Future<void> rejectRequest(int requestId, String rejectionReason) async {
-    if (!canRejectRequests) return;
-    try {
-      if (rejectionReason.trim().isEmpty) {
-        CustomSnackbar.show(
-          title: 'سبب الرفض إلزامي',
-          message: 'يرجى كتابة سبب رفض الطلب لتوثيقه في السجل.',
-          type: SnackType.warning,
-        );
-        return;
-      }
+    if (!canRejectRequests || isProcessingDecision.value || isClosed) return;
 
+    if (rejectionReason.trim().isEmpty) {
+      CustomSnackbar.show(
+        title: 'سبب الرفض إلزامي',
+        message: 'يرجى كتابة سبب رفض الطلب لتوثيقه في السجل.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
+    var succeeded = false;
+    try {
       isProcessingDecision.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري تسجيل رفض الطلب وتوثيق السبب...',
@@ -1131,32 +1158,49 @@ class NetworkProcurementReviewController
         requestId,
         rejectionReason.trim(),
       );
+      if (isClosed) return;
 
       final index = requests.indexWhere((r) => r.requestId == requestId);
-      if (index != -1) {
-        requests[index] = rejected;
-      }
+      if (index != -1) requests[index] = rejected;
       RequestStatusChangeNotifier.instance.notifyChanged();
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم رفض طلب الكروت وتوثيق السبب بنجاح',
-      );
-    } on AppException catch (e) {
-      CustomSnackbar.show(
-        title: 'فشل رفض الطلب',
-        message: e.message,
-        type: SnackType.error,
-      );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: 'تعذر تسجيل رفض الطلب: $e',
-        type: SnackType.error,
-      );
+      succeeded = true;
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'فشل رفض الطلب',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'خطأ غير متوقع',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر تسجيل رفض طلب التوريد.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
-      isProcessingDecision.value = false;
+      if (!isClosed) isProcessingDecision.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
+      }
+    }
+
+    if (succeeded && !isClosed) {
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم رفض طلب التوريد وتوثيق السبب بنجاح.',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم رفض الطلب بنجاح',
+          message: 'تم حفظ قرار الرفض، لكن تعذر عرض حركة النجاح.',
+          type: SnackType.info,
+        );
       }
     }
   }

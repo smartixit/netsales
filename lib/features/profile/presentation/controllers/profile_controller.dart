@@ -27,7 +27,6 @@ import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
-import 'package:netsales/widgets/toasts/custom_toast.dart';
 
 /// مُنسِّق وحدة مركز الحساب — يدير الحالة، الجلسة، المظهر، والتنقل.
 class ProfileController extends GetxController {
@@ -51,13 +50,17 @@ class ProfileController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxnString errorMessage = RxnString();
   final RxBool isTwoFactorEnabled = false.obs;
+  final RxBool isDeletingAvatar = false.obs;
+  final RxBool isUploadingAvatar = false.obs;
+  final RxBool isUpdatingProfile = false.obs;
+  final RxBool isClearingCache = false.obs;
+  final RxBool isPreparingTwoFactor = false.obs;
   final ValueNotifier<File?> avatarFile = ValueNotifier<File?>(null);
 
   int _loadRevision = 0;
   bool _isLoggingOut = false;
 
   final RxString appCacheSize = ''.obs;
-  final RxBool isClearingCache = false.obs;
 
   // -------------------------------------------------------------------------
   // Computed
@@ -106,21 +109,37 @@ class ProfileController extends GetxController {
   }
 
   Future<void> clearAppCache() async {
-    try {
-      if (isClearingCache.value) return;
-      isClearingCache.value = true;
+    if (isClearingCache.value) return;
 
+    try {
+      isClearingCache.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري مسح الملفات المؤقتة...',
+      );
       await AppCacheService.instance.clearMediaCache();
       await loadAppCacherSize();
-
-      CustomToast.show(message: 'تم تفريغ ذاكرة التخزين المؤقت بنجاح');
-    } catch (_) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تفريغ ذاكرة التخزين المؤقت بنجاح.',
+      );
+    } on AppException catch (error) {
       CustomSnackbar.show(
         type: SnackType.error,
-        title: 'خطأ',
-        message: 'تعذر تفريغ ذاكرة التخزين المؤقت بالكامل',
+        title: 'تعذر مسح التخزين المؤقت',
+        message: error.message,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        type: SnackType.error,
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(
+          error,
+          fallback: 'تعذر تفريغ ذاكرة التخزين المؤقت بالكامل.',
+        ),
       );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isClearingCache.value = false;
     }
   }
@@ -186,12 +205,16 @@ class ProfileController extends GetxController {
 
   /// حذف الصورة الشخصية.
   Future<void> deleteAvatar() async {
+    if (isDeletingAvatar.value) return;
     if (deleteAvatarUseCase == null && !Get.isRegistered<ProfileRepository>()) {
       return;
     }
 
     try {
-      await CustomAnimationOverlay.showLoading(message: 'جارٍ حذف الصورة...');
+      isDeletingAvatar.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جارٍ حذف الصورة الشخصية...',
+      );
 
       if (deleteAvatarUseCase != null) {
         await deleteAvatarUseCase!();
@@ -214,16 +237,18 @@ class ProfileController extends GetxController {
       }
 
       avatarFile.value = null;
-
       await CustomAnimationOverlay.showSuccess(
-        message: 'تم حذف الصورة الشخصية بنجاح',
+        message: 'تم حذف الصورة الشخصية بنجاح.',
+      );
+    } on AppException catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر حذف الصورة',
+        message: error.message,
+        type: SnackType.error,
       );
     } catch (error) {
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
       CustomSnackbar.show(
-        title: 'تعذّر حذف الصورة',
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(
           error,
           fallback: 'حدث خطأ أثناء حذف الصورة.',
@@ -234,101 +259,171 @@ class ProfileController extends GetxController {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
+      isDeletingAvatar.value = false;
     }
   }
 
-  /// يُرفع مباشرةً عند اختيار الصورة.
   Future<void> uploadAvatar(File file) async {
     final userId = profile.value?.userId;
-    if (userId == null) return;
+    if (userId == null || isUploadingAvatar.value || isClosed) return;
 
+    String? uploadedAvatarUrl;
+    var sessionSynced = true;
     try {
-      await CustomAnimationOverlay.showLoading(message: 'جارٍ رفع الصورة...');
-
-      final newUrl = await updateAvatarUseCase(
+      isUploadingAvatar.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جارٍ رفع الصورة الشخصية...',
+      );
+      uploadedAvatarUrl = await updateAvatarUseCase(
         UpdateAvatarParams(userId: userId, avatar: file),
       );
+      if (isClosed) return;
 
-      final current = profile.value;
-      if (current != null && newUrl.isNotEmpty) {
-        profile.value = current.copyWith(avatarUrl: newUrl);
+      final currentProfile = profile.value;
+      if (currentProfile != null && uploadedAvatarUrl.isNotEmpty) {
+        profile.value = currentProfile.copyWith(avatarUrl: uploadedAvatarUrl);
       }
 
-      final currentUserModel = SessionService.to.currentUser;
-      if (currentUserModel != null && newUrl.isNotEmpty) {
-        await SessionService.to.updateCurrentUser(
-          currentUserModel.copyWith(userProfileLogo: newUrl),
+      final currentUser = SessionService.to.currentUser;
+      if (currentUser != null && uploadedAvatarUrl.isNotEmpty) {
+        try {
+          await SessionService.to.updateCurrentUser(
+            currentUser.copyWith(userProfileLogo: uploadedAvatarUrl),
+          );
+        } catch (_) {
+          sessionSynced = false;
+        }
+      }
+    } on AppException catch (error) {
+      if (!isClosed) {
+        avatarFile.value = null;
+        CustomSnackbar.show(
+          title: 'تعذر رفع الصورة',
+          message: error.message,
+          type: SnackType.error,
         );
       }
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تحديث الصورة الشخصية بنجاح',
-      );
     } catch (error) {
-      avatarFile.value = null;
+      if (!isClosed) {
+        avatarFile.value = null;
+        CustomSnackbar.show(
+          title: 'تعذر رفع الصورة',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'حدث خطأ أثناء رفع الصورة.',
+          ),
+          type: SnackType.error,
+        );
+      }
+    } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
+      if (!isClosed) isUploadingAvatar.value = false;
+    }
+
+    if (uploadedAvatarUrl == null || isClosed) return;
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تحديث الصورة الشخصية بنجاح.',
+      );
+    } catch (_) {
       CustomSnackbar.show(
-        title: 'تعذّر رفع الصورة',
-        message: AppException.sanitizeMessage(
-          error,
-          fallback: 'حدث خطأ أثناء رفع الصورة.',
-        ),
-        type: SnackType.error,
+        title: 'تم تحديث الصورة',
+        message: 'تم رفع الصورة، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+
+    if (!sessionSynced && !isClosed) {
+      CustomSnackbar.show(
+        title: 'تم رفع الصورة',
+        message: 'تم تحديث الصورة على الخادم، لكن تعذر مزامنة صورة الجلسة المحلية. أعد فتح التطبيق لتحديثها.',
+        type: SnackType.warning,
       );
     }
   }
-
-  // -------------------------------------------------------------------------
-  // Update Profile
-  // -------------------------------------------------------------------------
 
   Future<void> submitProfileUpdate(UpdateProfileParams params) async {
+    if (isUpdatingProfile.value || isClosed) return;
+
+    ProfileEntity? updatedProfile;
+    var sessionSynced = true;
     try {
+      isUpdatingProfile.value = true;
       await CustomAnimationOverlay.showLoading(
-        message: 'جارٍ حفظ التعديلات...',
+        message: 'جارٍ حفظ تعديلات الملف الشخصي...',
       );
+      updatedProfile = await updateProfileUseCase(params);
+      if (isClosed) return;
 
-      final updated = await updateProfileUseCase(params);
+      profile.value = updatedProfile;
+      isTwoFactorEnabled.value = updatedProfile.twoFactorEnabled;
 
-      profile.value = updated;
-      isTwoFactorEnabled.value = updated.twoFactorEnabled;
-
-      final currentUserModel = SessionService.to.currentUser;
-      if (currentUserModel != null) {
-        await SessionService.to.updateCurrentUser(
-          currentUserModel.copyWith(
-            userFullName: updated.fullName,
-            userPhoneNumber: updated.phoneNumber,
-            userEmail: updated.email,
-            userProfileLogo: updated.avatarUrl,
-          ),
+      final currentUser = SessionService.to.currentUser;
+      if (currentUser != null) {
+        try {
+          await SessionService.to.updateCurrentUser(
+            currentUser.copyWith(
+              userFullName: updatedProfile.fullName,
+              userPhoneNumber: updatedProfile.phoneNumber,
+              userEmail: updatedProfile.email,
+              userProfileLogo: updatedProfile.avatarUrl,
+            ),
+          );
+        } catch (_) {
+          sessionSynced = false;
+        }
+      }
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حفظ التعديلات',
+          message: error.message,
+          type: SnackType.error,
         );
       }
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم حفظ التعديلات بنجاح',
-      );
+      rethrow;
     } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حفظ التعديلات',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'حدث خطأ أثناء تحديث بياناتك.',
+          ),
+          type: SnackType.error,
+        );
+      }
+      rethrow;
+    } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-      CustomSnackbar.show(
-        title: 'تعذّر حفظ التعديلات',
-        message: AppException.sanitizeMessage(
-          error,
-          fallback: 'حدث خطأ أثناء تحديث بياناتك.',
-        ),
-        type: SnackType.error,
+      if (!isClosed) isUpdatingProfile.value = false;
+    }
+
+    if (isClosed) return;
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حفظ تعديلات الملف الشخصي بنجاح.',
       );
-      rethrow;
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم تحديث الملف الشخصي',
+        message: 'تم حفظ التعديلات، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+
+    if (!sessionSynced && !isClosed) {
+      CustomSnackbar.show(
+        title: 'تم تحديث الملف الشخصي',
+        message: 'تم حفظ البيانات على الخادم، لكن تعذرت مزامنة بعض بيانات الجلسة المحلية. أعد فتح التطبيق لتحديثها.',
+        type: SnackType.warning,
+      );
     }
   }
-
-  // -------------------------------------------------------------------------
-  // Security Actions (Sheets coordinated cleanly from Controller)
-  // -------------------------------------------------------------------------
 
   Future<void> openChangePasswordSheet() async {
     if (Get.isRegistered<ChangePasswordController>()) {
@@ -345,18 +440,32 @@ class ProfileController extends GetxController {
     final twoFaController = Get.find<Profile2faController>();
 
     if (enable) {
-      await CustomAnimationOverlay.showLoading();
-      if (!twoFaController.hasPendingOtp.value) {
-        twoFaController.resetEnableFlow();
-      }
-      final otpRequested = await twoFaController.requestOtpForEnable();
-      if (!otpRequested || isClosed) return;
+      if (isPreparingTwoFactor.value) return;
 
-      await Get.toNamed<void>(AppRoutes.profileTwoFactorVerification);
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
+      try {
+        isPreparingTwoFactor.value = true;
+        if (!twoFaController.hasPendingOtp.value) {
+          twoFaController.resetEnableFlow();
+        }
+        final otpRequested = await twoFaController.requestOtpForEnable();
+        if (!otpRequested || isClosed) return;
 
+        await Get.toNamed<void>(AppRoutes.profileTwoFactorVerification);
+      } on AppException catch (error) {
+        CustomSnackbar.show(
+          title: 'تعذر بدء التحقق بخطوتين',
+          message: error.message,
+          type: SnackType.error,
+        );
+      } catch (error) {
+        CustomSnackbar.show(
+          title: 'خطأ غير متوقع',
+          message: AppException.sanitizeMessage(error),
+          type: SnackType.error,
+        );
+      } finally {
+        isPreparingTwoFactor.value = false;
+      }
       return;
     }
 
@@ -378,9 +487,19 @@ class ProfileController extends GetxController {
     if (Get.isRegistered<SessionService>()) {
       final currentUser = SessionService.to.currentUser;
       if (currentUser != null) {
-        await SessionService.to.updateCurrentUser(
-          currentUser.copyWith(user2faEnabled: enabled),
-        );
+        try {
+          await SessionService.to.updateCurrentUser(
+            currentUser.copyWith(user2faEnabled: enabled),
+          );
+        } catch (_) {
+          CustomSnackbar.show(
+            title: enabled
+                ? 'تم تفعيل التحقق بخطوتين'
+                : 'تم تعطيل التحقق بخطوتين',
+            message: 'تم تغيير إعداد الحماية على الخادم، لكن تعذرت مزامنة الجلسة المحلية.',
+            type: SnackType.warning,
+          );
+        }
       }
     }
   }
@@ -466,17 +585,14 @@ class ProfileController extends GetxController {
 
   Future<void> logout() async {
     if (_isLoggingOut) return;
-    _isLoggingOut = true;
 
     try {
+      _isLoggingOut = true;
       await CustomAnimationOverlay.showLoading(message: 'جارٍ تسجيل الخروج...');
       if (!Get.isRegistered<SessionService>()) return;
 
       await SessionService.to.terminateSession();
 
-      // Remove the loading route before replacing the navigation stack.
-      // offAllNamed while the overlay is still on the root Navigator can
-      // leave its route racing the login transition.
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
@@ -484,10 +600,20 @@ class ProfileController extends GetxController {
       if (Get.currentRoute != AppRoutes.login) {
         await Get.offAllNamed<void>(AppRoutes.login);
       }
-    } catch (_) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
-        title: 'فشل تسجيل الخروج',
-        message: 'حدث خطأ أثناء عملية تسجيل الخروج.',
+        title: 'تعذر تسجيل الخروج',
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع أثناء تسجيل الخروج',
+        message: AppException.sanitizeMessage(
+          error,
+          fallback: 'حدث خطأ أثناء عملية تسجيل الخروج.',
+        ),
+        type: SnackType.error,
       );
     } finally {
       if (CustomAnimationOverlay.isShowing) {

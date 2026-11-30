@@ -19,41 +19,69 @@ class ForgotPasswordController extends GetxController {
 
   /// إرسال طلب رمز التحقق
   Future<void> submit() async {
+    if (isLoading.value || isClosed) return;
     final form = formKey.currentState;
-    if (form == null || !form.validate()) {
-      return;
-    }
+    if (form == null || !form.validate()) return;
 
+    final phone = phoneController.text.trim();
+    var requested = false;
+    isLoading.value = true;
     try {
-      isLoading.value = true;
-      await CustomAnimationOverlay.showLoading();
+      try {
+        await CustomAnimationOverlay.showLoading(
+          message: 'جاري إرسال رمز استعادة كلمة المرور...',
+        );
+        await requestPasswordResetUseCase.execute(phone);
+        requested = true;
+      } on AppException catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر إرسال الرمز',
+            message: error.message,
+            type: SnackType.error,
+          );
+        }
+      } catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر إرسال الرمز',
+            message: AppException.sanitizeMessage(error),
+            type: SnackType.error,
+          );
+        }
+      } finally {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+      }
 
-      final phone = phoneController.text.trim();
-      await requestPasswordResetUseCase.execute(phone);
-
-      // الحارس يمنع عرض النجاح والتنقّل بعد إغلاق الشاشة أثناء الطلب.
+      if (!requested || isClosed) return;
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم إرسال رمز التحقق بنجاح!',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم إرسال الرمز',
+          message: 'تم إرسال رمز التحقق، لكن تعذر عرض حركة النجاح.',
+          type: SnackType.info,
+        );
+      }
       if (isClosed) return;
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم إرسال رمز التحقق بنجاح!',
-      );
-
-      // الحارس يمنع التنقّل إذا أُغلقت الشاشة أثناء عرض النجاح.
-      if (isClosed) return;
-
-      // الانتقال لشاشة التحقق من الرمز مع تمرير رقم الهاتف
-      await Get.toNamed<void>(AppRoutes.verifyOtp, arguments: {'phone': phone});
-    } catch (error) {
-      await CustomAnimationOverlay.hide();
-      if (isClosed) return;
-      final cleanMessage = AppException.sanitizeMessage(error);
-      CustomSnackbar.show(
-        title: 'تعذر إرسال الرمز',
-        message: cleanMessage,
-        type: SnackType.error,
-      );
+      try {
+        await Get.toNamed<void>(
+          AppRoutes.verifyOtp,
+          arguments: {'phone': phone},
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم إرسال الرمز',
+          message: 'تم الإرسال. افتح شاشة التحقق لإدخال الرمز المرسل.',
+          type: SnackType.info,
+        );
+      }
     } finally {
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }

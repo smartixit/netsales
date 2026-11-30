@@ -93,24 +93,26 @@ class UserDevicesController extends GetxController {
     final query = searchQuery.value.trim().toLowerCase();
     final filter = statusFilter.value;
 
-    return allDevices.where((device) {
-      if (filter != null && device.typedStatus != filter) {
-        return false;
-      }
-      if (query.isNotEmpty) {
-        final name = device.displayName.toLowerCase();
-        final uuid = device.deviceUuid.toLowerCase();
-        final typeLabel = EnumPresentationRegistry.resolveDeviceType(
-          device.typedDeviceType,
-          serverLabel: device.deviceTypeLabel,
-        ).label.toLowerCase();
+    return allDevices
+        .where((device) {
+          if (filter != null && device.typedStatus != filter) {
+            return false;
+          }
+          if (query.isNotEmpty) {
+            final name = device.displayName.toLowerCase();
+            final uuid = device.deviceUuid.toLowerCase();
+            final typeLabel = EnumPresentationRegistry.resolveDeviceType(
+              device.typedDeviceType,
+              serverLabel: device.deviceTypeLabel,
+            ).label.toLowerCase();
 
-        return name.contains(query) ||
-            uuid.contains(query) ||
-            typeLabel.contains(query);
-      }
-      return true;
-    }).toList(growable: false);
+            return name.contains(query) ||
+                uuid.contains(query) ||
+                typeLabel.contains(query);
+          }
+          return true;
+        })
+        .toList(growable: false);
   }
 
   List<UserDeviceEntity> get otherDevices => allDevices
@@ -293,7 +295,7 @@ class UserDevicesController extends GetxController {
   }
 
   Future<void> disconnectDevice(UserDeviceEntity device) async {
-    if (isCurrentDevice(device)) return;
+    if (isCurrentDevice(device) || isActionLoading.value || isClosed) return;
 
     final confirmed = await CustomDialog.show(
       type: DialogType.warning,
@@ -303,64 +305,83 @@ class UserDevicesController extends GetxController {
       confirmLabel: 'تأكيد الفصل',
       cancelLabel: 'إلغاء',
     );
+    if (confirmed != true || isClosed || isActionLoading.value) return;
 
-    if (confirmed != true) return;
-
-    isActionLoading.value = true;
     try {
+      isActionLoading.value = true;
       await CustomAnimationOverlay.showLoading(message: 'جارٍ فصل الجهاز...');
       await _disconnectDeviceUseCase(device.deviceId);
-      allDevices.removeWhere((d) => d.deviceId == device.deviceId);
+      if (isClosed) return;
+
+      allDevices.removeWhere((item) => item.deviceId == device.deviceId);
       await CustomAnimationOverlay.showSuccess(
-        message: 'تم إلغاء اقتران الجهاز بنجاح',
+        message: 'تم إلغاء اقتران الجهاز بنجاح.',
       );
-    } catch (e) {
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
+    } on AppException catch (error) {
+      if (isClosed) return;
       CustomSnackbar.show(
         title: 'تعذر فصل الجهاز',
-        message: AppException.sanitizeMessage(e),
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'تعذر فصل الجهاز',
+        message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
-      isActionLoading.value = false;
+      if (!isClosed) isActionLoading.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
     }
   }
 
   Future<void> logoutOtherDevices() async {
+    if (isActionLoading.value || isClosed) return;
+
     final confirmed = await CustomDialog.show(
       type: DialogType.danger,
       title: 'تسجيل الخروج من كافة الأجهزة الأخرى',
-      message:
-          'سيتم إنهاء كافة جلسات العمل الفعالة على جميع الأجهزة الأخرى فورياً، وستبقى جلستك الحالية فقط قيد التشغيل. هل تريد المتابعة؟',
+      message: 'سيتم إنهاء كافة جلسات العمل الفعالة على جميع الأجهزة الأخرى فورياً، وستبقى جلستك الحالية فقط قيد التشغيل. هل تريد المتابعة؟',
       confirmLabel: 'تأكيد إنهاء الجلسات',
       cancelLabel: 'إلغاء',
     );
+    if (confirmed != true || isClosed || isActionLoading.value) return;
 
-    if (confirmed != true) return;
-
-    isActionLoading.value = true;
     try {
+      isActionLoading.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ إنهاء الجلسات الأخرى...',
       );
       await _logoutOtherDevicesUseCase();
+      if (isClosed) return;
+
       await CustomAnimationOverlay.showSuccess(
-        message: 'تم تسجيل الخروج من كافة الأجهزة الأخرى بنجاح',
+        message: 'تم تسجيل الخروج من كافة الأجهزة الأخرى بنجاح.',
       );
-      await loadDevices();
-    } catch (e) {
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
+      if (!isClosed) await loadDevices();
+    } on AppException catch (error) {
+      if (isClosed) return;
       CustomSnackbar.show(
         title: 'تعذر إنهاء الجلسات',
-        message: AppException.sanitizeMessage(e),
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'تعذر إنهاء الجلسات',
+        message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
-      isActionLoading.value = false;
+      if (!isClosed) isActionLoading.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
     }
   }
 }

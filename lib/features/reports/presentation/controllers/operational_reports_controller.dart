@@ -575,8 +575,7 @@ class OperationalReportsController extends GetxController {
 
   Future<void> _beginActionLoading(String message) async {
     _loadingOverlayOperations++;
-    if (_loadingOverlayOperations == 1 &&
-        !CustomAnimationOverlay.isShowing) {
+    if (_loadingOverlayOperations == 1 && !CustomAnimationOverlay.isShowing) {
       _ownsLoadingOverlay = true;
       await CustomAnimationOverlay.showLoading(message: message);
     }
@@ -614,6 +613,8 @@ class OperationalReportsController extends GetxController {
         type == selectedType.value &&
         posId == _queryPosId;
 
+    var succeeded = false;
+    var successMessage = 'تم حفظ تكوين التقرير ضمن نطاق العمل الحالي.';
     isSavingPreset.value = true;
     try {
       await _beginActionLoading('جارٍ حفظ إعداد التقرير...');
@@ -644,11 +645,18 @@ class OperationalReportsController extends GetxController {
 
       savedPresets.removeWhere((item) => item.id == saved.id);
       savedPresets.insert(0, saved);
-      CustomSnackbar.show(
-        title: existing == null ? 'تم حفظ الإعداد' : 'تم تحديث الإعداد',
-        message: 'تم حفظ تكوين التقرير ضمن نطاق العمل الحالي.',
-        type: SnackType.success,
-      );
+      succeeded = true;
+      successMessage = existing == null
+          ? 'تم حفظ إعداد التقرير بنجاح.'
+          : 'تم تحديث إعداد التقرير بنجاح.';
+    } on AppException catch (error) {
+      if (isCurrentScope()) {
+        CustomSnackbar.show(
+          title: 'تعذر حفظ الإعداد',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
       if (isCurrentScope()) {
         CustomSnackbar.show(
@@ -664,8 +672,15 @@ class OperationalReportsController extends GetxController {
       if (scopeRevision == _scopeRevision) {
         isSavingPreset.value = false;
       }
-    
       await _endActionLoading();
+    }
+
+    if (succeeded && isCurrentScope()) {
+      try {
+        await CustomAnimationOverlay.showSuccess(message: successMessage);
+      } catch (_) {
+        // The preset was persisted; visual feedback must not reverse that result.
+      }
     }
   }
 
@@ -700,6 +715,7 @@ class OperationalReportsController extends GetxController {
         type == selectedType.value &&
         posId == _queryPosId;
 
+    var succeeded = false;
     isDeletingPreset.value = true;
     try {
       await _beginActionLoading('جارٍ حذف الإعداد المحفوظ...');
@@ -711,6 +727,15 @@ class OperationalReportsController extends GetxController {
       );
       if (isCurrentScope()) {
         savedPresets.removeWhere((item) => item.id == preset.id);
+        succeeded = true;
+      }
+    } on AppException catch (error) {
+      if (isCurrentScope()) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف الإعداد',
+          message: error.message,
+          type: SnackType.error,
+        );
       }
     } catch (error) {
       if (isCurrentScope()) {
@@ -727,8 +752,17 @@ class OperationalReportsController extends GetxController {
       if (scopeRevision == _scopeRevision) {
         isDeletingPreset.value = false;
       }
-    
       await _endActionLoading();
+    }
+
+    if (succeeded && isCurrentScope()) {
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم حذف إعداد التقرير بنجاح.',
+        );
+      } catch (_) {
+        // The delete request already succeeded.
+      }
     }
   }
 
@@ -1029,6 +1063,7 @@ class OperationalReportsController extends GetxController {
         posId == _queryPosId &&
         identical(criteriaSnapshot, criteria.value);
 
+    var succeeded = false;
     isExportActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ إرسال طلب تجهيز ملف التقرير...');
@@ -1039,13 +1074,16 @@ class OperationalReportsController extends GetxController {
         criteria: criteriaSnapshot,
       );
       if (!isCurrentRequest()) return;
-
       exportJob.value = result;
-      CustomSnackbar.show(
-        title: 'تم استلام طلب التصدير',
-        message: 'أُرسل التقرير إلى المعالجة. حدّث الحالة عند اكتمال التجهيز.',
-        type: SnackType.success,
-      );
+      succeeded = true;
+    } on AppException catch (error) {
+      if (isCurrentRequest()) {
+        CustomSnackbar.show(
+          title: 'تعذر طلب التصدير',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
       if (isCurrentRequest()) {
         CustomSnackbar.show(
@@ -1059,8 +1097,17 @@ class OperationalReportsController extends GetxController {
       }
     } finally {
       if (isCurrentRequest()) isExportActionRunning.value = false;
-    
       await _endActionLoading();
+    }
+
+    if (succeeded && isCurrentRequest()) {
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم استلام طلب التصدير وإرساله للمعالجة.',
+        );
+      } catch (_) {
+        // The export job was accepted by the server.
+      }
     }
   }
 
@@ -1125,7 +1172,7 @@ class OperationalReportsController extends GetxController {
       }
     } finally {
       if (isCurrentAction()) isPdfActionRunning.value = false;
-    
+
       await _endActionLoading();
     }
   }
@@ -1262,7 +1309,7 @@ class OperationalReportsController extends GetxController {
           scopeRevision == _scopeRevision) {
         isPdfActionRunning.value = false;
       }
-    
+
       await _endActionLoading();
     }
   }
@@ -1418,7 +1465,7 @@ class OperationalReportsController extends GetxController {
       }
     } finally {
       if (isCurrentAction()) isPdfActionRunning.value = false;
-    
+
       await _endActionLoading();
     }
   }
@@ -1484,7 +1531,7 @@ class OperationalReportsController extends GetxController {
       }
     } finally {
       if (isCurrentAction()) isPdfActionRunning.value = false;
-    
+
       await _endActionLoading();
     }
   }
@@ -1568,7 +1615,7 @@ class OperationalReportsController extends GetxController {
       }
     } finally {
       if (isCurrentJob()) isCheckingExport.value = false;
-    
+
       await _endActionLoading();
     }
   }

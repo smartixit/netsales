@@ -9,6 +9,7 @@ import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
+import 'package:netsales/features/commercial/domain/entities/network_pos_link_preview_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/confirm_network_pos_link_challenge_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
@@ -65,6 +66,8 @@ class PosCommercialDirectoryController
 
   final authorizedPosList = <PosEntity>[].obs;
   final selectedPosId = RxnInt();
+  bool _isPreviewingLink = false;
+  bool _isConfirmingLink = false;
 
   String? _nextCursor;
   int _listRevision = 0;
@@ -89,8 +92,7 @@ class PosCommercialDirectoryController
       PermissionService.to.can(AppPermissions.posPreviewLinkChallenge);
   bool get canConfirmLinkChallenge =>
       PermissionService.to.can(AppPermissions.posConfirmLinkChallenge);
-  bool get canLinkNetwork =>
-      canPreviewLinkChallenge && canConfirmLinkChallenge;
+  bool get canLinkNetwork => canPreviewLinkChallenge && canConfirmLinkChallenge;
   @override
   bool get canViewPartnerWallet =>
       PermissionService.to.can(AppPermissions.posWalletsView);
@@ -328,14 +330,16 @@ class PosCommercialDirectoryController
   @override
   List<CustomSearchFilterOption<int?>> get scopeFilterOptions =>
       initialPosId != null || authorizedPosList.length <= 1
-          ? const []
-          : authorizedPosList
-                .map((pos) => CustomSearchFilterOption<int?>(
-                      label: pos.posName,
-                      value: pos.posId,
-                      icon: Icons.storefront_rounded,
-                    ))
-                .toList(growable: false);
+      ? const []
+      : authorizedPosList
+            .map(
+              (pos) => CustomSearchFilterOption<int?>(
+                label: pos.posName,
+                value: pos.posId,
+                icon: Icons.storefront_rounded,
+              ),
+            )
+            .toList(growable: false);
 
   @override
   void onScopeFilterChanged(int? id) => onPosFilterChanged(id);
@@ -348,7 +352,9 @@ class PosCommercialDirectoryController
 
   @override
   Future<void> togglePartnerLink(NetworkPosLinkEntity link) async {
-    throw const AppException('تغيير حالة الارتباط غير متاح من مساحة نقطة البيع.');
+    throw const AppException(
+      'تغيير حالة الارتباط غير متاح من مساحة نقطة البيع.',
+    );
   }
 
   @override
@@ -368,7 +374,10 @@ class PosCommercialDirectoryController
   void openRelationshipLifecycle(NetworkPosLinkEntity link) {
     if (!canViewRelationshipLifecycle) return;
     Get.toNamed<void>(
-      AppRoutes.networkPosLifecycle.replaceFirst(':id', link.networkPosId.toString()),
+      AppRoutes.networkPosLifecycle.replaceFirst(
+        ':id',
+        link.networkPosId.toString(),
+      ),
       arguments: {
         'entity_id': link.posId,
         'is_network': false,
@@ -416,7 +425,10 @@ class PosCommercialDirectoryController
     int posId,
     String posUuid,
   ) async {
-    if (!canLinkNetwork) return;
+    if (!canLinkNetwork || _isPreviewingLink) return;
+
+    _isPreviewingLink = true;
+    NetworkPosLinkPreviewEntity? preview;
     try {
       if (resolvedPosId != posId ||
           authorizedPosList
@@ -428,44 +440,79 @@ class PosCommercialDirectoryController
         );
       }
 
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري التحقق من رمز دعوة الشبكة...',
+      );
       await HapticFeedback.lightImpact();
-      final preview = await previewNetworkPosLinkChallengeUseCase(
+      preview = await previewNetworkPosLinkChallengeUseCase(
         payload: payload,
         posUuid: posUuid,
       );
-      final confirmed = await NetworkPosLinkConfirmSheet.show(
-        preview: preview,
-        onConfirm: () async {
-          try {
-            await confirmNetworkPosLinkChallengeUseCase(
-              challengeUuid: preview.challengeUuid,
-              posUuid: posUuid,
-            );
-            await CustomAnimationOverlay.showSuccess(
-              message:
-                  'تم ربط نقطة البيع بنجاح مع ${preview.displayNetworkName}',
-            );
-            return true;
-          } catch (error) {
-            CustomSnackbar.show(
-              title: 'تعذر تأكيد الارتباط',
-              message: AppException.sanitizeMessage(error.toString()),
-              type: SnackType.error,
-            );
-            return false;
-          }
-        },
-      );
-
-      if (confirmed == true) {
-        await loadLinks(isRefresh: true, clearOnStart: true);
-      }
-    } catch (error) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
-        title: 'رمز غير صالح أو منتهي',
-        message: AppException.sanitizeMessage(error.toString()),
+        title: 'تعذر التحقق من رمز الدعوة',
+        message: error.message,
         type: SnackType.error,
       );
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر التحقق من رمز الدعوة',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
+    } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      _isPreviewingLink = false;
+    }
+
+    if (preview == null) return;
+    final previewResult = preview;
+
+    final confirmed = await NetworkPosLinkConfirmSheet.show(
+      preview: previewResult,
+      onConfirm: () async {
+        if (_isConfirmingLink) return false;
+        _isConfirmingLink = true;
+        try {
+          await CustomAnimationOverlay.showLoading(
+            message: 'جاري تأكيد ربط نقطة البيع بالشبكة...',
+          );
+          await confirmNetworkPosLinkChallengeUseCase(
+            challengeUuid: previewResult.challengeUuid,
+            posUuid: posUuid,
+          );
+          await CustomAnimationOverlay.showSuccess(
+            message:
+                'تم ربط نقطة البيع بنجاح مع ${previewResult.displayNetworkName}',
+          );
+          return true;
+        } on AppException catch (error) {
+          CustomSnackbar.show(
+            title: 'تعذر تأكيد الارتباط',
+            message: error.message,
+            type: SnackType.error,
+          );
+          return false;
+        } catch (error) {
+          CustomSnackbar.show(
+            title: 'خطأ غير متوقع',
+            message: AppException.sanitizeMessage(error),
+            type: SnackType.error,
+          );
+          return false;
+        } finally {
+          if (CustomAnimationOverlay.isShowing) {
+            await CustomAnimationOverlay.hide();
+          }
+          _isConfirmingLink = false;
+        }
+      },
+    );
+
+    if (confirmed == true) {
+      await loadLinks(isRefresh: true, clearOnStart: true);
     }
   }
 }

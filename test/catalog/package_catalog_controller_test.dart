@@ -1,5 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/constants/app_permissions.dart';
+import 'package:netsales/core/enums/role_scope.dart';
+import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/utils/package_spec_formatter.dart';
 import 'package:netsales/features/catalog/domain/entities/create_package_input.dart';
@@ -268,6 +271,15 @@ void main() {
     );
 
     setUp(() {
+      PermissionService.instance.setWorkspaceContext(
+        scope: RoleScope.network,
+        tenantId: 10,
+        roleKey: AppRoles.networkOwner,
+        permissions: const [
+          AppPermissions.voucherPackagesEdit,
+          AppPermissions.voucherPackagesDelete,
+        ],
+      );
       mockRepo = MockCatalogRepository([sample1, sample2]);
       mockCommercialRepo = MockCommercialRepository([sampleNetwork]);
 
@@ -277,6 +289,10 @@ void main() {
         deletePackageUseCase: DeletePackageUseCase(mockRepo),
         getMyNetworksUseCase: GetMyNetworksUseCase(mockCommercialRepo),
       );
+    });
+
+    tearDown(() {
+      PermissionService.instance.clearWorkspaceContext();
     });
 
     test(

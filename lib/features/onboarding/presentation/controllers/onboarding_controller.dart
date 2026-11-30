@@ -3,6 +3,9 @@ import 'package:get/get.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/theme_service.dart';
 import 'package:netsales/core/themes/app_motion.dart';
+import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
+import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 import 'package:netsales/features/onboarding/domain/entities/onboarding_item_entity.dart';
 import 'package:netsales/features/onboarding/domain/usecases/complete_onboarding_use_case.dart';
 import 'package:netsales/features/onboarding/domain/usecases/get_onboarding_items_use_case.dart';
@@ -20,6 +23,7 @@ class OnboardingController extends GetxController {
 
   final PageController pageController = PageController();
   final RxInt currentPage = 0.obs;
+  final RxBool isCompleting = false.obs;
 
   late final List<OnboardingItemEntity> items;
 
@@ -55,8 +59,39 @@ class OnboardingController extends GetxController {
   }
 
   Future<void> completeOnboarding() async {
-    await _completeOnboardingUseCase();
-    await Get.offNamed<void>(AppRoutes.welcome);
+    if (isCompleting.value || isClosed) return;
+
+    try {
+      isCompleting.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جارٍ حفظ إتمام جولة التعريف...',
+      );
+      await _completeOnboardingUseCase();
+      if (isClosed) return;
+
+      await CustomAnimationOverlay.showSuccess(message: 'تم حفظ تفضيلك بنجاح.');
+      if (isClosed) return;
+      await Get.offNamed<void>(AppRoutes.welcome);
+    } on AppException catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'تعذر إكمال جولة التعريف',
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'تعذر إكمال جولة التعريف',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
+    } finally {
+      if (!isClosed) isCompleting.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+    }
   }
 
   @override

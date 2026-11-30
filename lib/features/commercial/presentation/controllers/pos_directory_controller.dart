@@ -13,6 +13,7 @@ import 'package:netsales/features/commercial/domain/usecases/get_pos_page_use_ca
 import 'package:netsales/features/commercial/domain/usecases/get_trashed_pos_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/restore_pos_use_case.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class PosDirectoryController extends GetxController {
@@ -49,7 +50,9 @@ class PosDirectoryController extends GetxController {
 
   List<CustomSearchFilterOption<String?>> get filterOptions => [
     const CustomSearchFilterOption<String?>(value: null, label: 'الكل'),
-    for (final status in PosStatus.values.where((status) => status != PosStatus.unknown))
+    for (final status in PosStatus.values.where(
+      (status) => status != PosStatus.unknown,
+    ))
       CustomSearchFilterOption<String?>(
         value: status.wireValue,
         label: EnumPresentationRegistry.resolvePosStatus(status).label,
@@ -83,24 +86,35 @@ class PosDirectoryController extends GetxController {
 
   Future<void> restorePos(PosEntity pos) async {
     if (!canRestore || isRestoring.value) return;
-    isRestoring.value = true;
+
     try {
+      isRestoring.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري استعادة نقطة البيع...',
+      );
       await _restoreUseCase(pos.posId);
       if (showArchived.value) {
         points.removeWhere((item) => item.posId == pos.posId);
       }
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تمت استعادة نقطة البيع بنجاح.',
+      );
+    } on AppException catch (error) {
       CustomSnackbar.show(
-        title: 'تمت الاستعادة',
-        message: 'أعيدت نقطة البيع إلى دليل الكيانات النشطة.',
-        type: SnackType.success,
+        title: 'تعذرت الاستعادة',
+        message: error.message,
+        type: SnackType.error,
       );
     } catch (error) {
       CustomSnackbar.show(
-        title: 'تعذرت الاستعادة',
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isRestoring.value = false;
     }
   }
@@ -151,16 +165,18 @@ class PosDirectoryController extends GetxController {
 
   Future<void> loadMore() async {
     final cursor = _nextCursor;
-    if (cursor == null || cursor.isEmpty || isLoadingMore.value || _requestInFlight) return;
+    if (cursor == null ||
+        cursor.isEmpty ||
+        isLoadingMore.value ||
+        _requestInFlight) {
+      return;
+    }
     final revision = _revision;
     isLoadingMore.value = true;
     loadMoreError.value = null;
     try {
       final PaginatedList<PosEntity> page = showArchived.value
-          ? await _getTrashedUseCase(
-              search: searchQuery.value,
-              cursor: cursor,
-            )
+          ? await _getTrashedUseCase(search: searchQuery.value, cursor: cursor)
           : await _getPageUseCase(
               search: searchQuery.value,
               status: statusFilter.value,

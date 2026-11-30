@@ -1,6 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/features/commercial/domain/entities/network_pos_link_preview_entity.dart';
 import 'package:netsales/features/commercial/presentation/widgets/sheets/network_pos_link_confirm_sheet.dart';
 import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
@@ -9,9 +10,11 @@ import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 /// Coordinates the QR scanner and confirmation UI for linking a POS to a network.
 class PosNetworkLinkingFlow {
-  const PosNetworkLinkingFlow(this.controller);
+  PosNetworkLinkingFlow(this.controller);
 
   final PosWorkspaceController controller;
+  bool _isPreviewing = false;
+  bool _isConfirming = false;
 
   Future<void> start() async {
     final activePos = controller.activePos.value;
@@ -41,50 +44,94 @@ class PosNetworkLinkingFlow {
     );
   }
 
-  Future<void> _handleScannedPayload(String payload, int posId, String posUuid) async {
+  Future<void> _handleScannedPayload(
+    String payload,
+    int posId,
+    String posUuid,
+  ) async {
+    if (_isPreviewing) return;
+
+    _isPreviewing = true;
+    NetworkPosLinkPreviewEntity? preview;
     try {
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري التحقق من رمز دعوة الشبكة...',
+      );
       await HapticFeedback.lightImpact();
-      final preview = await controller.previewNetworkLinkChallenge(
+      preview = await controller.previewNetworkLinkChallenge(
         payload: payload,
         posId: posId,
         posUuid: posUuid,
       );
-      final confirmed = await NetworkPosLinkConfirmSheet.show(
-        preview: preview,
-        onConfirm: () async {
-          try {
-            final linked = await controller.confirmNetworkLinkChallenge(
-              challengeUuid: preview.challengeUuid,
-              posId: posId,
-              posUuid: posUuid,
-            );
-            if (linked) {
-              await CustomAnimationOverlay.showSuccess(
-                message:
-                    'تم ربط نقطة البيع بنجاح مع ${preview.displayNetworkName}',
-              );
-            }
-            return linked;
-          } catch (error) {
-            CustomSnackbar.show(
-              title: 'تعذر تأكيد الارتباط',
-              message: AppException.sanitizeMessage(error.toString()),
-              type: SnackType.error,
-            );
-            return false;
-          }
-        },
-      );
-
-      if (confirmed == true) {
-        await controller.loadNetworks(posId, refresh: true);
-      }
-    } catch (error) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
-        title: 'رمز غير صالح أو منتهي',
-        message: AppException.sanitizeMessage(error.toString()),
+        title: 'تعذر التحقق من رمز الدعوة',
+        message: error.message,
         type: SnackType.error,
       );
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر التحقق من رمز الدعوة',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
+    } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      _isPreviewing = false;
+    }
+
+    if (preview == null) return;
+    final previewResult = preview;
+
+    final confirmed = await NetworkPosLinkConfirmSheet.show(
+      preview: previewResult,
+      onConfirm: () async {
+        if (_isConfirming) return false;
+        _isConfirming = true;
+
+        try {
+          await CustomAnimationOverlay.showLoading(
+            message: 'جاري تأكيد ربط نقطة البيع بالشبكة...',
+          );
+          final linked = await controller.confirmNetworkLinkChallenge(
+            challengeUuid: previewResult.challengeUuid,
+            posId: posId,
+            posUuid: posUuid,
+          );
+          if (!linked) return false;
+
+          await CustomAnimationOverlay.showSuccess(
+            message:
+                'تم ربط نقطة البيع بنجاح مع ${previewResult.displayNetworkName}',
+          );
+          return true;
+        } on AppException catch (error) {
+          CustomSnackbar.show(
+            title: 'تعذر تأكيد الارتباط',
+            message: error.message,
+            type: SnackType.error,
+          );
+          return false;
+        } catch (error) {
+          CustomSnackbar.show(
+            title: 'خطأ غير متوقع',
+            message: AppException.sanitizeMessage(error),
+            type: SnackType.error,
+          );
+          return false;
+        } finally {
+          if (CustomAnimationOverlay.isShowing) {
+            await CustomAnimationOverlay.hide();
+          }
+          _isConfirming = false;
+        }
+      },
+    );
+
+    if (confirmed == true) {
+      await controller.loadNetworks(posId, refresh: true);
     }
   }
 }

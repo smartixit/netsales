@@ -72,7 +72,9 @@ class PackageCatalogController extends GetxController {
 
   String? get currentFilterKey {
     if (statusFilter.value == null) return null;
-    return statusFilter.value! ? PackageStatus.active.wireValue : PackageStatus.inactive.wireValue;
+    return statusFilter.value!
+        ? PackageStatus.active.wireValue
+        : PackageStatus.inactive.wireValue;
   }
 
   @override
@@ -252,89 +254,138 @@ class PackageCatalogController extends GetxController {
 
   /// تبديل حالة تفعيل الباقة
   Future<void> togglePackageStatus(PackageEntity package) async {
+    if (!canEditPackage ||
+        isTogglingStatus.value ||
+        isDeleting.value ||
+        isClosed) {
+      return;
+    }
+
+    PackageEntity? updated;
     try {
       isTogglingStatus.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري تحديث حالة الباقة...',
       );
-
-      final updated = await togglePackageStatusUseCase(package.packageId);
+      updated = await togglePackageStatusUseCase(package.packageId);
+      if (isClosed) return;
 
       final index = packages.indexWhere(
-        (p) => p.packageId == package.packageId,
+        (item) => item.packageId == package.packageId,
       );
-      if (index != -1) {
-        packages[index] = updated;
+      if (index != -1) packages[index] = updated;
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر تعديل الحالة',
+          message: error.message,
+          type: SnackType.error,
+        );
       }
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر تعديل الحالة',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر تحديث حالة الباقة.',
+          ),
+          type: SnackType.error,
+        );
+      }
+    } finally {
+      if (!isClosed) isTogglingStatus.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+    }
 
-      CustomSnackbar.show(
-        title: 'تم التحديث بنجاح',
+    if (updated == null || isClosed) return;
+    try {
+      await CustomAnimationOverlay.showSuccess(
         message: updated.isActive
             ? 'تم تفعيل باقة "${updated.packageName}" بنجاح'
             : 'تم تعطيل باقة "${updated.packageName}" بنجاح',
-        type: SnackType.success,
       );
-    } on AppException catch (e) {
+    } catch (_) {
       CustomSnackbar.show(
-        title: 'تعذر تعديل الحالة',
-        message: e.message,
-        type: SnackType.error,
+        title: 'تم تحديث الباقة',
+        message: 'تم حفظ الحالة الجديدة، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
       );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: e.toString(),
-        type: SnackType.error,
-      );
-    } finally {
-      isTogglingStatus.value = false;
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
     }
   }
 
-  /// حذف باقة كروت من النظام
   Future<void> deletePackage(PackageEntity package) async {
+    if (!canDeletePackage ||
+        isDeleting.value ||
+        isTogglingStatus.value ||
+        isClosed) {
+      return;
+    }
+
+    var deleted = false;
     try {
       isDeleting.value = true;
       await CustomAnimationOverlay.showLoading(message: 'جاري حذف الباقة...');
+      deleted = await deletePackageUseCase(package.packageId);
+      if (isClosed) return;
 
-      final success = await deletePackageUseCase(package.packageId);
-
-      if (success) {
-        packages.removeWhere((p) => p.packageId == package.packageId);
+      if (deleted) {
+        packages.removeWhere((item) => item.packageId == package.packageId);
         if (expandedPackageId.value == package.packageId) {
           expandedPackageId.value = null;
         }
-
+      }
+    } on AppException catch (error) {
+      if (!isClosed) {
         CustomSnackbar.show(
-          title: 'تم الحذف بنجاح',
-          message: 'تم حذف باقة "${package.packageName}" بنجاح',
-          type: SnackType.success,
+          title: 'تعذر حذف الباقة',
+          message: error.message,
+          type: SnackType.error,
         );
       }
-    } on AppException catch (e) {
-      CustomSnackbar.show(
-        title: 'تعذر حذف الباقة',
-        message: e.message,
-        type: SnackType.error,
-      );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: e.toString(),
-        type: SnackType.error,
-      );
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف الباقة',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر حذف الباقة المحددة.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
-      isDeleting.value = false;
+      if (!isClosed) isDeleting.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
     }
+
+    if (isClosed) return;
+    if (!deleted) {
+      CustomSnackbar.show(
+        title: 'لم يتم حذف الباقة',
+        message: 'لم يؤكد الخادم حذف الباقة المحددة.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حذف باقة "${package.packageName}" بنجاح.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم حذف الباقة',
+        message: 'تم الحذف، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
   }
 
-  /// الانتقال لشاشة إنشاء باقة كروت
   void navigateToCreate() {
     Get.toNamed<void>(AppRoutes.packageForm);
   }
@@ -393,10 +444,7 @@ class PackageCatalogController extends GetxController {
         label: 'جميع الحالات',
         icon: Icons.apps_rounded,
       ),
-      for (final status in [
-        PackageStatus.active,
-        PackageStatus.inactive,
-      ])
+      for (final status in [PackageStatus.active, PackageStatus.inactive])
         CustomSearchFilterOption<String?>(
           value: status.wireValue,
           label: EnumPresentationRegistry.resolvePackageStatus(status).label,

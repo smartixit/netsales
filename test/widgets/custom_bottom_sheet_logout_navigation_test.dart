@@ -18,6 +18,7 @@ void main() {
       final cleanupGate = Completer<void>();
       var cleanupStarted = false;
       var cleanupCompleted = false;
+      final confirmationCompleted = Completer<void>();
 
       await tester.pumpWidget(
         ScreenUtilInit(
@@ -47,7 +48,7 @@ void main() {
                               await Get.offAllNamed<void>('/login');
                               events.add('login');
                             },
-                          ),
+                          ).then((_) => confirmationCompleted.complete()),
                         );
                       },
                       child: const Text('Open confirmation'),
@@ -81,6 +82,7 @@ void main() {
 
       cleanupGate.complete();
       await tester.pump();
+      await confirmationCompleted.future;
       await tester.pumpAndSettle();
 
       expect(cleanupCompleted, isTrue);

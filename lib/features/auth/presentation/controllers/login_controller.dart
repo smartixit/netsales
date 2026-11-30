@@ -5,6 +5,7 @@ import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/credential_service.dart';
 import 'package:netsales/core/services/device_service.dart';
 import 'package:netsales/core/services/push_notification_service.dart';
+import 'package:netsales/features/auth/domain/entities/auth_result_entity.dart';
 import 'package:netsales/features/auth/domain/usecases/login_use_case.dart';
 import 'package:netsales/features/auth/presentation/widgets/register/pending_support_dialog_content.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
@@ -97,115 +98,178 @@ class LoginController extends GetxController {
 
   /// إرسال طلب تسجيل الدخول المتكامل
   Future<void> submitLogin() async {
+    if (isLoading.value || isClosed) return;
     final form = formKey.currentState;
-    if (form == null || !form.validate()) {
-      return;
-    }
+    if (form == null || !form.validate()) return;
+
+    final phone = phoneController.text.trim();
+    final password = passwordController.text;
+    final device = DeviceService.to;
+    AuthResultEntity? authResult;
+    String? pendingMessage;
+    String? fcmToken;
+    isLoading.value = true;
 
     try {
-      // 1. إطلاق شاشة التحميل المتدفقة مع Lottie Overlay
-      await CustomAnimationOverlay.showLoading();
-      isLoading.value = true;
-
-
-      final device = DeviceService.to;
-      final fcmToken = await PushNotificationService.instance
-          .getOrFetchFcmToken();
-      // لا تُكمل عملية الدخول إذا غادر المستخدم الشاشة أثناء جلب رمز الإشعارات.
-      if (isClosed) return;
-
-      // 2. تنفيذ حالة الاستخدام الدومينية ببيانات عتادية دقيقة ورمز FCM الفوري
-      final result = await loginUseCase.execute(
-        LoginParams(
-          phoneNumber: phoneController.text,
-          password: passwordController.text,
-          deviceUuid: device.deviceUuid,
-          fcmToken: fcmToken,
-          deviceName: device.deviceName,
-          deviceType: device.deviceType,
-        ),
-      );
-
-      // الحارس يمنع التنقّل والحفظ وعرض النجاح بعد إغلاق الشاشة أثناء الطلب.
-      if (isClosed) return;
-
-      // 3. فحص حالة التحقق الثنائي (2FA)
-      if (result.require2fa) {
-        await CustomAnimationOverlay.hide();
-        await Get.toNamed<void>(
-          AppRoutes.twoFactorAuth,
-          arguments: {
-            'phone': phoneController.text,
-            'device_uuid': device.deviceUuid,
-            'device_name': device.deviceName,
-            'device_type': device.deviceType,
-            'fcm_token': fcmToken,
-            if (result.message != null && result.message!.isNotEmpty)
-              'message': result.message,
-          },
+      try {
+        await CustomAnimationOverlay.showLoading(
+          message: 'جاري تسجيل الدخول...',
         );
+        final resolvedFcmToken = await PushNotificationService.instance
+            .getOrFetchFcmToken();
+        fcmToken = resolvedFcmToken;
+        authResult = await loginUseCase.execute(
+          LoginParams(
+            phoneNumber: phone,
+            password: password,
+            deviceUuid: device.deviceUuid,
+            fcmToken: resolvedFcmToken,
+            deviceName: device.deviceName,
+            deviceType: device.deviceType,
+          ),
+        );
+      } on AppException catch (error) {
+        if (error.message.contains('قيد المراجعة')) {
+          pendingMessage = error.message;
+        } else if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر تسجيل الدخول',
+            message: error.message,
+            type: SnackType.error,
+          );
+        }
+      } catch (error) {
+        final message = AppException.sanitizeMessage(error);
+        if (message.contains('قيد المراجعة')) {
+          pendingMessage = message;
+        } else if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر تسجيل الدخول',
+            message: message,
+            type: SnackType.error,
+          );
+        }
+      } finally {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+      }
+
+      if (isClosed) return;
+      if (pendingMessage != null) {
+        try {
+          await _showPendingSupportDialog(pendingMessage);
+        } catch (_) {
+          CustomSnackbar.show(
+            title: 'الحساب قيد المراجعة',
+            message: pendingMessage,
+            type: SnackType.warning,
+          );
+        }
         return;
       }
 
-      // 4. فحص بوابة التغيير الإلزامي لكلمة المرور (Mandatory Password Change Gate)
+      final result = authResult;
+      if (result == null) return;
+
+      if (result.require2fa) {
+        try {
+          await Get.toNamed<void>(
+            AppRoutes.twoFactorAuth,
+            arguments: {
+              'phone': phone,
+              'device_uuid': device.deviceUuid,
+              'device_name': device.deviceName,
+              'device_type': device.deviceType,
+              'fcm_token': fcmToken,
+              if (result.message != null && result.message!.isNotEmpty)
+                'message': result.message,
+            },
+          );
+        } catch (_) {
+          CustomSnackbar.show(
+            title: 'تم قبول بيانات الدخول',
+            message: 'تعذر فتح شاشة التحقق بخطوتين تلقائياً.',
+            type: SnackType.warning,
+          );
+        }
+        return;
+      }
+
       if (result.requirePasswordChange) {
-        await CustomAnimationOverlay.hide();
         CustomSnackbar.show(
           title: 'تغيير كلمة المرور إلزامي',
           message: 'تم الدخول بكلمة مرور مؤقتة، يرجى تعيين كلمة مرور جديدة لحسابك للمتابعة.',
           type: SnackType.warning,
         );
-        await Get.offAllNamed<void>(
-          AppRoutes.resetPassword,
-          arguments: {
-            'is_forced': true,
-            'phone': phoneController.text,
-            'current_password': passwordController.text,
-          },
+        try {
+          await Get.offAllNamed<void>(
+            AppRoutes.resetPassword,
+            arguments: {
+              'is_forced': true,
+              'phone': phone,
+              'current_password': password,
+            },
+          );
+        } catch (_) {
+          CustomSnackbar.show(
+            title: 'تغيير كلمة المرور مطلوب',
+            message: 'تعذر فتح شاشة تعيين كلمة المرور تلقائياً.',
+            type: SnackType.warning,
+          );
+        }
+        return;
+      }
+
+      var credentialsSaved = true;
+      try {
+        await CredentialService.instance.saveCredentials(
+          phone: phone,
+          password: password,
         );
-        return;
+      } catch (_) {
+        credentialsSaved = false;
       }
 
-      // 5. حالة النجاح المباشر: حفظ الاعتمادات بشكل مشفر وعرض أنيميشن النجاح
-      await CredentialService.instance.saveCredentials(
-        phone: phoneController.text.trim(),
-        password: passwordController.text,
-      );
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تسجيل الدخول بنجاح. مرحباً بك!',
-      );
-
-      // 6. التوجيه الفوري للوحة التحكم
-      if (isClosed) return;
-      await Get.offAllNamed<void>(AppRoutes.dashboard);
-    } catch (error) {
-      // الحارس يمنع التنبيه والحوار بعد إغلاق الشاشة أثناء الطلب.
-      if (isClosed) return;
-
-      final cleanMessage = AppException.sanitizeMessage(error);
-
-      // في حال كان الحساب أو الجهاز أو نقطة البيع لا يزال قيد المراجعة والاعتماد
-      if (cleanMessage.contains('قيد المراجعة')) {
-        await _showPendingSupportDialog(cleanMessage);
-        return;
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم تسجيل الدخول بنجاح. مرحباً بك!',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم تسجيل الدخول',
+          message: 'تم إنشاء الجلسة بنجاح.',
+          type: SnackType.info,
+        );
       }
 
-      CustomSnackbar.show(
-        title: 'تعذر تسجيل الدخول',
-        message: cleanMessage,
-        type: SnackType.error,
-      );
+      if (!credentialsSaved && !isClosed) {
+        CustomSnackbar.show(
+          title: 'تم تسجيل الدخول',
+          message: 'تعذر حفظ بيانات الدخول لهذا الجهاز.',
+          type: SnackType.warning,
+        );
+      }
+
+      if (!isClosed) {
+        try {
+          await Get.offAllNamed<void>(AppRoutes.dashboard);
+        } catch (_) {
+          CustomSnackbar.show(
+            title: 'تم تسجيل الدخول',
+            message: 'الجلسة نشطة، لكن تعذر فتح لوحة العمل تلقائياً.',
+            type: SnackType.warning,
+          );
+        }
+      }
     } finally {
-      // 7. الحزام الأمني النهائي: مضمون التنفيذ في كافة السيناريوهات
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
     }
   }
 
-  /// عرض حوار المراجعة والاعتماد المخصص مع قنوات الدعم الفني المباشرة
   Future<void> _showPendingSupportDialog(String message) async {
     await CustomDialog.show(
       type: DialogType.pending,

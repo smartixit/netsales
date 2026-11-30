@@ -173,6 +173,7 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
   @override
   final isLoading = true.obs;
   final isLoadingSummary = false.obs;
+  final isProcessingMutation = false.obs;
   @override
   final isLoadingMore = false.obs;
   @override
@@ -397,12 +398,25 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
   }
 
   Future<void> cancelRequest(int requestId) async {
-    if (!canCancelOrder) return;
+    final request = requests.firstWhereOrNull(
+      (item) => item.requestId == requestId,
+    );
+    if (!canCancelOrder ||
+        isProcessingMutation.value ||
+        isClosed ||
+        (request != null && !request.isPending)) {
+      return;
+    }
+
+    var succeeded = false;
     try {
+      isProcessingMutation.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري إلغاء طلب التوريد...',
       );
       final cancelled = await cancelRequestUseCase(requestId);
+      if (isClosed) return;
+
       RequestStatusChangeNotifier.instance.notifyChanged();
       final index = requests.indexWhere(
         (request) => request.requestId == requestId,
@@ -412,55 +426,107 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
       } else {
         requests[index] = cancelled;
       }
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم إلغاء طلب الكروت بنجاح',
-      );
+      succeeded = true;
     } on AppException catch (error) {
-      CustomSnackbar.show(
-        title: 'تعذر إلغاء الطلب',
-        message: error.message,
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر إلغاء الطلب',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: 'تعذر إلغاء الطلب: $error',
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر إلغاء الطلب',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر إلغاء طلب التوريد.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
+      if (!isClosed) isProcessingMutation.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
+      }
+    }
+
+    if (succeeded && !isClosed) {
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم إلغاء طلب التوريد بنجاح.',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم إلغاء الطلب',
+          message: 'تم حفظ الإلغاء، لكن تعذر عرض حركة النجاح.',
+          type: SnackType.info,
+        );
       }
     }
   }
 
   Future<void> deleteRequest(int requestId) async {
-    if (!canDeleteOrder) return;
+    final request = requests.firstWhereOrNull(
+      (item) => item.requestId == requestId,
+    );
+    if (!canDeleteOrder ||
+        isProcessingMutation.value ||
+        isClosed ||
+        (request != null && !request.isCancelled)) {
+      return;
+    }
+
+    var succeeded = false;
     try {
+      isProcessingMutation.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري حذف طلب التوريد من السجل...',
       );
       await deleteRequestUseCase(requestId);
+      if (isClosed) return;
+
       requests.removeWhere((request) => request.requestId == requestId);
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم حذف طلب التوريد بنجاح',
-      );
+      succeeded = true;
     } on AppException catch (error) {
-      CustomSnackbar.show(
-        title: 'تعذر حذف الطلب',
-        message: error.message,
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف الطلب',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: 'تعذر إتمام عملية الحذف: $error',
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف الطلب',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر حذف طلب التوريد.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
+      if (!isClosed) isProcessingMutation.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
+      }
+    }
+
+    if (succeeded && !isClosed) {
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم حذف طلب التوريد بنجاح.',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم حذف الطلب',
+          message: 'تم الحذف، لكن تعذر عرض حركة النجاح.',
+          type: SnackType.info,
+        );
       }
     }
   }

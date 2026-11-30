@@ -1,5 +1,3 @@
-import 'dart:developer';
-
 import 'package:netsales/features/auth/data/models/directorate_model.dart';
 import 'package:netsales/features/auth/data/models/governorate_model.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
@@ -27,7 +25,6 @@ class NetworkModel extends NetworkEntity {
   });
 
   factory NetworkModel.fromJson(Map<String, dynamic> json) {
-    log(json.toString());
     String? ownerFullName;
     if (json['owner'] is Map<String, dynamic>) {
       ownerFullName = json['owner']['user_full_name']?.toString();
@@ -77,8 +74,17 @@ class NetworkModel extends NetworkEntity {
       'network_address': networkAddress,
       'governorate_id': governorateId,
       'directorate_id': directorateId,
-      'governorate': governorate,
-      'directorate': directorate,
+      if (governorate != null)
+        'governorate': {
+          'governorate_id': governorate!.governorateId,
+          'governorate_name': governorate!.governorateName,
+        },
+      if (directorate != null)
+        'directorate': {
+          'directorate_id': directorate!.directorateId,
+          'governorate_id': directorate!.governorateId,
+          'directorate_name': directorate!.directorateName,
+        },
       'status': status,
       'status_label': statusLabel,
       'owner_name': ownerName,

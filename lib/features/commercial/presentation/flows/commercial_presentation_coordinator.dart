@@ -108,18 +108,33 @@ class CommercialPresentationCoordinator {
       willDeactivate: link.isActive,
       onConfirm: () async {
         try {
+          await CustomAnimationOverlay.showLoading(
+            message: link.isActive
+                ? 'جاري تجميد الارتباط التجاري...'
+                : 'جاري تنشيط الارتباط التجاري...',
+          );
           await controller.togglePartnerLink(link);
           await CustomAnimationOverlay.showSuccess(
             message: link.isActive
                 ? 'تم تجميد الارتباط بنجاح'
                 : 'تم تنشيط الارتباط بنجاح',
           );
-        } catch (error) {
+        } on AppException catch (error) {
           CustomSnackbar.show(
             title: 'تعذر تحديث الارتباط',
+            message: error.message,
+            type: SnackType.error,
+          );
+        } catch (error) {
+          CustomSnackbar.show(
+            title: 'خطأ غير متوقع',
             message: AppException.sanitizeMessage(error),
             type: SnackType.error,
           );
+        } finally {
+          if (CustomAnimationOverlay.isShowing) {
+            await CustomAnimationOverlay.hide();
+          }
         }
       },
     );
@@ -135,16 +150,29 @@ class CommercialPresentationCoordinator {
       partnerName: partnerName,
       onConfirm: () async {
         try {
+          await CustomAnimationOverlay.showLoading(
+            message: 'جاري فك الارتباط التجاري...',
+          );
           await controller.deletePartnerLink(link);
           await CustomAnimationOverlay.showSuccess(
             message: 'تم فك الارتباط التجاري بنجاح',
           );
-        } catch (error) {
+        } on AppException catch (error) {
           CustomSnackbar.show(
             title: 'تعذر فك الارتباط',
+            message: error.message,
+            type: SnackType.error,
+          );
+        } catch (error) {
+          CustomSnackbar.show(
+            title: 'خطأ غير متوقع',
             message: AppException.sanitizeMessage(error),
             type: SnackType.error,
           );
+        } finally {
+          if (CustomAnimationOverlay.isShowing) {
+            await CustomAnimationOverlay.hide();
+          }
         }
       },
     );

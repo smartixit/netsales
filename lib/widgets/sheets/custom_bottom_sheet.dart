@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
@@ -336,7 +338,7 @@ class CustomBottomSheet extends StatelessWidget {
     IconData? leadingIcon,
     String confirmLabel = 'تأكيد',
     String cancelLabel = 'إلغاء',
-    VoidCallback? onConfirm,
+    FutureOr<void> Function()? onConfirm,
     VoidCallback? onCancel,
     bool isDestructive = false,
     bool isDismissible = true,
@@ -362,7 +364,7 @@ class CustomBottomSheet extends StatelessWidget {
     );
 
     if (confirmed) {
-      onConfirm?.call();
+      await onConfirm?.call();
     }
     return result;
   }

@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
@@ -47,12 +48,19 @@ class PackageDetailsController extends GetxController {
   final selectedValidityFilter = 0.obs;
 
   String? get activationStatus => switch (selectedActivationFilter.value) {
-    1 => 'true', 2 => 'false', _ => null,
+    1 => 'true',
+    2 => 'false',
+    _ => null,
   };
   String? get validityStateFilter => switch (selectedValidityFilter.value) {
-    1 => 'EFFECTIVE', 2 => 'SCHEDULED', 3 => 'EXPIRED', 4 => 'DISABLED', _ => null,
+    1 => 'EFFECTIVE',
+    2 => 'SCHEDULED',
+    3 => 'EXPIRED',
+    4 => 'DISABLED',
+    _ => null,
   };
-  bool get hasMorePosDiscounts => posDiscountsNextCursor.value?.isNotEmpty ?? false;
+  bool get hasMorePosDiscounts =>
+      posDiscountsNextCursor.value?.isNotEmpty ?? false;
 
   bool get canEditPackage =>
       PermissionService.instance.can(AppPermissions.voucherPackagesEdit);
@@ -130,15 +138,19 @@ class PackageDetailsController extends GetxController {
 
   void onPosDiscountSearchChanged(String value) {
     _searchTimer?.cancel();
-    _searchTimer = Timer(const Duration(milliseconds: 350),
-        () => unawaited(fetchPosDiscounts(refresh: true)));
+    _searchTimer = Timer(
+      const Duration(milliseconds: 350),
+      () => unawaited(fetchPosDiscounts(refresh: true)),
+    );
   }
 
   Future<void> fetchPosDiscounts({bool refresh = false}) async {
     final current = package.value;
     if (current == null) return;
-    if (!refresh && (isLoadingPosDiscounts.value ||
-        isLoadingMorePosDiscounts.value || !hasMorePosDiscounts)) {
+    if (!refresh &&
+        (isLoadingPosDiscounts.value ||
+            isLoadingMorePosDiscounts.value ||
+            !hasMorePosDiscounts)) {
       return;
     }
     final revision = refresh ? ++_requestRevision : _requestRevision;
@@ -153,9 +165,11 @@ class PackageDetailsController extends GetxController {
     }
     try {
       final result = await getPackagePosDiscountsUseCase(
-        networkId: current.networkId, packageId: current.packageId,
+        networkId: current.networkId,
+        packageId: current.packageId,
         search: posDiscountSearchController.text.trim().isEmpty
-            ? null : posDiscountSearchController.text.trim(),
+            ? null
+            : posDiscountSearchController.text.trim(),
         status: activationStatus,
         validityState: validityStateFilter,
         cursor: refresh ? null : posDiscountsNextCursor.value,
@@ -172,7 +186,8 @@ class PackageDetailsController extends GetxController {
     } catch (error) {
       if (revision == _requestRevision) {
         posDiscountsError.value = AppException.sanitizeMessage(
-          error, fallback: 'تعذر تحميل اتفاقيات الخصم.',
+          error,
+          fallback: 'تعذر تحميل اتفاقيات الخصم.',
         );
       }
     } finally {
@@ -188,101 +203,146 @@ class PackageDetailsController extends GetxController {
   /// تبديل حالة تفعيل الباقة
   Future<void> toggleStatus() async {
     final current = package.value;
-    if (current == null) return;
+    if (current == null ||
+        !canEditPackage ||
+        isTogglingStatus.value ||
+        isDeleting.value ||
+        isClosed) {
+      return;
+    }
 
+    PackageEntity? updated;
     try {
       isTogglingStatus.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري تحديث حالة الباقة...',
       );
+      updated = await togglePackageStatusUseCase(current.packageId);
+      if (isClosed) return;
 
-      final updated = await togglePackageStatusUseCase(current.packageId);
       package.value = updated;
-
       if (Get.isRegistered<PackageCatalogController>()) {
-        final catalogCtrl = Get.find<PackageCatalogController>();
-        final idx = catalogCtrl.packages.indexWhere(
-          (p) => p.packageId == updated.packageId,
+        final catalog = Get.find<PackageCatalogController>();
+        final index = catalog.packages.indexWhere(
+          (item) => item.packageId == updated!.packageId,
         );
-        if (idx != -1) {
-          catalogCtrl.packages[idx] = updated;
-        }
+        if (index != -1) catalog.packages[index] = updated;
       }
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر تعديل الحالة',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر تعديل الحالة',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر تحديث حالة الباقة.',
+          ),
+          type: SnackType.error,
+        );
+      }
+    } finally {
+      if (!isClosed) isTogglingStatus.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+    }
 
-      CustomSnackbar.show(
-        title: 'تم التحديث بنجاح',
+    if (updated == null || isClosed) return;
+    try {
+      await CustomAnimationOverlay.showSuccess(
         message: updated.isActive
             ? 'تم تفعيل باقة "${updated.packageName}" بنجاح'
             : 'تم تعطيل باقة "${updated.packageName}" بنجاح',
-        type: SnackType.success,
       );
-    } on AppException catch (e) {
+    } catch (_) {
       CustomSnackbar.show(
-        title: 'تعذر تعديل الحالة',
-        message: e.message,
-        type: SnackType.error,
+        title: 'تم تحديث الباقة',
+        message: 'تم حفظ الحالة الجديدة، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
       );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: e.toString(),
-        type: SnackType.error,
-      );
-    } finally {
-      isTogglingStatus.value = false;
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
     }
   }
 
-  /// حذف الباقة
   Future<void> deletePackage() async {
     final current = package.value;
-    if (current == null) return;
+    if (current == null ||
+        !canDeletePackage ||
+        isDeleting.value ||
+        isTogglingStatus.value ||
+        isClosed) {
+      return;
+    }
 
+    var deleted = false;
     try {
       isDeleting.value = true;
       await CustomAnimationOverlay.showLoading(message: 'جاري حذف الباقة...');
+      deleted = await deletePackageUseCase(current.packageId);
+      if (isClosed) return;
 
-      final success = await deletePackageUseCase(current.packageId);
-
-      if (success) {
-        if (Get.isRegistered<PackageCatalogController>()) {
-          Get.find<PackageCatalogController>().packages.removeWhere(
-            (p) => p.packageId == current.packageId,
-          );
-        }
-
-        CustomSnackbar.show(
-          title: 'تم الحذف بنجاح',
-          message: 'تم حذف باقة "${current.packageName}" بنجاح',
-          type: SnackType.success,
+      if (deleted && Get.isRegistered<PackageCatalogController>()) {
+        Get.find<PackageCatalogController>().packages.removeWhere(
+          (item) => item.packageId == current.packageId,
         );
-
-        Get.back<void>();
       }
-    } on AppException catch (e) {
-      CustomSnackbar.show(
-        title: 'تعذر حذف الباقة',
-        message: e.message,
-        type: SnackType.error,
-      );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: e.toString(),
-        type: SnackType.error,
-      );
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف الباقة',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف الباقة',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر حذف الباقة المحددة.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
-      isDeleting.value = false;
+      if (!isClosed) isDeleting.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
     }
+
+    if (isClosed) return;
+    if (!deleted) {
+      CustomSnackbar.show(
+        title: 'لم يتم حذف الباقة',
+        message: 'لم يؤكد الخادم حذف الباقة المحددة.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حذف باقة "${current.packageName}" بنجاح.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم حذف الباقة',
+        message: 'تم الحذف، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+
+    if (!isClosed) Get.back<void>();
   }
 
-  /// الانتقال لشاشة التعديل
   void navigateToEdit() {
     final current = package.value;
     if (current == null) return;

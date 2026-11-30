@@ -281,14 +281,17 @@ class MembershipPresentationCoordinator {
     required Future<void> Function() operation,
     VoidCallback? onSuccess,
   }) async {
-    Object? failure;
+    String? failureMessage;
     var failed = false;
 
     try {
       await CustomAnimationOverlay.showLoading(message: loadingMessage);
       await operation();
+    } on AppException catch (error) {
+      failureMessage = error.message;
+      failed = true;
     } catch (error) {
-      failure = error;
+      failureMessage = AppException.sanitizeMessage(error);
       failed = true;
     } finally {
       if (CustomAnimationOverlay.isShowing) {
@@ -303,7 +306,7 @@ class MembershipPresentationCoordinator {
     if (failed) {
       CustomSnackbar.show(
         title: errorTitle,
-        message: AppException.sanitizeMessage(failure),
+        message: failureMessage ?? 'تعذر تنفيذ العملية.',
         type: SnackType.error,
       );
       return;

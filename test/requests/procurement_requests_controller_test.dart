@@ -19,6 +19,7 @@ import 'package:netsales/features/requests/domain/entities/request_approval_resu
 import 'package:netsales/features/invoices/domain/entities/invoice_entity.dart';
 import 'package:netsales/features/requests/domain/entities/request_modification_line_entity.dart';
 import 'package:netsales/features/requests/domain/entities/request_modification_preview_entity.dart';
+import 'package:netsales/features/requests/domain/entities/request_modification_preview_item_entity.dart';
 import 'package:netsales/features/requests/domain/entities/request_status_summary_entity.dart';
 import 'package:netsales/features/requests/domain/repositories/request_repository.dart';
 import 'package:netsales/features/requests/domain/usecases/approve_request_use_case.dart';
@@ -36,6 +37,10 @@ import 'package:netsales/features/requests/presentation/controllers/pos_procurem
 class MockRequestRepository implements RequestRepository {
   List<RequestEntity> items;
   bool shouldThrow = false;
+  int approvalCalls = 0;
+  int rejectionCalls = 0;
+  int cancelCalls = 0;
+  int deleteCalls = 0;
   int? lastRequestedNetworkId;
 
   MockRequestRepository(this.items);
@@ -116,6 +121,7 @@ class MockRequestRepository implements RequestRepository {
 
   @override
   Future<RequestEntity> cancelRequest(int requestId) async {
+    cancelCalls++;
     final index = items.indexWhere((r) => r.requestId == requestId);
     final existing = items[index];
     final updated = RequestEntity(
@@ -148,6 +154,7 @@ class MockRequestRepository implements RequestRepository {
     List<RequestModificationLineEntity>? items,
     double? paidAmount,
   }) async {
+    approvalCalls++;
     final index = this.items.indexWhere((r) => r.requestId == requestId);
     final existing = this.items[index];
     final updated = RequestEntity(
@@ -182,6 +189,7 @@ class MockRequestRepository implements RequestRepository {
     int requestId,
     String rejectionReason,
   ) async {
+    rejectionCalls++;
     final index = items.indexWhere((r) => r.requestId == requestId);
     final existing = items[index];
     final updated = RequestEntity(
@@ -225,6 +233,7 @@ class MockRequestRepository implements RequestRepository {
 
   @override
   Future<bool> deleteRequest(int requestId) async {
+    deleteCalls++;
     items.removeWhere((r) => r.requestId == requestId);
     return true;
   }
@@ -420,6 +429,20 @@ void main() {
       expect(ordersController.canDeleteOrder, isFalse);
     });
 
+    test(
+      'duplicate POS request mutations are ignored while one is active',
+      () async {
+        ordersController.isProcessingMutation.value = true;
+
+        await ordersController.cancelRequest(1);
+        await ordersController.deleteRequest(1);
+
+        expect(mockRequestRepo.cancelCalls, 0);
+        expect(mockRequestRepo.deleteCalls, 0);
+        expect(mockRequestRepo.items.first.isPending, isTrue);
+      },
+    );
+
     test('Initializes state and loads requests with cursor', () async {
       await ordersController.loadInitialData();
       expect(ordersController.requests.length, 2);
@@ -604,6 +627,60 @@ void main() {
     test('approveRequest approves pending request and updates list', () async {
       await controller.approveRequest(1, requestNote: 'تم الفحص');
       expect(controller.requests.first.isApproved, true);
+    });
+
+    test(
+      'duplicate procurement decisions are ignored while one is active',
+      () async {
+        controller.isProcessingDecision.value = true;
+
+        await controller.approveRequest(1);
+        await controller.rejectRequest(1, 'سبب رفض صالح');
+
+        expect(mockRequestRepo.approvalCalls, 0);
+        expect(mockRequestRepo.rejectionCalls, 0);
+        expect(mockRequestRepo.items.first.isPending, isTrue);
+      },
+    );
+
+    test('stale modification preview is never approved', () async {
+      controller.editingRequestId.value = 1;
+      controller.modificationLines
+        ..clear()
+        ..add(
+          const RequestModificationLineEntity(packageId: 5, voucherCount: 20),
+        );
+      controller.currentPreview.value = const RequestModificationPreviewEntity(
+        requestId: 1,
+        originalTotalAmount: 30000,
+        previewTotalAmount: 27000,
+        grossTotalAmount: 30000,
+        totalDiscountAmount: 3000,
+        saleType: 'CASH',
+        saleTypeLabel: 'نقدي',
+        hasModifications: true,
+        items: [
+          RequestModificationPreviewItemEntity(
+            packageId: 6,
+            packageName: 'باقة مختلفة',
+            voucherCount: 20,
+            voucherPrice: 1000,
+            itemDiscount: 10,
+            itemTotalAmount: 18000,
+            grossTotalAmount: 20000,
+            discountAmount: 2000,
+            source: 'ORIGINAL',
+            changeType: 'QUANTITY_MODIFIED',
+          ),
+        ],
+        removedItems: [],
+      );
+
+      await controller.approvePreview();
+
+      expect(mockRequestRepo.approvalCalls, 0);
+      expect(mockRequestRepo.items.first.isPending, isTrue);
+      expect(controller.currentPreview.value, isNull);
     });
 
     test('rejectRequest rejects request with mandatory reason', () async {

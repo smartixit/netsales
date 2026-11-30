@@ -1,4 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
+import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
 import 'package:netsales/core/enums/linking_challenge_status.dart';
 import 'package:netsales/core/enums/network_status.dart';
 import 'package:netsales/core/enums/pos_status.dart';
@@ -19,6 +21,15 @@ void main() {
         networkUuid: 'NET-2026-UUID-1234',
         networkName: 'شبكة الأمل',
         networkPhoneNumber: '771234567',
+        governorate: GovernorateEntity(
+          governorateId: 1,
+          governorateName: 'صنعاء',
+        ),
+        directorate: DirectorateEntity(
+          directorateId: 1,
+          governorateId: 1,
+          directorateName: 'حدة',
+        ),
         status: 'ACTIVE',
 
         networkAddress: 'شارع حدة',
@@ -134,6 +145,24 @@ void main() {
       final backToJson = model.toJson();
       expect(backToJson['network_id'], equals(10));
       expect(backToJson['network_uuid'], equals('NET-UUID-10'));
+
+      final locatedModel = NetworkModel.fromJson({
+        ...json,
+        'governorate_id': 1,
+        'directorate_id': 2,
+        'governorate': {'governorate_id': 1, 'governorate_name': 'صنعاء'},
+        'directorate': {
+          'directorate_id': 2,
+          'governorate_id': 1,
+          'directorate_name': 'التحرير',
+        },
+      });
+      final locatedJson = locatedModel.toJson();
+      expect(locatedJson['governorate'], isA<Map<String, dynamic>>());
+      expect(locatedJson['directorate'], isA<Map<String, dynamic>>());
+      final restored = NetworkModel.fromJson(locatedJson);
+      expect(restored.governorate?.governorateName, 'صنعاء');
+      expect(restored.directorate?.directorateName, 'التحرير');
     });
 
     test('PosModel fromJson and toJson serialization', () {
@@ -155,6 +184,24 @@ void main() {
       final backToJson = model.toJson();
       expect(backToJson['pos_id'], equals(20));
       expect(backToJson['pos_uuid'], equals('POS-UUID-20'));
+
+      final locatedModel = PosModel.fromJson({
+        ...json,
+        'governorate_id': 3,
+        'directorate_id': 4,
+        'governorate': {'governorate_id': 3, 'governorate_name': 'عدن'},
+        'directorate': {
+          'directorate_id': 4,
+          'governorate_id': 3,
+          'directorate_name': 'المنصورة',
+        },
+      });
+      final locatedJson = locatedModel.toJson();
+      expect(locatedJson['governorate'], isA<Map<String, dynamic>>());
+      expect(locatedJson['directorate'], isA<Map<String, dynamic>>());
+      final restored = PosModel.fromJson(locatedJson);
+      expect(restored.governorate?.governorateName, 'عدن');
+      expect(restored.directorate?.directorateName, 'المنصورة');
     });
 
     test('PaginatedList handles items and cursors accurately', () {

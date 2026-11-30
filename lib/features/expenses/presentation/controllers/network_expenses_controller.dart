@@ -16,6 +16,7 @@ import 'package:netsales/features/expenses/domain/usecases/get_expenses_use_case
 import 'package:netsales/features/expenses/presentation/widgets/expense_card_actions.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_kpi_card_data.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
@@ -42,6 +43,7 @@ class NetworkExpensesController extends GetxController {
   final searchQuery = ''.obs;
   final searchController = TextEditingController();
   final expandedExpenseId = RxnInt();
+  final isDeleting = false.obs;
 
   String? _nextCursor;
   int _listRevision = 0;
@@ -172,7 +174,10 @@ class NetworkExpensesController extends GetxController {
 
   Future<void> loadMoreExpenses() async {
     final cursor = _nextCursor;
-    if (isLoading.value || isLoadingMore.value || cursor == null || cursor.isEmpty) {
+    if (isLoading.value ||
+        isLoadingMore.value ||
+        cursor == null ||
+        cursor.isEmpty) {
       return;
     }
 
@@ -306,7 +311,8 @@ class NetworkExpensesController extends GetxController {
     BuildContext context,
     ExpenseEntity expense,
   ) async {
-    if (!canDeleteExpense) return;
+    if (!canDeleteExpense || isDeleting.value || isClosed) return;
+
     final confirmed = await CustomDialog.show(
       type: DialogType.danger,
       title: 'حذف سند المصروف',
@@ -316,24 +322,62 @@ class NetworkExpensesController extends GetxController {
       cancelLabel: 'إلغاء',
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || isClosed || isDeleting.value) return;
 
+    var deleted = false;
+    isDeleting.value = true;
     try {
-      await deleteExpenseUseCase(expense.expenseId);
-      expenses.removeWhere((e) => e.expenseId == expense.expenseId);
-      await _loadSummary();
+      try {
+        await CustomAnimationOverlay.showLoading(
+          message: 'جاري حذف سند المصروف واسترداد المبلغ...',
+        );
+        await deleteExpenseUseCase(expense.expenseId);
+        if (isClosed) return;
+        expenses.removeWhere((item) => item.expenseId == expense.expenseId);
+        deleted = true;
+      } on AppException catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر حذف المصروف',
+            message: error.message,
+            type: SnackType.error,
+          );
+        }
+      } catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر حذف المصروف',
+            message: AppException.sanitizeMessage(
+              error,
+              fallback: 'تعذر حذف سند المصروف واسترداد مبلغه.',
+            ),
+            type: SnackType.error,
+          );
+        }
+      } finally {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+      }
 
-      CustomSnackbar.show(
-        title: 'تم الحذف بنجاح',
-        message: 'تم حذف سند المصروف واسترداد مبلغه لمحفظة الشبكة بنجاح.',
-        type: SnackType.success,
-      );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'تعذر حذف المصروف',
-        message: AppException.sanitizeMessage(e),
-        type: SnackType.error,
-      );
+      if (!deleted || isClosed) return;
+      try {
+        await _loadSummary();
+      } catch (_) {}
+
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم حذف سند المصروف واسترداد مبلغه لمحفظة الشبكة بنجاح.',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم حذف سند المصروف',
+          message: 'تم الحذف والاسترداد، لكن تعذر عرض حركة النجاح.',
+          type: SnackType.info,
+        );
+      }
+    } finally {
+      if (!isClosed) isDeleting.value = false;
     }
   }
 
@@ -365,7 +409,6 @@ class NetworkExpensesController extends GetxController {
       ),
     ];
   }
-
 
   Widget buildCardActions(BuildContext context, ExpenseEntity expense) {
     return ExpenseCardActions(

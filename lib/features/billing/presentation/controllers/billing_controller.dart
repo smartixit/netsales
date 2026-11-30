@@ -8,7 +8,9 @@ import 'package:netsales/core/utils/idempotency_helper.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_cursor_page_state.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/lists/custom_collection_filter_state.dart';
+import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class BillingController extends GetxController {
   BillingController({
@@ -400,23 +402,99 @@ class BillingController extends GetxController {
     }
   }
 
+  Future<void> _executeBillingMutation({
+    required String loadingMessage,
+    required String successMessage,
+    required String errorTitle,
+    required String errorFallback,
+    required Future<void> Function() mutation,
+    Future<void> Function()? refreshAfterSuccess,
+  }) async {
+    if (isMutating.value || isClosed) return;
+
+    var succeeded = false;
+    var refreshFailed = false;
+    isMutating.value = true;
+    try {
+      try {
+        await CustomAnimationOverlay.showLoading(message: loadingMessage);
+        await mutation();
+        succeeded = true;
+      } on AppException catch (error) {
+        if (!isClosed) {
+          errorMessage.value = error.message;
+          CustomSnackbar.show(
+            title: errorTitle,
+            message: error.message,
+            type: SnackType.error,
+          );
+        }
+      } catch (error) {
+        if (!isClosed) {
+          final message = AppException.sanitizeMessage(
+            error,
+            fallback: errorFallback,
+          );
+          errorMessage.value = message;
+          CustomSnackbar.show(
+            title: errorTitle,
+            message: message,
+            type: SnackType.error,
+          );
+        }
+      } finally {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+      }
+
+      if (!succeeded || isClosed) return;
+
+      if (refreshAfterSuccess != null) {
+        try {
+          await refreshAfterSuccess();
+        } catch (_) {
+          refreshFailed = true;
+        }
+      }
+
+      try {
+        await CustomAnimationOverlay.showSuccess(message: successMessage);
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم تنفيذ العملية',
+          message: 'تم حفظ التغيير، لكن تعذر عرض حركة النجاح.',
+          type: SnackType.info,
+        );
+      }
+
+      if (refreshFailed && !isClosed) {
+        CustomSnackbar.show(
+          title: 'تم تنفيذ العملية',
+          message: 'تم حفظ التغيير على الخادم، لكن تعذر تحديث بعض البيانات المعروضة.',
+          type: SnackType.warning,
+        );
+      }
+    } finally {
+      if (!isClosed) isMutating.value = false;
+    }
+  }
+
   Future<void> createAccount() async {
     final network = networkId();
     final currencyId = selectedCurrencyId.value;
     if (network == null || currencyId == null || isMutating.value) return;
 
-    isMutating.value = true;
-    try {
-      await useCases.createAccount(network, currencyId);
-      await load();
-    } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
-        error,
-        fallback: 'تعذر إنشاء حساب الفوترة.',
-      );
-    } finally {
-      isMutating.value = false;
-    }
+    await _executeBillingMutation(
+      loadingMessage: 'جاري إنشاء حساب الفوترة...',
+      successMessage: 'تم إنشاء حساب الفوترة بنجاح.',
+      errorTitle: 'تعذر إنشاء حساب الفوترة',
+      errorFallback: 'تعذر إنشاء حساب الفوترة.',
+      mutation: () async {
+        await useCases.createAccount(network, currencyId);
+      },
+      refreshAfterSuccess: load,
+    );
   }
 
   Future<void> selectAccount(int? id) async {
@@ -495,10 +573,8 @@ class BillingController extends GetxController {
     await _loadTabData(index);
   }
 
-  Future<void> refreshActiveTab() => _loadTabData(
-    activeTabIndex.value,
-    forceRefresh: true,
-  );
+  Future<void> refreshActiveTab() =>
+      _loadTabData(activeTabIndex.value, forceRefresh: true);
 
   Future<void> _loadTabData(int index, {bool forceRefresh = false}) async {
     bool shouldLoad(BillingCursorPageState page) {
@@ -826,90 +902,88 @@ class BillingController extends GetxController {
   Future<void> updateAccount(Map<String, dynamic> data) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
-    isMutating.value = true;
-    try {
-      await useCases.updateAccount(id, data);
-      await loadAccountData();
-    } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
-        error,
-        fallback: 'تعذر تحديث حساب الفوترة.',
-      );
-    } finally {
-      isMutating.value = false;
-    }
+
+    await _executeBillingMutation(
+      loadingMessage: 'جاري تحديث حساب الفوترة...',
+      successMessage: 'تم تحديث حساب الفوترة بنجاح.',
+      errorTitle: 'تعذر تحديث حساب الفوترة',
+      errorFallback: 'تعذر تحديث حساب الفوترة.',
+      mutation: () async {
+        await useCases.updateAccount(id, data);
+      },
+      refreshAfterSuccess: loadAccountData,
+    );
   }
 
   Future<void> createContact(Map<String, dynamic> data) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
-    isMutating.value = true;
-    try {
-      await useCases.createContact(id, data);
-      await loadAccountData();
-    } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
-        error,
-        fallback: 'تعذر إضافة جهة الاتصال.',
-      );
-    } finally {
-      isMutating.value = false;
-    }
+
+    await _executeBillingMutation(
+      loadingMessage: 'جاري إضافة جهة الاتصال...',
+      successMessage: 'تمت إضافة جهة الاتصال بنجاح.',
+      errorTitle: 'تعذرت إضافة جهة الاتصال',
+      errorFallback: 'تعذرت إضافة جهة الاتصال.',
+      mutation: () async {
+        await useCases.createContact(id, data);
+      },
+      refreshAfterSuccess: loadAccountData,
+    );
   }
 
   Future<void> updateContact(int contactId, Map<String, dynamic> data) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
-    isMutating.value = true;
-    try {
-      await useCases.updateContact(id, contactId, data);
-      await loadAccountData();
-    } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
-        error,
-        fallback: 'تعذر تحديث جهة الاتصال.',
-      );
-    } finally {
-      isMutating.value = false;
-    }
+
+    await _executeBillingMutation(
+      loadingMessage: 'جاري تحديث جهة الاتصال...',
+      successMessage: 'تم تحديث جهة الاتصال بنجاح.',
+      errorTitle: 'تعذر تحديث جهة الاتصال',
+      errorFallback: 'تعذر تحديث جهة الاتصال.',
+      mutation: () async {
+        await useCases.updateContact(id, contactId, data);
+      },
+      refreshAfterSuccess: loadAccountData,
+    );
   }
 
   Future<void> deleteContact(int contactId) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
-    isMutating.value = true;
-    try {
-      await useCases.deleteContact(id, contactId);
-      await loadAccountData();
-    } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
-        error,
-        fallback: 'تعذر حذف جهة الاتصال.',
-      );
-    } finally {
-      isMutating.value = false;
-    }
+
+    await _executeBillingMutation(
+      loadingMessage: 'جاري حذف جهة الاتصال...',
+      successMessage: 'تم حذف جهة الاتصال بنجاح.',
+      errorTitle: 'تعذر حذف جهة الاتصال',
+      errorFallback: 'تعذر حذف جهة الاتصال.',
+      mutation: () async {
+        await useCases.deleteContact(id, contactId);
+      },
+      refreshAfterSuccess: loadAccountData,
+    );
   }
 
   Future<void> purchase(int priceId) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
+
     final subscriptionsWereLoaded = subscriptionsPage.hasLoadedFirstPage;
     final invoicesWereLoaded = invoicesPage.hasLoadedFirstPage;
-    isMutating.value = true;
-    try {
-      await useCases.purchase(id, priceId);
-      await loadAccountData();
-      if (subscriptionsWereLoaded) await refreshSubscriptions();
-      if (invoicesWereLoaded) await refreshInvoices();
-    } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
-        error,
-        fallback: 'تعذر إنشاء الاشتراك.',
-      );
-    } finally {
-      isMutating.value = false;
-    }
+
+    await _executeBillingMutation(
+      loadingMessage: 'جاري إنشاء الاشتراك...',
+      successMessage: 'تم إنشاء الاشتراك بنجاح.',
+      errorTitle: 'تعذر إنشاء الاشتراك',
+      errorFallback: 'تعذر إنشاء الاشتراك.',
+      mutation: () async {
+        await useCases.purchase(id, priceId);
+      },
+      refreshAfterSuccess: () async {
+        await loadAccountData();
+        if (subscriptionsWereLoaded) await refreshSubscriptions();
+        if (invoicesWereLoaded) await refreshInvoices();
+      },
+    );
   }
 
   Future<void> recordPayment(
@@ -921,45 +995,51 @@ class BillingController extends GetxController {
   ) async {
     if (isMutating.value) return;
     final paymentsWereLoaded = paymentsPage.hasLoadedFirstPage;
-    isMutating.value = true;
-    try {
-      final key = IdempotencyHelper.generate('billing-payment');
-      await useCases.recordPayment(
-        invoiceId,
-        paymentMethodId,
-        amountMinor,
-        key,
-        externalReference,
-        proofPath,
-      );
-      await loadAccountData();
-      await refreshInvoices();
-      if (paymentsWereLoaded) await refreshPayments();
-    } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
-        error,
-        fallback: 'تعذر تسجيل طلب الدفع.',
-      );
-    } finally {
-      isMutating.value = false;
-    }
+
+    await _executeBillingMutation(
+      loadingMessage: 'جاري تسجيل طلب الدفع...',
+      successMessage: 'تم تسجيل طلب الدفع بنجاح.',
+      errorTitle: 'تعذر تسجيل طلب الدفع',
+      errorFallback: 'تعذر تسجيل طلب الدفع.',
+      mutation: () async {
+        final key = IdempotencyHelper.generate('billing-payment');
+        await useCases.recordPayment(
+          invoiceId,
+          paymentMethodId,
+          amountMinor,
+          key,
+          externalReference,
+          proofPath,
+        );
+      },
+      refreshAfterSuccess: () async {
+        await loadAccountData();
+        await refreshInvoices();
+        if (paymentsWereLoaded) await refreshPayments();
+      },
+    );
   }
 
   Future<void> cancel(int id, {required bool atPeriodEnd}) async {
     if (isMutating.value) return;
     final subscriptionsWereLoaded = subscriptionsPage.revision > 0;
-    isMutating.value = true;
-    try {
-      await useCases.cancel(id, atPeriodEnd);
-      await loadAccountData();
-      if (subscriptionsWereLoaded) await refreshSubscriptions();
-    } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
-        error,
-        fallback: 'تعذر جدولة الإلغاء.',
-      );
-    } finally {
-      isMutating.value = false;
-    }
+
+    await _executeBillingMutation(
+      loadingMessage: atPeriodEnd
+          ? 'جاري جدولة إلغاء الاشتراك...'
+          : 'جاري إلغاء الاشتراك...',
+      successMessage: atPeriodEnd
+          ? 'تمت جدولة إلغاء الاشتراك بنجاح.'
+          : 'تم إلغاء الاشتراك بنجاح.',
+      errorTitle: 'تعذر إلغاء الاشتراك',
+      errorFallback: 'تعذر إلغاء الاشتراك.',
+      mutation: () async {
+        await useCases.cancel(id, atPeriodEnd);
+      },
+      refreshAfterSuccess: () async {
+        await loadAccountData();
+        if (subscriptionsWereLoaded) await refreshSubscriptions();
+      },
+    );
   }
 }
