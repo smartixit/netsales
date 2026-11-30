@@ -32,6 +32,7 @@ def main() -> int:
     parser.add_argument("--dex-packages", required=True, type=Path)
     parser.add_argument("--mapping", type=Path)
     parser.add_argument("--decompiled-dir", type=Path)
+    parser.add_argument("--jadx-exit-status", type=int, default=0)
     parser.add_argument("--report", required=True, type=Path)
     args = parser.parse_args()
 
@@ -113,6 +114,18 @@ def main() -> int:
                         f"{label}: {source.relative_to(args.decompiled_dir)}:{line}"
                     )
 
+    if args.decompiled_dir and args.decompiled_dir.is_dir():
+        for source in args.decompiled_dir.rglob("*.java"):
+            try:
+                source_bytes = source.read_bytes()
+            except OSError:
+                continue
+            for label, pattern in SECRET_PATTERNS.items():
+                if pattern.search(source_bytes):
+                    secret_hits.append(
+                        f"{label} in decompiled/{source.relative_to(args.decompiled_dir)}"
+                    )
+
     if secret_hits:
         findings.append("Potential embedded secrets detected: " + ", ".join(secret_hits))
 
@@ -135,6 +148,7 @@ def main() -> int:
         f"- Cleartext traffic: {cleartext}",
         f"- R8 mapping file present: {mapping_present}",
         f"- DEX files inspected: {len(dex_names)}",
+        f"- JADX exit status: {args.jadx_exit_status}",
         f"- JADX Java files decompiled: {len(decompiled_java)}",
         f"- Decompiled TLS/WebView review candidates: {len(decompilation_candidates)}",
         f"- Secret-pattern hits in DEX/libapp.so: {len(secret_hits)}",
@@ -161,6 +175,12 @@ def main() -> int:
         report.extend(f"- FAIL: {finding}" for finding in findings)
     else:
         report.append("- No configured static checks failed.")
+
+    if args.jadx_exit_status != 0:
+        report.append(
+            "- REVIEW: JADX returned a non-zero exit status after emitting partial decompilation. "
+            "Inspect jadx.log and the generated Java output; do not treat this as a complete decompilation."
+        )
 
     if not mapping_present:
         report.append(
