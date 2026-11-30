@@ -79,9 +79,10 @@ class PosNetworkLinkingFlow {
     }
 
     if (preview == null) return;
+    final previewResult = preview;
 
     final confirmed = await NetworkPosLinkConfirmSheet.show(
-      preview: preview,
+      preview: previewResult,
       onConfirm: () async {
         if (_isConfirming) return false;
         _isConfirming = true;
