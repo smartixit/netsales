@@ -10,8 +10,8 @@ import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 
-/// ورقة سفلية لتأكيد واعتماد ربط نقطة البيع بالشبكة بعد مسح رمز الدعوة المشفر بالكاميرا
-class NetworkPosLinkConfirmSheet extends StatelessWidget {
+/// ورقة المعاينة وتأكيد الارتباط التجاري بعد فحص رمز الدعوة.
+class NetworkPosLinkConfirmSheet extends StatefulWidget {
   const NetworkPosLinkConfirmSheet({
     super.key,
     required this.preview,
@@ -20,10 +20,9 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
   });
 
   final NetworkPosLinkPreviewEntity preview;
-  final VoidCallback onConfirm;
+  final Future<bool> Function() onConfirm;
   final VoidCallback? onCancel;
 
-  /// عرض النافذة السفلية الموحدة للمعاينة والتأكيد
   static Future<bool?> show({
     required NetworkPosLinkPreviewEntity preview,
     required Future<bool> Function() onConfirm,
@@ -34,23 +33,45 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
       leadingIcon: Icons.link_rounded,
       child: NetworkPosLinkConfirmSheet(
         preview: preview,
-        onConfirm: () async {
-          final success = await onConfirm();
-          if (success) {
-            Get.back<bool>(result: true);
-          }
-        },
+        onConfirm: onConfirm,
         onCancel: () => Get.back<bool>(result: false),
       ),
     );
   }
 
   @override
+  State<NetworkPosLinkConfirmSheet> createState() =>
+      _NetworkPosLinkConfirmSheetState();
+}
+
+class _NetworkPosLinkConfirmSheetState
+    extends State<NetworkPosLinkConfirmSheet> {
+  bool _isSubmitting = false;
+
+  Future<void> _confirm() async {
+    if (_isSubmitting) return;
+    setState(() => _isSubmitting = true);
+
+    var confirmed = false;
+    try {
+      confirmed = await widget.onConfirm();
+    } finally {
+      if (mounted && !confirmed) {
+        setState(() => _isSubmitting = false);
+      }
+    }
+
+    if (confirmed && mounted) {
+      Get.back<bool>(result: true);
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final statusPres = EnumPresentationRegistry.resolveNetworkStatus(
-      preview.network.typedStatus,
-      serverLabel: preview.network.statusLabel,
+      widget.preview.network.typedStatus,
+      serverLabel: widget.preview.network.statusLabel,
     );
 
     return Padding(
@@ -76,7 +97,7 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
                 child: Text(
-                  preview.displayNetworkName,
+                  widget.preview.displayNetworkName,
                   softWrap: true,
                   style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.bold,
@@ -88,25 +109,25 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
               CustomDetailInfoTile(
                 icon: Icons.tag_rounded,
                 label: 'المعرف المرجعي',
-                value: preview.displayNetworkReference,
+                value: widget.preview.displayNetworkReference,
               ),
               CustomDetailInfoDivider(),
               CustomDetailInfoTile(
                 icon: Icons.phone_outlined,
                 label: 'هاتف الدعم',
-                value: preview.displayNetworkPhone,
+                value: widget.preview.displayNetworkPhone,
               ),
               CustomDetailInfoDivider(),
               CustomDetailInfoTile(
                 icon: Icons.location_on_outlined,
                 label: 'الموقع الجغرافي',
-                value: preview.displayNetworkLocation,
+                value: widget.preview.displayNetworkLocation,
               ),
               CustomDetailInfoDivider(),
               CustomDetailInfoTile(
                 icon: Icons.timer_outlined,
                 label: 'صلاحية الدعوة',
-                value: preview.formattedExpiry,
+                value: widget.preview.formattedExpiry,
               ),
             ],
           ),
@@ -118,18 +139,22 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
                   text: 'إلغاء',
                   size: AppButtonSize.medium,
                   shape: AppButtonShape.rounded,
-                  onPressed: onCancel ?? () => Get.back<bool>(result: false),
+                  onPressed: _isSubmitting
+                      ? null
+                      : (widget.onCancel ?? () => Get.back<bool>(result: false)),
                 ),
               ),
               SizedBox(width: AppSpacing.sm),
               Expanded(
                 flex: 2,
                 child: CustomButton.primary(
-                  text: 'تأكيد وإتمام الارتباط',
+                  text: _isSubmitting
+                      ? 'جارٍ تأكيد الارتباط...'
+                      : 'تأكيد وإتمام الارتباط',
                   icon: Icons.check_circle_outline_rounded,
                   size: AppButtonSize.medium,
                   shape: AppButtonShape.rounded,
-                  onPressed: onConfirm,
+                  onPressed: _isSubmitting ? null : _confirm,
                 ),
               ),
             ],
