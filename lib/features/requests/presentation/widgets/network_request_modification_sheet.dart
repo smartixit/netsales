@@ -326,10 +326,7 @@ class _NetworkRequestCommercialPartiesCard extends StatelessWidget {
                       imageUrl: request.networkLogo,
                       initials: TextFormatter.avatarInitial(networkName),
                       size: AvatarBadgeSize.sm,
-                      customDimension: 36.r,
-                      borderRadius: BorderRadius.circular(9.r),
-                      gradientColors: [colors.skyAccent, colors.primary],
-                      hasPulse: false,
+                      hasPulse: true,
                     ),
                     AppSpacing.hSm,
                     Expanded(
@@ -393,10 +390,7 @@ class _NetworkRequestCommercialPartiesCard extends StatelessWidget {
                       imageUrl: request.posLogo,
                       initials: TextFormatter.avatarInitial(posName),
                       size: AvatarBadgeSize.sm,
-                      customDimension: 36.r,
-                      borderRadius: BorderRadius.circular(9.r),
-                      gradientColors: [colors.emeraldDark, colors.emeraldDeep],
-                      hasPulse: false,
+                      hasPulse: true,
                     ),
                     AppSpacing.hSm,
                     Expanded(

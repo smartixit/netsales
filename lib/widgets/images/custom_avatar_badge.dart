@@ -8,6 +8,7 @@ import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
 
 /// الأحجام القياسية لويدجيت الأفاتار والشعار الموحد
 enum AvatarBadgeSize {
+  xs(20, 8, 3),
   sm(36, 12, 5),
   md(52, 16, 6),
   lg(72, 22, 8);
@@ -51,9 +52,21 @@ class CustomAvatarBadge extends StatelessWidget {
 
     final dim = (customDimension ?? size.dimension).r;
     final effectiveRadius = borderRadius ?? BorderRadius.circular(AppRadius.lg);
-    // final innerRadius = BorderRadius.circular(
-    //   (effectiveRadius.topLeft.x - 1.5).clamp(2.0, 99.0),
-    // );
+    const borderWidth = 1.8;
+
+    // Resolve corner radii against the actual outer size before insetting.
+    // Deflating the RRect keeps the inner contour geometrically aligned with
+    // the outer frame, including asymmetric and elliptical corner radii.
+    final outerRRect = effectiveRadius.toRRect(
+      Offset.zero & Size(dim, dim),
+    );
+    final innerRRect = outerRRect.deflate(borderWidth);
+    final innerRadius = BorderRadius.only(
+      topLeft: innerRRect.tlRadius,
+      topRight: innerRRect.trRadius,
+      bottomLeft: innerRRect.blRadius,
+      bottomRight: innerRRect.brRadius,
+    );
 
     final effectiveGradients =
         gradientColors ?? [colors.primary, colors.secondary];
@@ -64,7 +77,7 @@ class CustomAvatarBadge extends StatelessWidget {
         Container(
           width: dim,
           height: dim,
-          clipBehavior: Clip.antiAliasWithSaveLayer,
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: effectiveRadius,
             gradient: LinearGradient(
@@ -80,9 +93,9 @@ class CustomAvatarBadge extends StatelessWidget {
               ),
             ],
           ),
-          padding: const EdgeInsets.all(1.8),
+          padding: const EdgeInsets.all(borderWidth),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.lg - 2),
+            borderRadius: innerRadius,
             child: Container(
               decoration: BoxDecoration(color: colors.surface),
               alignment: Alignment.center,

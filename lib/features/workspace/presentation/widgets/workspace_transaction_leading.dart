@@ -26,9 +26,7 @@ class WorkspaceTransactionLeading extends StatelessWidget {
         initials: initials!,
         imageUrl: imageUrl,
         size: AvatarBadgeSize.sm,
-        customDimension: 34,
-        hasPulse: false,
-        borderRadius: BorderRadius.circular(AppRadius.md),
+        hasPulse: true,
       );
     }
 

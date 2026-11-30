@@ -178,8 +178,7 @@ class CustomCarouselCard extends StatelessWidget {
                     ? avatarInitial!
                     : TextFormatter.avatarInitial(title, fallback: 'ش'),
                 size: AvatarBadgeSize.sm,
-                customDimension: 40,
-                hasPulse: false,
+                hasPulse: true,
               )
             : null);
 
