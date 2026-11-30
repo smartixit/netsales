@@ -214,8 +214,9 @@ class NetworkPosLifecycleController extends GetxController {
       agreements.assignAll(result.items);
       _agreementsCursor = result.nextCursor;
     } catch (error) {
-      if (revision == _agreementsRevision)
+      if (revision == _agreementsRevision) {
         errorMessage.value = error.toString();
+      }
     } finally {
       if (revision == _agreementsRevision) isLoadingAgreements.value = false;
     }
@@ -244,8 +245,9 @@ class NetworkPosLifecycleController extends GetxController {
         );
       }
     } finally {
-      if (revision == _agreementsRevision)
+      if (revision == _agreementsRevision) {
         isLoadingMoreAgreements.value = false;
+      }
     }
   }
 
@@ -266,8 +268,9 @@ class NetworkPosLifecycleController extends GetxController {
       events.assignAll(result.items);
       _eventsCursor = result.nextCursor;
     } catch (error) {
-      if (revision == _eventsRevision)
+      if (revision == _eventsRevision) {
         eventsErrorMessage.value = error.toString();
+      }
     } finally {
       if (revision == _eventsRevision) isLoadingEvents.value = false;
     }
@@ -293,8 +296,9 @@ class NetworkPosLifecycleController extends GetxController {
       packages.assignAll(result.items);
       _packagesCursor = result.nextCursor;
     } catch (error) {
-      if (revision == _packagesRevision)
+      if (revision == _packagesRevision) {
         packagesErrorMessage.value = error.toString();
+      }
     } finally {
       if (revision == _packagesRevision) isLoadingPackages.value = false;
     }
@@ -351,8 +355,9 @@ class NetworkPosLifecycleController extends GetxController {
       packageDiscounts.assignAll(result.items);
       _discountsCursor = result.nextCursor;
     } catch (error) {
-      if (revision == _discountsRevision)
+      if (revision == _discountsRevision) {
         discountsErrorMessage.value = error.toString();
+      }
     } finally {
       if (revision == _discountsRevision) isLoadingDiscounts.value = false;
     }
@@ -385,8 +390,9 @@ class NetworkPosLifecycleController extends GetxController {
         trashedDiscountsErrorMessage.value = error.toString();
       }
     } finally {
-      if (revision == _trashedDiscountsRevision)
+      if (revision == _trashedDiscountsRevision) {
         isLoadingTrashedDiscounts.value = false;
+      }
     }
   }
 
@@ -417,8 +423,9 @@ class NetworkPosLifecycleController extends GetxController {
         );
       }
     } finally {
-      if (revision == _trashedDiscountsRevision)
+      if (revision == _trashedDiscountsRevision) {
         isLoadingMoreTrashedDiscounts.value = false;
+      }
     }
   }
 
@@ -756,8 +763,9 @@ class NetworkPosLifecycleController extends GetxController {
       archivedLinks.assignAll(result.items);
       _archiveCursor = result.nextCursor;
     } catch (error) {
-      if (revision == _archiveRevision)
+      if (revision == _archiveRevision) {
         archiveErrorMessage.value = error.toString();
+      }
     } finally {
       if (revision == _archiveRevision) isLoadingArchive.value = false;
     }
@@ -766,8 +774,9 @@ class NetworkPosLifecycleController extends GetxController {
   Future<void> loadMoreArchivedLinks() async {
     if (_archiveCursor == null ||
         _archiveCursor!.isEmpty ||
-        isLoadingMoreArchive.value)
+        isLoadingMoreArchive.value) {
       return;
+    }
     isLoadingMoreArchive.value = true;
     final revision = _archiveRevision;
     final cursor = _archiveCursor;
