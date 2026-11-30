@@ -5,6 +5,7 @@ import 'package:netsales/core/utils/form_validators.dart';
 import 'package:netsales/features/catalog/presentation/controllers/package_form_controller.dart';
 import 'package:netsales/widgets/containers/custom_section_container.dart';
 import 'package:netsales/widgets/inputs/custom_switch_list_tile.dart';
+import 'package:netsales/widgets/inputs/custom_amount_field.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
 
 /// قسم التسعير والخصومات الافتراضية وحالة التفعيل (Pricing Form Section)
@@ -21,14 +22,11 @@ class PackagePricingFormSection extends GetView<PackageFormController> {
       child: Column(
         children: [
           // سعر الكرت الأساسي
-          CustomTextField(
+          CustomAmountField(
             controller: controller.priceController,
             label: 'سعر الكرت الأساسي (فئة الكرت)',
             hint: 'مثال: 500',
             prefixIcon: const Icon(Icons.attach_money_rounded),
-            keyboardType: const TextInputType.numberWithOptions(
-              decimal: true,
-            ),
             isRequired: true,
             textInputAction: TextInputAction.next,
             validator: FormValidators.amountValidator(
