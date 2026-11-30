@@ -16,6 +16,7 @@ import 'package:netsales/features/expenses/domain/usecases/get_expenses_use_case
 import 'package:netsales/features/expenses/presentation/widgets/expense_card_actions.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_kpi_card_data.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
@@ -42,6 +43,7 @@ class NetworkExpensesController extends GetxController {
   final searchQuery = ''.obs;
   final searchController = TextEditingController();
   final expandedExpenseId = RxnInt();
+  final isDeleting = false.obs;
 
   String? _nextCursor;
   int _listRevision = 0;
@@ -306,7 +308,7 @@ class NetworkExpensesController extends GetxController {
     BuildContext context,
     ExpenseEntity expense,
   ) async {
-    if (!canDeleteExpense) return;
+    if (!canDeleteExpense || isDeleting.value) return;
     final confirmed = await CustomDialog.show(
       type: DialogType.danger,
       title: 'حذف سند المصروف',
@@ -319,21 +321,34 @@ class NetworkExpensesController extends GetxController {
     if (confirmed != true) return;
 
     try {
+      isDeleting.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري حذف سند المصروف واسترداد المبلغ...',
+      );
       await deleteExpenseUseCase(expense.expenseId);
       expenses.removeWhere((e) => e.expenseId == expense.expenseId);
       await _loadSummary();
 
-      CustomSnackbar.show(
-        title: 'تم الحذف بنجاح',
+      await CustomAnimationOverlay.showSuccess(
         message: 'تم حذف سند المصروف واسترداد مبلغه لمحفظة الشبكة بنجاح.',
-        type: SnackType.success,
       );
-    } catch (e) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر حذف المصروف',
-        message: AppException.sanitizeMessage(e),
+        message: error.message,
         type: SnackType.error,
       );
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
+    } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      isDeleting.value = false;
     }
   }
 
