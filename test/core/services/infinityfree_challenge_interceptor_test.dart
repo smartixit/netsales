@@ -232,10 +232,7 @@ void main() {
             _headerValue(request.headers, 'X-Device-Uuid'),
             'device-test-value',
           );
-          expect(
-            _headerValue(request.headers, 'X-Client-Public-Key'),
-            clientPublicKey,
-          );
+          expect(_headerValue(request.headers, 'X-Client-Public-Key'), clientPublicKey);
           expect(_headerValue(request.headers, 'Authorization'), isNull);
           expect(body, isNull);
           return _text('verification accepted', 200);
@@ -267,10 +264,7 @@ void main() {
       expect(probe.uri.queryParameters, {'i': '1'});
       expect(probe.header('X-Session-Id'), 'session-test-value');
       expect(probe.header('X-Device-Uuid'), 'device-test-value');
-      expect(
-        probe.header('X-Client-Public-Key'),
-        clientPublicKey,
-      );
+      expect(probe.header('X-Client-Public-Key'), clientPublicKey);
       expect(probe.header('Authorization'), isNull);
       expect(probe.header('X-Bypass-Encryption'), isNull);
       expect(replay.method, 'GET');
