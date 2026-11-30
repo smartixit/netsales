@@ -429,16 +429,19 @@ void main() {
       expect(ordersController.canDeleteOrder, isFalse);
     });
 
-    test('duplicate POS request mutations are ignored while one is active', () async {
-      ordersController.isProcessingMutation.value = true;
+    test(
+      'duplicate POS request mutations are ignored while one is active',
+      () async {
+        ordersController.isProcessingMutation.value = true;
 
-      await ordersController.cancelRequest(1);
-      await ordersController.deleteRequest(1);
+        await ordersController.cancelRequest(1);
+        await ordersController.deleteRequest(1);
 
-      expect(mockRequestRepo.cancelCalls, 0);
-      expect(mockRequestRepo.deleteCalls, 0);
-      expect(mockRequestRepo.items.first.isPending, isTrue);
-    });
+        expect(mockRequestRepo.cancelCalls, 0);
+        expect(mockRequestRepo.deleteCalls, 0);
+        expect(mockRequestRepo.items.first.isPending, isTrue);
+      },
+    );
 
     test('Initializes state and loads requests with cursor', () async {
       await ordersController.loadInitialData();
