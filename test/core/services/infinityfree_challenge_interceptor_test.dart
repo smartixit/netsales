@@ -14,78 +14,78 @@ void main() {
     test(
       'POST challenge verifies with GET then replays original POST unchanged',
       () async {
-          final baseUri = Uri.parse('https://post-success.example');
-          final loginUri = baseUri.resolve('/api/v1/auth/login');
-          final challenge = _challenge(loginUri);
-          const originalBody = '{"payload":"sealed-login-payload"}';
-          var postCount = 0;
-          final adapter = _ScriptedAdapter((request, body) async {
-            if (request.method == 'POST') {
-              postCount++;
-              return postCount == 1 ? _html(challenge) : _text('login-ok', 200);
-            }
-  
-            if (request.method == 'GET' &&
-                request.uri.queryParameters['i'] == '1') {
-              return _text('Method Not Allowed', 405);
-            }
-            return _text('unexpected request', 400);
-          });
-          final dio = _dio(baseUri, adapter);
-  
-          final response = await dio.post<String>(
-            '/api/v1/auth/login',
-            data: originalBody,
-            options: Options(
-              contentType: Headers.jsonContentType,
-              responseType: ResponseType.plain,
-              headers: {'Cookie': 'laravel_session=session-1; __test=stale'},
-            ),
-          );
-  
-          expect(response.statusCode, 200);
-          expect(response.data, 'login-ok');
-  
-          // Initial POST -> browser-equivalent verification GET -> original POST.
-          expect(adapter.requests, hasLength(3));
-          final initial = adapter.requests[0];
-          final probe = adapter.requests[1];
-          final replay = adapter.requests[2];
-  
-          expect(initial.method, 'POST');
-          expect(initial.uri, loginUri);
-          expect(initial.body, isNotNull);
-          expect(String.fromCharCodes(initial.body!), originalBody);
-  
-          expect(probe.method, 'GET');
-          expect(probe.uri, loginUri.replace(queryParameters: {'i': '1'}));
-          expect(probe.body, isNull);
-          expect(probe.header('Content-Type'), isNull);
-          expect(probe.header('Cookie'), contains('laravel_session=session-1'));
-          expect(
-            probe.header('Cookie'),
-            contains('__test=e84330a69c6df373fc2fd2a2827a5f0d'),
-          );
-          expect(
-            probe.header('User-Agent'),
-            InfinityFreeChallengeSolver.browserUserAgent,
-          );
-  
-          expect(ApiRequestReplayState.isCryptoPrepared(replay.options), isTrue);
-          expect(ApiRequestReplayState.isCryptoPrepared(probe.options), isFalse);
-          expect(replay.method, 'POST');
-          expect(replay.uri, loginUri);
-          expect(String.fromCharCodes(replay.body!), originalBody);
-          expect(replay.header('Cookie'), contains('laravel_session=session-1'));
-          expect(
-            replay.header('Cookie'),
-            contains('__test=e84330a69c6df373fc2fd2a2827a5f0d'),
-          );
-          expect(
-            replay.header('User-Agent'),
-            InfinityFreeChallengeSolver.browserUserAgent,
-          );
-          dio.close(force: true);
+        final baseUri = Uri.parse('https://post-success.example');
+        final loginUri = baseUri.resolve('/api/v1/auth/login');
+        final challenge = _challenge(loginUri);
+        const originalBody = '{"payload":"sealed-login-payload"}';
+        var postCount = 0;
+        final adapter = _ScriptedAdapter((request, body) async {
+          if (request.method == 'POST') {
+            postCount++;
+            return postCount == 1 ? _html(challenge) : _text('login-ok', 200);
+          }
+
+          if (request.method == 'GET' &&
+              request.uri.queryParameters['i'] == '1') {
+            return _text('Method Not Allowed', 405);
+          }
+          return _text('unexpected request', 400);
+        });
+        final dio = _dio(baseUri, adapter);
+
+        final response = await dio.post<String>(
+          '/api/v1/auth/login',
+          data: originalBody,
+          options: Options(
+            contentType: Headers.jsonContentType,
+            responseType: ResponseType.plain,
+            headers: {'Cookie': 'laravel_session=session-1; __test=stale'},
+          ),
+        );
+
+        expect(response.statusCode, 200);
+        expect(response.data, 'login-ok');
+
+        // Initial POST -> browser-equivalent verification GET -> original POST.
+        expect(adapter.requests, hasLength(3));
+        final initial = adapter.requests[0];
+        final probe = adapter.requests[1];
+        final replay = adapter.requests[2];
+
+        expect(initial.method, 'POST');
+        expect(initial.uri, loginUri);
+        expect(initial.body, isNotNull);
+        expect(String.fromCharCodes(initial.body!), originalBody);
+
+        expect(probe.method, 'GET');
+        expect(probe.uri, loginUri.replace(queryParameters: {'i': '1'}));
+        expect(probe.body, isNull);
+        expect(probe.header('Content-Type'), isNull);
+        expect(probe.header('Cookie'), contains('laravel_session=session-1'));
+        expect(
+          probe.header('Cookie'),
+          contains('__test=e84330a69c6df373fc2fd2a2827a5f0d'),
+        );
+        expect(
+          probe.header('User-Agent'),
+          InfinityFreeChallengeSolver.browserUserAgent,
+        );
+
+        expect(ApiRequestReplayState.isCryptoPrepared(replay.options), isTrue);
+        expect(ApiRequestReplayState.isCryptoPrepared(probe.options), isFalse);
+        expect(replay.method, 'POST');
+        expect(replay.uri, loginUri);
+        expect(String.fromCharCodes(replay.body!), originalBody);
+        expect(replay.header('Cookie'), contains('laravel_session=session-1'));
+        expect(
+          replay.header('Cookie'),
+          contains('__test=e84330a69c6df373fc2fd2a2827a5f0d'),
+        );
+        expect(
+          replay.header('User-Agent'),
+          InfinityFreeChallengeSolver.browserUserAgent,
+        );
+        dio.close(force: true);
       },
     );
 
@@ -207,79 +207,79 @@ void main() {
     test(
       'authenticated /auth/me probe preserves session credentials and the response key',
       () async {
-      final baseUri = Uri.parse('https://authenticated-me.example');
-      final meUri = baseUri.resolve('/api/v1/auth/me');
-      final clientPublicKey = List.filled(64, 'a').join();
-      final challenge = _challenge(meUri);
-      var originalGetCount = 0;
-
-      final adapter = _ScriptedAdapter((request, body) async {
-        if (request.method == 'GET' &&
-            request.uri.path == meUri.path &&
-            request.uri.queryParameters.isEmpty) {
-          originalGetCount++;
-          return originalGetCount == 1
-              ? _html(challenge)
-              : _text('profile-ok', 200);
-        }
-
-        if (request.method == 'GET' &&
-            request.uri.path == meUri.path &&
-            request.uri.queryParameters['i'] == '1') {
-          expect(
-            _headerValue(request.headers, 'X-Session-Id'),
-            'session-test-value',
-          );
-          expect(
-            _headerValue(request.headers, 'X-Device-Uuid'),
-            'device-test-value',
-          );
-          expect(
-            _headerValue(request.headers, 'X-Client-Public-Key'),
-            clientPublicKey,
-          );
-          expect(_headerValue(request.headers, 'Authorization'), isNull);
-          expect(body, isNull);
-          return _text('verification accepted', 200);
-        }
-
-        return _text('unexpected request', 400);
-      });
-      final dio = _dio(baseUri, adapter);
-
-      final response = await dio.get<String>(
-        '/api/v1/auth/me',
-        options: Options(
-          responseType: ResponseType.plain,
-          headers: {
-            'X-Session-Id': 'session-test-value',
-            'X-Device-Uuid': 'device-test-value',
-            'X-Client-Public-Key': clientPublicKey,
-            'Authorization': 'must-not-be-forwarded',
-          },
-        ),
-      );
-
-      expect(response.statusCode, 200);
-      expect(response.data, 'profile-ok');
-      expect(adapter.requests, hasLength(3));
-      final probe = adapter.requests[1];
-      final replay = adapter.requests[2];
-      expect(probe.method, 'GET');
-      expect(probe.uri.queryParameters, {'i': '1'});
-      expect(probe.header('X-Session-Id'), 'session-test-value');
-      expect(probe.header('X-Device-Uuid'), 'device-test-value');
-      expect(
-        probe.header('X-Client-Public-Key'),
-        clientPublicKey,
-      );
-      expect(probe.header('Authorization'), isNull);
-      expect(probe.header('X-Bypass-Encryption'), isNull);
-      expect(replay.method, 'GET');
-      expect(replay.uri, meUri);
-      expect(replay.header('X-Session-Id'), 'session-test-value');
-      expect(replay.header('X-Device-Uuid'), 'device-test-value');
-      dio.close(force: true);
+        final baseUri = Uri.parse('https://authenticated-me.example');
+        final meUri = baseUri.resolve('/api/v1/auth/me');
+        final clientPublicKey = List.filled(64, 'a').join();
+        final challenge = _challenge(meUri);
+        var originalGetCount = 0;
+  
+        final adapter = _ScriptedAdapter((request, body) async {
+          if (request.method == 'GET' &&
+              request.uri.path == meUri.path &&
+              request.uri.queryParameters.isEmpty) {
+            originalGetCount++;
+            return originalGetCount == 1
+                ? _html(challenge)
+                : _text('profile-ok', 200);
+          }
+  
+          if (request.method == 'GET' &&
+              request.uri.path == meUri.path &&
+              request.uri.queryParameters['i'] == '1') {
+            expect(
+              _headerValue(request.headers, 'X-Session-Id'),
+              'session-test-value',
+            );
+            expect(
+              _headerValue(request.headers, 'X-Device-Uuid'),
+              'device-test-value',
+            );
+            expect(
+              _headerValue(request.headers, 'X-Client-Public-Key'),
+              clientPublicKey,
+            );
+            expect(_headerValue(request.headers, 'Authorization'), isNull);
+            expect(body, isNull);
+            return _text('verification accepted', 200);
+          }
+  
+          return _text('unexpected request', 400);
+        });
+        final dio = _dio(baseUri, adapter);
+  
+        final response = await dio.get<String>(
+          '/api/v1/auth/me',
+          options: Options(
+            responseType: ResponseType.plain,
+            headers: {
+              'X-Session-Id': 'session-test-value',
+              'X-Device-Uuid': 'device-test-value',
+              'X-Client-Public-Key': clientPublicKey,
+              'Authorization': 'must-not-be-forwarded',
+            },
+          ),
+        );
+  
+        expect(response.statusCode, 200);
+        expect(response.data, 'profile-ok');
+        expect(adapter.requests, hasLength(3));
+        final probe = adapter.requests[1];
+        final replay = adapter.requests[2];
+        expect(probe.method, 'GET');
+        expect(probe.uri.queryParameters, {'i': '1'});
+        expect(probe.header('X-Session-Id'), 'session-test-value');
+        expect(probe.header('X-Device-Uuid'), 'device-test-value');
+        expect(
+          probe.header('X-Client-Public-Key'),
+          clientPublicKey,
+        );
+        expect(probe.header('Authorization'), isNull);
+        expect(probe.header('X-Bypass-Encryption'), isNull);
+        expect(replay.method, 'GET');
+        expect(replay.uri, meUri);
+        expect(replay.header('X-Session-Id'), 'session-test-value');
+        expect(replay.header('X-Device-Uuid'), 'device-test-value');
+        dio.close(force: true);
       },
     );
 
