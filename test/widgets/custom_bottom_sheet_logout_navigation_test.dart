@@ -18,7 +18,7 @@ void main() {
       final cleanupGate = Completer<void>();
       var cleanupStarted = false;
       var cleanupCompleted = false;
-      Future<bool?>? confirmationFuture;
+      final confirmationCompleted = Completer<void>();
 
       await tester.pumpWidget(
         ScreenUtilInit(
@@ -32,13 +32,13 @@ void main() {
                   body: Center(
                     child: ElevatedButton(
                       onPressed: () {
-                        confirmationFuture =
-                            CustomBottomSheet.showConfirmation<bool>(
-                              title: 'تسجيل الخروج',
-                              message: 'تأكيد تسجيل الخروج؟',
-                              confirmLabel: 'خروج',
-                              isDestructive: true,
-                              onConfirm: () async {
+                        unawaited(
+                          CustomBottomSheet.showConfirmation<void>(
+                            title: 'تسجيل الخروج',
+                            message: 'تأكيد تسجيل الخروج؟',
+                            confirmLabel: 'خروج',
+                            isDestructive: true,
+                            onConfirm: () async {
                               // Simulate the asynchronous local session/cache
                               // deletion that must finish before navigation.
                               cleanupStarted = true;
@@ -47,8 +47,9 @@ void main() {
                               events.add('cleanup');
                               await Get.offAllNamed<void>('/login');
                               events.add('login');
-                              },
-                            );
+                            },
+                          ).then((_) => confirmationCompleted.complete()),
+                        );
                       },
                       child: const Text('Open confirmation'),
                     ),
@@ -81,7 +82,7 @@ void main() {
 
       cleanupGate.complete();
       await tester.pump();
-      await confirmationFuture;
+      await confirmationCompleted.future;
       await tester.pumpAndSettle();
 
       expect(cleanupCompleted, isTrue);
