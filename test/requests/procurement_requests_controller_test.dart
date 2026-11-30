@@ -19,6 +19,7 @@ import 'package:netsales/features/requests/domain/entities/request_approval_resu
 import 'package:netsales/features/invoices/domain/entities/invoice_entity.dart';
 import 'package:netsales/features/requests/domain/entities/request_modification_line_entity.dart';
 import 'package:netsales/features/requests/domain/entities/request_modification_preview_entity.dart';
+import 'package:netsales/features/requests/domain/entities/request_modification_preview_item_entity.dart';
 import 'package:netsales/features/requests/domain/entities/request_status_summary_entity.dart';
 import 'package:netsales/features/requests/domain/repositories/request_repository.dart';
 import 'package:netsales/features/requests/domain/usecases/approve_request_use_case.dart';
@@ -36,6 +37,7 @@ import 'package:netsales/features/requests/presentation/controllers/pos_procurem
 class MockRequestRepository implements RequestRepository {
   List<RequestEntity> items;
   bool shouldThrow = false;
+  int approvalCalls = 0;
   int? lastRequestedNetworkId;
 
   MockRequestRepository(this.items);
@@ -605,6 +607,45 @@ void main() {
       await controller.approveRequest(1, requestNote: 'تم الفحص');
       expect(controller.requests.first.isApproved, true);
     });
+
+    test('stale modification preview is never approved', () async {
+      controller.editingRequestId.value = 1;
+      controller.modificationLines.assignAll(const [
+        RequestModificationLineEntity(packageId: 5, voucherCount: 20),
+      ]);
+      controller.currentPreview.value = const RequestModificationPreviewEntity(
+        requestId: 1,
+        originalTotalAmount: 30000,
+        previewTotalAmount: 27000,
+        grossTotalAmount: 30000,
+        totalDiscountAmount: 3000,
+        saleType: 'CASH',
+        saleTypeLabel: 'نقدي',
+        hasModifications: true,
+        items: [
+          RequestModificationPreviewItemEntity(
+            packageId: 6,
+            packageName: 'باقة مختلفة',
+            voucherCount: 20,
+            voucherPrice: 1000,
+            itemDiscount: 10,
+            itemTotalAmount: 18000,
+            grossTotalAmount: 20000,
+            discountAmount: 2000,
+            source: 'ORIGINAL',
+            changeType: 'QUANTITY_MODIFIED',
+          ),
+        ],
+        removedItems: [],
+      );
+
+      await controller.approvePreview();
+
+      expect(mockRequestRepo.approvalCalls, 0);
+      expect(mockRequestRepo.items.first.isPending, isTrue);
+      expect(controller.currentPreview.value, isNull);
+    });
+
 
     test('rejectRequest rejects request with mandatory reason', () async {
       await controller.rejectRequest(1, 'الكمية المطلوبة غير متوفرة حالياً');
