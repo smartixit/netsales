@@ -47,6 +47,9 @@ jobs:
       - name: Resolve locked Flutter dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Test APK security inspection rules
+        run: python -m unittest discover -s tool/security -p 'test_*.py'
+
       - name: Run focused mobile security regression tests
         run: |
           flutter test test/core/config/app_environment_security_test.dart
@@ -124,6 +127,7 @@ jobs:
             --decompiled-dir "$REPORT_DIR/jadx" \
             --jadx-exit-status "$JADX_STATUS" \
             --dart-symbols-dir "$REPORT_DIR/dart-symbols" \
+            --app-source-root lib \
             --report "$REPORT_DIR/security-inspection.md"
 
       - name: Upload APK and static inspection evidence
