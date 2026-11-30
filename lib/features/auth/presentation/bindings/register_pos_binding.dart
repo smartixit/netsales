@@ -13,12 +13,10 @@ import 'package:netsales/features/auth/presentation/controllers/register_pos_con
 class RegisterPosBinding extends Bindings {
   @override
   void dependencies() {
-    if (!Get.isRegistered<AuthRemoteDataSource>()) {
-      registerLazyIfAbsent<AuthRemoteDataSource>(
+    registerLazyIfAbsent<AuthRemoteDataSource>(
       () => const AuthRemoteDataSourceImpl(),
       fenix: true,
     );
-    }
 
     if (!Get.isRegistered<AuthRepository>()) {
       Get.lazyPut<AuthRepository>(
