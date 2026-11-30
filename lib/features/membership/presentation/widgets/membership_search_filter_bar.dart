@@ -25,39 +25,41 @@ class MembershipSearchFilterBar extends StatelessWidget {
     final invited = EnumPresentationRegistry.resolveMembershipStatus(
       MembershipStatus.invited,
     );
-    final kpiCards = [
-      CustomKpiCardData(
-        label: 'الكل',
-        count: controller.totalMembersCount,
-        icon: Icons.people_alt_rounded,
-        accentColor: colors.primary,
-        statusKey: null,
-      ),
-      CustomKpiCardData(
-        label: active.label,
-        count: controller.activeMembersCount,
-        icon: active.icon ?? Icons.check_circle_rounded,
-        accentColor: active.tone.color(context),
-        statusKey: MembershipStatus.active.wireValue,
-      ),
-      CustomKpiCardData(
-        label: suspended.label,
-        count: controller.suspendedMembersCount,
-        icon: suspended.icon ?? Icons.pause_circle_outline_rounded,
-        accentColor: suspended.tone.color(context),
-        statusKey: MembershipStatus.suspended.wireValue,
-      ),
-      CustomKpiCardData(
-        label: invited.label,
-        count: controller.invitedMembersCount,
-        icon: invited.icon ?? Icons.hourglass_top_rounded,
-        accentColor: invited.tone.color(context),
-        statusKey: MembershipStatus.invited.wireValue,
-      ),
-    ];
+
 
     return Obx(
-      () => CustomSearchFilterBar<String?>(
+      () {
+      final kpiCards = [
+        CustomKpiCardData(
+          label: 'الكل',
+          count: controller.totalMembersCount,
+          icon: Icons.people_alt_rounded,
+          accentColor: colors.primary,
+          statusKey: null,
+        ),
+        CustomKpiCardData(
+          label: active.label,
+          count: controller.activeMembersCount,
+          icon: active.icon ?? Icons.check_circle_rounded,
+          accentColor: active.tone.color(context),
+          statusKey: MembershipStatus.active.wireValue,
+        ),
+        CustomKpiCardData(
+          label: suspended.label,
+          count: controller.suspendedMembersCount,
+          icon: suspended.icon ?? Icons.pause_circle_outline_rounded,
+          accentColor: suspended.tone.color(context),
+          statusKey: MembershipStatus.suspended.wireValue,
+        ),
+        CustomKpiCardData(
+          label: invited.label,
+          count: controller.invitedMembersCount,
+          icon: invited.icon ?? Icons.hourglass_top_rounded,
+          accentColor: invited.tone.color(context),
+          statusKey: MembershipStatus.invited.wireValue,
+        ),
+      ];
+      return CustomSearchFilterBar<String?>(
         kpiCards: kpiCards,
         isKpiLoading:
             controller.isLoading.value && controller.members.isEmpty,
@@ -70,7 +72,8 @@ class MembershipSearchFilterBar extends StatelessWidget {
         filterOptions: controller.filterOptions,
         onFilterChanged: controller.setStatusFilter,
         onClearSearch: controller.searchController.clear,
-      ),
+      );
+      },
     );
   }
 }
