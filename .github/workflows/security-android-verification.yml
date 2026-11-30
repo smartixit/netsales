@@ -11,9 +11,6 @@ on:
       - 'pubspec.lock'
       - 'tool/security/**'
       - '.github/workflows/security-android-verification.yml'
-  push:
-    branches:
-      - security/adversarial-verification-android
   workflow_dispatch:
 
 permissions:
@@ -48,9 +45,7 @@ jobs:
           cache: true
 
       - name: Resolve locked Flutter dependencies
-        run: |
-          flutter pub get
-          flutter pub get --enforce-lockfile
+        run: flutter pub get --enforce-lockfile
 
       - name: Create ephemeral CI-only Android signing key
         shell: bash
