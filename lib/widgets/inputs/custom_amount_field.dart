@@ -104,7 +104,9 @@ class _CustomAmountFieldState extends State<CustomAmountField> {
           onChanged: widget.onChanged,
           readOnly: widget.readOnly,
           enabled: widget.enabled,
-          keyboardType: TextInputType.number,
+          keyboardType: TextInputType.numberWithOptions(
+            decimal: widget.decimalPlaces > 0,
+          ),
           isRequired: widget.isRequired,
           inputFormatters: widget.groupThousands
               ? [AmountTextInputFormatter(decimalPlaces: widget.decimalPlaces)]
