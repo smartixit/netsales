@@ -26,16 +26,9 @@ class ProfileAppCard extends GetView<ProfileController> {
         ProfileSettingsTile(
           icon: Icons.system_update_alt_rounded,
           title: 'التحقق من التحديثات',
-          subtitle: 'التأكد من وجود إصدار جديد للتطبيق',
+          subtitle: controller.displayAppVersion,
           color: colors.tertiary,
           // onTap: controller.checkForUpdates,
-        ),
-        ProfileSettingsTile(
-          icon: Icons.info_outline_rounded,
-          title: 'إصدار التطبيق',
-          subtitle: controller.displayAppVersion,
-          color: colors.secondary,
-          trailing: SizedBox.shrink(),
         ),
         ProfileSettingsTile(
           icon: Icons.code_rounded,
