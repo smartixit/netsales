@@ -794,6 +794,7 @@ class NetworkProcurementReviewController
         message: 'تغيرت البنود بعد المعاينة. أعد المعاينة قبل الاعتماد.',
         type: SnackType.warning,
       );
+      return;
     }
     return approveRequest(
       requestId,
