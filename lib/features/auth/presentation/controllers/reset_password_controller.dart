@@ -105,10 +105,9 @@ class ResetPasswordController extends GetxController {
 
   /// إرسال طلب تعيين كلمة المرور الجديدة
   Future<void> submit() async {
+    if (isLoading.value) return;
     final form = formKey.currentState;
-    if (form == null || !form.validate()) {
-      return;
-    }
+    if (form == null || !form.validate()) return;
 
     final newPass = newPasswordController.text;
     final confirmPass = confirmPasswordController.text;
@@ -122,28 +121,27 @@ class ResetPasswordController extends GetxController {
       return;
     }
 
-    if (!isDirectReset) {
-      final currentPass = currentPasswordController.text;
-      if (currentPass == newPass) {
-        CustomSnackbar.show(
-          title: 'كلمة المرور غير مقبولة',
-          message:
-              'يجب أن تكون كلمة المرور الجديدة مختلفة عن كلمة المرور الحالية.',
-          type: SnackType.warning,
-        );
-        return;
-      }
+    if (!isDirectReset &&
+        currentPasswordController.text == newPass) {
+      CustomSnackbar.show(
+        title: 'كلمة المرور غير مقبولة',
+        message:
+            'يجب أن تكون كلمة المرور الجديدة مختلفة عن كلمة المرور الحالية.',
+        type: SnackType.warning,
+      );
+      return;
     }
 
     try {
       isLoading.value = true;
-      await CustomAnimationOverlay.showLoading();
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري تعيين كلمة المرور الجديدة...',
+      );
 
       if (isDirectReset) {
         if (userPhone == null || otp == null) {
           throw AppException('بيانات الاستعادة أو رمز التحقق غير مكتملة.');
         }
-
         await resetPasswordUseCase.execute(
           ResetPasswordParams(
             phoneNumber: userPhone!,
@@ -152,15 +150,11 @@ class ResetPasswordController extends GetxController {
             confirmPassword: confirmPass,
           ),
         );
-
-        // الحارس يمنع عرض النجاح والتنقّل بعد إغلاق الشاشة أثناء الطلب.
         if (isClosed) return;
-
         await CustomAnimationOverlay.showSuccess(
-          message: 'تم إعادة تعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.',
+          message:
+              'تم إعادة تعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.',
         );
-
-        // التوجيه لشاشة تسجيل الدخول مع تمرير رقم الهاتف الجاهز
         if (isClosed) return;
         await Get.offAllNamed<void>(
           AppRoutes.login,
@@ -174,36 +168,35 @@ class ResetPasswordController extends GetxController {
             confirmPassword: confirmPass,
           ),
         );
-
-        // نفس الحارس في مسار التغيير المسجل أو الإلزامي.
         if (isClosed) return;
-
         await CustomAnimationOverlay.showSuccess(
           message: 'تم تعيين كلمة المرور الجديدة بنجاح! مرحباً بك في النظام.',
         );
-
-        // التوجيه الفوري للوحة التحكم بعد ترقية الجلسة وفك الحظر الإلزامي
         if (isClosed) return;
         await Get.offAllNamed<void>(AppRoutes.dashboard);
       }
-    } catch (error) {
-      await CustomAnimationOverlay.hide();
+    } on AppException catch (error) {
       if (isClosed) return;
-      final cleanMessage = AppException.sanitizeMessage(error);
       CustomSnackbar.show(
         title: 'تعذر تعيين كلمة المرور',
-        message: cleanMessage,
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
-      isLoading.value = false;
+      if (!isClosed) isLoading.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
     }
   }
 
-  /// إلغاء العملية أو تسجيل الخروج عند الرغبة بعدم المتابعة
   Future<void> abortOrLogout() async {
     if (isDirectReset) {
       Get.back<void>();
