@@ -56,7 +56,8 @@ jobs:
         shell: bash
         run: |
           STORE_PASSWORD="$(openssl rand -hex 20)"
-          KEY_PASSWORD="$(openssl rand -hex 20)"
+          # PKCS12 requires the private-key password to match the store password.
+          KEY_PASSWORD="$STORE_PASSWORD"
           keytool -genkeypair -v \
             -keystore android/app/security-test.keystore \
             -storepass "$STORE_PASSWORD" \
