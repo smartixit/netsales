@@ -93,10 +93,13 @@ class TwoFactorAuthController extends GetxController {
 
   /// إعادة إرسال رمز التحقق الثنائي عبر OTP_2FA
   Future<void> resendOtp() async {
-    if (!canResend.value || isResending.value) return;
+    if (!canResend.value || isResending.value || isClosed) return;
 
     try {
       isResending.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جارٍ إعادة إرسال رمز التحقق الثنائي...',
+      );
       await resendOtpUseCase.execute(
         ResendOtpParams(
           phoneNumber: phone,
@@ -104,29 +107,34 @@ class TwoFactorAuthController extends GetxController {
           deviceUuid: deviceUuid,
         ),
       );
-      // قد تُغلق الشاشة أثناء الإرسال، فلا يجوز بدء مؤقت دورة إعادة الإرسال بعد
-      // أن ألغاه onClose، وإلا بقي مؤقتاً دورياً لا يُلغى أبداً.
       if (isClosed) return;
-      _startCooldownTimer();
 
-      CustomSnackbar.show(
-        title: 'تم إرسال رمز التحقق',
-        message: 'تم إرسال رمز تحقق ثنائي جديد إلى هاتفك عبر رسالة SMS.',
-        type: SnackType.success,
+      _startCooldownTimer();
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم إرسال رمز تحقق ثنائي جديد إلى هاتفك.',
       );
-    } catch (error) {
-      final cleanMessage = AppException.sanitizeMessage(error);
+    } on AppException catch (error) {
+      if (isClosed) return;
       CustomSnackbar.show(
         title: 'تعذر إعادة الإرسال',
-        message: cleanMessage,
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'تعذر إعادة الإرسال',
+        message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
-      isResending.value = false;
+      if (!isClosed) isResending.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
     }
   }
 
-  /// التحقق من رمز OTP وإتمام المصادقة
   Future<void> submitOtp([String? pin]) async {
     if (pin != null && pin.isNotEmpty) {
       otpController.text = pin;
