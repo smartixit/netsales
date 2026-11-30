@@ -12,6 +12,7 @@ import 'package:netsales/features/catalog/domain/usecases/delete_package_use_cas
 import 'package:netsales/features/catalog/domain/usecases/get_packages_use_case.dart';
 import 'package:netsales/features/catalog/domain/usecases/toggle_package_status_use_case.dart';
 import 'package:netsales/features/catalog/domain/usecases/update_package_use_case.dart';
+import 'package:netsales/core/enums/package_status.dart';
 import 'package:netsales/features/catalog/presentation/controllers/package_catalog_controller.dart';
 import 'package:netsales/features/catalog/presentation/controllers/package_form_controller.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
@@ -312,15 +313,15 @@ void main() {
     });
 
     test('onFilterKeySelected updates filter and refreshes packages', () async {
-      controller.onFilterKeySelected('active');
+      controller.onFilterKeySelected(PackageStatus.active.wireValue);
       expect(controller.statusFilter.value, true);
-      expect(controller.currentFilterKey, 'active');
+      expect(controller.currentFilterKey, PackageStatus.active.wireValue);
 
-      controller.onFilterKeySelected('inactive');
+      controller.onFilterKeySelected(PackageStatus.inactive.wireValue);
       expect(controller.statusFilter.value, false);
-      expect(controller.currentFilterKey, 'inactive');
+      expect(controller.currentFilterKey, PackageStatus.inactive.wireValue);
 
-      controller.onFilterKeySelected('all');
+      controller.onFilterKeySelected(null);
       expect(controller.statusFilter.value, null);
       expect(controller.currentFilterKey, null);
     });
