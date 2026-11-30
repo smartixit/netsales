@@ -15,6 +15,8 @@ void main() {
     'confirmation waits for sheet dismissal before async cleanup and login navigation',
     (tester) async {
       final events = <String>[];
+      final cleanupGate = Completer<void>();
+      var cleanupStarted = false;
       var cleanupCompleted = false;
 
       await tester.pumpWidget(
@@ -38,9 +40,8 @@ void main() {
                             onConfirm: () async {
                               // Simulate the asynchronous local session/cache
                               // deletion that must finish before navigation.
-                              await Future<void>.delayed(
-                                const Duration(milliseconds: 120),
-                              );
+                              cleanupStarted = true;
+                              await cleanupGate.future;
                               cleanupCompleted = true;
                               events.add('cleanup');
                               await Get.offAllNamed<void>('/login');
@@ -74,10 +75,12 @@ void main() {
       // Finish the bottom-sheet reverse transition first. The cleanup callback
       // is only released after Get.bottomSheet's Future completes.
       await tester.pumpAndSettle();
+      expect(cleanupStarted, isTrue);
       expect(cleanupCompleted, isFalse);
       expect(find.text('Login screen'), findsNothing);
 
-      await tester.pump(const Duration(milliseconds: 120));
+      cleanupGate.complete();
+      await tester.pump();
       await tester.pumpAndSettle();
 
       expect(cleanupCompleted, isTrue);
