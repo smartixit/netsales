@@ -418,7 +418,10 @@ class PosCommercialDirectoryController
     int posId,
     String posUuid,
   ) async {
-    if (!canLinkNetwork) return;
+    if (!canLinkNetwork || _isPreviewingLink) return;
+
+    _isPreviewingLink = true;
+    NetworkPosLinkPreviewEntity? preview;
     try {
       if (resolvedPosId != posId ||
           authorizedPosList
@@ -430,44 +433,78 @@ class PosCommercialDirectoryController
         );
       }
 
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري التحقق من رمز دعوة الشبكة...',
+      );
       await HapticFeedback.lightImpact();
-      final preview = await previewNetworkPosLinkChallengeUseCase(
+      preview = await previewNetworkPosLinkChallengeUseCase(
         payload: payload,
         posUuid: posUuid,
       );
-      final confirmed = await NetworkPosLinkConfirmSheet.show(
-        preview: preview,
-        onConfirm: () async {
-          try {
-            await confirmNetworkPosLinkChallengeUseCase(
-              challengeUuid: preview.challengeUuid,
-              posUuid: posUuid,
-            );
-            await CustomAnimationOverlay.showSuccess(
-              message:
-                  'تم ربط نقطة البيع بنجاح مع ${preview.displayNetworkName}',
-            );
-            return true;
-          } catch (error) {
-            CustomSnackbar.show(
-              title: 'تعذر تأكيد الارتباط',
-              message: AppException.sanitizeMessage(error.toString()),
-              type: SnackType.error,
-            );
-            return false;
-          }
-        },
-      );
-
-      if (confirmed == true) {
-        await loadLinks(isRefresh: true, clearOnStart: true);
-      }
-    } catch (error) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
-        title: 'رمز غير صالح أو منتهي',
-        message: AppException.sanitizeMessage(error.toString()),
+        title: 'تعذر التحقق من رمز الدعوة',
+        message: error.message,
         type: SnackType.error,
       );
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر التحقق من رمز الدعوة',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
+    } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      _isPreviewingLink = false;
     }
-  }
-}
+
+    if (preview == null) return;
+    final previewResult = preview;
+
+    final confirmed = await NetworkPosLinkConfirmSheet.show(
+      preview: previewResult,
+      onConfirm: () async {
+        if (_isConfirmingLink) return false;
+        _isConfirmingLink = true;
+        try {
+          await CustomAnimationOverlay.showLoading(
+            message: 'جاري تأكيد ربط نقطة البيع بالشبكة...',
+          );
+          await confirmNetworkPosLinkChallengeUseCase(
+            challengeUuid: previewResult.challengeUuid,
+            posUuid: posUuid,
+          );
+          await CustomAnimationOverlay.showSuccess(
+            message:
+                'تم ربط نقطة البيع بنجاح مع ${previewResult.displayNetworkName}',
+          );
+          return true;
+        } on AppException catch (error) {
+          CustomSnackbar.show(
+            title: 'تعذر تأكيد الارتباط',
+            message: error.message,
+            type: SnackType.error,
+          );
+          return false;
+        } catch (error) {
+          CustomSnackbar.show(
+            title: 'خطأ غير متوقع',
+            message: AppException.sanitizeMessage(error),
+            type: SnackType.error,
+          );
+          return false;
+        } finally {
+          if (CustomAnimationOverlay.isShowing) {
+            await CustomAnimationOverlay.hide();
+          }
+          _isConfirmingLink = false;
+        }
+      },
+    );
+
+    if (confirmed == true) {
+      await loadLinks(isRefresh: true, clearOnStart: true);
+    }
+  }}
