@@ -553,6 +553,10 @@ class NetworkPosLifecycleController extends GetxController {
       } else {
         await updatePackagePosDiscountUseCase(discount.discountId, payload);
       }
+      // Close the loading route before dismissing the editor dialog.
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       Get.back<void>();
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
@@ -851,6 +855,10 @@ class NetworkPosLifecycleController extends GetxController {
           agreementId: agreement.agreementId,
           payload: payload,
         );
+      }
+      // Close the loading route before dismissing the agreement editor.
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
       }
       Get.back<void>();
       await loadAgreements(refresh: true);
