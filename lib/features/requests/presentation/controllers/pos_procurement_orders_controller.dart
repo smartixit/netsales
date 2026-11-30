@@ -470,7 +470,16 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
   }
 
   Future<void> deleteRequest(int requestId) async {
-    if (!canDeleteOrder || isProcessingMutation.value || isClosed) return;
+    final request = requests.firstWhereOrNull(
+      (item) => item.requestId == requestId,
+    );
+    if (!canDeleteOrder ||
+        isProcessingMutation.value ||
+        isClosed ||
+        request == null ||
+        !request.isCancelled) {
+      return;
+    }
 
     var succeeded = false;
     try {
