@@ -74,10 +74,17 @@ class PosModel extends PosEntity {
       'pos_address': posAddress,
       'governorate_id': governorateId,
       'directorate_id': directorateId,
-      if (governorate is GovernorateModel)
-        'governorate': (governorate! as GovernorateModel).toJson(),
-      if (directorate is DirectorateModel)
-        'directorate': (directorate! as DirectorateModel).toJson(),
+      if (governorate != null)
+        'governorate': {
+          'governorate_id': governorate!.governorateId,
+          'governorate_name': governorate!.governorateName,
+        },
+      if (directorate != null)
+        'directorate': {
+          'directorate_id': directorate!.directorateId,
+          'governorate_id': directorate!.governorateId,
+          'directorate_name': directorate!.directorateName,
+        },
       'status': status,
       'status_label': statusLabel,
       'owner_name': ownerName,
