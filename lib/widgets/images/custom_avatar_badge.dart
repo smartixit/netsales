@@ -53,39 +53,19 @@ class CustomAvatarBadge extends StatelessWidget {
     final dim = (customDimension ?? size.dimension).r;
     final effectiveRadius = borderRadius ?? BorderRadius.circular(AppRadius.lg);
     const borderWidth = 1.8;
+
+    // Resolve corner radii against the actual outer size before insetting.
+    // Deflating the RRect keeps the inner contour geometrically aligned with
+    // the outer frame, including asymmetric and elliptical corner radii.
+    final outerRRect = effectiveRadius.toRRect(
+      Offset.zero & Size(dim, dim),
+    );
+    final innerRRect = outerRRect.deflate(borderWidth);
     final innerRadius = BorderRadius.only(
-      topLeft: Radius.elliptical(
-        effectiveRadius.topLeft.x > borderWidth
-            ? effectiveRadius.topLeft.x - borderWidth
-            : 0,
-        effectiveRadius.topLeft.y > borderWidth
-            ? effectiveRadius.topLeft.y - borderWidth
-            : 0,
-      ),
-      topRight: Radius.elliptical(
-        effectiveRadius.topRight.x > borderWidth
-            ? effectiveRadius.topRight.x - borderWidth
-            : 0,
-        effectiveRadius.topRight.y > borderWidth
-            ? effectiveRadius.topRight.y - borderWidth
-            : 0,
-      ),
-      bottomLeft: Radius.elliptical(
-        effectiveRadius.bottomLeft.x > borderWidth
-            ? effectiveRadius.bottomLeft.x - borderWidth
-            : 0,
-        effectiveRadius.bottomLeft.y > borderWidth
-            ? effectiveRadius.bottomLeft.y - borderWidth
-            : 0,
-      ),
-      bottomRight: Radius.elliptical(
-        effectiveRadius.bottomRight.x > borderWidth
-            ? effectiveRadius.bottomRight.x - borderWidth
-            : 0,
-        effectiveRadius.bottomRight.y > borderWidth
-            ? effectiveRadius.bottomRight.y - borderWidth
-            : 0,
-      ),
+      topLeft: innerRRect.tlRadius,
+      topRight: innerRRect.trRadius,
+      bottomLeft: innerRRect.blRadius,
+      bottomRight: innerRRect.brRadius,
     );
 
     final effectiveGradients =
