@@ -93,6 +93,14 @@ jobs:
           "$APK_ANALYZER" dex packages "$APK" > "$REPORT_DIR/dex-packages.txt"
           "$APK_SIGNER" verify --verbose --print-certs "$APK" > "$REPORT_DIR/signing-certificate.txt"
 
+          JADX_VERSION="1.5.7"
+          curl -fsSL "https://github.com/skylot/jadx/releases/download/v${JADX_VERSION}/jadx-${JADX_VERSION}.zip" -o "$RUNNER_TEMP/jadx.zip"
+          mkdir -p "$RUNNER_TEMP/jadx"
+          unzip -q "$RUNNER_TEMP/jadx.zip" -d "$RUNNER_TEMP/jadx"
+          chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
+          "$RUNNER_TEMP/jadx/bin/jadx" --no-res --show-bad-code \
+            -d "$REPORT_DIR/jadx" "$APK"
+
           MAPPING="build/app/outputs/mapping/release/mapping.txt"
           python tool/security/inspect_android_apk.py \
             --apk "$APK" \
@@ -100,6 +108,7 @@ jobs:
             --certificate-report "$REPORT_DIR/signing-certificate.txt" \
             --dex-packages "$REPORT_DIR/dex-packages.txt" \
             --mapping "$MAPPING" \
+            --decompiled-dir "$REPORT_DIR/jadx" \
             --report "$REPORT_DIR/security-inspection.md"
 
       - name: Upload APK and static inspection evidence
