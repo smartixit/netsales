@@ -121,8 +121,7 @@ class ResetPasswordController extends GetxController {
       return;
     }
 
-    if (!isDirectReset &&
-        currentPasswordController.text == newPass) {
+    if (!isDirectReset && currentPasswordController.text == newPass) {
       CustomSnackbar.show(
         title: 'كلمة المرور غير مقبولة',
         message:
@@ -152,8 +151,7 @@ class ResetPasswordController extends GetxController {
         );
         if (isClosed) return;
         await CustomAnimationOverlay.showSuccess(
-          message:
-              'تم إعادة تعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.',
+          message: 'تم إعادة تعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.',
         );
         if (isClosed) return;
         await Get.offAllNamed<void>(

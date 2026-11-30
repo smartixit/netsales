@@ -149,7 +149,8 @@ class PackageFormController extends GetxController {
     _workers.add(ever(selectedValidityUnit, (_) => updateValidity()));
 
     priceController.addListener(() {
-      liveBasePrice.value = double.tryParse(AmountFormatter.clean(priceController.text)) ?? 0;
+      liveBasePrice.value =
+          double.tryParse(AmountFormatter.clean(priceController.text)) ?? 0;
     });
 
     cashDiscountController.addListener(() {
@@ -221,8 +222,7 @@ class PackageFormController extends GetxController {
       return;
     }
 
-    selectedNetworkId.value =
-        WorkspaceService.instance.savedActiveNetworkId;
+    selectedNetworkId.value = WorkspaceService.instance.savedActiveNetworkId;
 
     await _loadAuthorizedNetworks();
   }

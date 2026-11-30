@@ -160,7 +160,9 @@ class NetworkFormController extends GetxController {
         await createNetwork(payload);
       }
       await CustomAnimationOverlay.showSuccess(
-        message: isEditing ? 'تم تحديث بيانات الشبكة بنجاح.' : 'تم إنشاء الشبكة بنجاح.',
+        message: isEditing
+            ? 'تم تحديث بيانات الشبكة بنجاح.'
+            : 'تم إنشاء الشبكة بنجاح.',
       );
       Get.back(result: true);
     } on AppException catch (error) {

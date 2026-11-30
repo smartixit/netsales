@@ -103,9 +103,7 @@ class LoginController extends GetxController {
 
     try {
       isLoading.value = true;
-      await CustomAnimationOverlay.showLoading(
-        message: 'جاري تسجيل الدخول...',
-      );
+      await CustomAnimationOverlay.showLoading(message: 'جاري تسجيل الدخول...');
 
       final device = DeviceService.to;
       final fcmToken = await PushNotificationService.instance
@@ -149,8 +147,7 @@ class LoginController extends GetxController {
         }
         CustomSnackbar.show(
           title: 'تغيير كلمة المرور إلزامي',
-          message:
-              'تم الدخول بكلمة مرور مؤقتة، يرجى تعيين كلمة مرور جديدة لحسابك للمتابعة.',
+          message: 'تم الدخول بكلمة مرور مؤقتة، يرجى تعيين كلمة مرور جديدة لحسابك للمتابعة.',
           type: SnackType.warning,
         );
         await Get.offAllNamed<void>(

@@ -272,15 +272,18 @@ void main() {
       controller.onClose();
     });
 
-    test('Unread-count refresh failure preserves the last confirmed value', () async {
-      await controller.loadInitialData();
-      expect(controller.unreadCount.value, equals(2));
+    test(
+      'Unread-count refresh failure preserves the last confirmed value',
+      () async {
+        await controller.loadInitialData();
+        expect(controller.unreadCount.value, equals(2));
 
-      mockRepo.shouldThrow = true;
-      await controller.fetchUnreadCount();
+        mockRepo.shouldThrow = true;
+        await controller.fetchUnreadCount();
 
-      expect(controller.unreadCount.value, equals(2));
-    });
+        expect(controller.unreadCount.value, equals(2));
+      },
+    );
 
     test('Scenario 8: Foreground push refreshes authoritative unread count and prepends notification', () async {
       await controller.loadInitialData();
@@ -456,11 +459,16 @@ void main() {
 
       // Filter FINANCIAL
       controller.setFilter(NotificationFilter.financial);
-      expect(controller.selectedFilter.value, equals(NotificationFilter.financial));
+      expect(
+        controller.selectedFilter.value,
+        equals(NotificationFilter.financial),
+      );
       expect(controller.filteredNotifications.length, equals(2));
       expect(
         controller.filteredNotifications.every(
-          (n) => n.notificationType.category == NotificationFilter.financial.wireValue,
+          (n) =>
+              n.notificationType.category ==
+              NotificationFilter.financial.wireValue,
         ),
         isTrue,
       );

@@ -44,13 +44,16 @@ class NetworkDirectoryController extends GetxController {
   bool _suppressSearchListener = false;
 
   bool get canCreate => PermissionService.to.can(AppPermissions.networksCreate);
-  bool get canRestore => PermissionService.to.can(AppPermissions.networksRestore);
+  bool get canRestore =>
+      PermissionService.to.can(AppPermissions.networksRestore);
 
   bool get hasMore => _nextCursor != null && _nextCursor!.isNotEmpty;
 
   List<CustomSearchFilterOption<String?>> get filterOptions => [
     const CustomSearchFilterOption<String?>(value: null, label: 'الكل'),
-    for (final status in NetworkStatus.values.where((status) => status != NetworkStatus.unknown))
+    for (final status in NetworkStatus.values.where(
+      (status) => status != NetworkStatus.unknown,
+    ))
       CustomSearchFilterOption<String?>(
         value: status.wireValue,
         label: EnumPresentationRegistry.resolveNetworkStatus(status).label,
@@ -163,16 +166,17 @@ class NetworkDirectoryController extends GetxController {
 
   Future<void> loadMore() async {
     final cursor = _nextCursor;
-    if (cursor == null || cursor.isEmpty || isLoadingMore.value || _requestInFlight) return;
+    if (cursor == null ||
+        cursor.isEmpty ||
+        isLoadingMore.value ||
+        _requestInFlight)
+      return;
     final revision = _revision;
     isLoadingMore.value = true;
     loadMoreError.value = null;
     try {
       final PaginatedList<NetworkEntity> page = showArchived.value
-          ? await _getTrashedUseCase(
-              search: searchQuery.value,
-              cursor: cursor,
-            )
+          ? await _getTrashedUseCase(search: searchQuery.value, cursor: cursor)
           : await _getPageUseCase(
               search: searchQuery.value,
               status: statusFilter.value,

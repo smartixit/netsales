@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import 'dart:async';
 import 'dart:typed_data';
 
@@ -230,11 +231,15 @@ class NetworkCommercialDirectoryController
     try {
       final networks = await getMyNetworksUseCase!();
       authorizedNetworks.assignAll(networks);
-      final authorizedIds = networks.map((network) => network.networkId).toSet();
+      final authorizedIds = networks
+          .map((network) => network.networkId)
+          .toSet();
       selectedNetworkId.value = initialNetworkId != null
           ? (authorizedIds.contains(initialNetworkId) ? initialNetworkId : null)
           : WorkspaceService.to.resolveActiveNetworkId(
-              networks.map((network) => network.networkId).toList(growable: false),
+              networks
+                  .map((network) => network.networkId)
+                  .toList(growable: false),
             );
     } catch (error) {
       authorizedNetworks.clear();
@@ -398,7 +403,10 @@ class NetworkCommercialDirectoryController
   void openRelationshipLifecycle(NetworkPosLinkEntity link) {
     if (!canViewRelationshipLifecycle) return;
     Get.toNamed<void>(
-      AppRoutes.networkPosLifecycle.replaceFirst(':id', link.networkPosId.toString()),
+      AppRoutes.networkPosLifecycle.replaceFirst(
+        ':id',
+        link.networkPosId.toString(),
+      ),
       arguments: {
         'entity_id': link.networkId,
         'is_network': true,
@@ -427,14 +435,16 @@ class NetworkCommercialDirectoryController
   @override
   List<CustomSearchFilterOption<int?>> get scopeFilterOptions =>
       initialNetworkId != null || authorizedNetworks.length <= 1
-          ? const []
-          : authorizedNetworks
-                .map((network) => CustomSearchFilterOption<int?>(
-                      label: network.networkName,
-                      value: network.networkId,
-                      icon: Icons.hub_rounded,
-                    ))
-                .toList(growable: false);
+      ? const []
+      : authorizedNetworks
+            .map(
+              (network) => CustomSearchFilterOption<int?>(
+                label: network.networkName,
+                value: network.networkId,
+                icon: Icons.hub_rounded,
+              ),
+            )
+            .toList(growable: false);
 
   @override
   void onScopeFilterChanged(int? id) => onNetworkFilterChanged(id);

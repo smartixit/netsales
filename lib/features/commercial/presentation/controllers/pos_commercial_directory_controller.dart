@@ -92,8 +92,7 @@ class PosCommercialDirectoryController
       PermissionService.to.can(AppPermissions.posPreviewLinkChallenge);
   bool get canConfirmLinkChallenge =>
       PermissionService.to.can(AppPermissions.posConfirmLinkChallenge);
-  bool get canLinkNetwork =>
-      canPreviewLinkChallenge && canConfirmLinkChallenge;
+  bool get canLinkNetwork => canPreviewLinkChallenge && canConfirmLinkChallenge;
   @override
   bool get canViewPartnerWallet =>
       PermissionService.to.can(AppPermissions.posWalletsView);
@@ -331,14 +330,16 @@ class PosCommercialDirectoryController
   @override
   List<CustomSearchFilterOption<int?>> get scopeFilterOptions =>
       initialPosId != null || authorizedPosList.length <= 1
-          ? const []
-          : authorizedPosList
-                .map((pos) => CustomSearchFilterOption<int?>(
-                      label: pos.posName,
-                      value: pos.posId,
-                      icon: Icons.storefront_rounded,
-                    ))
-                .toList(growable: false);
+      ? const []
+      : authorizedPosList
+            .map(
+              (pos) => CustomSearchFilterOption<int?>(
+                label: pos.posName,
+                value: pos.posId,
+                icon: Icons.storefront_rounded,
+              ),
+            )
+            .toList(growable: false);
 
   @override
   void onScopeFilterChanged(int? id) => onPosFilterChanged(id);
@@ -351,7 +352,9 @@ class PosCommercialDirectoryController
 
   @override
   Future<void> togglePartnerLink(NetworkPosLinkEntity link) async {
-    throw const AppException('تغيير حالة الارتباط غير متاح من مساحة نقطة البيع.');
+    throw const AppException(
+      'تغيير حالة الارتباط غير متاح من مساحة نقطة البيع.',
+    );
   }
 
   @override
@@ -371,7 +374,10 @@ class PosCommercialDirectoryController
   void openRelationshipLifecycle(NetworkPosLinkEntity link) {
     if (!canViewRelationshipLifecycle) return;
     Get.toNamed<void>(
-      AppRoutes.networkPosLifecycle.replaceFirst(':id', link.networkPosId.toString()),
+      AppRoutes.networkPosLifecycle.replaceFirst(
+        ':id',
+        link.networkPosId.toString(),
+      ),
       arguments: {
         'entity_id': link.posId,
         'is_network': false,

@@ -471,8 +471,7 @@ class BillingController extends GetxController {
       if (refreshFailed && !isClosed) {
         CustomSnackbar.show(
           title: 'تم تنفيذ العملية',
-          message:
-              'تم حفظ التغيير على الخادم، لكن تعذر تحديث بعض البيانات المعروضة.',
+          message: 'تم حفظ التغيير على الخادم، لكن تعذر تحديث بعض البيانات المعروضة.',
           type: SnackType.warning,
         );
       }
@@ -574,10 +573,8 @@ class BillingController extends GetxController {
     await _loadTabData(index);
   }
 
-  Future<void> refreshActiveTab() => _loadTabData(
-    activeTabIndex.value,
-    forceRefresh: true,
-  );
+  Future<void> refreshActiveTab() =>
+      _loadTabData(activeTabIndex.value, forceRefresh: true);
 
   Future<void> _loadTabData(int index, {bool forceRefresh = false}) async {
     bool shouldLoad(BillingCursorPageState page) {
@@ -1045,5 +1042,4 @@ class BillingController extends GetxController {
       },
     );
   }
-
 }

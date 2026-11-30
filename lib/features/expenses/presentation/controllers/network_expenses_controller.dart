@@ -174,7 +174,10 @@ class NetworkExpensesController extends GetxController {
 
   Future<void> loadMoreExpenses() async {
     final cursor = _nextCursor;
-    if (isLoading.value || isLoadingMore.value || cursor == null || cursor.isEmpty) {
+    if (isLoading.value ||
+        isLoadingMore.value ||
+        cursor == null ||
+        cursor.isEmpty) {
       return;
     }
 
@@ -378,7 +381,6 @@ class NetworkExpensesController extends GetxController {
     }
   }
 
-
   List<CustomKpiCardData> buildKpiCards(BuildContext context) {
     final colors = context.colors;
     final s = summary.value;
@@ -407,7 +409,6 @@ class NetworkExpensesController extends GetxController {
       ),
     ];
   }
-
 
   Widget buildCardActions(BuildContext context, ExpenseEntity expense) {
     return ExpenseCardActions(

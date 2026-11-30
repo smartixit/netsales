@@ -206,8 +206,7 @@ class ProfileController extends GetxController {
   /// حذف الصورة الشخصية.
   Future<void> deleteAvatar() async {
     if (isDeletingAvatar.value) return;
-    if (deleteAvatarUseCase == null &&
-        !Get.isRegistered<ProfileRepository>()) {
+    if (deleteAvatarUseCase == null && !Get.isRegistered<ProfileRepository>()) {
       return;
     }
 
@@ -282,9 +281,7 @@ class ProfileController extends GetxController {
 
       final currentProfile = profile.value;
       if (currentProfile != null && uploadedAvatarUrl.isNotEmpty) {
-        profile.value = currentProfile.copyWith(
-          avatarUrl: uploadedAvatarUrl,
-        );
+        profile.value = currentProfile.copyWith(avatarUrl: uploadedAvatarUrl);
       }
 
       final currentUser = SessionService.to.currentUser;
@@ -341,8 +338,7 @@ class ProfileController extends GetxController {
     if (!sessionSynced && !isClosed) {
       CustomSnackbar.show(
         title: 'تم رفع الصورة',
-        message:
-            'تم تحديث الصورة على الخادم، لكن تعذر مزامنة صورة الجلسة المحلية. أعد فتح التطبيق لتحديثها.',
+        message: 'تم تحديث الصورة على الخادم، لكن تعذر مزامنة صورة الجلسة المحلية. أعد فتح التطبيق لتحديثها.',
         type: SnackType.warning,
       );
     }
@@ -423,8 +419,7 @@ class ProfileController extends GetxController {
     if (!sessionSynced && !isClosed) {
       CustomSnackbar.show(
         title: 'تم تحديث الملف الشخصي',
-        message:
-            'تم حفظ البيانات على الخادم، لكن تعذرت مزامنة بعض بيانات الجلسة المحلية. أعد فتح التطبيق لتحديثها.',
+        message: 'تم حفظ البيانات على الخادم، لكن تعذرت مزامنة بعض بيانات الجلسة المحلية. أعد فتح التطبيق لتحديثها.',
         type: SnackType.warning,
       );
     }
@@ -501,8 +496,7 @@ class ProfileController extends GetxController {
             title: enabled
                 ? 'تم تفعيل التحقق بخطوتين'
                 : 'تم تعطيل التحقق بخطوتين',
-            message:
-                'تم تغيير إعداد الحماية على الخادم، لكن تعذرت مزامنة الجلسة المحلية.',
+            message: 'تم تغيير إعداد الحماية على الخادم، لكن تعذرت مزامنة الجلسة المحلية.',
             type: SnackType.warning,
           );
         }
@@ -594,9 +588,7 @@ class ProfileController extends GetxController {
 
     try {
       _isLoggingOut = true;
-      await CustomAnimationOverlay.showLoading(
-        message: 'جارٍ تسجيل الخروج...',
-      );
+      await CustomAnimationOverlay.showLoading(message: 'جارٍ تسجيل الخروج...');
       if (!Get.isRegistered<SessionService>()) return;
 
       await SessionService.to.terminateSession();
@@ -630,5 +622,4 @@ class ProfileController extends GetxController {
       _isLoggingOut = false;
     }
   }
-
 }

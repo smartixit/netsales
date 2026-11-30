@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
@@ -47,12 +48,19 @@ class PackageDetailsController extends GetxController {
   final selectedValidityFilter = 0.obs;
 
   String? get activationStatus => switch (selectedActivationFilter.value) {
-    1 => 'true', 2 => 'false', _ => null,
+    1 => 'true',
+    2 => 'false',
+    _ => null,
   };
   String? get validityStateFilter => switch (selectedValidityFilter.value) {
-    1 => 'EFFECTIVE', 2 => 'SCHEDULED', 3 => 'EXPIRED', 4 => 'DISABLED', _ => null,
+    1 => 'EFFECTIVE',
+    2 => 'SCHEDULED',
+    3 => 'EXPIRED',
+    4 => 'DISABLED',
+    _ => null,
   };
-  bool get hasMorePosDiscounts => posDiscountsNextCursor.value?.isNotEmpty ?? false;
+  bool get hasMorePosDiscounts =>
+      posDiscountsNextCursor.value?.isNotEmpty ?? false;
 
   bool get canEditPackage =>
       PermissionService.instance.can(AppPermissions.voucherPackagesEdit);
@@ -130,15 +138,19 @@ class PackageDetailsController extends GetxController {
 
   void onPosDiscountSearchChanged(String value) {
     _searchTimer?.cancel();
-    _searchTimer = Timer(const Duration(milliseconds: 350),
-        () => unawaited(fetchPosDiscounts(refresh: true)));
+    _searchTimer = Timer(
+      const Duration(milliseconds: 350),
+      () => unawaited(fetchPosDiscounts(refresh: true)),
+    );
   }
 
   Future<void> fetchPosDiscounts({bool refresh = false}) async {
     final current = package.value;
     if (current == null) return;
-    if (!refresh && (isLoadingPosDiscounts.value ||
-        isLoadingMorePosDiscounts.value || !hasMorePosDiscounts)) {
+    if (!refresh &&
+        (isLoadingPosDiscounts.value ||
+            isLoadingMorePosDiscounts.value ||
+            !hasMorePosDiscounts)) {
       return;
     }
     final revision = refresh ? ++_requestRevision : _requestRevision;
@@ -153,9 +165,11 @@ class PackageDetailsController extends GetxController {
     }
     try {
       final result = await getPackagePosDiscountsUseCase(
-        networkId: current.networkId, packageId: current.packageId,
+        networkId: current.networkId,
+        packageId: current.packageId,
         search: posDiscountSearchController.text.trim().isEmpty
-            ? null : posDiscountSearchController.text.trim(),
+            ? null
+            : posDiscountSearchController.text.trim(),
         status: activationStatus,
         validityState: validityStateFilter,
         cursor: refresh ? null : posDiscountsNextCursor.value,
@@ -172,7 +186,8 @@ class PackageDetailsController extends GetxController {
     } catch (error) {
       if (revision == _requestRevision) {
         posDiscountsError.value = AppException.sanitizeMessage(
-          error, fallback: 'تعذر تحميل اتفاقيات الخصم.',
+          error,
+          fallback: 'تعذر تحميل اتفاقيات الخصم.',
         );
       }
     } finally {
@@ -268,9 +283,7 @@ class PackageDetailsController extends GetxController {
     var deleted = false;
     try {
       isDeleting.value = true;
-      await CustomAnimationOverlay.showLoading(
-        message: 'جاري حذف الباقة...',
-      );
+      await CustomAnimationOverlay.showLoading(message: 'جاري حذف الباقة...');
       deleted = await deletePackageUseCase(current.packageId);
       if (isClosed) return;
 

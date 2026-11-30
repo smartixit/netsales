@@ -129,14 +129,18 @@ class NotificationController extends GetxController {
   }
 
   List<CustomSearchFilterOption<NotificationFilter>> get filterOptions {
-    return NotificationFilter.values.map((filter) {
-      final pres = EnumPresentationRegistry.resolveNotificationFilter(filter);
-      return CustomSearchFilterOption<NotificationFilter>(
-        value: filter,
-        label: pres.label,
-        icon: pres.icon,
-      );
-    }).toList(growable: false);
+    return NotificationFilter.values
+        .map((filter) {
+          final pres = EnumPresentationRegistry.resolveNotificationFilter(
+            filter,
+          );
+          return CustomSearchFilterOption<NotificationFilter>(
+            value: filter,
+            label: pres.label,
+            icon: pres.icon,
+          );
+        })
+        .toList(growable: false);
   }
 
   List<CustomKpiCardData> buildKpiCards(BuildContext context) {
@@ -148,22 +152,26 @@ class NotificationController extends GetxController {
       NotificationFilter.security,
     ];
 
-    return kpiFilters.map((filter) {
-      final pres = EnumPresentationRegistry.resolveNotificationFilter(filter);
-      final count = switch (filter) {
-        NotificationFilter.all => totalCount,
-        NotificationFilter.unread => unreadCount.value,
-        _ => countForCategory(filter),
-      };
+    return kpiFilters
+        .map((filter) {
+          final pres = EnumPresentationRegistry.resolveNotificationFilter(
+            filter,
+          );
+          final count = switch (filter) {
+            NotificationFilter.all => totalCount,
+            NotificationFilter.unread => unreadCount.value,
+            _ => countForCategory(filter),
+          };
 
-      return CustomKpiCardData(
-        label: pres.label,
-        count: count,
-        icon: pres.icon ?? Icons.notifications_rounded,
-        accentColor: pres.tone.resolveColor(colors),
-        statusKey: filter.wireValue,
-      );
-    }).toList(growable: false);
+          return CustomKpiCardData(
+            label: pres.label,
+            count: count,
+            icon: pres.icon ?? Icons.notifications_rounded,
+            accentColor: pres.tone.resolveColor(colors),
+            statusKey: filter.wireValue,
+          );
+        })
+        .toList(growable: false);
   }
 
   // -------------------------------------------------------------------------
@@ -187,7 +195,8 @@ class NotificationController extends GetxController {
   }
 
   void setFilter(NotificationFilter filter) {
-    final next = selectedFilter.value == filter && filter != NotificationFilter.all
+    final next =
+        selectedFilter.value == filter && filter != NotificationFilter.all
         ? NotificationFilter.all
         : filter;
 
@@ -233,8 +242,9 @@ class NotificationController extends GetxController {
     isLoading.value = true;
     errorMessage.value = null;
 
-    final effectiveSearch =
-        searchQuery.value.trim().isEmpty ? null : searchQuery.value.trim();
+    final effectiveSearch = searchQuery.value.trim().isEmpty
+        ? null
+        : searchQuery.value.trim();
 
     try {
       final PaginatedList<NotificationItemEntity> result =
@@ -270,8 +280,9 @@ class NotificationController extends GetxController {
     final revision = _loadRevision;
     isLoadingMore.value = true;
 
-    final effectiveSearch =
-        searchQuery.value.trim().isEmpty ? null : searchQuery.value.trim();
+    final effectiveSearch = searchQuery.value.trim().isEmpty
+        ? null
+        : searchQuery.value.trim();
 
     try {
       final PaginatedList<NotificationItemEntity> result =

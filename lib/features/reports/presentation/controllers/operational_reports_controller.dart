@@ -575,8 +575,7 @@ class OperationalReportsController extends GetxController {
 
   Future<void> _beginActionLoading(String message) async {
     _loadingOverlayOperations++;
-    if (_loadingOverlayOperations == 1 &&
-        !CustomAnimationOverlay.isShowing) {
+    if (_loadingOverlayOperations == 1 && !CustomAnimationOverlay.isShowing) {
       _ownsLoadingOverlay = true;
       await CustomAnimationOverlay.showLoading(message: message);
     }
@@ -1173,7 +1172,7 @@ class OperationalReportsController extends GetxController {
       }
     } finally {
       if (isCurrentAction()) isPdfActionRunning.value = false;
-    
+
       await _endActionLoading();
     }
   }
@@ -1310,7 +1309,7 @@ class OperationalReportsController extends GetxController {
           scopeRevision == _scopeRevision) {
         isPdfActionRunning.value = false;
       }
-    
+
       await _endActionLoading();
     }
   }
@@ -1466,7 +1465,7 @@ class OperationalReportsController extends GetxController {
       }
     } finally {
       if (isCurrentAction()) isPdfActionRunning.value = false;
-    
+
       await _endActionLoading();
     }
   }
@@ -1532,7 +1531,7 @@ class OperationalReportsController extends GetxController {
       }
     } finally {
       if (isCurrentAction()) isPdfActionRunning.value = false;
-    
+
       await _endActionLoading();
     }
   }
@@ -1616,7 +1615,7 @@ class OperationalReportsController extends GetxController {
       }
     } finally {
       if (isCurrentJob()) isCheckingExport.value = false;
-    
+
       await _endActionLoading();
     }
   }

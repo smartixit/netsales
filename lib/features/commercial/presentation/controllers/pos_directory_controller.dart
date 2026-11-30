@@ -50,7 +50,9 @@ class PosDirectoryController extends GetxController {
 
   List<CustomSearchFilterOption<String?>> get filterOptions => [
     const CustomSearchFilterOption<String?>(value: null, label: 'الكل'),
-    for (final status in PosStatus.values.where((status) => status != PosStatus.unknown))
+    for (final status in PosStatus.values.where(
+      (status) => status != PosStatus.unknown,
+    ))
       CustomSearchFilterOption<String?>(
         value: status.wireValue,
         label: EnumPresentationRegistry.resolvePosStatus(status).label,
@@ -163,16 +165,17 @@ class PosDirectoryController extends GetxController {
 
   Future<void> loadMore() async {
     final cursor = _nextCursor;
-    if (cursor == null || cursor.isEmpty || isLoadingMore.value || _requestInFlight) return;
+    if (cursor == null ||
+        cursor.isEmpty ||
+        isLoadingMore.value ||
+        _requestInFlight)
+      return;
     final revision = _revision;
     isLoadingMore.value = true;
     loadMoreError.value = null;
     try {
       final PaginatedList<PosEntity> page = showArchived.value
-          ? await _getTrashedUseCase(
-              search: searchQuery.value,
-              cursor: cursor,
-            )
+          ? await _getTrashedUseCase(search: searchQuery.value, cursor: cursor)
           : await _getPageUseCase(
               search: searchQuery.value,
               status: statusFilter.value,

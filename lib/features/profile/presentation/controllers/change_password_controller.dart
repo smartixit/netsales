@@ -66,8 +66,7 @@ class ChangePasswordController extends GetxController {
   // ---------------------------------------------------------------------------
 
   Future<void> submit() async {
-    if (isLoading.value ||
-        !(formKey.currentState?.validate() ?? false)) {
+    if (isLoading.value || !(formKey.currentState?.validate() ?? false)) {
       return;
     }
 
@@ -109,5 +108,4 @@ class ChangePasswordController extends GetxController {
       isLoading.value = false;
     }
   }
-
 }

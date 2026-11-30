@@ -69,9 +69,7 @@ class OnboardingController extends GetxController {
       await _completeOnboardingUseCase();
       if (isClosed) return;
 
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم حفظ تفضيلك بنجاح.',
-      );
+      await CustomAnimationOverlay.showSuccess(message: 'تم حفظ تفضيلك بنجاح.');
       if (isClosed) return;
       await Get.offNamed<void>(AppRoutes.welcome);
     } on AppException catch (error) {

@@ -72,7 +72,9 @@ class PackageCatalogController extends GetxController {
 
   String? get currentFilterKey {
     if (statusFilter.value == null) return null;
-    return statusFilter.value! ? PackageStatus.active.wireValue : PackageStatus.inactive.wireValue;
+    return statusFilter.value!
+        ? PackageStatus.active.wireValue
+        : PackageStatus.inactive.wireValue;
   }
 
   @override
@@ -325,9 +327,7 @@ class PackageCatalogController extends GetxController {
     var deleted = false;
     try {
       isDeleting.value = true;
-      await CustomAnimationOverlay.showLoading(
-        message: 'جاري حذف الباقة...',
-      );
+      await CustomAnimationOverlay.showLoading(message: 'جاري حذف الباقة...');
       deleted = await deletePackageUseCase(package.packageId);
       if (isClosed) return;
 
@@ -444,10 +444,7 @@ class PackageCatalogController extends GetxController {
         label: 'جميع الحالات',
         icon: Icons.apps_rounded,
       ),
-      for (final status in [
-        PackageStatus.active,
-        PackageStatus.inactive,
-      ])
+      for (final status in [PackageStatus.active, PackageStatus.inactive])
         CustomSearchFilterOption<String?>(
           value: status.wireValue,
           label: EnumPresentationRegistry.resolvePackageStatus(status).label,

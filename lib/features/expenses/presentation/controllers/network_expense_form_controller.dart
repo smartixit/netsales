@@ -79,7 +79,7 @@ class NetworkExpenseFormController extends GetxController {
             (att) => CustomExistingFileItem(
               id: att.attachmentId,
               name: att.attachmentName,
-              url: att.fileUrl?? '',
+              url: att.fileUrl ?? '',
               isImage: att.isImage,
               isPdf: att.isPdf,
               sizeLabel: att.formattedSize,
@@ -169,9 +169,8 @@ class NetworkExpenseFormController extends GetxController {
     }
 
     final statement = sheetStatementController.text.trim();
-    final amount = double.tryParse(
-          AmountFormatter.clean(sheetAmountController.text),
-        ) ??
+    final amount =
+        double.tryParse(AmountFormatter.clean(sheetAmountController.text)) ??
         0.0;
     if (statement.isEmpty || amount <= 0) {
       return false;
@@ -252,8 +251,9 @@ class NetworkExpenseFormController extends GetxController {
       return;
     }
 
-    final targetExpenseId =
-        editing ? editingExpenseId.value ?? initialExpense.value?.expenseId : null;
+    final targetExpenseId = editing
+        ? editingExpenseId.value ?? initialExpense.value?.expenseId
+        : null;
     if (editing && targetExpenseId == null) {
       CustomSnackbar.show(
         title: 'تعذر تحديث المصروف',
@@ -364,5 +364,4 @@ class NetworkExpenseFormController extends GetxController {
       if (!isClosed) isSubmitting.value = false;
     }
   }
-
 }

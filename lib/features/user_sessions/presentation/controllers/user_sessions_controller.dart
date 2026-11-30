@@ -281,9 +281,7 @@ class UserSessionsController extends GetxController {
 
     try {
       isActionLoading.value = true;
-      await CustomAnimationOverlay.showLoading(
-        message: 'جارٍ إنهاء الجلسة...',
-      );
+      await CustomAnimationOverlay.showLoading(message: 'جارٍ إنهاء الجلسة...');
       await _terminateSessionUseCase(session.sessionId);
       await CustomAnimationOverlay.showSuccess(
         message: 'تم إنهاء الجلسة بنجاح.',
@@ -308,5 +306,4 @@ class UserSessionsController extends GetxController {
       isActionLoading.value = false;
     }
   }
-
 }

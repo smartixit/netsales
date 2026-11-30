@@ -641,7 +641,8 @@ class NetworkDirectInvoiceController extends GetxController {
     } catch (_) {
       CustomSnackbar.show(
         title: 'الفاتورة محفوظة',
-        message: 'تعذر فتح تفاصيل الفاتورة تلقائياً. يمكنك فتحها من سجل الفواتير.',
+        message:
+            'تعذر فتح تفاصيل الفاتورة تلقائياً. يمكنك فتحها من سجل الفواتير.',
         type: SnackType.info,
       );
     }

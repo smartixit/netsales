@@ -302,5 +302,4 @@ class ExpenseDetailsController extends GetxController {
       if (!isClosed) isDeleting.value = false;
     }
   }
-
 }

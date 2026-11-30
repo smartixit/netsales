@@ -72,9 +72,7 @@ class PosFormController extends GetxController {
     if (isClosed || id == null) return;
     try {
       final argument = Get.arguments;
-      final entity = argument is PosEntity
-          ? argument
-          : await getPosDetails(id);
+      final entity = argument is PosEntity ? argument : await getPosDetails(id);
       if (isClosed) return;
       nameController.text = entity.posName;
       emailController.text = entity.posEmail ?? '';
@@ -165,7 +163,9 @@ class PosFormController extends GetxController {
         await createPos(payload);
       }
       await CustomAnimationOverlay.showSuccess(
-        message: isEditing ? 'تم تحديث بيانات نقطة البيع بنجاح.' : 'تم إنشاء نقطة البيع بنجاح.',
+        message: isEditing
+            ? 'تم تحديث بيانات نقطة البيع بنجاح.'
+            : 'تم إنشاء نقطة البيع بنجاح.',
       );
       Get.back(result: true);
     } on AppException catch (error) {

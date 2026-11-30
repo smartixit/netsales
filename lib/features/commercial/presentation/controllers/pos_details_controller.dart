@@ -33,8 +33,10 @@ class PosDetailsController extends GetxController {
   }
 
   bool get canDelete => PermissionService.to.can(AppPermissions.posDelete);
-  bool get canViewRelationships => PermissionService.to.can(AppPermissions.posView);
-  bool get canManageMembers => PermissionService.to.can(AppPermissions.posMembersView);
+  bool get canViewRelationships =>
+      PermissionService.to.can(AppPermissions.posView);
+  bool get canManageMembers =>
+      PermissionService.to.can(AppPermissions.posMembersView);
 
   Future<void> deleteEntity() async {
     final id = posId;

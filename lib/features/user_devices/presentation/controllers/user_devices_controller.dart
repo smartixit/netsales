@@ -93,24 +93,26 @@ class UserDevicesController extends GetxController {
     final query = searchQuery.value.trim().toLowerCase();
     final filter = statusFilter.value;
 
-    return allDevices.where((device) {
-      if (filter != null && device.typedStatus != filter) {
-        return false;
-      }
-      if (query.isNotEmpty) {
-        final name = device.displayName.toLowerCase();
-        final uuid = device.deviceUuid.toLowerCase();
-        final typeLabel = EnumPresentationRegistry.resolveDeviceType(
-          device.typedDeviceType,
-          serverLabel: device.deviceTypeLabel,
-        ).label.toLowerCase();
+    return allDevices
+        .where((device) {
+          if (filter != null && device.typedStatus != filter) {
+            return false;
+          }
+          if (query.isNotEmpty) {
+            final name = device.displayName.toLowerCase();
+            final uuid = device.deviceUuid.toLowerCase();
+            final typeLabel = EnumPresentationRegistry.resolveDeviceType(
+              device.typedDeviceType,
+              serverLabel: device.deviceTypeLabel,
+            ).label.toLowerCase();
 
-        return name.contains(query) ||
-            uuid.contains(query) ||
-            typeLabel.contains(query);
-      }
-      return true;
-    }).toList(growable: false);
+            return name.contains(query) ||
+                uuid.contains(query) ||
+                typeLabel.contains(query);
+          }
+          return true;
+        })
+        .toList(growable: false);
   }
 
   List<UserDeviceEntity> get otherDevices => allDevices
@@ -343,8 +345,7 @@ class UserDevicesController extends GetxController {
     final confirmed = await CustomDialog.show(
       type: DialogType.danger,
       title: 'تسجيل الخروج من كافة الأجهزة الأخرى',
-      message:
-          'سيتم إنهاء كافة جلسات العمل الفعالة على جميع الأجهزة الأخرى فورياً، وستبقى جلستك الحالية فقط قيد التشغيل. هل تريد المتابعة؟',
+      message: 'سيتم إنهاء كافة جلسات العمل الفعالة على جميع الأجهزة الأخرى فورياً، وستبقى جلستك الحالية فقط قيد التشغيل. هل تريد المتابعة؟',
       confirmLabel: 'تأكيد إنهاء الجلسات',
       cancelLabel: 'إلغاء',
     );
@@ -383,5 +384,4 @@ class UserDevicesController extends GetxController {
       }
     }
   }
-
 }
