@@ -3,7 +3,7 @@
 **Phase:** NetSales Security Verification & Adversarial Testing  
 **Baseline backend SHA:** 4312d4aba1932f330da74504f13f9ab4538da63f  
 **Baseline Flutter SHA:** 82fd871e8d5954d6730766334adf420a18b86c1e  
-**Status:** In progress — Flutter CI run 46503029118 completed. The two new `AppEnvironment` security tests passed. The full suite failed on two other tests: `auth_remote_data_source_lifecycle_test.dart` (instance identity assertion) and `custom_bottom_sheet_logout_navigation_test.dart` (10-minute timeout). These are not changed by this security PR. The workflow did not reach a successful full-suite/Android compile gate.
+**Status:** In progress — the current Android security workflow is running on Flutter PR head `0937bd6b05c7e6155f19052407ff877442881555`. Focused environment/TLS security tests passed on the immediately preceding source head; the current head adds APK-build and inspection refinements and is being rerun. The complete Flutter test suite, Android compile gate, production-configured APK build, and JADX inspection must all complete against the current head before this evidence is marked complete.
 
 ## Backend source-review observations
 
@@ -11,7 +11,7 @@
 - Query/body bypass values are not consulted by the middleware.
 - Client bypass header is accepted only in active PHPUnit runtime or local + debug mode; production/staging do not meet those conditions.
 - Embedded/header client public-key mismatch is rejected before downstream execution.
-- File exemption currently matches GET/HEAD under `api/v1/files/*`. The API declares two matching routes: public media and signed file streaming. The file gateway service is responsible for public-media and signed-file access checks; route-level authorization still requires dedicated integration coverage.
+- File exemption currently matches GET/HEAD under `api/v1/files/*`. The API declares two matching routes: public media and signed file streaming. The backend security PR now adds route-level integration tests for binary public-media streaming (ensuring the response is not JSON-encrypted) and rejection of unsigned private-file URLs; those tests are pending current-head CI.
 - Existing automated tests already cover missing/malformed/low-order keys, query bypass, production bypass header, conflicting embedded/header keys, and some file exemption behavior. New tests extend body bypass, bypass truthy variants, low-order preflight, and method/path boundary checks.
 - Existing session tests cover device mismatch and stable session rejection codes. Existing idempotency tests cover reservation/completion, replay, changed-payload key reuse, and stale-worker rejection.
 - Cross-tenant POS read/update/delete matrix and unauthorized financial-mutation side-effect assertions have not yet been demonstrated by this phase's new tests.
@@ -56,9 +56,20 @@ A source review or unit test does not establish that the live deployed host has 
 - The workflow runs Android manifest/signature/DEX inspection and decompiles DEX/Java classes with pinned JADX 1.5.7, then scans DEX and Flutter `libapp.so` for selected private-key/token patterns and reports exported components and TLS/WebView review candidates.
 - The APK and inspection report are uploaded as a short-lived CI artifact for manual review.
 - The current Gradle release block does not enable R8 minification; absence of an R8 mapping file is recorded as a review finding, not treated as proof of protection.
+- The release verification build now uses Flutter Dart obfuscation with `--obfuscate --split-debug-info`; the inspection script requires the generated Dart symbol files to exist. These symbols are retained only in the short-lived CI artifact for controlled diagnostics. This does not make AOT code impossible to reverse engineer.
 - JADX does not reconstruct Flutter Dart AOT business logic from `libapp.so`; Dart AOT dynamic/static analysis and runtime instrumentation remain separate evidence requirements.
-- This pipeline is newly added and has not yet completed on the current PR head.
+- The first successful production-configured APK build used the corrected ephemeral JKS signing key. The initial JADX run returned exit code 3 after emitting partial decompilation (71 decompiler errors); the workflow was adjusted to preserve its log/output and explicitly report partial JADX status rather than silently treating it as a complete decompilation. The latest obfuscated build and updated inspection script are running on the current PR head.
 
+
+## File-route integration verification
+
+The backend PR adds route-level tests for:
+- Public media route returning its original binary payload and image content type without JSON encryption.
+- Private signed-file route rejecting an unsigned URL before streaming.
+- Unknown signed storage namespaces failing closed.
+- Platform administrators being unable to retrieve orphaned expense attachments without a persisted ownership record.
+
+These tests are awaiting completion of Laravel CI on the latest backend PR head.
 
 ## Server public-key substitution trust-chain finding
 
