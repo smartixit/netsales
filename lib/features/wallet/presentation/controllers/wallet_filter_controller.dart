@@ -9,4 +9,6 @@ abstract interface class WalletFilterController {
   TextEditingController get searchController;
   RxString get searchQuery;
   void onSearchChanged(String query);
+  void clearSearch();
+  void clearFilters();
 }
