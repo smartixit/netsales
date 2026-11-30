@@ -176,7 +176,7 @@ class _DocumentPartyTile extends StatelessWidget {
             imageUrl: party.logoUrl,
             initials: initials,
             size: AvatarBadgeSize.sm,
-            customDimension: 38.r,
+            hasPulse: true,
           ),
           AppSpacing.hSm,
 
