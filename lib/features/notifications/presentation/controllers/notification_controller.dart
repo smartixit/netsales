@@ -60,6 +60,7 @@ class NotificationController extends GetxController {
   bool _suppressSearchListener = false;
   int _loadRevision = 0;
   int _unreadCountRevision = 0;
+  final Set<int> _pendingSingleReadMutations = <int>{};
   StreamSubscription<void>? _countChangeSubscription;
 
   // -------------------------------------------------------------------------
@@ -303,47 +304,66 @@ class NotificationController extends GetxController {
   // -------------------------------------------------------------------------
 
   Future<void> markAsRead(NotificationItemEntity item) async {
-    if (item.isRead || isClosed) return;
+    final notificationId = item.notificationId;
+    if (item.isRead ||
+        isClosed ||
+        isMarkingAllRead.value ||
+        _pendingSingleReadMutations.isNotEmpty) {
+      return;
+    }
 
     final index = notifications.indexWhere(
-      (notification) => notification.notificationId == item.notificationId,
+      (notification) => notification.notificationId == notificationId,
     );
-    if (index != -1) {
-      notifications[index] = item.copyWith(
-        isRead: true,
-        readAt: DateTime.now(),
-      );
-    }
-    if (unreadCount.value > 0) {
-      unreadCount.value--;
-    }
+    if (index == -1 || notifications[index].isRead) return;
+
+    final previousItem = notifications[index];
+    final previousUnread = unreadCount.value;
+    _pendingSingleReadMutations.add(notificationId);
+
+    notifications[index] = previousItem.copyWith(
+      isRead: true,
+      readAt: DateTime.now(),
+    );
+    if (unreadCount.value > 0) unreadCount.value--;
 
     try {
-      await markNotificationAsReadUseCase(item.notificationId);
+      await markNotificationAsReadUseCase(notificationId);
       if (!isClosed) unawaited(fetchUnreadCount());
     } on AppException catch (error) {
-      if (isClosed) return;
-      if (index != -1) notifications[index] = item;
-      unreadCount.value++;
-      CustomSnackbar.show(
-        title: 'تعذر تحديث الإشعار',
-        message: error.message,
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        final currentIndex = notifications.indexWhere(
+          (notification) => notification.notificationId == notificationId,
+        );
+        if (currentIndex != -1) notifications[currentIndex] = previousItem;
+        unreadCount.value = previousUnread;
+        CustomSnackbar.show(
+          title: 'تعذر تحديث الإشعار',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
-      if (isClosed) return;
-      if (index != -1) notifications[index] = item;
-      unreadCount.value++;
-      CustomSnackbar.show(
-        title: 'تعذر تحديث الإشعار',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        final currentIndex = notifications.indexWhere(
+          (notification) => notification.notificationId == notificationId,
+        );
+        if (currentIndex != -1) notifications[currentIndex] = previousItem;
+        unreadCount.value = previousUnread;
+        CustomSnackbar.show(
+          title: 'تعذر تحديث الإشعار',
+          message: AppException.sanitizeMessage(error),
+          type: SnackType.error,
+        );
+      }
+    } finally {
+      _pendingSingleReadMutations.remove(notificationId);
     }
   }
 
   Future<void> markAllAsRead() async {
     if (isMarkingAllRead.value ||
+        _pendingSingleReadMutations.isNotEmpty ||
         isClosed ||
         (unreadCount.value == 0 && notifications.every((n) => n.isRead))) {
       return;
