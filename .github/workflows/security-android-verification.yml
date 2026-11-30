@@ -47,6 +47,11 @@ jobs:
       - name: Resolve locked Flutter dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Run focused mobile security regression tests
+        run: |
+          flutter test test/core/config/app_environment_security_test.dart
+          flutter test test/core/services/api_service_tls_security_test.dart
+
       - name: Create ephemeral CI-only Android signing key
         shell: bash
         run: |
