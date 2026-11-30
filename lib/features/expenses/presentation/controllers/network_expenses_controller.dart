@@ -17,7 +17,6 @@ import 'package:netsales/features/expenses/presentation/widgets/expense_card_act
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_kpi_card_data.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
-import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 /// متحكم استعراض وإدارة المصروفات التشغيلية لمزود الشبكة (Network Operating Expenses)
@@ -43,7 +42,6 @@ class NetworkExpensesController extends GetxController {
   final searchQuery = ''.obs;
   final searchController = TextEditingController();
   final expandedExpenseId = RxnInt();
-  final selectedKpiKey = ''.obs;
 
   String? _nextCursor;
 
@@ -188,10 +186,6 @@ class NetworkExpensesController extends GetxController {
     searchController.clear();
     searchQuery.value = '';
     loadExpenses(isRefresh: true);
-  }
-
-  void onKpiSelected(String? key) {
-    selectedKpiKey.value = key ?? '';
   }
 
   void toggleExpenseExpansion(int expenseId) {
@@ -343,17 +337,6 @@ class NetworkExpensesController extends GetxController {
     ];
   }
 
-  List<CustomSearchFilterOption<String?>> buildFilterOptions(
-    BuildContext context,
-  ) {
-    return [
-      const CustomSearchFilterOption(
-        value: null,
-        label: 'جميع المصروفات',
-        icon: Icons.list_alt_rounded,
-      ),
-    ];
-  }
 
   Widget buildCardActions(BuildContext context, ExpenseEntity expense) {
     return ExpenseCardActions(
