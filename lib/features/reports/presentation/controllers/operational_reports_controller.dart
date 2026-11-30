@@ -716,6 +716,7 @@ class OperationalReportsController extends GetxController {
         type == selectedType.value &&
         posId == _queryPosId;
 
+    var succeeded = false;
     isDeletingPreset.value = true;
     try {
       await _beginActionLoading('جارٍ حذف الإعداد المحفوظ...');
@@ -727,6 +728,15 @@ class OperationalReportsController extends GetxController {
       );
       if (isCurrentScope()) {
         savedPresets.removeWhere((item) => item.id == preset.id);
+        succeeded = true;
+      }
+    } on AppException catch (error) {
+      if (isCurrentScope()) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف الإعداد',
+          message: error.message,
+          type: SnackType.error,
+        );
       }
     } catch (error) {
       if (isCurrentScope()) {
@@ -743,8 +753,17 @@ class OperationalReportsController extends GetxController {
       if (scopeRevision == _scopeRevision) {
         isDeletingPreset.value = false;
       }
-    
       await _endActionLoading();
+    }
+
+    if (succeeded && isCurrentScope()) {
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم حذف إعداد التقرير بنجاح.',
+        );
+      } catch (_) {
+        // The delete request already succeeded.
+      }
     }
   }
 
