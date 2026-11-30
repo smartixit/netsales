@@ -79,7 +79,6 @@ class _CustomAmountFieldState extends State<CustomAmountField> {
         widget.controller.text = formatted;
       }
     }
-
   }
 
   @override
