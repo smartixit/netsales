@@ -429,7 +429,7 @@ class NetworkCommercialDirectoryController
           ? const []
           : [
               const CustomSearchFilterOption<int?>(
-                label: 'كل الشبكات',
+                label: 'الشبكة الافتراضية',
                 value: null,
                 icon: Icons.all_inbox_rounded,
               ),
