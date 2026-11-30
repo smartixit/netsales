@@ -66,9 +66,13 @@ class ChangePasswordController extends GetxController {
   // ---------------------------------------------------------------------------
 
   Future<void> submit() async {
-    if (!(formKey.currentState?.validate() ?? false)) return;
-    isLoading.value = true;
+    if (isLoading.value ||
+        !(formKey.currentState?.validate() ?? false)) {
+      return;
+    }
+
     try {
+      isLoading.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ تغيير كلمة المرور...',
       );
@@ -83,12 +87,15 @@ class ChangePasswordController extends GetxController {
         message: 'تم تغيير كلمة المرور بنجاح',
       );
       Get.back<void>();
-    } catch (error) {
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
+    } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذّر تغيير كلمة المرور',
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(
           error,
           fallback: 'تأكد من صحة كلمة المرور الحالية وحاول مجدّدًا.',
@@ -96,7 +103,11 @@ class ChangePasswordController extends GetxController {
         type: SnackType.error,
       );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isLoading.value = false;
     }
   }
+
 }
