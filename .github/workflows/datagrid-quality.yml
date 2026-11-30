@@ -81,11 +81,6 @@ jobs:
           test/requests/procurement_requests_controller_test.dart
           lib/features/requests/presentation/controllers/network_procurement_review_controller.dart
 
-      - name: Temporary Dart format diagnostic
-        run: |
-          dart format test/requests/procurement_requests_controller_test.dart
-          git diff -- test/requests/procurement_requests_controller_test.dart
-
       - name: Verify Dart formatting
         if: github.head_ref != 'chore/pub-dependency-maintenance' && github.ref_name != 'chore/pub-dependency-maintenance'
         run: >-
