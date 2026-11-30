@@ -89,7 +89,7 @@ class NetworkWalletStatementController extends GetxController
   /// تحميل بيانات محفظة الشبكة والسجلات الأولية
   Future<void> loadWalletAndLogs({bool isRefresh = false}) async {
     final revision = ++_requestRevision;
-    isLoading.value = true;
+    if (!isRefresh) isLoading.value = true;
     errorMessage.value = null;
 
     final netId = _resolvedNetworkId ?? 0;
