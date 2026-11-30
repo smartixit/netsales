@@ -39,8 +39,6 @@ void main() {
                             confirmLabel: 'خروج',
                             isDestructive: true,
                             onConfirm: () async {
-                              // Simulate the asynchronous local session/cache
-                              // deletion that must finish before navigation.
                               cleanupStarted = true;
                               await cleanupGate.future;
                               cleanupCompleted = true;
@@ -73,17 +71,19 @@ void main() {
       expect(find.text('خروج'), findsOneWidget);
       await tester.tap(find.text('خروج'));
 
-      // Finish the bottom-sheet reverse transition first. The cleanup callback
-      // is only released after Get.bottomSheet's Future completes.
+      // Wait for the sheet route to finish popping before releasing cleanup.
       await tester.pumpAndSettle();
       expect(cleanupStarted, isTrue);
       expect(cleanupCompleted, isFalse);
       expect(find.text('Login screen'), findsNothing);
 
       cleanupGate.complete();
+
+      // Navigation itself has an animation. Pump it to completion before
+      // awaiting the confirmation future, whose callback awaits navigation.
       await tester.pump();
-      await confirmationCompleted.future;
       await tester.pumpAndSettle();
+      await confirmationCompleted.future;
 
       expect(cleanupCompleted, isTrue);
       expect(events, ['cleanup', 'login']);
