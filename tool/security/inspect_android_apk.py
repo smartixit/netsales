@@ -78,15 +78,40 @@ def main() -> int:
 
     secret_hits: list[str] = []
     with zipfile.ZipFile(args.apk) as archive:
-        dex_names = [
+        inspected_payloads = [
             name for name in archive.namelist()
             if re.fullmatch(r"classes(?:[0-9]+)?\.dex", name)
+            or name.endswith("/libapp.so")
         ]
-        for dex_name in dex_names:
-            dex_bytes = archive.read(dex_name)
+        dex_names = [name for name in inspected_payloads if name.endswith(".dex")]
+        for payload_name in inspected_payloads:
+            payload = archive.read(payload_name)
             for label, pattern in SECRET_PATTERNS.items():
-                if pattern.search(dex_bytes):
-                    secret_hits.append(f"{label} in {dex_name}")
+                if pattern.search(payload):
+                    secret_hits.append(f"{label} in {payload_name}")
+
+    decompiled_java: list[Path] = []
+    decompilation_candidates: list[str] = []
+    review_patterns = {
+        "custom TLS trust/hostname code": re.compile(
+            r"X509TrustManager|HostnameVerifier|setHostnameVerifier|"
+            r"setSSLSocketFactory|checkServerTrusted|onReceivedSslError"
+        ),
+        "WebView SSL proceed call": re.compile(r"\.proceed\s*\("),
+    }
+    if args.decompiled_dir and args.decompiled_dir.is_dir():
+        decompiled_java = list(args.decompiled_dir.rglob("*.java"))
+        for source in decompiled_java:
+            try:
+                source_text = source.read_text(errors="replace")
+            except OSError:
+                continue
+            for label, pattern in review_patterns.items():
+                for match in pattern.finditer(source_text):
+                    line = source_text.count("\n", 0, match.start()) + 1
+                    decompilation_candidates.append(
+                        f"{label}: {source.relative_to(args.decompiled_dir)}:{line}"
+                    )
 
     if secret_hits:
         findings.append("Potential embedded secrets detected: " + ", ".join(secret_hits))
@@ -125,7 +150,8 @@ def main() -> int:
         dex_packages.strip()[:12000],
         "",
         "## Decompiled TLS/WebView review candidates",
-        "\\n".join(f"- {item}" for item in decompilation_candidates) or "- None found by the configured pattern scan.",
+        "\n".join(f"- {item}" for item in decompilation_candidates)
+        or "- None found by the configured pattern scan.",
         "JADX decompiles Android DEX/Java code; Flutter Dart AOT logic in libapp.so is not reconstructed by JADX.",
         "",
         "## Findings",
