@@ -614,6 +614,8 @@ class OperationalReportsController extends GetxController {
         type == selectedType.value &&
         posId == _queryPosId;
 
+    var succeeded = false;
+    var successMessage = 'تم حفظ تكوين التقرير ضمن نطاق العمل الحالي.';
     isSavingPreset.value = true;
     try {
       await _beginActionLoading('جارٍ حفظ إعداد التقرير...');
@@ -644,11 +646,18 @@ class OperationalReportsController extends GetxController {
 
       savedPresets.removeWhere((item) => item.id == saved.id);
       savedPresets.insert(0, saved);
-      CustomSnackbar.show(
-        title: existing == null ? 'تم حفظ الإعداد' : 'تم تحديث الإعداد',
-        message: 'تم حفظ تكوين التقرير ضمن نطاق العمل الحالي.',
-        type: SnackType.success,
-      );
+      succeeded = true;
+      successMessage = existing == null
+          ? 'تم حفظ إعداد التقرير بنجاح.'
+          : 'تم تحديث إعداد التقرير بنجاح.';
+    } on AppException catch (error) {
+      if (isCurrentScope()) {
+        CustomSnackbar.show(
+          title: 'تعذر حفظ الإعداد',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
       if (isCurrentScope()) {
         CustomSnackbar.show(
@@ -664,8 +673,15 @@ class OperationalReportsController extends GetxController {
       if (scopeRevision == _scopeRevision) {
         isSavingPreset.value = false;
       }
-    
       await _endActionLoading();
+    }
+
+    if (succeeded && isCurrentScope()) {
+      try {
+        await CustomAnimationOverlay.showSuccess(message: successMessage);
+      } catch (_) {
+        // The preset was persisted; visual feedback must not reverse that result.
+      }
     }
   }
 
