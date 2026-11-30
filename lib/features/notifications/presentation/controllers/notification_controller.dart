@@ -303,10 +303,10 @@ class NotificationController extends GetxController {
   // -------------------------------------------------------------------------
 
   Future<void> markAsRead(NotificationItemEntity item) async {
-    if (item.isRead) return;
+    if (item.isRead || isClosed) return;
 
     final index = notifications.indexWhere(
-      (n) => n.notificationId == item.notificationId,
+      (notification) => notification.notificationId == item.notificationId,
     );
     if (index != -1) {
       notifications[index] = item.copyWith(
@@ -320,12 +320,25 @@ class NotificationController extends GetxController {
 
     try {
       await markNotificationAsReadUseCase(item.notificationId);
-      unawaited(fetchUnreadCount());
-    } catch (_) {
-      if (index != -1) {
-        notifications[index] = item;
-      }
+      if (!isClosed) unawaited(fetchUnreadCount());
+    } on AppException catch (error) {
+      if (isClosed) return;
+      if (index != -1) notifications[index] = item;
       unreadCount.value++;
+      CustomSnackbar.show(
+        title: 'تعذر تحديث الإشعار',
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      if (index != -1) notifications[index] = item;
+      unreadCount.value++;
+      CustomSnackbar.show(
+        title: 'تعذر تحديث الإشعار',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     }
   }
 
