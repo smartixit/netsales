@@ -1054,6 +1054,6 @@ class _CryptoInterceptor extends Interceptor {
     return path.contains(ApiConstants.securityPublicKeys) ||
         path.contains(ApiConstants.systemSettingsPublic) ||
         path.contains(ApiConstants.healthCheck) ||
-        path.contains(ApiConstants.file(path));
+        path.contains(ApiConstants.filesPathPrefix);
   }
 }
