@@ -120,7 +120,7 @@ class WorkspaceCoordinatorController extends GetxController {
           type: SnackType.error,
         );
       }
-      _restoreWorkspace(previousWorkspace, user);
+      await _restoreWorkspace(previousWorkspace, user);
     } catch (error) {
       if (!isClosed) {
         CustomSnackbar.show(
@@ -138,10 +138,17 @@ class WorkspaceCoordinatorController extends GetxController {
     }
   }
 
-  void _restoreWorkspace(AppWorkspace workspace, UserModel? user) {
-    WorkspaceService.to.currentWorkspace.value = workspace;
-    if (user != null) {
-      WorkspaceService.to.bindDefaultActiveMembership(user);
+  Future<void> _restoreWorkspace(
+    AppWorkspace workspace,
+    UserModel? user,
+  ) async {
+    try {
+      await WorkspaceService.to.setActiveWorkspace(workspace);
+    } catch (_) {
+      WorkspaceService.to.currentWorkspace.value = workspace;
+      if (user != null) {
+        WorkspaceService.to.bindDefaultActiveMembership(user);
+      }
     }
   }
 
