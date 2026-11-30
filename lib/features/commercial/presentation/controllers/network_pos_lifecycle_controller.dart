@@ -408,6 +408,8 @@ class NetworkPosLifecycleController extends GetxController {
     }
   }
 
+  bool get hasMorePackageDiscounts => _discountsCursor?.isNotEmpty == true;
+
   Future<void> loadMorePackageDiscounts() async {
     if (!hasMorePackageDiscounts || isLoadingMoreDiscounts.value) return;
     isLoadingMoreDiscounts.value = true;
