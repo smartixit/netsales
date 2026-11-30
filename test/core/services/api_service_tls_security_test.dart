@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:dio/io.dart';
+import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/config/app_environment.dart';
 import 'package:netsales/core/services/api_service.dart';
@@ -58,24 +58,18 @@ void main() {
           await request.response.close();
         });
 
-        final adapter =
-            ApiService.instance.dio.httpClientAdapter as IOHttpClientAdapter;
-        final client = adapter.createHttpClient!();
+        final api = ApiService.instance.dio;
+        final originalBaseUrl = api.options.baseUrl;
+        api.options.baseUrl = 'https://127.0.0.1:${server.port}';
 
         try {
           await expectLater(
-            () async {
-              final request = await client.getUrl(
-                Uri.parse(
-                  'https://127.0.0.1:${server.port}/security/public-keys',
-                ),
-              );
-              await request.close();
-            },
+            api.get<dynamic>('/security/public-keys'),
             throwsA(
-              anyOf(
-                isA<HandshakeException>(),
-                isA<TlsException>(),
+              isA<DioException>().having(
+                (error) => error.type,
+                'Dio error type',
+                DioExceptionType.connectionError,
               ),
             ),
           );
@@ -84,10 +78,10 @@ void main() {
             attackerReceivedRequest,
             isFalse,
             reason:
-                'The client must reject the untrusted TLS peer before it can deliver a substituted keyset.',
+                'ApiService must reject the untrusted TLS peer before any interceptor can accept the substituted keyset.',
           );
         } finally {
-          client.close(force: true);
+          api.options.baseUrl = originalBaseUrl;
           await subscription.cancel();
           await server.close(force: true);
         }
