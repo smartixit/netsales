@@ -116,6 +116,7 @@ class NetworkCommercialDirectoryController
   bool _isInvitationStatusRequestInFlight = false;
   bool _isInvitationTargetDialogOpen = false;
   bool _isInvitationTargetConfirmed = false;
+  bool _isCreatingInvitation = false;
   final selectedNetworkId = RxnInt();
 
   String? _nextCursor;
@@ -701,10 +702,11 @@ class NetworkCommercialDirectoryController
     isExportingInvitation.value = true;
     var didShare = false;
     var failureMessage = '';
-    await CustomAnimationOverlay.showLoading(
-      message: 'جاري تجهيز بطاقة الدعوة عالية الجودة...',
-    );
+
     try {
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري تجهيز بطاقة الدعوة عالية الجودة...',
+      );
       final bytes = await captureCard();
       final result = await ShareService.instance.shareBytes(
         bytes: bytes,
@@ -714,18 +716,27 @@ class NetworkCommercialDirectoryController
         text: 'امسح رمز الدعوة من داخل تطبيق NetSales.',
       );
       didShare = result.status == ShareResultStatus.success;
+    } on AppException catch (error) {
+      failureMessage = error.message;
     } catch (error) {
       failureMessage = AppException.sanitizeMessage(error);
     } finally {
-      await CustomAnimationOverlay.hide();
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isExportingInvitation.value = false;
     }
+
     if (didShare) {
       await CustomAnimationOverlay.showSuccess(
         message: 'تم تجهيز ومشاركة بطاقة الدعوة بنجاح.',
       );
     } else if (failureMessage.isNotEmpty) {
-      await CustomAnimationOverlay.showError(message: failureMessage);
+      CustomSnackbar.show(
+        title: 'تعذرت مشاركة الدعوة',
+        message: failureMessage,
+        type: SnackType.error,
+      );
     }
   }
 
@@ -734,10 +745,11 @@ class NetworkCommercialDirectoryController
     isExportingInvitation.value = true;
     var didSave = false;
     var failureMessage = '';
-    await CustomAnimationOverlay.showLoading(
-      message: 'جاري تجهيز وحفظ بطاقة الدعوة عالية الجودة...',
-    );
+
     try {
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري تجهيز وحفظ بطاقة الدعوة عالية الجودة...',
+      );
       final bytes = await captureCard();
       final result = await FileExportService.instance.saveFile(
         bytes: bytes,
@@ -751,60 +763,72 @@ class NetworkCommercialDirectoryController
       if (!didSave) {
         failureMessage = result.errorMessage ?? 'لم نتمكن من حفظ صورة الدعوة.';
       }
+    } on AppException catch (error) {
+      failureMessage = error.message;
     } catch (error) {
       failureMessage = AppException.sanitizeMessage(error);
     } finally {
-      await CustomAnimationOverlay.hide();
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isExportingInvitation.value = false;
     }
+
     if (didSave) {
       await CustomAnimationOverlay.showSuccess(
         message: 'تم حفظ بطاقة الدعوة في مجلد تنزيلات NetSales.',
       );
     } else if (failureMessage.isNotEmpty) {
-      await CustomAnimationOverlay.showError(message: failureMessage);
+      CustomSnackbar.show(
+        title: 'تعذر حفظ الدعوة',
+        message: failureMessage,
+        type: SnackType.error,
+      );
     }
   }
 
   Future<void> revokeActiveInvitation() async {
-    if (!canRevokeInvitation) return;
+    if (!canRevokeInvitation || isRevokingInvitation.value) return;
     final challenge = _activeInvitation;
     if (challenge == null ||
-        invitationStatus.value != LinkingChallengeStatus.pending ||
-        isRevokingInvitation.value) {
+        invitationStatus.value != LinkingChallengeStatus.pending) {
       return;
     }
-    isRevokingInvitation.value = true;
-    var didRevoke = false;
+
     try {
+      isRevokingInvitation.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري إلغاء دعوة الربط...',
       );
       await revokeNetworkPosLinkChallengeUseCase(challenge.challengeUuid);
       invitationStatus.value = LinkingChallengeStatus.revoked;
       _cancelInvitationTimers();
-      didRevoke = true;
-    } catch (error) {
-      CustomSnackbar.show(
-        title: 'تعذر إلغاء الدعوة',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
-    } finally {
-      await CustomAnimationOverlay.hide();
-      isRevokingInvitation.value = false;
-    }
-
-    if (didRevoke) {
       await CustomAnimationOverlay.showSuccess(
         message: 'تم إلغاء رمز الدعوة بنجاح',
       );
       Get.back<void>();
+    } on AppException catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر إلغاء الدعوة',
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
+    } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      isRevokingInvitation.value = false;
     }
   }
 
   Future<void> openCreateQrInvitation() async {
-    if (!canCreateInvitation) return;
+    if (!canCreateInvitation || _isCreatingInvitation) return;
     if (_isInvitationTargetDialogOpen || isLoadingInvitationTargets.value) {
       return;
     }
@@ -817,6 +841,7 @@ class NetworkCommercialDirectoryController
       );
       return;
     }
+    _isCreatingInvitation = true;
     _invitationTargetsRevision++;
     invitationBusinessCodeController.clear();
     invitationSearchQuery.value = '';
@@ -858,18 +883,13 @@ class NetworkCommercialDirectoryController
       if (!_isInvitationTargetConfirmed || !canCreateInvitation) return;
       final target = resolvedInvitationTarget.value;
       if (target == null) return;
-      late final NetworkPosLinkChallengeEntity challenge;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري إنشاء دعوة الربط...',
       );
-      try {
-        challenge = await createNetworkPosLinkChallengeUseCase(
-          networkId: netId,
-          posUuid: target.posUuid,
-        );
-      } finally {
-        await CustomAnimationOverlay.hide();
-      }
+      final challenge = await createNetworkPosLinkChallengeUseCase(
+        networkId: netId,
+        posUuid: target.posUuid,
+      );
       final networkName = challenge.networkName?.trim() ?? '';
       final posName = challenge.pos?.posName.trim() ?? '';
       if (challenge.networkId != netId ||
@@ -882,6 +902,9 @@ class NetworkCommercialDirectoryController
           'لم يؤكد الخادم تطابق الشبكة ونقطة البيع ووقت انتهاء الدعوة.',
         );
       }
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم إنشاء دعوة الربط بنجاح.',
+      );
       startInvitationMonitoring(challenge);
       try {
         await CustomBottomSheet.show<void>(
@@ -907,15 +930,25 @@ class NetworkCommercialDirectoryController
       } finally {
         stopInvitationMonitoring();
       }
+    } on AppException catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر إنشاء الدعوة',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
       CustomSnackbar.show(
-        title: 'فشل إنشاء الدعوة',
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       _isInvitationTargetConfirmed = false;
       resolvedInvitationTarget.value = null;
+      _isCreatingInvitation = false;
     }
   }
 }
