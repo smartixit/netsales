@@ -73,7 +73,7 @@ class WorkspaceEntityPickerController extends GetxController {
   AppWorkspace? get selectedWorkspace {
     final workspaces = availableWorkspaces;
     if (workspaces.isEmpty) return null;
-    final index = selectedSegment.value.clamp(0, workspaces.length - 1);
+    final index = selectedSegment.value.clamp(0, workspaces.length - 1).toInt();
     return workspaces[index];
   }
 
