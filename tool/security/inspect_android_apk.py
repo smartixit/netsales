@@ -24,6 +24,107 @@ ALLOWED_EXPORTED_COMPONENTS = {
 }
 
 
+TLS_BYPASS_METHOD_MARKERS = (
+    b"configBypassTLSCertificateValidation",
+    b"bypassTLSCertificateValidation",
+)
+TRUST_VALIDATION_MARKERS = re.compile(
+    r"checkValidity\s*\(|CertPathValidator|TrustManagerFactory|"
+    r"PKIX|X509CertSelector|CertificateFactory|\.verify\s*\("
+)
+
+
+def _method_body(source_text: str, method_name: str) -> str | None:
+    match = re.search(
+        rf"\bvoid\s+{re.escape(method_name)}\s*\([^)]*\)\s*\{{",
+        source_text,
+    )
+    if match is None:
+        return None
+
+    start = match.end()
+    depth = 1
+    for index in range(start, len(source_text)):
+        if source_text[index] == "{":
+            depth += 1
+        elif source_text[index] == "}":
+            depth -= 1
+            if depth == 0:
+                return source_text[start:index]
+    return source_text[start:]
+
+
+def analyze_tls_bypass(
+    decompiled_sources: list[tuple[str, str]],
+    app_payloads: list[bytes],
+    app_source_root: Path | None = None,
+) -> tuple[list[str], list[str]]:
+    """Return (blocking findings, review findings) for app-wide TLS bypass code."""
+    permissive_trust_managers: list[str] = []
+    global_tls_overrides: list[str] = []
+
+    for relative_path, source_text in decompiled_sources:
+        if re.search(r"implements\s+X509TrustManager", source_text):
+            server_check = _method_body(source_text, "checkServerTrusted")
+            client_check = _method_body(source_text, "checkClientTrusted")
+            checks = [body for body in (server_check, client_check) if body is not None]
+            if not checks or not any(TRUST_VALIDATION_MARKERS.search(body) for body in checks):
+                permissive_trust_managers.append(relative_path)
+
+        if re.search(
+            r"HttpsURLConnection\s*\.\s*setDefaultSSLSocketFactory\s*\(",
+            source_text,
+        ):
+            global_tls_overrides.append(relative_path)
+
+    app_source_calls: list[str] = []
+    if app_source_root is not None and app_source_root.is_dir():
+        for source in app_source_root.rglob("*.dart"):
+            try:
+                content = source.read_text(errors="replace")
+            except OSError:
+                continue
+            if any(marker.decode("ascii") in content for marker in TLS_BYPASS_METHOD_MARKERS):
+                app_source_calls.append(str(source.relative_to(app_source_root)))
+
+    aot_marker_found = any(
+        marker in payload
+        for payload in app_payloads
+        for marker in TLS_BYPASS_METHOD_MARKERS
+    )
+
+    if not permissive_trust_managers or not global_tls_overrides:
+        return [], []
+
+    detail = (
+        "Permissive X509TrustManager implementations: "
+        + ", ".join(permissive_trust_managers)
+        + "; process-wide HttpsURLConnection default SSL socket factory replacement: "
+        + ", ".join(global_tls_overrides)
+    )
+
+    if app_source_calls or aot_marker_found:
+        caller_detail = (
+            " Application-side configuration references: "
+            + ", ".join(app_source_calls)
+            if app_source_calls
+            else " The Flutter AOT binary contains a TLS-bypass configuration marker."
+        )
+        return [
+            "A release APK contains a permissive TLS trust manager and process-wide "
+            "TLS override, and an application-side bypass configuration reference was "
+            "detected. " + detail + "." + caller_detail
+        ], []
+
+    return [], [
+        "A dependency in the release APK contains an optional permissive TLS bypass "
+        "implementation. The application source scan and Flutter AOT string scan found "
+        "no matching application-side configuration reference; this does not prove the "
+        "native method is unreachable under runtime instrumentation. " + detail + ". "
+        "Keep the bypass configuration disabled and review this dependency on upgrades."
+    ]
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--apk", required=True, type=Path)
@@ -34,6 +135,7 @@ def main() -> int:
     parser.add_argument("--decompiled-dir", type=Path)
     parser.add_argument("--jadx-exit-status", type=int, default=0)
     parser.add_argument("--dart-symbols-dir", type=Path)
+    parser.add_argument("--app-source-root", type=Path)
     parser.add_argument("--report", required=True, type=Path)
     args = parser.parse_args()
 
@@ -79,6 +181,7 @@ def main() -> int:
         )
 
     secret_hits: list[str] = []
+    app_payloads: list[bytes] = []
     with zipfile.ZipFile(args.apk) as archive:
         inspected_payloads = [
             name for name in archive.namelist()
@@ -88,12 +191,15 @@ def main() -> int:
         dex_names = [name for name in inspected_payloads if name.endswith(".dex")]
         for payload_name in inspected_payloads:
             payload = archive.read(payload_name)
+            if payload_name.endswith("/libapp.so"):
+                app_payloads.append(payload)
             for label, pattern in SECRET_PATTERNS.items():
                 if pattern.search(payload):
                     secret_hits.append(f"{label} in {payload_name}")
 
     decompiled_java: list[Path] = []
     decompilation_candidates: list[str] = []
+    decompiled_sources: list[tuple[str, str]] = []
     review_patterns = {
         "custom TLS trust/hostname code": re.compile(
             r"X509TrustManager|HostnameVerifier|setHostnameVerifier|"
@@ -108,6 +214,7 @@ def main() -> int:
                 source_text = source.read_text(errors="replace")
             except OSError:
                 continue
+            decompiled_sources.append((str(source.relative_to(args.decompiled_dir)), source_text))
             for label, pattern in review_patterns.items():
                 for match in pattern.finditer(source_text):
                     line = source_text.count("\n", 0, match.start()) + 1
@@ -130,12 +237,21 @@ def main() -> int:
     if secret_hits:
         findings.append("Potential embedded secrets detected: " + ", ".join(secret_hits))
 
+    tls_blocking_findings, tls_review_findings = analyze_tls_bypass(
+        decompiled_sources,
+        app_payloads,
+        args.app_source_root,
+    )
+    findings.extend(tls_blocking_findings)
+
     mapping_present = bool(args.mapping and args.mapping.is_file())
     dart_symbol_files = (
         list(args.dart_symbols_dir.glob("*.symbols"))
         if args.dart_symbols_dir and args.dart_symbols_dir.is_dir()
         else []
     )
+    if not dart_symbol_files:
+        findings.append("No Dart obfuscation symbol files were produced by the release build.")
     exported_text = "\n".join(
         f"- {tag}: {name} (permission: {permission or 'none'})"
         for tag, name, permission in exported
@@ -158,6 +274,7 @@ def main() -> int:
         f"- JADX exit status: {args.jadx_exit_status}",
         f"- JADX Java files decompiled: {len(decompiled_java)}",
         f"- Decompiled TLS/WebView review candidates: {len(decompilation_candidates)}",
+        f"- TLS bypass review findings: {len(tls_review_findings)}",
         f"- Secret-pattern hits in DEX/libapp.so: {len(secret_hits)}",
         "",
         "## Exported components",
@@ -175,11 +292,17 @@ def main() -> int:
         or "- None found by the configured pattern scan.",
         "JADX decompiles Android DEX/Java code; Flutter Dart AOT logic in libapp.so is not reconstructed by JADX.",
         "",
+        "## TLS trust-manager review",
+        "\n".join(f"- REVIEW: {item}" for item in tls_review_findings)
+        or "- No permissive trust-manager plus process-wide TLS override pair was detected.",
+        "",
         "## Findings",
     ]
 
     if findings:
         report.extend(f"- FAIL: {finding}" for finding in findings)
+    elif tls_review_findings:
+        report.append("- No blocking static checks failed; TLS dependency review remains open.")
     else:
         report.append("- No configured static checks failed.")
 
@@ -188,9 +311,6 @@ def main() -> int:
             "- REVIEW: JADX returned a non-zero exit status after emitting partial decompilation. "
             "Inspect jadx.log and the generated Java output; do not treat this as a complete decompilation."
         )
-
-    if not dart_symbol_files:
-        findings.append("No Dart obfuscation symbol files were produced by the release build.")
 
     if not mapping_present:
         report.append(
