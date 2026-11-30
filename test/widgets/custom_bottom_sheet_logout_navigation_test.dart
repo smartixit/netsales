@@ -18,7 +18,7 @@ void main() {
       final cleanupGate = Completer<void>();
       var cleanupStarted = false;
       var cleanupCompleted = false;
-      Future<void?>? confirmationFuture;
+      Future<bool?>? confirmationFuture;
 
       await tester.pumpWidget(
         ScreenUtilInit(
@@ -33,7 +33,7 @@ void main() {
                     child: ElevatedButton(
                       onPressed: () {
                         confirmationFuture =
-                            CustomBottomSheet.showConfirmation<void>(
+                            CustomBottomSheet.showConfirmation<bool>(
                               title: 'تسجيل الخروج',
                               message: 'تأكيد تسجيل الخروج؟',
                               confirmLabel: 'خروج',
