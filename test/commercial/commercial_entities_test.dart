@@ -145,6 +145,22 @@ void main() {
       final backToJson = model.toJson();
       expect(backToJson['network_id'], equals(10));
       expect(backToJson['network_uuid'], equals('NET-UUID-10'));
+
+      final locatedModel = NetworkModel.fromJson({
+        ...json,
+        'governorate_id': 1,
+        'directorate_id': 2,
+        'governorate': {'governorate_id': 1, 'governorate_name': 'صنعاء'},
+        'directorate': {
+          'directorate_id': 2,
+          'governorate_id': 1,
+          'directorate_name': 'التحرير',
+        },
+      });
+      final locatedJson = locatedModel.toJson();
+      final restored = NetworkModel.fromJson(locatedJson);
+      expect(restored.governorate?.governorateName, 'صنعاء');
+      expect(restored.directorate?.directorateName, 'التحرير');
     });
 
     test('PosModel fromJson and toJson serialization', () {
@@ -166,6 +182,22 @@ void main() {
       final backToJson = model.toJson();
       expect(backToJson['pos_id'], equals(20));
       expect(backToJson['pos_uuid'], equals('POS-UUID-20'));
+
+      final locatedModel = PosModel.fromJson({
+        ...json,
+        'governorate_id': 3,
+        'directorate_id': 4,
+        'governorate': {'governorate_id': 3, 'governorate_name': 'عدن'},
+        'directorate': {
+          'directorate_id': 4,
+          'governorate_id': 3,
+          'directorate_name': 'المنصورة',
+        },
+      });
+      final locatedJson = locatedModel.toJson();
+      final restored = PosModel.fromJson(locatedJson);
+      expect(restored.governorate?.governorateName, 'عدن');
+      expect(restored.directorate?.directorateName, 'المنصورة');
     });
 
     test('PaginatedList handles items and cursors accurately', () {
