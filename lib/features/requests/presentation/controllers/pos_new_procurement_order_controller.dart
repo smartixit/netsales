@@ -1285,11 +1285,12 @@ class PosNewProcurementOrderController extends GetxController {
   }
 
   Future<void> submitOrder() async {
-    if (!canCreateOrder) return;
+    if (!canCreateOrder || isSubmitting.value || isClosed) return;
     if (formKey.currentState != null && !formKey.currentState!.validate()) {
       return;
     }
 
+    var submitted = false;
     try {
       isSubmitting.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -1306,7 +1307,7 @@ class PosNewProcurementOrderController extends GetxController {
         return;
       }
 
-      final isAuthorizedPos = myPosList.any((p) => p.posId == posId);
+      final isAuthorizedPos = myPosList.any((pos) => pos.posId == posId);
       if (!isAuthorizedPos) {
         CustomSnackbar.show(
           title: 'نقطة البيع غير صالحة',
@@ -1316,7 +1317,8 @@ class PosNewProcurementOrderController extends GetxController {
         return;
       }
 
-      if (selectedNetworkId.value == null) {
+      final networkId = selectedNetworkId.value;
+      if (networkId == null) {
         CustomSnackbar.show(
           title: 'تحديد الشبكة مطلوب',
           message: 'يرجى اختيار شبكة الإنترنت الموردة للكروت.',
@@ -1326,7 +1328,7 @@ class PosNewProcurementOrderController extends GetxController {
       }
 
       final isLinkedNetwork = linkedNetworks.any(
-        (link) => link.networkId == selectedNetworkId.value,
+        (link) => link.networkId == networkId,
       );
       if (!isLinkedNetwork) {
         CustomSnackbar.show(
@@ -1346,9 +1348,7 @@ class PosNewProcurementOrderController extends GetxController {
         return;
       }
 
-      if (procurementCart.any(
-        (line) => line.package.networkId != selectedNetworkId.value,
-      )) {
+      if (procurementCart.any((line) => line.package.networkId != networkId)) {
         CustomSnackbar.show(
           title: 'تعارض في الشبكة الموردة',
           message: 'تحتوي السلة على باقات لا تنتمي إلى الشبكة المحددة.',
@@ -1357,7 +1357,6 @@ class PosNewProcurementOrderController extends GetxController {
         return;
       }
 
-      // 1. التحديث التلقائي الصامت للتعرفة في حال انتهاء صلاحية الـ Snapshot
       if (!hasCurrentProcurementSnapshots) {
         final preRefreshTotal = checkoutNetAmount;
         final priceChanges = await refreshNetworkPackages();
@@ -1373,7 +1372,6 @@ class PosNewProcurementOrderController extends GetxController {
           return;
         }
 
-        // إذا طرأ تغير فعلي على الأسعار، نتوقف ونعرض للمستخدم ديالوج المقارنة للاعتراض أو الموافقة المستنيرة
         if (priceChanges.isNotEmpty && Get.context != null) {
           if (CustomAnimationOverlay.isShowing) {
             await CustomAnimationOverlay.hide();
@@ -1386,9 +1384,8 @@ class PosNewProcurementOrderController extends GetxController {
                 newTotal: checkoutNetAmount,
                 currency: checkoutCurrency,
               );
-          if (!accepted) {
-            return;
-          }
+          if (!accepted) return;
+
           await CustomAnimationOverlay.showLoading(
             message: 'جاري تقديم طلب التوريد بالتعرفة المعتمدة...',
           );
@@ -1396,8 +1393,8 @@ class PosNewProcurementOrderController extends GetxController {
       }
 
       final payload = <String, dynamic>{
-        'network_id': selectedNetworkId.value!,
-        'pos_id': selectedPosId.value!,
+        'network_id': networkId,
+        'pos_id': posId,
         'sale_type': selectedSaleType.value.wireValue,
         if (notesController.text.trim().isNotEmpty)
           'request_note': notesController.text.trim(),
@@ -1417,42 +1414,72 @@ class PosNewProcurementOrderController extends GetxController {
         payload,
         idempotencyKey: _resolveCreateIdempotencyKey(payload),
       );
+      if (isClosed) return;
+
+      _clearPendingCreateIdempotencyKey();
       RequestStatusChangeNotifier.instance.notifyChanged();
       clearProcurementCart();
       clearVoucherQuantity();
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تقديم طلب الكروت بنجاح وهو قيد الانتظار',
-      );
-      Get.back<void>();
-    } on AppException catch (e) {
-      if (e.message.contains('تعرفة') ||
-          e.message.contains('pricing') ||
-          e.message.contains('سعر') ||
-          e.message.contains('أسعار')) {
-        packageErrorMessage.value = e.message;
+      submitted = true;
+    } on AppException catch (error) {
+      if (!isClosed) {
+        if (error.message.contains('تعرفة') ||
+            error.message.contains('pricing') ||
+            error.message.contains('سعر') ||
+            error.message.contains('أسعار')) {
+          packageErrorMessage.value = error.message;
+        }
+        CustomSnackbar.show(
+          title: 'فشل تقديم الطلب',
+          message: error.message,
+          type: SnackType.error,
+        );
       }
-
-      CustomSnackbar.show(
-        title: 'فشل تقديم الطلب',
-        message: e.message,
-        type: SnackType.error,
-      );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: 'تعذر إرسال طلب التوريد: $e',
-        type: SnackType.error,
-      );
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'فشل تقديم الطلب',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر إرسال طلب التوريد.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
-      isSubmitting.value = false;
+      if (!isClosed) isSubmitting.value = false;
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
     }
+
+    if (!submitted || isClosed) return;
+
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تقديم طلب الكروت بنجاح وهو قيد الانتظار.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم تقديم الطلب',
+        message: 'تم حفظ الطلب، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+
+    if (!isClosed) {
+      try {
+        Get.back<void>();
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم تقديم الطلب',
+          message: 'تم إنشاء الطلب، لكن تعذر إغلاق الشاشة تلقائياً.',
+          type: SnackType.info,
+        );
+      }
+    }
   }
 
-  /// Submits the current form and closes only after a successful server response.
   Future<void> submitOrderAndClose() async {
     isEditing.value ? await updateOrder() : await submitOrder();
   }
