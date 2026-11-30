@@ -92,7 +92,7 @@ class PosNetworkLinkingFlow {
             message: 'جاري تأكيد ربط نقطة البيع بالشبكة...',
           );
           final linked = await controller.confirmNetworkLinkChallenge(
-            challengeUuid: preview!.challengeUuid,
+            challengeUuid: previewResult.challengeUuid,
             posId: posId,
             posUuid: posUuid,
           );
