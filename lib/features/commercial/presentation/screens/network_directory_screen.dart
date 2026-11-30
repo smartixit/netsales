@@ -59,14 +59,9 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                 searchHint: 'ابحث باسم الشبكة أو بياناتها...',
                 onClearSearch: controller.clearSearch,
                 selectedFilter: controller.showArchived.value ? null : controller.statusFilter.value,
-                filterOptions: controller.showArchived.value ? const [] : const [
-                  CustomSearchFilterOption(value: null, label: 'الكل'),
-                  CustomSearchFilterOption(value: 'ACTIVE', label: 'نشطة'),
-                  CustomSearchFilterOption(value: 'PENDING', label: 'قيد المراجعة'),
-                  CustomSearchFilterOption(value: 'INACTIVE', label: 'مجمّدة'),
-                  CustomSearchFilterOption(value: 'REJECTED', label: 'مرفوضة'),
-                  CustomSearchFilterOption(value: 'BANNED', label: 'محظورة'),
-                ],
+                filterOptions: controller.showArchived.value
+                    ? const []
+                    : controller.filterOptions,
                 onFilterChanged: controller.setStatusFilter,
               )),
               AppSpacing.vSm,
