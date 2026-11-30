@@ -16,9 +16,9 @@ void main() {
         final certificate = File(
           'test/fixtures/security/untrusted_tls_cert.pem',
         ).readAsBytesSync();
-        final privateKey = File(
-          'test/fixtures/security/untrusted_tls_key.pem',
-        ).readAsBytesSync();
+        final privateKey = base64.decode(
+          File('test/fixtures/security/untrusted_tls_key.b64').readAsStringSync().trim(),
+        );
 
         final serverContext = SecurityContext()
           ..useCertificateChainBytes(certificate)
