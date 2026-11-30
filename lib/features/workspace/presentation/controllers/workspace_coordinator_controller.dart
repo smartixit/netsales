@@ -5,6 +5,7 @@ import 'package:netsales/core/enums/role_key.dart';
 import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales/core/models/user_model.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/services/theme_service.dart';
@@ -137,7 +138,7 @@ class WorkspaceCoordinatorController extends GetxController {
     }
   }
 
-  void _restoreWorkspace(AppWorkspace workspace, dynamic user) {
+  void _restoreWorkspace(AppWorkspace workspace, UserModel? user) {
     WorkspaceService.to.currentWorkspace.value = workspace;
     if (user != null) {
       WorkspaceService.to.bindDefaultActiveMembership(user);
