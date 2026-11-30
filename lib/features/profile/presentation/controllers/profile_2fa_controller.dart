@@ -62,9 +62,10 @@ class Profile2faController extends GetxController {
   }
 
   Future<bool> requestOtpForEnable() async {
-    if (isRequestingOtp.value) return false;
+    if (isRequestingOtp.value || isClosed) return false;
     if (!canResend.value) return hasPendingOtp.value;
 
+    var requested = false;
     try {
       isRequestingOtp.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -75,35 +76,46 @@ class Profile2faController extends GetxController {
 
       hasPendingOtp.value = true;
       _startCooldown();
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم إرسال رمز التحقق بنجاح.',
-      );
-      return true;
+      requested = true;
     } on AppException catch (error) {
-      if (isClosed) return false;
-      CustomSnackbar.show(
-        title: 'تعذر إرسال رمز التحقق',
-        message: error.message,
-        type: SnackType.error,
-      );
-      return false;
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر إرسال رمز التحقق',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
-      if (isClosed) return false;
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: AppException.sanitizeMessage(
-          error,
-          fallback: 'حدث خطأ أثناء إرسال رمز التحقق.',
-        ),
-        type: SnackType.error,
-      );
-      return false;
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر إرسال رمز التحقق',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'حدث خطأ أثناء إرسال رمز التحقق.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
       if (!isClosed) isRequestingOtp.value = false;
     }
+
+    if (!requested || isClosed) return false;
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم إرسال رمز التحقق بنجاح.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم إرسال الرمز',
+        message: 'تم إرسال رمز التحقق، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+    return true;
   }
 
   void _startCooldown() {
