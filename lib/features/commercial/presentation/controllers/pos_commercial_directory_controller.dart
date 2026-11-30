@@ -173,7 +173,7 @@ class PosCommercialDirectoryController
   }
 
   void onPosFilterChanged(int? posId) {
-    if (posId == null || selectedPosId.value == posId) return;
+    if (selectedPosId.value == posId) return;
     selectedPosId.value = posId;
     loadLinks(isRefresh: true, clearOnStart: true);
   }
@@ -315,6 +315,7 @@ class PosCommercialDirectoryController
     searchController.clear();
     searchQuery.value = '';
     statusFilter.value = null;
+    selectedPosId.value = null;
     loadLinks(isRefresh: true, clearOnStart: true);
   }
 
@@ -328,11 +329,18 @@ class PosCommercialDirectoryController
   List<CustomSearchFilterOption<int?>> get scopeFilterOptions =>
       initialPosId != null || authorizedPosList.length <= 1
           ? const []
-          : authorizedPosList.map((pos) => CustomSearchFilterOption<int?>(
+          : [
+              const CustomSearchFilterOption<int?>(
+                label: 'كل نقاط البيع',
+                value: null,
+                icon: Icons.all_inbox_rounded,
+              ),
+              ...authorizedPosList.map((pos) => CustomSearchFilterOption<int?>(
                 label: pos.posName,
                 value: pos.posId,
                 icon: Icons.storefront_rounded,
-              )).toList(growable: false);
+              )),
+            ];
 
   @override
   void onScopeFilterChanged(int? id) => onPosFilterChanged(id);
