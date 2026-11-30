@@ -16,9 +16,9 @@ class AppEnvironment {
   static const String _baseUrlOverride = String.fromEnvironment('API_BASE_URL');
 
   static AppEnv get current => switch (_envName) {
-    'prod' => AppEnv.prod,
+    'dev' => AppEnv.dev,
     'staging' => AppEnv.staging,
-    _ => AppEnv.dev,
+    _ => AppEnv.prod,
   };
 
   static bool get isProd => current == AppEnv.prod;
