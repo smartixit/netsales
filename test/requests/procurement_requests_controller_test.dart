@@ -614,7 +614,8 @@ void main() {
       controller.modificationLines.assignAll(const [
         RequestModificationLineEntity(packageId: 5, voucherCount: 20),
       ]);
-      controller.currentPreview.value = const RequestModificationPreviewEntity(
+      controller.currentPreview.value =
+          const RequestModificationPreviewEntity(
         requestId: 1,
         originalTotalAmount: 30000,
         previewTotalAmount: 27000,
