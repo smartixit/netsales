@@ -23,7 +23,9 @@
     <application
         android:label="NetSales"
         android:name="${applicationName}"
-        android:icon="@mipmap/ic_launcher">
+        android:icon="@mipmap/ic_launcher"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="false">
         <!-- الأيقونة الافتراضية للإشعارات لحمايتها من الحذف بواسطة R8 في وضع Release -->
         <meta-data
             android:name="flutter_local_notifications.default_icon"
