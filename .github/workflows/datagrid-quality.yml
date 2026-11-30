@@ -81,6 +81,11 @@ jobs:
           test/requests/procurement_requests_controller_test.dart
           lib/features/requests/presentation/controllers/network_procurement_review_controller.dart
 
+      - name: Temporary auth Dart format diagnostic
+        run: |
+          dart format lib/features/auth/presentation/controllers/forgot_password_controller.dart lib/features/auth/presentation/controllers/login_controller.dart lib/features/auth/presentation/controllers/register_network_controller.dart lib/features/auth/presentation/controllers/register_pos_controller.dart lib/features/auth/presentation/controllers/reset_password_controller.dart lib/features/auth/presentation/controllers/verify_otp_controller.dart lib/features/auth/presentation/controllers/two_factor_auth_controller.dart
+          git diff -- lib/features/auth/presentation/controllers/forgot_password_controller.dart lib/features/auth/presentation/controllers/login_controller.dart lib/features/auth/presentation/controllers/register_network_controller.dart lib/features/auth/presentation/controllers/register_pos_controller.dart lib/features/auth/presentation/controllers/reset_password_controller.dart lib/features/auth/presentation/controllers/verify_otp_controller.dart lib/features/auth/presentation/controllers/two_factor_auth_controller.dart
+
       - name: Verify Dart formatting
         if: github.head_ref != 'chore/pub-dependency-maintenance' && github.ref_name != 'chore/pub-dependency-maintenance'
         run: >-
