@@ -195,6 +195,12 @@ class InfinityFreeChallengeInterceptor extends Interceptor {
       }
     }
 
+    // Local development builds intentionally use the backend's local-only
+    // plaintext mode. Never forward this bypass in staging or production.
+    if (AppEnvironment.isDev) {
+      headers['X-Bypass-Encryption'] = 'true';
+    }
+
     final verificationOptions = original.copyWith(
       method: 'GET',
       queryParameters: <String, dynamic>{...redirectUri.queryParameters},
