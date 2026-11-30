@@ -54,6 +54,7 @@ class MemberDetailsSheet extends GetView<BaseMembershipsController> {
                 imageUrl: member.user?.profilePictureUrl,
                 initials: avatarInitials,
                 size: AvatarBadgeSize.lg,
+                hasPulse: true,
               ),
               AppSpacing.vSm,
               Text(

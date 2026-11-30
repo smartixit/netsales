@@ -6,6 +6,7 @@ import 'package:netsales/core/models/app_picked_file_model.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/services/workspace_service.dart';
+import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/utils/idempotency_helper.dart';
 import 'package:netsales/features/expenses/domain/entities/expense_attachment_entity.dart';
 import 'package:netsales/features/expenses/domain/entities/expense_entity.dart';
@@ -168,7 +169,10 @@ class NetworkExpenseFormController extends GetxController {
     }
 
     final statement = sheetStatementController.text.trim();
-    final amount = double.tryParse(sheetAmountController.text.trim()) ?? 0.0;
+    final amount = double.tryParse(
+          AmountFormatter.clean(sheetAmountController.text),
+        ) ??
+        0.0;
     if (statement.isEmpty || amount <= 0) {
       return false;
     }

@@ -17,6 +17,7 @@ class CustomAmountToWordsBanner extends StatelessWidget {
   final String prefix;
   final String suffix;
   final bool enableCopy;
+  final bool includeCurrency;
   final TextStyle? textStyle;
   final EdgeInsetsGeometry? padding;
   final EdgeInsetsGeometry? margin;
@@ -31,6 +32,7 @@ class CustomAmountToWordsBanner extends StatelessWidget {
     this.prefix = 'فقط',
     this.suffix = 'لا غير',
     this.enableCopy = true,
+    this.includeCurrency = true,
     this.textStyle,
     this.padding,
     this.margin,
@@ -46,6 +48,7 @@ class CustomAmountToWordsBanner extends StatelessWidget {
       currencyCode: currencyCode,
       prefix: prefix,
       suffix: suffix,
+      includeCurrency: includeCurrency,
     );
 
     // إذا كانت القيمة صفرية أو فارغة يختفي الودجت تماماً دون شغل مساحة

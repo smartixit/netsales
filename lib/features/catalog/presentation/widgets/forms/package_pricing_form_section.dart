@@ -6,6 +6,7 @@ import 'package:netsales/features/catalog/presentation/controllers/package_form_
 import 'package:netsales/widgets/containers/custom_section_container.dart';
 import 'package:netsales/widgets/inputs/custom_amount_field.dart';
 import 'package:netsales/widgets/inputs/custom_switch_list_tile.dart';
+import 'package:netsales/widgets/inputs/custom_amount_field.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
 
 /// قسم التسعير والخصومات الافتراضية وحالة التفعيل (Pricing Form Section)

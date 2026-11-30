@@ -135,6 +135,10 @@ void main() {
 
         expect(tester.takeException(), isNull, reason: 'width: $width');
         expect(find.text('شبكة النجوم'), findsOneWidget);
+        expect(find.text('المعرف المرجعي'), findsOneWidget);
+        expect(find.text('هاتف الدعم'), findsOneWidget);
+        expect(find.text('الموقع الجغرافي'), findsOneWidget);
+        expect(find.text('صلاحية الدعوة'), findsOneWidget);
       }
     });
   });

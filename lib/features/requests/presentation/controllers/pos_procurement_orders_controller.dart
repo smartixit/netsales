@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:netsales/core/services/request_status_change_notifier.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/request_status.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
@@ -402,6 +403,7 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
         message: 'جاري إلغاء طلب التوريد...',
       );
       final cancelled = await cancelRequestUseCase(requestId);
+      RequestStatusChangeNotifier.instance.notifyChanged();
       final index = requests.indexWhere(
         (request) => request.requestId == requestId,
       );

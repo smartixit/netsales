@@ -53,10 +53,7 @@ class CustomContextOptionTile extends StatelessWidget {
                   imageUrl: option.logoUrl,
                   initials: option.initial,
                   size: AvatarBadgeSize.sm,
-                  customDimension: 34.r,
-                  gradientColors: [accent, accent.withValues(alpha: .75)],
-                  hasPulse: false,
-                  borderRadius: BorderRadius.circular(10.r),
+                  hasPulse: true,
                 ),
                 AppSpacing.hSm,
                 Expanded(

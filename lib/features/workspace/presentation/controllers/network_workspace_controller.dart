@@ -13,6 +13,7 @@ import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/services/workspace_service.dart';
+import 'package:netsales/core/services/request_status_change_notifier.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/core/utils/greeting_formatter.dart';
 import 'package:netsales/core/utils/text_formatter.dart';
@@ -47,6 +48,7 @@ class NetworkWorkspaceController extends GetxController {
   final RxString selectedPeriod = '30d'.obs;
 
   int _revision = 0;
+  StreamSubscription<void>? _requestStatusSubscription;
 
   NetworkEntity? get selectedNetwork => networks.firstWhereOrNull(
     (network) => network.networkId == selectedNetworkId.value,
@@ -117,6 +119,14 @@ class NetworkWorkspaceController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    RequestStatusChangeNotifier.instance.startObservingAppLifecycle();
+    _requestStatusSubscription = RequestStatusChangeNotifier.instance.changes
+        .listen((_) {
+          if (WorkspaceService.to.activeWorkspace == AppWorkspace.network &&
+              selectedNetworkId.value != null) {
+            unawaited(loadOverview());
+          }
+        });
     userProfileLogo.value = SessionService.to.currentUser?.userProfileLogo;
     ever(SessionService.to.user, (user) => userProfileLogo.value = user?.userProfileLogo);
     unawaited(_initializeWorkspace());
@@ -140,6 +150,7 @@ class NetworkWorkspaceController extends GetxController {
   @override
   void onClose() {
     _revision++;
+    unawaited(_requestStatusSubscription?.cancel());
     super.onClose();
   }
 

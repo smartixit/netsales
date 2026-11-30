@@ -87,6 +87,10 @@ class WorkspaceCoordinatorController extends GetxController {
 
   Future<void> switchWorkspace(AppWorkspace workspace) async {
     if (workspace == WorkspaceService.to.activeWorkspace) return;
+    final user = Get.isRegistered<SessionService>()
+        ? SessionService.to.currentUser
+        : null;
+    if (!WorkspaceService.to.canAccessWorkspace(user, workspace)) return;
 
     isLoading.value = true;
     if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true) {

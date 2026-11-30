@@ -136,6 +136,19 @@ class WorkspaceService extends GetxService {
     return hasNetworkRole ? AppWorkspace.network : AppWorkspace.pos;
   }
 
+  bool canAccessWorkspace(UserModel? user, AppWorkspace workspace) {
+    if (user == null || user.isPlatformUser) return false;
+    return workspace == AppWorkspace.network
+        ? _hasNetworkScope(user)
+        : _hasPosScope(user);
+  }
+
+  bool hasNetworkWorkspace(UserModel? user) =>
+      canAccessWorkspace(user, AppWorkspace.network);
+
+  bool hasPosWorkspace(UserModel? user) =>
+      canAccessWorkspace(user, AppWorkspace.pos);
+
   bool canSwitchWorkspace(UserModel? user) =>
       user != null &&
       !user.isPlatformUser &&

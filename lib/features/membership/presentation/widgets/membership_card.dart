@@ -45,8 +45,7 @@ class MembershipCard extends StatelessWidget {
             fallback: 'نت',
           ),
           size: AvatarBadgeSize.md,
-          hasPulse: false,
-          borderRadius: BorderRadius.circular(26.r),
+          hasPulse: true,
         ),
         title: Text(
           member.displayFullName,

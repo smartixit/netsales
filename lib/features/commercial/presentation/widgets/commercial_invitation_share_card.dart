@@ -25,7 +25,7 @@ class CommercialInvitationShareCard extends StatelessWidget {
         color: const Color(0xFFF3F7F5),
         child: SizedBox(
           width: 1080,
-          height: 1350,
+          height: 1500,
           child: Padding(
             padding: const EdgeInsets.all(64),
             child: DecoratedBox(
@@ -148,7 +148,7 @@ class CommercialInvitationShareCard extends StatelessWidget {
                     ),
                     child: CustomQrCode(
                       data: payload,
-                      size: 380,
+                      size: 420,
                       errorCorrectLevel: QrCodeService.highErrorCorrectionLevel,
                       decoration: QrCodeService.brandDecoration,
                     ),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/services/workspace_service.dart';
+import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/utils/package_spec_formatter.dart';
 import 'package:netsales/features/catalog/domain/entities/create_package_input.dart';
 import 'package:netsales/features/catalog/domain/entities/package_entity.dart';
@@ -148,7 +149,7 @@ class PackageFormController extends GetxController {
     _workers.add(ever(selectedValidityUnit, (_) => updateValidity()));
 
     priceController.addListener(() {
-      liveBasePrice.value = double.tryParse(priceController.text.trim()) ?? 0;
+      liveBasePrice.value = double.tryParse(AmountFormatter.clean(priceController.text)) ?? 0;
     });
 
     cashDiscountController.addListener(() {
@@ -377,7 +378,7 @@ class PackageFormController extends GetxController {
 
       final voucherCount =
           int.tryParse(voucherCountController.text.trim()) ?? 1;
-      final voucherPrice = double.tryParse(priceController.text.trim()) ?? 0.0;
+      final voucherPrice = double.tryParse(AmountFormatter.clean(priceController.text)) ?? 0.0;
       final cashDiscount =
           double.tryParse(cashDiscountController.text.trim()) ?? 0.0;
       final creditDiscount =

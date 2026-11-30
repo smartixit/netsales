@@ -48,10 +48,7 @@ class CustomContextSelectedIdentity extends StatelessWidget {
             imageUrl: logoUrl,
             initials: initial,
             size: AvatarBadgeSize.sm,
-            customDimension: 40.r,
-            gradientColors: [accent, accent.withValues(alpha: .75)],
-            hasPulse: false,
-            borderRadius: BorderRadius.circular(12.r),
+            hasPulse: true,
           ),
           AppSpacing.hSm,
           Expanded(
