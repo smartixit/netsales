@@ -46,3 +46,15 @@
 ## Important interpretation
 
 A source review or unit test does not establish that the live deployed host has the same configuration. The report must be updated with CI runs tied to the final tested SHAs, plus staging evidence for TLS, file authorization, financial side effects, and modified-client behavior. No overall security pass is claimed.
+
+
+## Android release APK static-analysis pipeline
+
+- Main Android manifest now explicitly sets `android:allowBackup="false"` and `android:usesCleartextTraffic="false"`.
+- The only cleartext exception is declared in `src/debug/AndroidManifest.xml` for local development builds; release builds retain cleartext disabled.
+- Added `.github/workflows/security-android-verification.yml`: builds a release-configured APK with `APP_ENV=prod`, using an ephemeral CI-only signing key (never a production signing key).
+- The workflow runs Android manifest/signature/DEX inspection and decompiles DEX/Java classes with pinned JADX 1.5.7, then scans DEX and Flutter `libapp.so` for selected private-key/token patterns and reports exported components and TLS/WebView review candidates.
+- The APK and inspection report are uploaded as a short-lived CI artifact for manual review.
+- The current Gradle release block does not enable R8 minification; absence of an R8 mapping file is recorded as a review finding, not treated as proof of protection.
+- JADX does not reconstruct Flutter Dart AOT business logic from `libapp.so`; Dart AOT dynamic/static analysis and runtime instrumentation remain separate evidence requirements.
+- This pipeline is newly added and has not yet completed on the current PR head.
