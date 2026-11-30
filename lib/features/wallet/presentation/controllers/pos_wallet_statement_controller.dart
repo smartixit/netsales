@@ -244,11 +244,15 @@ class PosWalletStatementController extends GetxController
   /// البحث المؤجل (Debounced Search)
   @override
   void onSearchChanged(String query) {
+    final nextQuery = query.trim();
+    if (searchQuery.value == nextQuery) return;
+
+    searchQuery.value = nextQuery;
+    nextCursor.value = null;
+    hasMore.value = false;
     _searchDebounceTimer?.cancel();
     _searchDebounceTimer = Timer(const Duration(milliseconds: 350), () {
-      if (searchQuery.value != query.trim()) {
-        searchQuery.value = query.trim();
-        nextCursor.value = null;
+      if (searchQuery.value == nextQuery) {
         loadWalletAndLogs(isRefresh: true);
       }
     });
