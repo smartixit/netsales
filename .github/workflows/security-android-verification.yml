@@ -1,0 +1,147 @@
+name: NetSales Android Security APK Verification
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'android/**'
+      - 'lib/core/**'
+      - 'pubspec.yaml'
+      - 'pubspec.lock'
+      - 'tool/security/**'
+      - '.github/workflows/security-android-verification.yml'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: netsales-android-security-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-inspect-release-apk:
+    name: Build and inspect production-configured release APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Resolve locked Flutter dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Test APK security inspection rules
+        run: python -m unittest discover -s tool/security -p 'test_*.py'
+
+      - name: Run focused mobile security regression tests
+        run: |
+          flutter test test/core/config/app_environment_security_test.dart
+          flutter test test/core/services/api_service_tls_security_test.dart
+
+      - name: Create ephemeral CI-only Android signing key
+        shell: bash
+        run: |
+          STORE_PASSWORD="$(openssl rand -hex 20)"
+          # PKCS12 requires the private-key password to match the store password.
+          KEY_PASSWORD="$STORE_PASSWORD"
+          keytool -genkeypair -v \
+            -keystore android/app/security-test.keystore \
+            -storepass "$STORE_PASSWORD" \
+            -alias netsales-security-test \
+            -keypass "$KEY_PASSWORD" \
+            -storetype JKS \
+            -keyalg RSA -keysize 2048 -validity 2 \
+            -dname "CN=NetSales CI Security Test,O=OpenAI Verification,C=YE"
+          cat > android/key.properties <<EOF
+          storePassword=$STORE_PASSWORD
+          keyPassword=$KEY_PASSWORD
+          keyAlias=netsales-security-test
+          storeFile=security-test.keystore
+          EOF
+
+      - name: Build production-configured release APK
+        run: flutter build apk --release --obfuscate --split-debug-info=build/security-report/dart-symbols --dart-define=APP_ENV=prod
+
+      - name: Inspect merged manifest, signing certificate, DEX inventory and embedded secrets
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="build/app/outputs/flutter-apk/app-release.apk"
+          REPORT_DIR="build/security-report"
+          mkdir -p "$REPORT_DIR"
+
+          APK_ANALYZER="$(find "$ANDROID_HOME" -type f -name apkanalyzer | head -n 1)"
+          APK_SIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+
+          test -n "$APK_ANALYZER"
+          test -n "$APK_SIGNER"
+          test -f "$APK"
+
+          "$APK_ANALYZER" manifest print "$APK" > "$REPORT_DIR/merged-manifest.xml"
+          "$APK_ANALYZER" dex packages "$APK" > "$REPORT_DIR/dex-packages.txt"
+          "$APK_SIGNER" verify --verbose --print-certs "$APK" > "$REPORT_DIR/signing-certificate.txt"
+
+          JADX_VERSION="1.5.7"
+          curl -fsSL "https://github.com/skylot/jadx/releases/download/v${JADX_VERSION}/jadx-${JADX_VERSION}.zip" -o "$RUNNER_TEMP/jadx.zip"
+          echo "1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3  $RUNNER_TEMP/jadx.zip" | sha256sum --check -
+          mkdir -p "$RUNNER_TEMP/jadx"
+          unzip -q "$RUNNER_TEMP/jadx.zip" -d "$RUNNER_TEMP/jadx"
+          chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
+          set +e
+          "$RUNNER_TEMP/jadx/bin/jadx" --no-res --show-bad-code \
+            -d "$REPORT_DIR/jadx" "$APK" > "$REPORT_DIR/jadx.log" 2>&1
+          JADX_STATUS=$?
+          set -e
+          echo "$JADX_STATUS" > "$REPORT_DIR/jadx-exit-status.txt"
+
+          # JADX can emit useful partial Java output while reporting individual
+          # unsupported/decompiler failures. Preserve and inspect that output,
+          # but make the partial result explicit in the evidence report.
+          test -d "$REPORT_DIR/jadx"
+          test -n "$(find "$REPORT_DIR/jadx" -type f -name '*.java' -print -quit)"
+
+          MAPPING="build/app/outputs/mapping/release/mapping.txt"
+          python tool/security/inspect_android_apk.py \
+            --apk "$APK" \
+            --manifest "$REPORT_DIR/merged-manifest.xml" \
+            --certificate-report "$REPORT_DIR/signing-certificate.txt" \
+            --dex-packages "$REPORT_DIR/dex-packages.txt" \
+            --mapping "$MAPPING" \
+            --decompiled-dir "$REPORT_DIR/jadx" \
+            --jadx-exit-status "$JADX_STATUS" \
+            --dart-symbols-dir "$REPORT_DIR/dart-symbols" \
+            --app-source-root lib \
+            --report "$REPORT_DIR/security-inspection.md"
+
+      - name: Upload APK and static inspection evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: netsales-security-release-apk
+          path: |
+            build/app/outputs/flutter-apk/app-release.apk
+            build/security-report/
+          if-no-files-found: warn
+          retention-days: 7
+
+      - name: Remove ephemeral signing material
+        if: always()
+        run: |
+          rm -f android/key.properties android/app/security-test.keystore

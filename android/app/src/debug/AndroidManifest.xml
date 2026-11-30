@@ -4,4 +4,7 @@
          to allow setting breakpoints, to provide hot reload, etc.
     -->
     <uses-permission android:name="android.permission.INTERNET"/>
+
+    <!-- HTTP is permitted only in debug builds for the local development API. -->
+    <application android:usesCleartextTraffic="true" />
 </manifest>

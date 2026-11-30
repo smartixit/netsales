@@ -29,11 +29,13 @@ void main() {
       final firstInstance = Get.find<AuthRemoteDataSource>();
       expect(firstInstance, isA<AuthRemoteDataSource>());
 
-      await Get.delete<AuthRemoteDataSource>();
+      final deleted = await Get.delete<AuthRemoteDataSource>();
+      expect(deleted, isTrue);
 
-      final recreatedInstance = Get.find<AuthRemoteDataSource>();
-      expect(recreatedInstance, isA<AuthRemoteDataSource>());
-      expect(recreatedInstance, isNot(same(firstInstance)));
+      // AuthRemoteDataSourceImpl is intentionally const/stateless, so its
+      // recreated factory result may be identical by Dart const canonicalization.
+      final resolvedAfterDisposal = Get.find<AuthRemoteDataSource>();
+      expect(resolvedAfterDisposal, isA<AuthRemoteDataSource>());
     },
   );
 
@@ -43,7 +45,8 @@ void main() {
       InitialBinding().dependencies();
       LoginBinding().dependencies();
 
-      await Get.delete<AuthRemoteDataSource>();
+      final deleted = await Get.delete<AuthRemoteDataSource>();
+      expect(deleted, isTrue);
 
       ProfileBinding().dependencies();
       CommercialBinding().dependencies();
