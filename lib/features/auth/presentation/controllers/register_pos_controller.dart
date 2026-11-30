@@ -213,8 +213,7 @@ class RegisterPosController extends GetxController {
           secondaryActionIcon: Icons.support_agent_rounded,
           onSecondaryAction: () => UrlLauncherService.openWhatsApp(
             phoneNumber: PublicSettingsService.instance.supportWhatsApp,
-            message:
-                'مرحباً فريق الدعم، لقد قمت بتقديم طلب تسجيل نقطة بيع جديدة في نظام NetSales وأود الاستفسار عن حالة الطلب.',
+            message: 'مرحباً فريق الدعم، لقد قمت بتقديم طلب تسجيل نقطة بيع جديدة في نظام NetSales وأود الاستفسار عن حالة الطلب.',
           ),
           onConfirm: () => Get.offAllNamed<void>(AppRoutes.login),
         );
