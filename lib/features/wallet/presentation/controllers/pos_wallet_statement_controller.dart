@@ -245,7 +245,7 @@ class PosWalletStatementController extends GetxController
   @override
   void onSearchChanged(String query) {
     _searchDebounceTimer?.cancel();
-    _searchDebounceTimer = Timer(const Duration(milliseconds: 300), () {
+    _searchDebounceTimer = Timer(const Duration(milliseconds: 350), () {
       if (searchQuery.value != query.trim()) {
         searchQuery.value = query.trim();
         nextCursor.value = null;
