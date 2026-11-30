@@ -63,6 +63,7 @@ jobs:
             -storepass "$STORE_PASSWORD" \
             -alias netsales-security-test \
             -keypass "$KEY_PASSWORD" \
+            -storetype JKS \
             -keyalg RSA -keysize 2048 -validity 2 \
             -dname "CN=NetSales CI Security Test,O=OpenAI Verification,C=YE"
           cat > android/key.properties <<EOF
