@@ -281,7 +281,7 @@ class ProfileController extends GetxController {
       if (isClosed) return;
 
       final currentProfile = profile.value;
-      if (currentProfile != null && uploadedAvatarUrl!.isNotEmpty) {
+      if (currentProfile != null && uploadedAvatarUrl.isNotEmpty) {
         profile.value = currentProfile.copyWith(
           avatarUrl: uploadedAvatarUrl,
         );
@@ -407,7 +407,7 @@ class ProfileController extends GetxController {
       if (!isClosed) isUpdatingProfile.value = false;
     }
 
-    if (updatedProfile == null || isClosed) return;
+    if (isClosed) return;
     try {
       await CustomAnimationOverlay.showSuccess(
         message: 'تم حفظ تعديلات الملف الشخصي بنجاح.',
