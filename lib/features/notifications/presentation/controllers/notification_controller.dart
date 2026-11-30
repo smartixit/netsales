@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/enums/notification_filter.dart';
+import 'package:netsales/core/services/notification_count_change_notifier.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/media_gallery_item_model.dart';
 import 'package:netsales/core/models/paginated_list.dart';
@@ -58,6 +59,8 @@ class NotificationController extends GetxController {
   Timer? _debounce;
   bool _suppressSearchListener = false;
   int _loadRevision = 0;
+  int _unreadCountRevision = 0;
+  StreamSubscription<void>? _countChangeSubscription;
 
   // -------------------------------------------------------------------------
   // Lifecycle
@@ -67,12 +70,17 @@ class NotificationController extends GetxController {
   void onInit() {
     super.onInit();
     searchController.addListener(_onSearchChanged);
+    NotificationCountChangeNotifier.instance.startObservingAppLifecycle();
+    _countChangeSubscription = NotificationCountChangeNotifier.instance.changes
+        .listen((_) => unawaited(fetchUnreadCount()));
     loadInitialData();
   }
 
   @override
   void onClose() {
     _debounce?.cancel();
+    unawaited(_countChangeSubscription?.cancel());
+    _unreadCountRevision++;
     searchController.removeListener(_onSearchChanged);
     searchController.dispose();
     super.onClose();
@@ -166,11 +174,14 @@ class NotificationController extends GetxController {
   }
 
   Future<void> fetchUnreadCount() async {
+    final revision = ++_unreadCountRevision;
     try {
       final count = await getUnreadNotificationsCountUseCase();
-      unreadCount.value = count >= 0 ? count : 0;
+      if (revision == _unreadCountRevision && !isClosed && count >= 0) {
+        unreadCount.value = count;
+      }
     } catch (_) {
-      // Non-fatal
+      // Keep the last confirmed count when refresh fails.
     }
   }
 
@@ -309,6 +320,7 @@ class NotificationController extends GetxController {
 
     try {
       await markNotificationAsReadUseCase(item.notificationId);
+      unawaited(fetchUnreadCount());
     } catch (_) {
       if (index != -1) {
         notifications[index] = item;
@@ -339,6 +351,7 @@ class NotificationController extends GetxController {
       );
 
       await markAllNotificationsAsReadUseCase();
+      unawaited(fetchUnreadCount());
 
       await CustomAnimationOverlay.showSuccess(
         message: 'تم تعليم جميع الإشعارات كمقروءة بنجاح.',
@@ -422,12 +435,14 @@ class NotificationController extends GetxController {
     }
   }
 
-  void onNewNotificationReceived([NotificationItemEntity? newItem]) {
-    unreadCount.value++;
+  Future<void> onNewNotificationReceived([
+    NotificationItemEntity? newItem,
+  ]) async {
+    await fetchUnreadCount();
     if (newItem != null) {
       notifications.insert(0, newItem);
     } else {
-      loadNotifications(isRefresh: true);
+      await loadNotifications(isRefresh: true);
     }
   }
 }

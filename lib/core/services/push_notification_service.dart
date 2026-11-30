@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:developer';
 import 'dart:io' show Platform;
@@ -16,6 +17,8 @@ import 'package:netsales/core/enums/notification_type.dart';
 import 'package:netsales/core/services/api_service.dart';
 import 'package:netsales/core/services/device_service.dart';
 import 'package:netsales/core/services/session_service.dart';
+import 'package:netsales/core/services/request_status_change_notifier.dart';
+import 'package:netsales/core/services/notification_count_change_notifier.dart';
 import 'package:netsales/core/services/sound_service.dart';
 import 'package:netsales/core/services/storage_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
@@ -354,6 +357,16 @@ class PushNotificationService extends GetxService {
   }
 
   /// إعداد مستمعات استقبال الرسائل أثناء فتح التطبيق والتفاعل معها
+  void _notifyRequestBadgeRefresh(Map<String, dynamic> data) {
+    final notificationType = data['notification_type']?.toString();
+    if (notificationType == 'VOUCHER_REQUEST_CREATED' ||
+        notificationType == 'VOUCHER_REQUEST_APPROVED' ||
+        notificationType == 'VOUCHER_REQUEST_REJECTED' ||
+        notificationType == 'VOUCHER_REQUEST_CANCELLED') {
+      RequestStatusChangeNotifier.instance.notifyChanged();
+    }
+  }
+
   void _setupMessageListeners() {
     // 1. استقبال الرسائل أثناء استخدام التطبيق في المقدمة (Foreground)
     FirebaseMessaging.onMessage.listen((RemoteMessage message) {
@@ -364,15 +377,19 @@ class PushNotificationService extends GetxService {
       // إطلاق النغمة المميزة فورياً عبر مجرى المنبه لتجاوز الوضع الصامت/الهزاز
       SoundService.instance.playSound();
 
+      _notifyRequestBadgeRefresh(message.data);
+
       // تحديث عداد الإشعارات وقائمة مركز الإشعارات لحظياً
       if (Get.isRegistered<NotificationController>()) {
-        NotificationController.to.onNewNotificationReceived();
+        unawaited(NotificationController.to.onNewNotificationReceived());
       }
     });
 
     // 2. التفاعل مع النقر على الإشعار عند عودة التطبيق من الخلفية (Background)
     FirebaseMessaging.onMessageOpenedApp.listen((RemoteMessage message) {
       log('👆 [PushNotificationService] Notification clicked from background.');
+      NotificationCountChangeNotifier.instance.notifyChanged();
+      _notifyRequestBadgeRefresh(message.data);
       _handleMessageNavigation(message);
     });
   }
@@ -385,6 +402,8 @@ class PushNotificationService extends GetxService {
         log(
           '🚀 [PushNotificationService] App launched from terminated state via notification.',
         );
+        NotificationCountChangeNotifier.instance.notifyChanged();
+        _notifyRequestBadgeRefresh(initialMessage.data);
         _handleMessageNavigation(initialMessage);
       }
     } catch (e) {
