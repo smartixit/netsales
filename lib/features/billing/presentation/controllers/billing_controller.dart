@@ -8,7 +8,9 @@ import 'package:netsales/core/utils/idempotency_helper.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_cursor_page_state.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/lists/custom_collection_filter_state.dart';
+import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class BillingController extends GetxController {
   BillingController({
@@ -405,16 +407,38 @@ class BillingController extends GetxController {
     final currencyId = selectedCurrencyId.value;
     if (network == null || currencyId == null || isMutating.value) return;
 
-    isMutating.value = true;
     try {
+      isMutating.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري إنشاء حساب الفوترة...',
+      );
       await useCases.createAccount(network, currencyId);
       await load();
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم إنشاء حساب الفوترة بنجاح.',
+      );
+    } on AppException catch (error) {
+      errorMessage.value = error.message;
+      CustomSnackbar.show(
+        title: 'تعذر إنشاء حساب الفوترة',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
+      final message = AppException.sanitizeMessage(
         error,
         fallback: 'تعذر إنشاء حساب الفوترة.',
       );
+      errorMessage.value = message;
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: message,
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isMutating.value = false;
     }
   }
@@ -826,16 +850,39 @@ class BillingController extends GetxController {
   Future<void> updateAccount(Map<String, dynamic> data) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
-    isMutating.value = true;
+
     try {
+      isMutating.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري تحديث حساب الفوترة...',
+      );
       await useCases.updateAccount(id, data);
       await loadAccountData();
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تحديث حساب الفوترة بنجاح.',
+      );
+    } on AppException catch (error) {
+      errorMessage.value = error.message;
+      CustomSnackbar.show(
+        title: 'تعذر تحديث حساب الفوترة',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
+      final message = AppException.sanitizeMessage(
         error,
         fallback: 'تعذر تحديث حساب الفوترة.',
       );
+      errorMessage.value = message;
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: message,
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isMutating.value = false;
     }
   }
@@ -843,16 +890,39 @@ class BillingController extends GetxController {
   Future<void> createContact(Map<String, dynamic> data) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
-    isMutating.value = true;
+
     try {
+      isMutating.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري إضافة جهة الاتصال...',
+      );
       await useCases.createContact(id, data);
       await loadAccountData();
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تمت إضافة جهة الاتصال بنجاح.',
+      );
+    } on AppException catch (error) {
+      errorMessage.value = error.message;
+      CustomSnackbar.show(
+        title: 'تعذرت إضافة جهة الاتصال',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
+      final message = AppException.sanitizeMessage(
         error,
-        fallback: 'تعذر إضافة جهة الاتصال.',
+        fallback: 'تعذرت إضافة جهة الاتصال.',
+      );
+      errorMessage.value = message;
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: message,
+        type: SnackType.error,
       );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isMutating.value = false;
     }
   }
@@ -860,16 +930,39 @@ class BillingController extends GetxController {
   Future<void> updateContact(int contactId, Map<String, dynamic> data) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
-    isMutating.value = true;
+
     try {
+      isMutating.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري تحديث جهة الاتصال...',
+      );
       await useCases.updateContact(id, contactId, data);
       await loadAccountData();
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تحديث جهة الاتصال بنجاح.',
+      );
+    } on AppException catch (error) {
+      errorMessage.value = error.message;
+      CustomSnackbar.show(
+        title: 'تعذر تحديث جهة الاتصال',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
+      final message = AppException.sanitizeMessage(
         error,
         fallback: 'تعذر تحديث جهة الاتصال.',
       );
+      errorMessage.value = message;
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: message,
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isMutating.value = false;
     }
   }
@@ -877,16 +970,39 @@ class BillingController extends GetxController {
   Future<void> deleteContact(int contactId) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
-    isMutating.value = true;
+
     try {
+      isMutating.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري حذف جهة الاتصال...',
+      );
       await useCases.deleteContact(id, contactId);
       await loadAccountData();
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حذف جهة الاتصال بنجاح.',
+      );
+    } on AppException catch (error) {
+      errorMessage.value = error.message;
+      CustomSnackbar.show(
+        title: 'تعذر حذف جهة الاتصال',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
+      final message = AppException.sanitizeMessage(
         error,
         fallback: 'تعذر حذف جهة الاتصال.',
       );
+      errorMessage.value = message;
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: message,
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isMutating.value = false;
     }
   }
@@ -896,18 +1012,41 @@ class BillingController extends GetxController {
     if (id == null || isMutating.value) return;
     final subscriptionsWereLoaded = subscriptionsPage.hasLoadedFirstPage;
     final invoicesWereLoaded = invoicesPage.hasLoadedFirstPage;
-    isMutating.value = true;
+
     try {
+      isMutating.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري إنشاء الاشتراك...',
+      );
       await useCases.purchase(id, priceId);
       await loadAccountData();
       if (subscriptionsWereLoaded) await refreshSubscriptions();
       if (invoicesWereLoaded) await refreshInvoices();
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم إنشاء الاشتراك بنجاح.',
+      );
+    } on AppException catch (error) {
+      errorMessage.value = error.message;
+      CustomSnackbar.show(
+        title: 'تعذر إنشاء الاشتراك',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
+      final message = AppException.sanitizeMessage(
         error,
         fallback: 'تعذر إنشاء الاشتراك.',
       );
+      errorMessage.value = message;
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: message,
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isMutating.value = false;
     }
   }
@@ -921,8 +1060,12 @@ class BillingController extends GetxController {
   ) async {
     if (isMutating.value) return;
     final paymentsWereLoaded = paymentsPage.hasLoadedFirstPage;
-    isMutating.value = true;
+
     try {
+      isMutating.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري تسجيل طلب الدفع...',
+      );
       final key = IdempotencyHelper.generate('billing-payment');
       await useCases.recordPayment(
         invoiceId,
@@ -935,12 +1078,31 @@ class BillingController extends GetxController {
       await loadAccountData();
       await refreshInvoices();
       if (paymentsWereLoaded) await refreshPayments();
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تسجيل طلب الدفع بنجاح.',
+      );
+    } on AppException catch (error) {
+      errorMessage.value = error.message;
+      CustomSnackbar.show(
+        title: 'تعذر تسجيل طلب الدفع',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
+      final message = AppException.sanitizeMessage(
         error,
         fallback: 'تعذر تسجيل طلب الدفع.',
       );
+      errorMessage.value = message;
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: message,
+        type: SnackType.error,
+      );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isMutating.value = false;
     }
   }
@@ -948,18 +1110,46 @@ class BillingController extends GetxController {
   Future<void> cancel(int id, {required bool atPeriodEnd}) async {
     if (isMutating.value) return;
     final subscriptionsWereLoaded = subscriptionsPage.revision > 0;
-    isMutating.value = true;
+
     try {
+      isMutating.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: atPeriodEnd
+            ? 'جاري جدولة إلغاء الاشتراك...'
+            : 'جاري إلغاء الاشتراك...',
+      );
       await useCases.cancel(id, atPeriodEnd);
       await loadAccountData();
       if (subscriptionsWereLoaded) await refreshSubscriptions();
+      await CustomAnimationOverlay.showSuccess(
+        message: atPeriodEnd
+            ? 'تمت جدولة إلغاء الاشتراك بنجاح.'
+            : 'تم إلغاء الاشتراك بنجاح.',
+      );
+    } on AppException catch (error) {
+      errorMessage.value = error.message;
+      CustomSnackbar.show(
+        title: 'تعذر إلغاء الاشتراك',
+        message: error.message,
+        type: SnackType.error,
+      );
     } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(
+      final message = AppException.sanitizeMessage(
         error,
-        fallback: 'تعذر جدولة الإلغاء.',
+        fallback: 'تعذر إلغاء الاشتراك.',
+      );
+      errorMessage.value = message;
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: message,
+        type: SnackType.error,
       );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isMutating.value = false;
     }
   }
+
 }
