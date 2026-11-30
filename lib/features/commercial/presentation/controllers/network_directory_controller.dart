@@ -13,6 +13,7 @@ import 'package:netsales/features/commercial/domain/usecases/get_networks_page_u
 import 'package:netsales/features/commercial/domain/usecases/get_trashed_networks_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/restore_network_use_case.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class NetworkDirectoryController extends GetxController {
@@ -83,24 +84,35 @@ class NetworkDirectoryController extends GetxController {
 
   Future<void> restoreNetwork(NetworkEntity network) async {
     if (!canRestore || isRestoring.value) return;
-    isRestoring.value = true;
+
     try {
+      isRestoring.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري استعادة الشبكة...',
+      );
       await _restoreUseCase(network.networkId);
       if (showArchived.value) {
         networks.removeWhere((item) => item.networkId == network.networkId);
       }
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تمت استعادة الشبكة بنجاح.',
+      );
+    } on AppException catch (error) {
       CustomSnackbar.show(
-        title: 'تمت الاستعادة',
-        message: 'أعيدت الشبكة إلى دليل الكيانات النشطة.',
-        type: SnackType.success,
+        title: 'تعذرت الاستعادة',
+        message: error.message,
+        type: SnackType.error,
       );
     } catch (error) {
       CustomSnackbar.show(
-        title: 'تعذرت الاستعادة',
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isRestoring.value = false;
     }
   }
