@@ -232,7 +232,10 @@ void main() {
             _headerValue(request.headers, 'X-Device-Uuid'),
             'device-test-value',
           );
-          expect(_headerValue(request.headers, 'X-Client-Public-Key'), clientPublicKey);
+          expect(
+            _headerValue(request.headers, 'X-Client-Public-Key'),
+            clientPublicKey,
+          );
           expect(_headerValue(request.headers, 'Authorization'), isNull);
           expect(body, isNull);
           return _text('verification accepted', 200);
