@@ -206,8 +206,7 @@ class TwoFactorAuthController extends GetxController {
       if (result.requirePasswordChange) {
         CustomSnackbar.show(
           title: 'تغيير كلمة المرور إلزامي',
-          message:
-              'تم الدخول بكلمة مرور مؤقتة، يرجى تعيين كلمة مرور جديدة لحسابك للمتابعة.',
+          message: 'تم الدخول بكلمة مرور مؤقتة، يرجى تعيين كلمة مرور جديدة لحسابك للمتابعة.',
           type: SnackType.warning,
         );
         try {
