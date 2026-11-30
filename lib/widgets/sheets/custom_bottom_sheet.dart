@@ -340,7 +340,7 @@ class CustomBottomSheet extends StatelessWidget {
     VoidCallback? onCancel,
     bool isDestructive = false,
     bool isDismissible = true,
-  }) {
+  }) async {
     var confirmed = false;
     final result = await Get.bottomSheet<T>(
       CustomBottomSheet.confirmation(
