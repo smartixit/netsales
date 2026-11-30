@@ -5,6 +5,7 @@ import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/credential_service.dart';
 import 'package:netsales/core/services/device_service.dart';
 import 'package:netsales/core/services/push_notification_service.dart';
+import 'package:netsales/features/auth/domain/entities/auth_result_entity.dart';
 import 'package:netsales/features/auth/domain/usecases/login_use_case.dart';
 import 'package:netsales/features/auth/presentation/widgets/register/pending_support_dialog_content.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
@@ -97,109 +98,169 @@ class LoginController extends GetxController {
 
   /// إرسال طلب تسجيل الدخول المتكامل
   Future<void> submitLogin() async {
-    if (isLoading.value) return;
+    if (isLoading.value || isClosed) return;
     final form = formKey.currentState;
     if (form == null || !form.validate()) return;
 
+    final phone = phoneController.text.trim();
+    final password = passwordController.text;
+    final device = DeviceService.to;
+    AuthResultEntity? authResult;
+    String? pendingMessage;
+    String? fcmToken;
+    isLoading.value = true;
+
     try {
-      isLoading.value = true;
-      await CustomAnimationOverlay.showLoading(message: 'جاري تسجيل الدخول...');
-
-      final device = DeviceService.to;
-      final fcmToken = await PushNotificationService.instance
-          .getOrFetchFcmToken();
-      if (isClosed) return;
-
-      final result = await loginUseCase.execute(
-        LoginParams(
-          phoneNumber: phoneController.text,
-          password: passwordController.text,
-          deviceUuid: device.deviceUuid,
-          fcmToken: fcmToken,
-          deviceName: device.deviceName,
-          deviceType: device.deviceType,
-        ),
-      );
-      if (isClosed) return;
-
-      if (result.require2fa) {
+      try {
+        await CustomAnimationOverlay.showLoading(
+          message: 'جاري تسجيل الدخول...',
+        );
+        fcmToken = await PushNotificationService.instance.getOrFetchFcmToken();
+        authResult = await loginUseCase.execute(
+          LoginParams(
+            phoneNumber: phone,
+            password: password,
+            deviceUuid: device.deviceUuid,
+            fcmToken: fcmToken,
+            deviceName: device.deviceName,
+            deviceType: device.deviceType,
+          ),
+        );
+      } on AppException catch (error) {
+        if (error.message.contains('قيد المراجعة')) {
+          pendingMessage = error.message;
+        } else if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر تسجيل الدخول',
+            message: error.message,
+            type: SnackType.error,
+          );
+        }
+      } catch (error) {
+        final message = AppException.sanitizeMessage(error);
+        if (message.contains('قيد المراجعة')) {
+          pendingMessage = message;
+        } else if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر تسجيل الدخول',
+            message: message,
+            type: SnackType.error,
+          );
+        }
+      } finally {
         if (CustomAnimationOverlay.isShowing) {
           await CustomAnimationOverlay.hide();
         }
-        await Get.toNamed<void>(
-          AppRoutes.twoFactorAuth,
-          arguments: {
-            'phone': phoneController.text,
-            'device_uuid': device.deviceUuid,
-            'device_name': device.deviceName,
-            'device_type': device.deviceType,
-            'fcm_token': fcmToken,
-            if (result.message != null && result.message!.isNotEmpty)
-              'message': result.message,
-          },
-        );
+      }
+
+      if (isClosed) return;
+      if (pendingMessage != null) {
+        try {
+          await _showPendingSupportDialog(pendingMessage);
+        } catch (_) {
+          CustomSnackbar.show(
+            title: 'الحساب قيد المراجعة',
+            message: pendingMessage,
+            type: SnackType.warning,
+          );
+        }
+        return;
+      }
+
+      final result = authResult;
+      if (result == null) return;
+
+      if (result.require2fa) {
+        try {
+          await Get.toNamed<void>(
+            AppRoutes.twoFactorAuth,
+            arguments: {
+              'phone': phone,
+              'device_uuid': device.deviceUuid,
+              'device_name': device.deviceName,
+              'device_type': device.deviceType,
+              'fcm_token': fcmToken,
+              if (result.message != null && result.message!.isNotEmpty)
+                'message': result.message,
+            },
+          );
+        } catch (_) {
+          CustomSnackbar.show(
+            title: 'تم قبول بيانات الدخول',
+            message: 'تعذر فتح شاشة التحقق بخطوتين تلقائياً.',
+            type: SnackType.warning,
+          );
+        }
         return;
       }
 
       if (result.requirePasswordChange) {
-        if (CustomAnimationOverlay.isShowing) {
-          await CustomAnimationOverlay.hide();
-        }
         CustomSnackbar.show(
           title: 'تغيير كلمة المرور إلزامي',
-          message: 'تم الدخول بكلمة مرور مؤقتة، يرجى تعيين كلمة مرور جديدة لحسابك للمتابعة.',
+          message:
+              'تم الدخول بكلمة مرور مؤقتة، يرجى تعيين كلمة مرور جديدة لحسابك للمتابعة.',
           type: SnackType.warning,
         );
-        await Get.offAllNamed<void>(
-          AppRoutes.resetPassword,
-          arguments: {
-            'is_forced': true,
-            'phone': phoneController.text,
-            'current_password': passwordController.text,
-          },
-        );
+        try {
+          await Get.offAllNamed<void>(
+            AppRoutes.resetPassword,
+            arguments: {
+              'is_forced': true,
+              'phone': phone,
+              'current_password': password,
+            },
+          );
+        } catch (_) {
+          CustomSnackbar.show(
+            title: 'تغيير كلمة المرور مطلوب',
+            message: 'تعذر فتح شاشة تعيين كلمة المرور تلقائياً.',
+            type: SnackType.warning,
+          );
+        }
         return;
       }
 
-      await CredentialService.instance.saveCredentials(
-        phone: phoneController.text.trim(),
-        password: passwordController.text,
-      );
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تسجيل الدخول بنجاح. مرحباً بك!',
-      );
-      if (isClosed) return;
-      await Get.offAllNamed<void>(AppRoutes.dashboard);
-    } on AppException catch (error) {
-      if (isClosed) return;
-      final message = error.message;
-      if (message.contains('قيد المراجعة')) {
-        if (CustomAnimationOverlay.isShowing) {
-          await CustomAnimationOverlay.hide();
-        }
-        await _showPendingSupportDialog(message);
-        return;
+      var credentialsSaved = true;
+      try {
+        await CredentialService.instance.saveCredentials(
+          phone: phone,
+          password: password,
+        );
+      } catch (_) {
+        credentialsSaved = false;
       }
-      CustomSnackbar.show(
-        title: 'تعذر تسجيل الدخول',
-        message: message,
-        type: SnackType.error,
-      );
-    } catch (error) {
-      if (isClosed) return;
-      final message = AppException.sanitizeMessage(error);
-      if (message.contains('قيد المراجعة')) {
-        if (CustomAnimationOverlay.isShowing) {
-          await CustomAnimationOverlay.hide();
-        }
-        await _showPendingSupportDialog(message);
-        return;
+
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم تسجيل الدخول بنجاح. مرحباً بك!',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم تسجيل الدخول',
+          message: 'تم إنشاء الجلسة بنجاح.',
+          type: SnackType.info,
+        );
       }
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: message,
-        type: SnackType.error,
-      );
+
+      if (!credentialsSaved && !isClosed) {
+        CustomSnackbar.show(
+          title: 'تم تسجيل الدخول',
+          message: 'تعذر حفظ بيانات الدخول لهذا الجهاز.',
+          type: SnackType.warning,
+        );
+      }
+
+      if (!isClosed) {
+        try {
+          await Get.offAllNamed<void>(AppRoutes.dashboard);
+        } catch (_) {
+          CustomSnackbar.show(
+            title: 'تم تسجيل الدخول',
+            message: 'الجلسة نشطة، لكن تعذر فتح لوحة العمل تلقائياً.',
+            type: SnackType.warning,
+          );
+        }
+      }
     } finally {
       if (!isClosed) isLoading.value = false;
       if (CustomAnimationOverlay.isShowing) {
