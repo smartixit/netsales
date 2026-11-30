@@ -204,84 +204,81 @@ void main() {
       },
     );
 
-    test(
-      'authenticated /auth/me probe preserves session credentials and the response key',
-      () async {
-        final baseUri = Uri.parse('https://authenticated-me.example');
-        final meUri = baseUri.resolve('/api/v1/auth/me');
-        final clientPublicKey = List.filled(64, 'a').join();
-        final challenge = _challenge(meUri);
-        var originalGetCount = 0;
+    test('authenticated /auth/me probe preserves session credentials and the response key', () async {
+      final baseUri = Uri.parse('https://authenticated-me.example');
+      final meUri = baseUri.resolve('/api/v1/auth/me');
+      final clientPublicKey = List.filled(64, 'a').join();
+      final challenge = _challenge(meUri);
+      var originalGetCount = 0;
 
-        final adapter = _ScriptedAdapter((request, body) async {
-          if (request.method == 'GET' &&
-              request.uri.path == meUri.path &&
-              request.uri.queryParameters.isEmpty) {
-            originalGetCount++;
-            return originalGetCount == 1
-                ? _html(challenge)
-                : _text('profile-ok', 200);
-          }
+      final adapter = _ScriptedAdapter((request, body) async {
+        if (request.method == 'GET' &&
+            request.uri.path == meUri.path &&
+            request.uri.queryParameters.isEmpty) {
+          originalGetCount++;
+          return originalGetCount == 1
+              ? _html(challenge)
+              : _text('profile-ok', 200);
+        }
 
-          if (request.method == 'GET' &&
-              request.uri.path == meUri.path &&
-              request.uri.queryParameters['i'] == '1') {
-            expect(
-              _headerValue(request.headers, 'X-Session-Id'),
-              'session-test-value',
-            );
-            expect(
-              _headerValue(request.headers, 'X-Device-Uuid'),
-              'device-test-value',
-            );
-            expect(
-              _headerValue(request.headers, 'X-Client-Public-Key'),
-              clientPublicKey,
-            );
-            expect(_headerValue(request.headers, 'Authorization'), isNull);
-            expect(body, isNull);
-            return _text('verification accepted', 200);
-          }
+        if (request.method == 'GET' &&
+            request.uri.path == meUri.path &&
+            request.uri.queryParameters['i'] == '1') {
+          expect(
+            _headerValue(request.headers, 'X-Session-Id'),
+            'session-test-value',
+          );
+          expect(
+            _headerValue(request.headers, 'X-Device-Uuid'),
+            'device-test-value',
+          );
+          expect(
+            _headerValue(request.headers, 'X-Client-Public-Key'),
+            clientPublicKey,
+          );
+          expect(_headerValue(request.headers, 'Authorization'), isNull);
+          expect(body, isNull);
+          return _text('verification accepted', 200);
+        }
 
-          return _text('unexpected request', 400);
-        });
-        final dio = _dio(baseUri, adapter);
+        return _text('unexpected request', 400);
+      });
+      final dio = _dio(baseUri, adapter);
 
-        final response = await dio.get<String>(
-          '/api/v1/auth/me',
-          options: Options(
-            responseType: ResponseType.plain,
-            headers: {
-              'X-Session-Id': 'session-test-value',
-              'X-Device-Uuid': 'device-test-value',
-              'X-Client-Public-Key': clientPublicKey,
-              'Authorization': 'must-not-be-forwarded',
-            },
-          ),
-        );
+      final response = await dio.get<String>(
+        '/api/v1/auth/me',
+        options: Options(
+          responseType: ResponseType.plain,
+          headers: {
+            'X-Session-Id': 'session-test-value',
+            'X-Device-Uuid': 'device-test-value',
+            'X-Client-Public-Key': clientPublicKey,
+            'Authorization': 'must-not-be-forwarded',
+          },
+        ),
+      );
 
-        expect(response.statusCode, 200);
-        expect(response.data, 'profile-ok');
-        expect(adapter.requests, hasLength(3));
-        final probe = adapter.requests[1];
-        final replay = adapter.requests[2];
-        expect(probe.method, 'GET');
-        expect(probe.uri.queryParameters, {'i': '1'});
-        expect(probe.header('X-Session-Id'), 'session-test-value');
-        expect(probe.header('X-Device-Uuid'), 'device-test-value');
-        expect(
-          probe.header('X-Client-Public-Key'),
-          clientPublicKey,
-        );
-        expect(probe.header('Authorization'), isNull);
-        expect(probe.header('X-Bypass-Encryption'), isNull);
-        expect(replay.method, 'GET');
-        expect(replay.uri, meUri);
-        expect(replay.header('X-Session-Id'), 'session-test-value');
-        expect(replay.header('X-Device-Uuid'), 'device-test-value');
-        dio.close(force: true);
-      },
-    );
+      expect(response.statusCode, 200);
+      expect(response.data, 'profile-ok');
+      expect(adapter.requests, hasLength(3));
+      final probe = adapter.requests[1];
+      final replay = adapter.requests[2];
+      expect(probe.method, 'GET');
+      expect(probe.uri.queryParameters, {'i': '1'});
+      expect(probe.header('X-Session-Id'), 'session-test-value');
+      expect(probe.header('X-Device-Uuid'), 'device-test-value');
+      expect(
+        probe.header('X-Client-Public-Key'),
+        clientPublicKey,
+      );
+      expect(probe.header('Authorization'), isNull);
+      expect(probe.header('X-Bypass-Encryption'), isNull);
+      expect(replay.method, 'GET');
+      expect(replay.uri, meUri);
+      expect(replay.header('X-Session-Id'), 'session-test-value');
+      expect(replay.header('X-Device-Uuid'), 'device-test-value');
+      dio.close(force: true);
+    });
 
     test('returns canonical Laravel 401 from authenticated probe as a real session rejection', () async {
       final baseUri = Uri.parse('https://authenticated-rejection.example');
