@@ -123,6 +123,7 @@ jobs:
             --mapping "$MAPPING" \
             --decompiled-dir "$REPORT_DIR/jadx" \
             --jadx-exit-status "$JADX_STATUS" \
+            --dart-symbols-dir "$REPORT_DIR/dart-symbols" \
             --report "$REPORT_DIR/security-inspection.md"
 
       - name: Upload APK and static inspection evidence
