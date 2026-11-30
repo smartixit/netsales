@@ -31,6 +31,7 @@ def main() -> int:
     parser.add_argument("--certificate-report", required=True, type=Path)
     parser.add_argument("--dex-packages", required=True, type=Path)
     parser.add_argument("--mapping", type=Path)
+    parser.add_argument("--decompiled-dir", type=Path)
     parser.add_argument("--report", required=True, type=Path)
     args = parser.parse_args()
 
@@ -109,7 +110,9 @@ def main() -> int:
         f"- Cleartext traffic: {cleartext}",
         f"- R8 mapping file present: {mapping_present}",
         f"- DEX files inspected: {len(dex_names)}",
-        f"- Secret-pattern hits: {len(secret_hits)}",
+        f"- JADX Java files decompiled: {len(decompiled_java)}",
+        f"- Decompiled TLS/WebView review candidates: {len(decompilation_candidates)}",
+        f"- Secret-pattern hits in DEX/libapp.so: {len(secret_hits)}",
         "",
         "## Exported components",
         exported_text,
@@ -120,6 +123,10 @@ def main() -> int:
         "",
         "## DEX package inventory",
         dex_packages.strip()[:12000],
+        "",
+        "## Decompiled TLS/WebView review candidates",
+        "\\n".join(f"- {item}" for item in decompilation_candidates) or "- None found by the configured pattern scan.",
+        "JADX decompiles Android DEX/Java code; Flutter Dart AOT logic in libapp.so is not reconstructed by JADX.",
         "",
         "## Findings",
     ]
