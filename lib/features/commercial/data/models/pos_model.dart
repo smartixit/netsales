@@ -1,3 +1,4 @@
+
 import 'package:netsales/features/auth/data/models/directorate_model.dart';
 import 'package:netsales/features/auth/data/models/governorate_model.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
