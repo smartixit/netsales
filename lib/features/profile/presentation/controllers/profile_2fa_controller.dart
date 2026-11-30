@@ -130,13 +130,17 @@ class Profile2faController extends GetxController {
         message: 'تم تفعيل التحقق بخطوتين',
       );
       if (!isClosed) Get.back<void>();
-    } catch (error) {
+    } on AppException catch (error) {
       if (isClosed) return;
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
       CustomSnackbar.show(
         title: 'تعذّر التفعيل',
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(
           error,
           fallback: 'تأكد من صحة الرمز وحاول مجدّدًا.',
@@ -175,13 +179,17 @@ class Profile2faController extends GetxController {
         message: 'تم تعطيل التحقق بخطوتين',
       );
       if (!isClosed) Get.back<void>();
-    } catch (error) {
+    } on AppException catch (error) {
       if (isClosed) return;
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
       CustomSnackbar.show(
         title: 'تعذّر التعطيل',
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      if (isClosed) return;
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(
           error,
           fallback: 'تأكد من كلمة المرور وحاول مجدّدًا.',
