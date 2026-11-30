@@ -1088,7 +1088,9 @@ class NetworkProcurementReviewController
       );
       if (isClosed) return;
 
-      if (Get.isDialogOpen == true) Get.back<void>();
+      if (Get.isBottomSheetOpen == true || Get.isDialogOpen == true) {
+        Get.back<void>();
+      }
 
       if (Get.context != null) {
         await CustomBottomSheet.show<void>(
