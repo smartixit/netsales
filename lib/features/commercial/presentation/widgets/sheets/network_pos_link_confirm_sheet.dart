@@ -139,6 +139,7 @@ class _NetworkPosLinkConfirmSheetState
                   text: 'إلغاء',
                   size: AppButtonSize.medium,
                   shape: AppButtonShape.rounded,
+                  enabled: !_isSubmitting,
                   onPressed: _isSubmitting
                       ? null
                       : (widget.onCancel ?? () => Get.back<bool>(result: false)),
@@ -154,6 +155,8 @@ class _NetworkPosLinkConfirmSheetState
                   icon: Icons.check_circle_outline_rounded,
                   size: AppButtonSize.medium,
                   shape: AppButtonShape.rounded,
+                  loading: _isSubmitting,
+                  enabled: !_isSubmitting,
                   onPressed: _isSubmitting ? null : _confirm,
                 ),
               ),
