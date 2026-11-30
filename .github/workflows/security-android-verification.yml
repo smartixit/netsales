@@ -101,8 +101,18 @@ jobs:
           mkdir -p "$RUNNER_TEMP/jadx"
           unzip -q "$RUNNER_TEMP/jadx.zip" -d "$RUNNER_TEMP/jadx"
           chmod +x "$RUNNER_TEMP/jadx/bin/jadx"
+          set +e
           "$RUNNER_TEMP/jadx/bin/jadx" --no-res --show-bad-code \
-            -d "$REPORT_DIR/jadx" "$APK"
+            -d "$REPORT_DIR/jadx" "$APK" > "$REPORT_DIR/jadx.log" 2>&1
+          JADX_STATUS=$?
+          set -e
+          echo "$JADX_STATUS" > "$REPORT_DIR/jadx-exit-status.txt"
+
+          # JADX can emit useful partial Java output while reporting individual
+          # unsupported/decompiler failures. Preserve and inspect that output,
+          # but make the partial result explicit in the evidence report.
+          test -d "$REPORT_DIR/jadx"
+          test -n "$(find "$REPORT_DIR/jadx" -type f -name '*.java' -print -quit)"
 
           MAPPING="build/app/outputs/mapping/release/mapping.txt"
           python tool/security/inspect_android_apk.py \
@@ -112,6 +122,7 @@ jobs:
             --dex-packages "$REPORT_DIR/dex-packages.txt" \
             --mapping "$MAPPING" \
             --decompiled-dir "$REPORT_DIR/jadx" \
+            --jadx-exit-status "$JADX_STATUS" \
             --report "$REPORT_DIR/security-inspection.md"
 
       - name: Upload APK and static inspection evidence
