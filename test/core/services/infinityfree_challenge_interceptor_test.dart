@@ -212,7 +212,7 @@ void main() {
         final clientPublicKey = List.filled(64, 'a').join();
         final challenge = _challenge(meUri);
         var originalGetCount = 0;
-  
+
         final adapter = _ScriptedAdapter((request, body) async {
           if (request.method == 'GET' &&
               request.uri.path == meUri.path &&
@@ -222,7 +222,7 @@ void main() {
                 ? _html(challenge)
                 : _text('profile-ok', 200);
           }
-  
+
           if (request.method == 'GET' &&
               request.uri.path == meUri.path &&
               request.uri.queryParameters['i'] == '1') {
@@ -242,11 +242,11 @@ void main() {
             expect(body, isNull);
             return _text('verification accepted', 200);
           }
-  
+
           return _text('unexpected request', 400);
         });
         final dio = _dio(baseUri, adapter);
-  
+
         final response = await dio.get<String>(
           '/api/v1/auth/me',
           options: Options(
@@ -259,7 +259,7 @@ void main() {
             },
           ),
         );
-  
+
         expect(response.statusCode, 200);
         expect(response.data, 'profile-ok');
         expect(adapter.requests, hasLength(3));
