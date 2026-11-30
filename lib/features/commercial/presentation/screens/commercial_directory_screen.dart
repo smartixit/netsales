@@ -90,6 +90,11 @@ class CommercialDirectoryScreen
                   filterOptions: controller.filterOptions,
                   onFilterChanged: controller.setStatusFilter,
                   onClearSearch: controller.searchController.clear,
+                  hasActiveFilters:
+                      controller.statusFilter.value != null ||
+                      controller.selectedScopeId.value != null ||
+                      controller.searchQuery.value.trim().isNotEmpty,
+                  onClearAll: controller.resetFilters,
                 ),
               ),
 
