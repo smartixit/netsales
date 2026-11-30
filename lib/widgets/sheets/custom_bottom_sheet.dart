@@ -338,7 +338,7 @@ class CustomBottomSheet extends StatelessWidget {
     IconData? leadingIcon,
     String confirmLabel = 'تأكيد',
     String cancelLabel = 'إلغاء',
-    VoidCallback? onConfirm,
+    FutureOr<void> Function()? onConfirm,
     VoidCallback? onCancel,
     bool isDestructive = false,
     bool isDismissible = true,
