@@ -7,5 +7,6 @@ abstract interface class WalletFilterController {
   Rxn<WalletOperationType> get selectedOperationType;
   void setOperationFilter(WalletOperationType? type);
   TextEditingController get searchController;
+  RxString get searchQuery;
   void onSearchChanged(String query);
 }
