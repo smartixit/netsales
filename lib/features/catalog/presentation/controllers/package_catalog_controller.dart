@@ -72,7 +72,7 @@ class PackageCatalogController extends GetxController {
 
   String? get currentFilterKey {
     if (statusFilter.value == null) return null;
-    return statusFilter.value! ? 'active' : 'inactive';
+    return statusFilter.value! ? PackageStatus.active.wireValue : PackageStatus.inactive.wireValue;
   }
 
   @override
@@ -125,7 +125,7 @@ class PackageCatalogController extends GetxController {
   /// معالجة تغير نص البحث مع مؤقت تخميد (Debounce 300ms)
   void _onSearchChanged() {
     _debounceTimer?.cancel();
-    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+    _debounceTimer = Timer(const Duration(milliseconds: 350), () {
       final query = searchController.text.trim();
       if (searchQuery.value != query) {
         searchQuery.value = query;
@@ -212,15 +212,17 @@ class PackageCatalogController extends GetxController {
     await fetchPackages(refresh: true, clearOnStart: true);
   }
 
-  /// اختيار مفتاح الفلترة من شريط المؤشرات أو قائمة البحث
+  /// اختيار حالة الباقة باستخدام القيمة السلكية للـ Enum الموحد.
   void onFilterKeySelected(String? key) {
-    if (key == null || key == 'all') {
-      statusFilter.value = null;
-    } else if (key == 'active') {
-      statusFilter.value = true;
-    } else if (key == 'inactive') {
-      statusFilter.value = false;
-    }
+    final nextStatus = key == null
+        ? null
+        : switch (PackageStatus.fromWire(key)) {
+            PackageStatus.active => true,
+            PackageStatus.inactive => false,
+            PackageStatus.unknown => statusFilter.value,
+          };
+    if (nextStatus == statusFilter.value) return;
+    statusFilter.value = nextStatus;
     fetchPackages(refresh: true, clearOnStart: true);
   }
 
@@ -350,43 +352,38 @@ class PackageCatalogController extends GetxController {
   // ── بناء بطاقات المؤشرات القيادية متوافقة 100% مع معايير CustomKpiCardData ──
   List<CustomKpiCardData> buildKpiCards(BuildContext context) {
     final colors = context.colors;
-    final totalCount = packages.length;
-    final activeCount = packages.where((p) => p.isActive).length;
-    final inactiveCount = packages.where((p) => !p.isActive).length;
-
-    final activePres = EnumPresentationRegistry.resolvePackageStatus(
+    final active = EnumPresentationRegistry.resolvePackageStatus(
       PackageStatus.active,
     );
-    final inactivePres = EnumPresentationRegistry.resolvePackageStatus(
+    final inactive = EnumPresentationRegistry.resolvePackageStatus(
       PackageStatus.inactive,
     );
 
     return [
       CustomKpiCardData(
-        statusKey: 'all',
+        statusKey: null,
         label: 'إجمالي الباقات',
-        count: totalCount,
+        count: packages.length,
         icon: Icons.inventory_2_rounded,
         accentColor: colors.primary,
       ),
       CustomKpiCardData(
-        statusKey: 'active',
-        label: 'باقات نشطة',
-        count: activeCount,
-        icon: activePres.icon ?? Icons.check_circle_outline_rounded,
-        accentColor: colors.primary,
+        statusKey: PackageStatus.active.wireValue,
+        label: active.label,
+        count: packages.where((package) => package.isActive).length,
+        icon: active.icon ?? Icons.check_circle_outline_rounded,
+        accentColor: active.tone.color(context),
       ),
       CustomKpiCardData(
-        statusKey: 'inactive',
-        label: 'باقات معطلة',
-        count: inactiveCount,
-        icon: inactivePres.icon ?? Icons.pause_circle_outline_rounded,
-        accentColor: colors.error,
+        statusKey: PackageStatus.inactive.wireValue,
+        label: inactive.label,
+        count: packages.where((package) => !package.isActive).length,
+        icon: inactive.icon ?? Icons.pause_circle_outline_rounded,
+        accentColor: inactive.tone.color(context),
       ),
     ];
   }
 
-  // ── بناء خيارات التصفية السريعة ──
   List<CustomSearchFilterOption<String?>> buildFilterOptions(
     BuildContext context,
   ) {
@@ -396,16 +393,15 @@ class PackageCatalogController extends GetxController {
         label: 'جميع الحالات',
         icon: Icons.apps_rounded,
       ),
-      const CustomSearchFilterOption<String?>(
-        value: 'active',
-        label: 'نشطة فقط',
-        icon: Icons.check_circle_outline_rounded,
-      ),
-      const CustomSearchFilterOption<String?>(
-        value: 'inactive',
-        label: 'معطلة فقط',
-        icon: Icons.pause_circle_outline_rounded,
-      ),
+      for (final status in [
+        PackageStatus.active,
+        PackageStatus.inactive,
+      ])
+        CustomSearchFilterOption<String?>(
+          value: status.wireValue,
+          label: EnumPresentationRegistry.resolvePackageStatus(status).label,
+          icon: EnumPresentationRegistry.resolvePackageStatus(status).icon,
+        ),
     ];
   }
 }
