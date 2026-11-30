@@ -136,12 +136,14 @@ class Profile2faController extends GetxController {
   }
 
   Future<void> enableTwoFactor([String? pin]) async {
-    if (isEnabling.value) return;
+    if (isEnabling.value || isClosed) return;
     if (pin != null) otpController.text = pin;
     final otp = otpController.text.trim();
     if (otp.length != 6) return;
-    isEnabling.value = true;
+
+    var enabled = false;
     try {
+      isEnabling.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ تفعيل التحقق بخطوتين...',
       );
@@ -149,39 +151,52 @@ class Profile2faController extends GetxController {
         ToggleTwoFactorParams(enable: true, otp: otp),
       );
       if (isClosed) return;
+
       await _notifyProfileController(enabled: true);
       if (isClosed) return;
       _clearEnableOtpFlow();
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تفعيل التحقق بخطوتين',
-      );
-      if (!isClosed) Get.back<void>();
+      enabled = true;
     } on AppException catch (error) {
-      if (isClosed) return;
-      CustomSnackbar.show(
-        title: 'تعذّر التفعيل',
-        message: error.message,
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذّر التفعيل',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
-      if (isClosed) return;
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: AppException.sanitizeMessage(
-          error,
-          fallback: 'تأكد من صحة الرمز وحاول مجدّدًا.',
-        ),
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذّر التفعيل',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تأكد من صحة الرمز وحاول مجدّدًا.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
       if (!isClosed) isEnabling.value = false;
     }
+
+    if (!enabled || isClosed) return;
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تفعيل التحقق بخطوتين.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم تفعيل الحماية',
+        message: 'تم تفعيل التحقق بخطوتين، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+    if (!isClosed) Get.back<void>();
   }
 
-  /// Password confirmation is retained to match the existing backend contract.
   Future<void> disableTwoFactor() async {
     if (isDisabling.value ||
         !(disableFormKey.currentState?.validate() ?? false)) {
