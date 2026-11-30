@@ -105,13 +105,12 @@ class ResetPasswordController extends GetxController {
 
   /// إرسال طلب تعيين كلمة المرور الجديدة
   Future<void> submit() async {
-    if (isLoading.value) return;
+    if (isLoading.value || isClosed) return;
     final form = formKey.currentState;
     if (form == null || !form.validate()) return;
 
     final newPass = newPasswordController.text;
     final confirmPass = confirmPasswordController.text;
-
     if (newPass != confirmPass) {
       CustomSnackbar.show(
         title: 'عدم تطابق',
@@ -120,7 +119,6 @@ class ResetPasswordController extends GetxController {
       );
       return;
     }
-
     if (!isDirectReset && currentPasswordController.text == newPass) {
       CustomSnackbar.show(
         title: 'كلمة المرور غير مقبولة',
@@ -131,62 +129,90 @@ class ResetPasswordController extends GetxController {
       return;
     }
 
+    var updated = false;
+    final directReset = isDirectReset;
+    isLoading.value = true;
     try {
-      isLoading.value = true;
-      await CustomAnimationOverlay.showLoading(
-        message: 'جاري تعيين كلمة المرور الجديدة...',
-      );
-
-      if (isDirectReset) {
-        if (userPhone == null || otp == null) {
-          throw AppException('بيانات الاستعادة أو رمز التحقق غير مكتملة.');
+      try {
+        await CustomAnimationOverlay.showLoading(
+          message: 'جاري تعيين كلمة المرور الجديدة...',
+        );
+        if (directReset) {
+          if (userPhone == null || otp == null) {
+            throw AppException('بيانات الاستعادة أو رمز التحقق غير مكتملة.');
+          }
+          await resetPasswordUseCase.execute(
+            ResetPasswordParams(
+              phoneNumber: userPhone!,
+              otp: otp!,
+              newPassword: newPass,
+              confirmPassword: confirmPass,
+            ),
+          );
+        } else {
+          await updatePasswordUseCase.execute(
+            UpdatePasswordParams(
+              currentPassword: currentPasswordController.text,
+              newPassword: newPass,
+              confirmPassword: confirmPass,
+            ),
+          );
         }
-        await resetPasswordUseCase.execute(
-          ResetPasswordParams(
-            phoneNumber: userPhone!,
-            otp: otp!,
-            newPassword: newPass,
-            confirmPassword: confirmPass,
-          ),
-        );
-        if (isClosed) return;
-        await CustomAnimationOverlay.showSuccess(
-          message: 'تم إعادة تعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.',
-        );
-        if (isClosed) return;
-        await Get.offAllNamed<void>(
-          AppRoutes.login,
-          arguments: {'phone': userPhone},
-        );
-      } else {
-        await updatePasswordUseCase.execute(
-          UpdatePasswordParams(
-            currentPassword: currentPasswordController.text,
-            newPassword: newPass,
-            confirmPassword: confirmPass,
-          ),
-        );
-        if (isClosed) return;
-        await CustomAnimationOverlay.showSuccess(
-          message: 'تم تعيين كلمة المرور الجديدة بنجاح! مرحباً بك في النظام.',
-        );
-        if (isClosed) return;
-        await Get.offAllNamed<void>(AppRoutes.dashboard);
+        updated = true;
+      } on AppException catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر تعيين كلمة المرور',
+            message: error.message,
+            type: SnackType.error,
+          );
+        }
+      } catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر تعيين كلمة المرور',
+            message: AppException.sanitizeMessage(error),
+            type: SnackType.error,
+          );
+        }
+      } finally {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
       }
-    } on AppException catch (error) {
+
+      if (!updated || isClosed) return;
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: directReset
+              ? 'تم إعادة تعيين كلمة المرور بنجاح! يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة.'
+              : 'تم تعيين كلمة المرور الجديدة بنجاح! مرحباً بك في النظام.',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم تحديث كلمة المرور',
+          message: 'تم حفظ كلمة المرور الجديدة بنجاح.',
+          type: SnackType.info,
+        );
+      }
+
       if (isClosed) return;
-      CustomSnackbar.show(
-        title: 'تعذر تعيين كلمة المرور',
-        message: error.message,
-        type: SnackType.error,
-      );
-    } catch (error) {
-      if (isClosed) return;
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
+      try {
+        if (directReset) {
+          await Get.offAllNamed<void>(
+            AppRoutes.login,
+            arguments: {'phone': userPhone},
+          );
+        } else {
+          await Get.offAllNamed<void>(AppRoutes.dashboard);
+        }
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم تحديث كلمة المرور',
+          message: 'تعذر الانتقال تلقائياً إلى الشاشة التالية.',
+          type: SnackType.warning,
+        );
+      }
     } finally {
       if (!isClosed) isLoading.value = false;
       if (CustomAnimationOverlay.isShowing) {
