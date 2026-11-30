@@ -264,7 +264,9 @@ class UserSessionsController extends GetxController {
   }
 
   Future<void> terminateSession(UserSessionEntity session) async {
-    if (session.isCurrent || !session.isActive) return;
+    if (session.isCurrent || !session.isActive || isActionLoading.value) {
+      return;
+    }
 
     final confirmed = await CustomDialog.show(
       type: DialogType.danger,
@@ -277,27 +279,34 @@ class UserSessionsController extends GetxController {
 
     if (confirmed != true) return;
 
-    isActionLoading.value = true;
     try {
+      isActionLoading.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ إنهاء الجلسة...',
       );
       await _terminateSessionUseCase(session.sessionId);
       await CustomAnimationOverlay.showSuccess(
-        message: 'تم إنهاء الجلسة بنجاح',
+        message: 'تم إنهاء الجلسة بنجاح.',
       );
       await loadSessions();
-    } catch (e) {
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
+    } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر إنهاء الجلسة',
-        message: AppException.sanitizeMessage(e),
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isActionLoading.value = false;
     }
   }
+
 }
