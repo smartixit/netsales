@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:netsales/core/di/register_lazy_if_absent.dart';
 import 'package:netsales/core/services/app_exit_service.dart';
 import 'package:netsales/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:netsales/features/auth/data/datasources/auth_remote_data_source_impl.dart';
@@ -18,9 +19,10 @@ class InitialBinding extends Bindings {
   @override
   void dependencies() {
     // 0. AuthRemoteDataSource (global, fenix) — prevents "not found" in profile/auth flows
-    if (!Get.isRegistered<AuthRemoteDataSource>()) {
-      Get.lazyPut<AuthRemoteDataSource>(() => const AuthRemoteDataSourceImpl(), fenix: true);
-    }
+    registerLazyIfAbsent<AuthRemoteDataSource>(
+      () => const AuthRemoteDataSourceImpl(),
+      fenix: true,
+    );
 
     // 1. خدمة الخروج الآمن بالنقر المزدوج
     Get.lazyPut<AppExitService>(() => AppExitService.instance, fenix: true);
