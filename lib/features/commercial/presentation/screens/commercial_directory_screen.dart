@@ -90,6 +90,7 @@ class CommercialDirectoryScreen
           final isEmpty = controller.links.isEmpty;
           final hasFilter =
               controller.statusFilter.value != null ||
+              controller.selectedScopeId.value != null ||
               controller.searchQuery.value.trim().isNotEmpty;
 
           if (isLoading && isEmpty) {
