@@ -288,12 +288,6 @@ class WorkspaceService extends GetxService {
   }
 
   Future<void> setActiveWorkspace(AppWorkspace workspace) async {
-    final user = Get.isRegistered<SessionService>()
-        ? SessionService.to.currentUser
-        : null;
-    if (!canAccessWorkspace(user, workspace)) {
-      throw StateError('User is not authorized for ${workspace.name} workspace.');
-    }
     final workspaceChanged = currentWorkspace.value != workspace;
     currentWorkspace.value = workspace;
     if (workspaceChanged) {
