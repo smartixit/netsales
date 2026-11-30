@@ -647,7 +647,6 @@ void main() {
       expect(controller.currentPreview.value, isNull);
     });
 
-
     test('rejectRequest rejects request with mandatory reason', () async {
       await controller.rejectRequest(1, 'الكمية المطلوبة غير متوفرة حالياً');
       expect(controller.requests.first.isRejected, true);
