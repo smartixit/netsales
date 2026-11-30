@@ -52,9 +52,41 @@ class CustomAvatarBadge extends StatelessWidget {
 
     final dim = (customDimension ?? size.dimension).r;
     final effectiveRadius = borderRadius ?? BorderRadius.circular(AppRadius.lg);
-    // final innerRadius = BorderRadius.circular(
-    //   (effectiveRadius.topLeft.x - 1.5).clamp(2.0, 99.0),
-    // );
+    const borderWidth = 1.8;
+    final innerRadius = BorderRadius.only(
+      topLeft: Radius.elliptical(
+        effectiveRadius.topLeft.x > borderWidth
+            ? effectiveRadius.topLeft.x - borderWidth
+            : 0,
+        effectiveRadius.topLeft.y > borderWidth
+            ? effectiveRadius.topLeft.y - borderWidth
+            : 0,
+      ),
+      topRight: Radius.elliptical(
+        effectiveRadius.topRight.x > borderWidth
+            ? effectiveRadius.topRight.x - borderWidth
+            : 0,
+        effectiveRadius.topRight.y > borderWidth
+            ? effectiveRadius.topRight.y - borderWidth
+            : 0,
+      ),
+      bottomLeft: Radius.elliptical(
+        effectiveRadius.bottomLeft.x > borderWidth
+            ? effectiveRadius.bottomLeft.x - borderWidth
+            : 0,
+        effectiveRadius.bottomLeft.y > borderWidth
+            ? effectiveRadius.bottomLeft.y - borderWidth
+            : 0,
+      ),
+      bottomRight: Radius.elliptical(
+        effectiveRadius.bottomRight.x > borderWidth
+            ? effectiveRadius.bottomRight.x - borderWidth
+            : 0,
+        effectiveRadius.bottomRight.y > borderWidth
+            ? effectiveRadius.bottomRight.y - borderWidth
+            : 0,
+      ),
+    );
 
     final effectiveGradients =
         gradientColors ?? [colors.primary, colors.secondary];
@@ -65,7 +97,7 @@ class CustomAvatarBadge extends StatelessWidget {
         Container(
           width: dim,
           height: dim,
-          clipBehavior: Clip.antiAliasWithSaveLayer,
+          clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: effectiveRadius,
             gradient: LinearGradient(
@@ -81,9 +113,9 @@ class CustomAvatarBadge extends StatelessWidget {
               ),
             ],
           ),
-          padding: const EdgeInsets.all(1.8),
+          padding: const EdgeInsets.all(borderWidth),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppRadius.lg - 2),
+            borderRadius: innerRadius,
             child: Container(
               decoration: BoxDecoration(color: colors.surface),
               alignment: Alignment.center,
