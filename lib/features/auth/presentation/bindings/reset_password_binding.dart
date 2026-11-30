@@ -12,12 +12,10 @@ import 'package:netsales/features/auth/presentation/controllers/reset_password_c
 class ResetPasswordBinding extends Bindings {
   @override
   void dependencies() {
-    if (!Get.isRegistered<AuthRemoteDataSource>()) {
-      registerLazyIfAbsent<AuthRemoteDataSource>(
+    registerLazyIfAbsent<AuthRemoteDataSource>(
       () => const AuthRemoteDataSourceImpl(),
       fenix: true,
     );
-    }
 
     if (!Get.isRegistered<AuthRepository>()) {
       Get.lazyPut<AuthRepository>(
