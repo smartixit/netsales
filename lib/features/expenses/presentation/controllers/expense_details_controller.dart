@@ -225,7 +225,7 @@ class ExpenseDetailsController extends GetxController {
 
   /// تأكيد وحذف المصروف واسترداد مبلغه للمحفظة
   Future<void> confirmDelete(BuildContext context) async {
-    if (!canDeleteExpense || isDeleting.value) return;
+    if (!canDeleteExpense || isDeleting.value || isClosed) return;
     final exp = expense.value;
     if (exp == null) return;
 
@@ -238,35 +238,66 @@ class ExpenseDetailsController extends GetxController {
       cancelLabel: 'إلغاء',
     );
 
-    if (confirmed != true) return;
+    if (confirmed != true || isClosed || isDeleting.value) return;
 
+    var deleted = false;
     try {
       isDeleting.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري حذف سند المصروف واسترداد المبلغ...',
       );
       await deleteExpenseUseCase(exp.expenseId);
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم حذف سند المصروف واسترداد مبلغه لمحفظة الشبكة بنجاح.',
-      );
-      Get.back(result: true);
+      deleted = true;
     } on AppException catch (error) {
-      CustomSnackbar.show(
-        title: 'تعذر حذف المصروف',
-        message: error.message,
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف المصروف',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حذف المصروف',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر حذف سند المصروف واسترداد مبلغه.',
+          ),
+          type: SnackType.error,
+        );
+      }
     } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-      isDeleting.value = false;
+      if (!isClosed) isDeleting.value = false;
+    }
+
+    if (!deleted || isClosed) return;
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حذف سند المصروف واسترداد مبلغه لمحفظة الشبكة بنجاح.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم حذف سند المصروف',
+        message: 'تم الحذف والاسترداد، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+
+    if (!isClosed) {
+      try {
+        Get.back(result: true);
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم حذف المصروف',
+          message: 'تم الحذف والاسترداد، لكن تعذر إغلاق التفاصيل تلقائياً.',
+          type: SnackType.info,
+        );
+      }
     }
   }
+
 }
