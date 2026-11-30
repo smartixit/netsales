@@ -65,6 +65,8 @@ class PosCommercialDirectoryController
 
   final authorizedPosList = <PosEntity>[].obs;
   final selectedPosId = RxnInt();
+  bool _isPreviewingLink = false;
+  bool _isConfirmingLink = false;
 
   String? _nextCursor;
   int _listRevision = 0;
