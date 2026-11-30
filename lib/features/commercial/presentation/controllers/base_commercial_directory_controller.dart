@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
-import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
-import 'package:netsales/widgets/cards/custom_kpi_card_data.dart';
-import 'package:netsales/widgets/inputs/custom_dropdown.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 
 /// العقد المعماري الموحد لمتحكمات استعراض وإدارة دليل الشركاء التجاريين (BaseCommercialDirectoryController)
@@ -42,55 +38,6 @@ abstract class BaseCommercialDirectoryController extends GetxController {
   int get activePartnersCount;
   int get inactivePartnersCount;
 
-
-  List<CustomKpiCardData> buildKpiCards(BuildContext context) {
-    final colors = context.colors;
-    final active = EnumPresentationRegistry.resolveLinkStatus(true);
-    final inactive = EnumPresentationRegistry.resolveLinkStatus(false);
-
-    return [
-      CustomKpiCardData(
-        label: 'الكل',
-        count: totalPartnersCount,
-        icon: Icons.all_inbox_rounded,
-        accentColor: colors.primary,
-        statusKey: null,
-      ),
-      CustomKpiCardData(
-        label: active.label,
-        count: activePartnersCount,
-        icon: active.icon ?? Icons.check_circle_rounded,
-        accentColor: active.tone.color(context),
-        statusKey: '1',
-      ),
-      CustomKpiCardData(
-        label: inactive.label,
-        count: inactivePartnersCount,
-        icon: inactive.icon ?? Icons.pause_circle_rounded,
-        accentColor: inactive.tone.color(context),
-        statusKey: '0',
-      ),
-    ];
-  }
-
-  Widget? buildExtraFilters(BuildContext context) {
-    final options = scopeFilterOptions;
-    if (options.isEmpty) return null;
-
-    return Padding(
-      padding: EdgeInsets.only(bottom: AppSpacing.sm),
-      child: CustomDropdown<int>(
-        label: scopeFilterLabel,
-        searchEnabled: false,
-        rxValue: selectedScopeId,
-        items: options.map((option) => DropdownItem<int>(
-          value: option.value!,
-          child: Text(option.label),
-        )).toList(growable: false),
-        onChanged: onScopeFilterChanged,
-      ),
-    );
-  }
 
 
   /// تلميح حقل البحث النصي
