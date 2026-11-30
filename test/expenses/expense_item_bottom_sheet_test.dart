@@ -68,13 +68,8 @@ void main() {
 
       expect(controller.saveSheetItem(), isTrue);
       expect(controller.items, hasLength(1));
-      expect(
-        controller.items.single,
-        const NewExpenseItemInputEntity(
-          itemStatement: 'صيانة الشبكة',
-          itemAmount: 1250.50,
-        ),
-      );
+      expect(controller.items.single.itemStatement, 'صيانة الشبكة');
+      expect(controller.items.single.itemAmount, 1250.50);
       expect(controller.totalAmount.value, 1250.50);
     },
   );
