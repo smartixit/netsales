@@ -15,6 +15,7 @@ import 'package:netsales/features/commercial/domain/entities/network_pos_link_en
 import 'package:netsales/features/commercial/domain/usecases/get_network_pos_list_use_case.dart';
 import 'package:netsales/features/invoices/domain/entities/direct_invoice_cart_line_entity.dart';
 import 'package:netsales/features/invoices/domain/entities/direct_sale_invoice_item_input_entity.dart';
+import 'package:netsales/features/invoices/domain/entities/invoice_entity.dart';
 import 'package:netsales/features/invoices/domain/usecases/create_direct_sale_invoice_use_case.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
@@ -516,7 +517,7 @@ class NetworkDirectInvoiceController extends GetxController {
 
   /// إرسال وإصدار الفاتورة المباشرة بعد اكتمال البيانات
   Future<void> submitDirectInvoice() async {
-    if (!canSubmitInvoice) return;
+    if (!canSubmitInvoice || isClosed) return;
 
     final netId = activeNetworkId;
     final posId = selectedPosId.value;
@@ -549,21 +550,23 @@ class NetworkDirectInvoiceController extends GetxController {
       return;
     }
 
-    isSubmitting.value = true;
-
+    InvoiceEntity? createdInvoice;
     try {
+      isSubmitting.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري إصدار فاتورة المبيعات المباشرة...',
       );
 
+      final saleType = selectedSaleType.value;
+      final paidAmountValue =
+          saleType == SaleType.credit && paidAmount.value > 0
+          ? paidAmount.value
+          : null;
       final payloadMap = <String, dynamic>{
         'network_id': netId,
         'pos_id': posId,
-        'sale_type': selectedSaleType.value.wireValue,
-        'paid_amount':
-            selectedSaleType.value == SaleType.credit && paidAmount.value > 0
-            ? paidAmount.value
-            : null,
+        'sale_type': saleType.wireValue,
+        'paid_amount': paidAmountValue,
         'items': itemsPayload
             .map(
               (item) => {
@@ -575,24 +578,58 @@ class NetworkDirectInvoiceController extends GetxController {
       };
 
       final idempotencyKey = _resolveCreateIdempotencyKey(payloadMap);
-
-      final createdInvoice = await createDirectSaleInvoiceUseCase(
+      createdInvoice = await createDirectSaleInvoiceUseCase(
         networkId: netId,
         posId: posId,
-        saleType: selectedSaleType.value,
+        saleType: saleType,
         items: itemsPayload,
         idempotencyKey: idempotencyKey,
-        paidAmount:
-            selectedSaleType.value == SaleType.credit && paidAmount.value > 0
-            ? paidAmount.value
-            : null,
-      );
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تسجيل الفاتورة رقم ${createdInvoice.displayReference}',
+        paidAmount: paidAmountValue,
       );
 
       _clearPendingCreateIdempotencyKey();
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر إنشاء الفاتورة',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر إنشاء الفاتورة',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر إصدار فاتورة المبيعات المباشرة.',
+          ),
+          type: SnackType.error,
+        );
+      }
+    } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      if (!isClosed) isSubmitting.value = false;
+    }
+
+    if (createdInvoice == null || isClosed) return;
+
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تسجيل الفاتورة رقم ${createdInvoice.displayReference}',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تم إصدار الفاتورة بنجاح',
+        message: 'تم الحفظ، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+
+    if (isClosed) return;
+    try {
       Get.back<void>();
       await Get.toNamed<void>(
         AppRoutes.saleInvoiceDetails,
@@ -601,23 +638,12 @@ class NetworkDirectInvoiceController extends GetxController {
           'invoice': createdInvoice,
         },
       );
-    } on AppException catch (e) {
+    } catch (_) {
       CustomSnackbar.show(
-        title: 'تعذر إنشاء الفاتورة',
-        message: e.message,
-        type: SnackType.error,
+        title: 'الفاتورة محفوظة',
+        message: 'تعذر فتح تفاصيل الفاتورة تلقائياً. يمكنك فتحها من سجل الفواتير.',
+        type: SnackType.info,
       );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'تعذر إنشاء الفاتورة',
-        message: AppException.sanitizeMessage(e),
-        type: SnackType.error,
-      );
-    } finally {
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
-      isSubmitting.value = false;
     }
   }
 }
