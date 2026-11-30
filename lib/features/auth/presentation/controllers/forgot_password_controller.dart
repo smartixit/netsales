@@ -19,40 +19,67 @@ class ForgotPasswordController extends GetxController {
 
   /// إرسال طلب رمز التحقق
   Future<void> submit() async {
-    if (isLoading.value) return;
+    if (isLoading.value || isClosed) return;
     final form = formKey.currentState;
     if (form == null || !form.validate()) return;
 
+    final phone = phoneController.text.trim();
+    var requested = false;
+    isLoading.value = true;
     try {
-      isLoading.value = true;
-      await CustomAnimationOverlay.showLoading(
-        message: 'جاري إرسال رمز استعادة كلمة المرور...',
-      );
+      try {
+        await CustomAnimationOverlay.showLoading(
+          message: 'جاري إرسال رمز استعادة كلمة المرور...',
+        );
+        await requestPasswordResetUseCase.execute(phone);
+        requested = true;
+      } on AppException catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر إرسال الرمز',
+            message: error.message,
+            type: SnackType.error,
+          );
+        }
+      } catch (error) {
+        if (!isClosed) {
+          CustomSnackbar.show(
+            title: 'تعذر إرسال الرمز',
+            message: AppException.sanitizeMessage(error),
+            type: SnackType.error,
+          );
+        }
+      } finally {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+      }
 
-      final phone = phoneController.text.trim();
-      await requestPasswordResetUseCase.execute(phone);
+      if (!requested || isClosed) return;
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم إرسال رمز التحقق بنجاح!',
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم إرسال الرمز',
+          message: 'تم إرسال رمز التحقق، لكن تعذر عرض حركة النجاح.',
+          type: SnackType.info,
+        );
+      }
       if (isClosed) return;
-
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم إرسال رمز التحقق بنجاح!',
-      );
-      if (isClosed) return;
-
-      await Get.toNamed<void>(AppRoutes.verifyOtp, arguments: {'phone': phone});
-    } on AppException catch (error) {
-      if (isClosed) return;
-      CustomSnackbar.show(
-        title: 'تعذر إرسال الرمز',
-        message: error.message,
-        type: SnackType.error,
-      );
-    } catch (error) {
-      if (isClosed) return;
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
+      try {
+        await Get.toNamed<void>(
+          AppRoutes.verifyOtp,
+          arguments: {'phone': phone},
+        );
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم إرسال الرمز',
+          message: 'تم الإرسال. افتح شاشة التحقق لإدخال الرمز المرسل.',
+          type: SnackType.info,
+        );
+      }
     } finally {
       if (!isClosed) isLoading.value = false;
       if (CustomAnimationOverlay.isShowing) {
