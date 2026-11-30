@@ -745,8 +745,9 @@ class SessionAuthInterceptor extends Interceptor {
       options.headers['X-App-Signature'] = appSignature;
     }
 
-    // تجاوز التشفير أثناء بيئة التطوير والاختبار
-    if (!AppEnvironment.isProd) {
+    // Allow plaintext transport only for the explicitly configured local
+    // development environment. Staging must exercise the production crypto path.
+    if (AppEnvironment.isDev) {
       options.headers['X-Bypass-Encryption'] = 'true';
     }
 
@@ -1053,6 +1054,6 @@ class _CryptoInterceptor extends Interceptor {
     return path.contains(ApiConstants.securityPublicKeys) ||
         path.contains(ApiConstants.systemSettingsPublic) ||
         path.contains(ApiConstants.healthCheck) ||
-        path.contains(ApiConstants.file(path));
+        path.contains(ApiConstants.filesPathPrefix);
   }
 }

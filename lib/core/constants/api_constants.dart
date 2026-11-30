@@ -20,6 +20,7 @@ abstract final class ApiConstants {
   // 1. البيانات المرجعية وصحة النظام والملفات (Reference, Health & Public Files)
   // ==========================================================================
   static const String healthCheck = '/auth/health-check';
+  static const String filesPathPrefix = '/files/';
   static String file(String path) => '/files/$path';
   static String signedFile(String path) => '/files/signed/$path';
 

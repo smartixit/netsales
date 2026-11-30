@@ -204,9 +204,10 @@ void main() {
       },
     );
 
-    test('authenticated /auth/me probe preserves only session credentials and replays the original GET', () async {
+    test('authenticated /auth/me probe preserves session credentials and the response key', () async {
       final baseUri = Uri.parse('https://authenticated-me.example');
       final meUri = baseUri.resolve('/api/v1/auth/me');
+      final clientPublicKey = List.filled(64, 'a').join();
       final challenge = _challenge(meUri);
       var originalGetCount = 0;
 
@@ -231,7 +232,10 @@ void main() {
             _headerValue(request.headers, 'X-Device-Uuid'),
             'device-test-value',
           );
-          expect(_headerValue(request.headers, 'X-Client-Public-Key'), isNull);
+          expect(
+            _headerValue(request.headers, 'X-Client-Public-Key'),
+            clientPublicKey,
+          );
           expect(_headerValue(request.headers, 'Authorization'), isNull);
           expect(body, isNull);
           return _text('verification accepted', 200);
@@ -248,7 +252,7 @@ void main() {
           headers: {
             'X-Session-Id': 'session-test-value',
             'X-Device-Uuid': 'device-test-value',
-            'X-Client-Public-Key': 'must-not-be-forwarded',
+            'X-Client-Public-Key': clientPublicKey,
             'Authorization': 'must-not-be-forwarded',
           },
         ),
@@ -263,8 +267,9 @@ void main() {
       expect(probe.uri.queryParameters, {'i': '1'});
       expect(probe.header('X-Session-Id'), 'session-test-value');
       expect(probe.header('X-Device-Uuid'), 'device-test-value');
-      expect(probe.header('X-Client-Public-Key'), isNull);
+      expect(probe.header('X-Client-Public-Key'), clientPublicKey);
       expect(probe.header('Authorization'), isNull);
+      expect(probe.header('X-Bypass-Encryption'), isNull);
       expect(replay.method, 'GET');
       expect(replay.uri, meUri);
       expect(replay.header('X-Session-Id'), 'session-test-value');

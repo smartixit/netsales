@@ -181,13 +181,24 @@ class InfinityFreeChallengeInterceptor extends Interceptor {
     };
 
     // The probe stays on the exact same origin and path (validated by the
-    // challenge solver). Forward only the two credentials required by
-    // SessionAuthMiddleware; never copy the original payload or other headers.
-    for (final name in const ['X-Session-Id', 'X-Device-Uuid']) {
+    // challenge solver). Forward session credentials and the original
+    // ephemeral public key. The key is public and required because Laravel
+    // encrypts every non-bypassed API response, including this verification GET.
+    for (final name in const [
+      'X-Session-Id',
+      'X-Device-Uuid',
+      'X-Client-Public-Key',
+    ]) {
       final value = _headerValue(original.headers, name);
       if (value != null && value.isNotEmpty) {
         headers[name] = value;
       }
+    }
+
+    // Local development builds intentionally use the backend's local-only
+    // plaintext mode. Never forward this bypass in staging or production.
+    if (AppEnvironment.isDev) {
+      headers['X-Bypass-Encryption'] = 'true';
     }
 
     final verificationOptions = original.copyWith(
