@@ -389,9 +389,6 @@ class ProfileController extends GetxController {
 
       try {
         isPreparingTwoFactor.value = true;
-        await CustomAnimationOverlay.showLoading(
-          message: 'جاري تجهيز التحقق بخطوتين...',
-        );
         if (!twoFaController.hasPendingOtp.value) {
           twoFaController.resetEnableFlow();
         }
@@ -412,9 +409,6 @@ class ProfileController extends GetxController {
           type: SnackType.error,
         );
       } finally {
-        if (CustomAnimationOverlay.isShowing) {
-          await CustomAnimationOverlay.hide();
-        }
         isPreparingTwoFactor.value = false;
       }
       return;
