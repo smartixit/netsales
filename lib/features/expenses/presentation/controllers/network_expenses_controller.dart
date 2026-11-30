@@ -17,7 +17,6 @@ import 'package:netsales/features/expenses/presentation/widgets/expense_card_act
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_kpi_card_data.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
-import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 /// متحكم استعراض وإدارة المصروفات التشغيلية لمزود الشبكة (Network Operating Expenses)
@@ -43,9 +42,9 @@ class NetworkExpensesController extends GetxController {
   final searchQuery = ''.obs;
   final searchController = TextEditingController();
   final expandedExpenseId = RxnInt();
-  final selectedKpiKey = ''.obs;
 
   String? _nextCursor;
+  int _listRevision = 0;
 
   bool get hasMore => _nextCursor != null && _nextCursor!.isNotEmpty;
 
@@ -124,6 +123,7 @@ class NetworkExpensesController extends GetxController {
 
   @override
   void onClose() {
+    _listRevision++;
     searchController.dispose();
     super.onClose();
   }
@@ -138,49 +138,76 @@ class NetworkExpensesController extends GetxController {
   }
 
   Future<void> loadExpenses({bool isRefresh = false}) async {
-    if (isLoading.value) return;
-
+    final revision = ++_listRevision;
+    final networkId = activeNetworkId;
+    final search = searchQuery.value.trim();
+    _nextCursor = null;
+    isLoadingMore.value = false;
+    loadMoreError.value = null;
     isLoading.value = true;
     errorMessage.value = null;
 
     try {
       final result = await getExpensesUseCase(
-        networkId: activeNetworkId,
-        search: searchQuery.value.isNotEmpty ? searchQuery.value : null,
+        networkId: networkId,
+        search: search.isEmpty ? null : search,
       );
+      if (isClosed || revision != _listRevision) return;
 
-      _nextCursor = getExpensesUseCase.nextCursor;
       expenses.assignAll(result);
+      _nextCursor = getExpensesUseCase.nextCursor;
 
       if (isRefresh) {
         await _loadSummary();
       }
     } catch (e) {
+      if (isClosed || revision != _listRevision) return;
       errorMessage.value = AppException.sanitizeMessage(e);
     } finally {
-      isLoading.value = false;
+      if (!isClosed && revision == _listRevision) {
+        isLoading.value = false;
+      }
     }
   }
 
   Future<void> loadMoreExpenses() async {
-    if (isLoadingMore.value || !hasMore) return;
+    final cursor = _nextCursor;
+    if (isLoading.value || isLoadingMore.value || cursor == null || cursor.isEmpty) {
+      return;
+    }
 
+    final revision = _listRevision;
+    final networkId = activeNetworkId;
+    final search = searchQuery.value.trim();
     isLoadingMore.value = true;
     loadMoreError.value = null;
 
     try {
       final result = await getExpensesUseCase(
-        networkId: activeNetworkId,
-        search: searchQuery.value.isNotEmpty ? searchQuery.value : null,
-        cursor: _nextCursor,
+        networkId: networkId,
+        search: search.isEmpty ? null : search,
+        cursor: cursor,
       );
+      if (isClosed ||
+          revision != _listRevision ||
+          cursor != _nextCursor ||
+          search != searchQuery.value.trim()) {
+        return;
+      }
 
+      final knownIds = expenses.map((expense) => expense.expenseId).toSet();
+      expenses.addAll(
+        result.where((expense) => knownIds.add(expense.expenseId)),
+      );
       _nextCursor = getExpensesUseCase.nextCursor;
-      expenses.addAll(result);
     } catch (e) {
-      loadMoreError.value = AppException.sanitizeMessage(e);
+      if (!isClosed && revision == _listRevision) {
+        loadMoreError.value = AppException.sanitizeMessage(e);
+      }
     } finally {
-      isLoadingMore.value = false;
+      if (!isClosed && revision == _listRevision) {
+        isLoadingMore.value = false;
+      }
     }
   }
 
@@ -188,10 +215,6 @@ class NetworkExpensesController extends GetxController {
     searchController.clear();
     searchQuery.value = '';
     loadExpenses(isRefresh: true);
-  }
-
-  void onKpiSelected(String? key) {
-    selectedKpiKey.value = key ?? '';
   }
 
   void toggleExpenseExpansion(int expenseId) {
@@ -343,17 +366,6 @@ class NetworkExpensesController extends GetxController {
     ];
   }
 
-  List<CustomSearchFilterOption<String?>> buildFilterOptions(
-    BuildContext context,
-  ) {
-    return [
-      const CustomSearchFilterOption(
-        value: null,
-        label: 'جميع المصروفات',
-        icon: Icons.list_alt_rounded,
-      ),
-    ];
-  }
 
   Widget buildCardActions(BuildContext context, ExpenseEntity expense) {
     return ExpenseCardActions(

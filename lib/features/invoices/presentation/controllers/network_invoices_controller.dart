@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/invoice_payment_status.dart';
+import 'package:netsales/core/enums/sale_type.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/routing/app_routes.dart';
@@ -15,6 +16,7 @@ import 'package:netsales/features/invoices/presentation/controllers/base_invoice
 import 'package:netsales/features/invoices/presentation/widgets/invoice_card_actions.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_kpi_card_data.dart';
+import 'package:netsales/widgets/inputs/custom_dropdown.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
@@ -59,6 +61,7 @@ class NetworkInvoicesController extends BaseInvoicesController {
   final RxnInt expandedInvoiceId = RxnInt();
 
   String? _nextCursor;
+  int _invoiceRevision = 0;
 
   @override
   bool get hasMore => _nextCursor != null && _nextCursor!.isNotEmpty;
@@ -121,61 +124,92 @@ class NetworkInvoicesController extends BaseInvoicesController {
 
   @override
   void onClose() {
+    _invoiceRevision++;
     searchController.dispose();
     super.onClose();
   }
 
   @override
   Future<void> loadInvoices({bool isRefresh = false}) async {
-    if (isLoading.value) return;
+    final revision = ++_invoiceRevision;
+    final workspaceId = activeNetworkId;
+    final search = searchQuery.value.trim();
+    final paymentStatus = paymentStatusFilter.value;
+    final saleType = selectedSaleType.value;
 
+    _nextCursor = null;
+    isLoadingMore.value = false;
+    loadMoreError.value = null;
     isLoading.value = true;
     errorMessage.value = null;
 
     try {
       final result = await getNetworkInvoicesUseCase(
-        networkId: activeNetworkId,
-        paymentStatus: paymentStatusFilter.value,
-        saleType: selectedSaleType.value,
-        search: searchQuery.value.isNotEmpty ? searchQuery.value : null,
+        networkId: workspaceId,
+        paymentStatus: paymentStatus,
+        saleType: saleType,
+        search: search.isEmpty ? null : search,
       );
+      if (isClosed || revision != _invoiceRevision) return;
 
       invoices.assignAll(result.items);
       _nextCursor = result.nextCursor;
     } catch (e) {
+      if (isClosed || revision != _invoiceRevision) return;
       errorMessage.value = AppException.sanitizeMessage(e);
     } finally {
-      isLoading.value = false;
+      if (!isClosed && revision == _invoiceRevision) {
+        isLoading.value = false;
+      }
     }
   }
 
   @override
   Future<void> loadMoreInvoices() async {
-    if (!hasMore || isLoadingMore.value) return;
+    final cursor = _nextCursor;
+    if (isLoading.value || isLoadingMore.value || cursor == null || cursor.isEmpty) {
+      return;
+    }
 
+    final revision = _invoiceRevision;
+    final workspaceId = activeNetworkId;
+    final search = searchQuery.value.trim();
+    final paymentStatus = paymentStatusFilter.value;
+    final saleType = selectedSaleType.value;
     isLoadingMore.value = true;
     loadMoreError.value = null;
 
     try {
       final result = await getNetworkInvoicesUseCase(
-        networkId: activeNetworkId,
-        paymentStatus: paymentStatusFilter.value,
-        saleType: selectedSaleType.value,
-        search: searchQuery.value.isNotEmpty ? searchQuery.value : null,
-        cursor: _nextCursor,
+        networkId: workspaceId,
+        paymentStatus: paymentStatus,
+        saleType: saleType,
+        search: search.isEmpty ? null : search,
+        cursor: cursor,
       );
+      if (isClosed ||
+          revision != _invoiceRevision ||
+          cursor != _nextCursor ||
+          search != searchQuery.value.trim() ||
+          paymentStatus != paymentStatusFilter.value ||
+          saleType != selectedSaleType.value ||
+          workspaceId != activeNetworkId) {
+        return;
+      }
 
-      final existingIds = invoices.map((e) => e.invoiceId).toSet();
-      final newItems = result.items
-          .where((e) => !existingIds.contains(e.invoiceId))
-          .toList();
-
-      invoices.addAll(newItems);
-      _nextCursor = result.nextCursor;
+      final knownIds = invoices.map((invoice) => invoice.invoiceId).toSet();
+      invoices.addAll(
+        result.items.where((invoice) => knownIds.add(invoice.invoiceId)),
+      );
+      _nextCursor = result.nextCursor == cursor ? null : result.nextCursor;
     } catch (e) {
-      loadMoreError.value = AppException.sanitizeMessage(e);
+      if (!isClosed && revision == _invoiceRevision) {
+        loadMoreError.value = AppException.sanitizeMessage(e);
+      }
     } finally {
-      isLoadingMore.value = false;
+      if (!isClosed && revision == _invoiceRevision) {
+        isLoadingMore.value = false;
+      }
     }
   }
 
@@ -348,7 +382,27 @@ class NetworkInvoicesController extends BaseInvoicesController {
 
   @override
   Widget? buildExtraFilters(BuildContext context) {
-    return null;
+    final cash = EnumPresentationRegistry.resolveSaleType(SaleType.cash);
+    final credit = EnumPresentationRegistry.resolveSaleType(SaleType.credit);
+
+    return CustomDropdown<String?>(
+      label: 'نوع البيع',
+      searchEnabled: false,
+      isRequired: false,
+      rxValue: selectedSaleType,
+      items: [
+        const DropdownItem<String?>(value: null, child: Text('جميع الأنواع')),
+        DropdownItem<String?>(
+          value: SaleType.cash.wireValue,
+          child: Text(cash.label),
+        ),
+        DropdownItem<String?>(
+          value: SaleType.credit.wireValue,
+          child: Text(credit.label),
+        ),
+      ],
+      onChanged: (_) => loadInvoices(isRefresh: true),
+    );
   }
 
   @override

@@ -25,8 +25,10 @@ class PosWalletFilterRibbon extends StatelessWidget {
     return Obx(
       () => CustomSearchFilterBar<WalletOperationType?>(
         searchController: controller.searchController,
+        searchQuery: controller.searchQuery.value,
         searchHint: 'ابحث في بيان الحركة...',
         onSearchChanged: controller.onSearchChanged,
+        onClearSearch: controller.clearSearch,
         selectedFilter: controller.selectedOperationType.value,
         onFilterChanged: controller.setOperationFilter,
         filterOptions: [
@@ -45,11 +47,7 @@ class PosWalletFilterRibbon extends StatelessWidget {
             value: WalletOperationType.withdraw,
           ),
         ],
-        onClearAll: () {
-          controller.searchController.clear();
-          controller.onSearchChanged('');
-          controller.setOperationFilter(null);
-        },
+        onClearAll: controller.clearFilters,
       ),
     );
   }

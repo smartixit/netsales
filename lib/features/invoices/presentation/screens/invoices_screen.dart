@@ -62,6 +62,11 @@ class InvoicesScreen extends GetView<BaseInvoicesController> {
                   filterOptions: controller.buildFilterOptions(context),
                   onFilterChanged: controller.setPaymentStatusFilter,
                   onClearSearch: controller.searchController.clear,
+                  hasActiveFilters:
+                      controller.paymentStatusFilter.value != null ||
+                      controller.selectedSaleType.value != null ||
+                      controller.searchQuery.value.trim().isNotEmpty,
+                  onClearAll: controller.resetFilters,
                 ),
               ),
 

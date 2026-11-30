@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/enums/network_status.dart';
+import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/models/paginated_list.dart';
@@ -10,6 +12,7 @@ import 'package:netsales/features/commercial/domain/entities/network_entity.dart
 import 'package:netsales/features/commercial/domain/usecases/get_networks_page_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_trashed_networks_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/restore_network_use_case.dart';
+import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class NetworkDirectoryController extends GetxController {
@@ -44,6 +47,16 @@ class NetworkDirectoryController extends GetxController {
 
   bool get hasMore => _nextCursor != null && _nextCursor!.isNotEmpty;
 
+  List<CustomSearchFilterOption<String?>> get filterOptions => [
+    const CustomSearchFilterOption<String?>(value: null, label: 'الكل'),
+    for (final status in NetworkStatus.values.where((status) => status != NetworkStatus.unknown))
+      CustomSearchFilterOption<String?>(
+        value: status.wireValue,
+        label: EnumPresentationRegistry.resolveNetworkStatus(status).label,
+        icon: EnumPresentationRegistry.resolveNetworkStatus(status).icon,
+      ),
+  ];
+
   @override
   void onInit() {
     super.onInit();
@@ -62,6 +75,7 @@ class NetworkDirectoryController extends GetxController {
 
   void toggleArchiveView() {
     showArchived.toggle();
+    statusFilter.value = null;
     networks.clear();
     _nextCursor = null;
     refreshDirectory();

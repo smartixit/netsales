@@ -38,6 +38,8 @@ abstract class BaseCommercialDirectoryController extends GetxController {
   int get activePartnersCount;
   int get inactivePartnersCount;
 
+
+
   /// تلميح حقل البحث النصي
   List<CustomSearchFilterOption<String?>> get filterOptions {
     final active = EnumPresentationRegistry.resolveLinkStatus(true);

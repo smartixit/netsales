@@ -70,6 +70,8 @@ abstract class BaseMembershipsController extends GetxController {
   int get suspendedMembersCount => _suspendedMembersCount;
   int get invitedMembersCount => _invitedMembersCount;
 
+
+
   List<CustomSearchFilterOption<String?>> get filterOptions => [
     const CustomSearchFilterOption<String?>(label: 'جميع الحالات', value: null, icon: Icons.all_inbox_rounded),
     for (final status in MembershipStatus.values.where((status) => status != MembershipStatus.unknown))
