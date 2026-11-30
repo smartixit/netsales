@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
-import 'package:netsales/core/utils/amount_to_words_converter.dart';
 import 'package:netsales/core/utils/form_validators.dart';
 import 'package:netsales/widgets/indicators/custom_amount_to_words_banner.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
@@ -47,8 +46,6 @@ class CustomAmountField extends StatefulWidget {
 }
 
 class _CustomAmountFieldState extends State<CustomAmountField> {
-  String _words = '';
-
   @override
   void initState() {
     super.initState();
@@ -82,11 +79,6 @@ class _CustomAmountFieldState extends State<CustomAmountField> {
         widget.controller.text = formatted;
       }
     }
-    final words = AmountToWordsConverter.convert(
-      widget.controller.text,
-      includeCurrency: widget.showCurrency,
-    );
-    if (words != _words) setState(() => _words = words);
   }
 
   @override
@@ -118,7 +110,13 @@ class _CustomAmountFieldState extends State<CustomAmountField> {
               ? [AmountTextInputFormatter(decimalPlaces: widget.decimalPlaces)]
               : null,
         ),
-        CustomAmountToWordsBanner(amount: _words),
+        ValueListenableBuilder<TextEditingValue>(
+          valueListenable: widget.controller,
+          builder: (context, value, child) => CustomAmountToWordsBanner(
+            amount: value.text,
+            includeCurrency: widget.showCurrency,
+          ),
+        ),
       ],
     );
   }
