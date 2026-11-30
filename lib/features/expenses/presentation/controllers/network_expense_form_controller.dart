@@ -229,6 +229,7 @@ class NetworkExpenseFormController extends GetxController {
 
   /// إرسال وحفظ سند المصروف (إنشاء أو تعديل) مع تسوية المحفظة
   Future<void> submitExpense() async {
+    if (isSubmitting.value) return;
     if (isEditing.value ? !canEditExpense : !canCreateExpense) return;
     final networkId = activeNetworkId;
     if (networkId == null) {
@@ -249,9 +250,13 @@ class NetworkExpenseFormController extends GetxController {
       return;
     }
 
-    isSubmitting.value = true;
-
     try {
+      isSubmitting.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: isEditing.value
+            ? 'جاري تحديث سند المصروف...'
+            : 'جاري تسجيل المصروف...',
+      );
       final inputItems = items.toList();
 
       if (isEditing.value) {
@@ -308,13 +313,22 @@ class NetworkExpenseFormController extends GetxController {
 
         Get.back(result: true);
       }
-    } catch (e) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
         title: isEditing.value ? 'تعذر تحديث المصروف' : 'تعذر تسجيل المصروف',
-        message: AppException.sanitizeMessage(e),
+        message: error.message,
+        type: SnackType.error,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
+        message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
     } finally {
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
       isSubmitting.value = false;
     }
   }
