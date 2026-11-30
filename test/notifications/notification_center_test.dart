@@ -193,6 +193,22 @@ void main() {
       expect(updatedItem.readAt, isNotNull);
     });
 
+    test('Single mark-as-read failure rolls back the matching item and unread count', () async {
+      await controller.loadInitialData();
+      expect(controller.unreadCount.value, 2);
+
+      mockRepo.shouldThrow = true;
+      await controller.markAsRead(controller.notifications.first);
+
+      expect(controller.unreadCount.value, 2);
+      expect(
+        controller.notifications
+            .firstWhere((notification) => notification.notificationId == 101)
+            .isRead,
+        isFalse,
+      );
+    });
+
     test('Scenario 4: Marking all notifications as read updates all items and resets unread count to 0', () async {
       await controller.loadInitialData();
       expect(controller.unreadCount.value, equals(2));
