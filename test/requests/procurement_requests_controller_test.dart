@@ -611,16 +611,19 @@ void main() {
       expect(controller.requests.first.isApproved, true);
     });
 
-    test('duplicate procurement decisions are ignored while one is active', () async {
-      controller.isProcessingDecision.value = true;
+    test(
+      'duplicate procurement decisions are ignored while one is active',
+      () async {
+        controller.isProcessingDecision.value = true;
 
-      await controller.approveRequest(1);
-      await controller.rejectRequest(1, 'سبب رفض صالح');
+        await controller.approveRequest(1);
+        await controller.rejectRequest(1, 'سبب رفض صالح');
 
-      expect(mockRequestRepo.approvalCalls, 0);
-      expect(mockRequestRepo.rejectionCalls, 0);
-      expect(mockRequestRepo.items.first.isPending, isTrue);
-    });
+        expect(mockRequestRepo.approvalCalls, 0);
+        expect(mockRequestRepo.rejectionCalls, 0);
+        expect(mockRequestRepo.items.first.isPending, isTrue);
+      },
+    );
 
     test('stale modification preview is never approved', () async {
       controller.editingRequestId.value = 1;
