@@ -104,7 +104,4 @@ abstract class BaseCommercialDirectoryController extends GetxController {
 
   /// مسح كافة الفلاتر والبحث
   void resetFilters();
-
-
-
 }

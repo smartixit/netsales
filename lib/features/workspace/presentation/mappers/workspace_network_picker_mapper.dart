@@ -10,10 +10,8 @@ class WorkspaceNetworkPickerMapper {
   ) => List.unmodifiable(
     networks.map((network) {
       final location = [
-        if (network.governorateName?.isNotEmpty == true)
-          network.governorateName!,
-        if (network.directorateName?.isNotEmpty == true)
-          network.directorateName!,
+        if (network.governorate?.governorateName.isNotEmpty == true) network.governorate!,
+        if (network.directorate?.directorateName.isNotEmpty == true) network.directorate!,
       ].join(' • ');
 
       return WorkspaceNetworkPickerItemViewModel(

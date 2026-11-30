@@ -47,16 +47,25 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
           AppSpacing.vMd,
           CustomExecutiveCard(
             header: ExecutiveCardHeader(
-              leading: CustomCachedImage.logo(url: network.networkProfileLogoUrl, size: 68,
-                fallbackText: network.displayName),
-              title: Text(network.displayName,
-                style: Theme.of(context).textTheme.titleLarge),
-              subtitle: ExecutiveCardMetadata(icon: Icons.tag_rounded,
-                child: Text(network.displayReference)),
+              leading: CustomCachedImage.logo(
+                url: network.networkProfileLogoUrl,
+                size: 68,
+                fallbackText: network.displayName,
+              ),
+              title: Text(
+                network.displayName,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              subtitle: ExecutiveCardMetadata(
+                icon: Icons.tag_rounded,
+                child: Text(network.displayReference),
+              ),
               badges: [
                 CustomStatusBadge.fromPresentation(
                   EnumPresentationRegistry.resolveNetworkStatus(
-                    network.typedStatus, serverLabel: network.statusLabel),
+                    network.typedStatus,
+                    serverLabel: network.statusLabel,
+                  ),
                 ),
               ],
             ),
@@ -65,52 +74,91 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
               children: [
                 _DetailLine(label: 'المالك', value: network.displayOwnerName),
                 _DetailLine(label: 'رقم الهاتف', value: network.displayPhone),
-                _DetailLine(label: 'البريد الإلكتروني', value: network.networkEmail ?? 'غير محدد'),
-                _DetailLine(label: 'المحافظة والمديرية', value: [network.governorateName, network.directorateName].whereType<String>().where((v) => v.trim().isNotEmpty).join(' - ').isEmpty ? 'غير محدد' : [network.governorateName, network.directorateName].whereType<String>().where((v) => v.trim().isNotEmpty).join(' - ')),
-                _DetailLine(label: 'العنوان', value: network.networkAddress ?? 'غير محدد'),
-                _DetailLine(label: 'تاريخ الإنشاء', value: network.formattedCreatedAt),
+                _DetailLine(
+                  label: 'البريد الإلكتروني',
+                  value: network.networkEmail ?? 'غير محدد',
+                ),
+                _DetailLine(
+                  label: 'المحافظة والمديرية',
+                  value:
+                      [network.governorate, network.directorate]
+                          .whereType<String>()
+                          .where((v) => v.trim().isNotEmpty)
+                          .join(' - ')
+                          .isEmpty
+                      ? 'غير محدد'
+                      : [network.governorate, network.directorate]
+                            .whereType<String>()
+                            .where((v) => v.trim().isNotEmpty)
+                            .join(' - '),
+                ),
+                _DetailLine(
+                  label: 'العنوان',
+                  value: network.networkAddress ?? 'غير محدد',
+                ),
+                _DetailLine(
+                  label: 'تاريخ الإنشاء',
+                  value: network.formattedCreatedAt,
+                ),
               ],
             ),
           ),
           AppSpacing.vMd,
-          if (controller.canViewFinancials) CustomButton.secondary(
-            text: 'الالتزامات المالية ودفتر أستاذ الشبكة',
-            prefix: Icons.account_balance_wallet_outlined,
-            onPressed: () => Get.toNamed<void>(
-              AppRoutes.networkWalletStatement,
-              arguments: {'network_id': network.networkId},
+          if (controller.canViewFinancials)
+            CustomButton.secondary(
+              text: 'الالتزامات المالية ودفتر أستاذ الشبكة',
+              prefix: Icons.account_balance_wallet_outlined,
+              onPressed: () => Get.toNamed<void>(
+                AppRoutes.networkWalletStatement,
+                arguments: {'network_id': network.networkId},
+              ),
             ),
-          ),
           AppSpacing.vSm,
-          if (controller.canManageMembers) CustomButton.secondary(
-            text: 'إدارة فريق العمل والعضويات',
-            prefix: Icons.groups_rounded,
-            onPressed: () => Get.toNamed<void>(
-              AppRoutes.networkEntityMembers.replaceFirst(':id', network.networkId.toString()),
+          if (controller.canManageMembers)
+            CustomButton.secondary(
+              text: 'إدارة فريق العمل والعضويات',
+              prefix: Icons.groups_rounded,
+              onPressed: () => Get.toNamed<void>(
+                AppRoutes.networkEntityMembers.replaceFirst(
+                  ':id',
+                  network.networkId.toString(),
+                ),
+              ),
             ),
-          ),
           AppSpacing.vSm,
-          if (controller.canViewRelationships) CustomButton.primary(
-            text: 'إدارة العلاقات التجارية',
-            prefix: Icons.hub_rounded,
-            onPressed: () => Get.toNamed<void>(
-              AppRoutes.networkEntityRelationships.replaceFirst(':id', network.networkId.toString()),
+          if (controller.canViewRelationships)
+            CustomButton.primary(
+              text: 'إدارة العلاقات التجارية',
+              prefix: Icons.hub_rounded,
+              onPressed: () => Get.toNamed<void>(
+                AppRoutes.networkEntityRelationships.replaceFirst(
+                  ':id',
+                  network.networkId.toString(),
+                ),
+              ),
             ),
-          ),
           AppSpacing.vSm,
-          if (controller.canEdit) CustomButton.secondary(
-            text: 'تحديث البيانات',
-            onPressed: () async {
-              final saved = await Get.toNamed<bool>(AppRoutes.networkEntityEdit.replaceFirst(':id', network.networkId.toString()), arguments: network);
-              if (saved == true) {
-                await controller.load();
-                if (Get.isRegistered<NetworkDirectoryController>()) {
-                  await Get.find<NetworkDirectoryController>().refreshDirectory();
+          if (controller.canEdit)
+            CustomButton.secondary(
+              text: 'تحديث البيانات',
+              onPressed: () async {
+                final saved = await Get.toNamed<bool>(
+                  AppRoutes.networkEntityEdit.replaceFirst(
+                    ':id',
+                    network.networkId.toString(),
+                  ),
+                  arguments: network,
+                );
+                if (saved == true) {
+                  await controller.load();
+                  if (Get.isRegistered<NetworkDirectoryController>()) {
+                    await Get.find<NetworkDirectoryController>()
+                        .refreshDirectory();
+                  }
                 }
-              }
-            },
-            prefix: Icons.edit_outlined,
-          ),
+              },
+              prefix: Icons.edit_outlined,
+            ),
           if (controller.canDelete) ...[
             AppSpacing.vSm,
             CustomButton.danger(
@@ -140,10 +188,24 @@ class _DetailLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
-    child: Row(children: [
-      Expanded(child: Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.onSurfaceVariant))),
-      AppSpacing.hMd,
-      Flexible(child: Text(value, textAlign: TextAlign.end, style: Theme.of(context).textTheme.bodyMedium)),
-    ]),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: context.colors.onSurfaceVariant),
+          ),
+        ),
+        AppSpacing.hMd,
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
+      ],
+    ),
   );
 }

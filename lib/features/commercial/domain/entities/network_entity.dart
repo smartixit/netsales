@@ -1,6 +1,8 @@
 import 'package:equatable/equatable.dart';
 import 'package:netsales/core/enums/network_status.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
+import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
+import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
 
 /// كيان مزود الشبكة التجاري (Network Entity)
 class NetworkEntity extends Equatable {
@@ -14,8 +16,8 @@ class NetworkEntity extends Equatable {
     this.networkAddress,
     this.governorateId,
     this.directorateId,
-    this.governorateName,
-    this.directorateName,
+    this.governorate,
+    this.directorate,
     this.status,
     this.statusLabel,
     this.ownerName,
@@ -33,8 +35,8 @@ class NetworkEntity extends Equatable {
   final String? networkAddress;
   final int? governorateId;
   final int? directorateId;
-  final String? governorateName;
-  final String? directorateName;
+  final GovernorateEntity? governorate;
+  final DirectorateEntity? directorate;
   final String? status;
   final String? statusLabel;
   final String? ownerName;
@@ -63,10 +65,10 @@ class NetworkEntity extends Equatable {
 
   String get displayLocation {
     final segments = <String>[
-      if (governorateName != null && governorateName!.trim().isNotEmpty)
-        governorateName!.trim(),
-      if (directorateName != null && directorateName!.trim().isNotEmpty)
-        directorateName!.trim(),
+      if (governorate != null && governorate!.governorateName.trim().isNotEmpty)
+        governorate!.governorateName.trim(),
+      if (directorate != null && directorate!.directorateName.trim().isNotEmpty)
+        directorate!.directorateName.trim(),
     ];
     final area = segments.join(' - ');
     final addr = networkAddress?.trim();
@@ -98,8 +100,8 @@ class NetworkEntity extends Equatable {
     networkAddress,
     governorateId,
     directorateId,
-    governorateName,
-    directorateName,
+    governorate,
+    directorate,
     status,
     statusLabel,
     ownerName,

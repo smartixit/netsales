@@ -35,7 +35,7 @@ class NetworkPosLinkEntity extends Equatable {
 
   String get posOwnerName => pos?.displayOwnerName ?? 'غير محدد';
 
-  String get posLocation => pos?.displayLocation ?? 'غير محدد';
+  String get posLocation => pos?.governorate?.governorateName ?? 'غير محدد';
 
   String get displayNetworkName => network?.displayName ?? 'شبكة #$networkId';
 
@@ -51,7 +51,7 @@ class NetworkPosLinkEntity extends Equatable {
   DateTime? get parsedLinkedDate => DateTime.tryParse(createdAt ?? '');
 
   String get formattedLinkedDate => parsedLinkedDate != null
-      ? DateFormatter.date(parsedLinkedDate!)
+      ? DateFormatter.apiDateTime(parsedLinkedDate!)
       : (createdAt ?? 'غير متوفر');
 
   NetworkPosLinkEntity copyWith({

@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation.dart';
+import 'package:netsales/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/cards/custom_executive_card.dart';
 import 'package:netsales/widgets/cards/executive_card_header.dart';
@@ -65,12 +67,21 @@ class CustomExecutiveTransactionCard extends StatelessWidget {
     final metadata = <Widget>[
       ExecutiveCardMetadata(
         icon: Icons.schedule_rounded,
-        child: Text(dateLabel, maxLines: 1, overflow: TextOverflow.ellipsis),
+        child: Text(
+          dateLabel,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.caption,
+        ),
       ),
       if (actorLabel != null && actorLabel!.isNotEmpty)
         ExecutiveCardMetadata(
           icon: Icons.person_outline_rounded,
-          child: Text(actorLabel!, maxLines: 1, overflow: TextOverflow.ellipsis),
+          child: Text(
+            actorLabel!,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
         ),
     ];
 
@@ -88,25 +99,44 @@ class CustomExecutiveTransactionCard extends StatelessWidget {
               : InkWell(
                   onTap: onSecondaryReferenceTap,
                   borderRadius: BorderRadius.circular(6),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(Icons.receipt_rounded, size: 11),
-                        const SizedBox(width: 3),
-                        Text(secondaryReference!, style: Theme.of(context).textTheme.labelSmall),
-                      ],
-                    ),
+                  child: CustomStatusBadge(
+                    label: secondaryReference!,
+                    icon: Icons.receipt_rounded,
+                    isCompact: true,
+                    tone: SemanticTone.success,
                   ),
+
+                  // child: Container(
+                  //   decoration: BoxDecoration(
+                  //     color: colors.primary.withValues(alpha: 0.1),
+                  //     borderRadius: BorderRadius.circular(6),
+                  //     border: Border.all(),
+                  //   ),
+                  //   padding: const EdgeInsets.symmetric(
+                  //     horizontal: 7,
+                  //     vertical: 3,
+                  //   ),
+                  //   child: Row(
+                  //     mainAxisSize: MainAxisSize.min,
+                  //     children: [
+                  //       const Icon(Icons.receipt_rounded, size: 11),
+                  //       const SizedBox(width: 3),
+                  //       Text(
+                  //         secondaryReference!,
+                  //         style: Theme.of(context).textTheme.labelSmall,
+                  //       ),
+                  //     ],
+                  //   ),
+                  // ),
                 ),
-          child: Text(
-            reference,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w900,
-              letterSpacing: .5,
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              reference,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: Theme.of(context).textTheme.titleSmall
+                  ?.copyWith(fontWeight: FontWeight.w900, letterSpacing: .5),
             ),
           ),
         ),

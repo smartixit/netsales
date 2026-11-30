@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
 import 'package:netsales/features/commercial/presentation/controllers/base_commercial_directory_controller.dart';
 import 'package:netsales/features/commercial/presentation/widgets/commercial_action_dialogs.dart';
 import 'package:netsales/features/commercial/presentation/widgets/sheets/commercial_partner_details_sheet.dart';
+import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
@@ -66,9 +68,7 @@ class CommercialPresentationCoordinator {
 
     CustomBottomSheet.showActions<void>(
       title: 'إجراءات الشريك: $partnerName',
-      leadingIcon: isNetworkView
-          ? Icons.storefront_rounded
-          : Icons.hub_rounded,
+      leadingIcon: isNetworkView ? Icons.storefront_rounded : Icons.hub_rounded,
       items: items,
     );
   }
@@ -84,6 +84,16 @@ class CommercialPresentationCoordinator {
         link: link,
         isNetworkView: controller.isNetworkView,
       ),
+      actions: [
+        Expanded(
+          child: CustomButton.primary(
+            text: 'إغلاق',
+            size: AppButtonSize.medium,
+            shape: AppButtonShape.rounded,
+            onPressed: () => Get.back<void>(),
+          ),
+        ),
+      ],
     );
   }
 

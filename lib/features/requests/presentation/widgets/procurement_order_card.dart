@@ -81,7 +81,7 @@ class ProcurementOrderCard extends StatelessWidget {
       statusPresentation: status,
       typePresentation: saleType,
       secondaryReference: request.hasInvoice
-          ? 'فاتورة #${request.invoiceId}'
+          ? 'الفاتورة'
           : null,
       onSecondaryReferenceTap: onInvoiceTap,
       items: request.items

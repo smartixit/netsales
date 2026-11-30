@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:netsales/core/constants/api_constants.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
@@ -130,6 +132,8 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
       },
     );
 
+    log(response.data.toString());
+
     return PaginatedList<NetworkPosLinkModel>(
       items: response.data ?? const [],
       nextCursor: response.nextCursor,
@@ -225,24 +229,25 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
     String? cursor,
     int perPage = 15,
   }) async {
-    final response = await ApiService.instance.get<List<NetworkLinkablePosModel>>(
-      ApiConstants.networkPosChallengesLinkableTargets,
-      queryParameters: {
-        'network_id': networkId,
-        'search': search.trim(),
-        'per_page': perPage,
-        if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
-      },
-      fromJson: (data) {
-        if (data is List) {
-          return data
-              .whereType<Map<String, dynamic>>()
-              .map(NetworkLinkablePosModel.fromJson)
-              .toList(growable: false);
-        }
-        return const [];
-      },
-    );
+    final response = await ApiService.instance
+        .get<List<NetworkLinkablePosModel>>(
+          ApiConstants.networkPosChallengesLinkableTargets,
+          queryParameters: {
+            'network_id': networkId,
+            'search': search.trim(),
+            'per_page': perPage,
+            if (cursor != null && cursor.isNotEmpty) 'cursor': cursor,
+          },
+          fromJson: (data) {
+            if (data is List) {
+              return data
+                  .whereType<Map<String, dynamic>>()
+                  .map(NetworkLinkablePosModel.fromJson)
+                  .toList(growable: false);
+            }
+            return const [];
+          },
+        );
 
     return PaginatedList<NetworkLinkablePosModel>(
       items: response.data ?? const [],
@@ -263,7 +268,8 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
         'network_id': networkId,
         'pos_uuid': posBusinessCode.trim().toUpperCase(),
       },
-      fromJson: (data) => NetworkLinkablePosModel.fromJson(data as Map<String, dynamic>),
+      fromJson: (data) =>
+          NetworkLinkablePosModel.fromJson(data as Map<String, dynamic>),
     );
 
     final result = response.data;
@@ -353,15 +359,16 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
   }
 
   @override
-  Future<NetworkPosLinkChallengeStatusModel>
-  getNetworkPosLinkChallengeStatus(String challengeUuid) async {
-    final response =
-        await ApiService.instance.get<NetworkPosLinkChallengeStatusModel>(
-      ApiConstants.networkPosChallengeStatus(challengeUuid),
-      fromJson: (data) => NetworkPosLinkChallengeStatusModel.fromJson(
-        data as Map<String, dynamic>,
-      ),
-    );
+  Future<NetworkPosLinkChallengeStatusModel> getNetworkPosLinkChallengeStatus(
+    String challengeUuid,
+  ) async {
+    final response = await ApiService.instance
+        .get<NetworkPosLinkChallengeStatusModel>(
+          ApiConstants.networkPosChallengeStatus(challengeUuid),
+          fromJson: (data) => NetworkPosLinkChallengeStatusModel.fromJson(
+            data as Map<String, dynamic>,
+          ),
+        );
 
     final result = response.data;
     if (result == null) {
@@ -387,12 +394,14 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
             filePath: logoPath,
             fileField: 'network_logo',
             extraFields: fields,
-            fromJson: (data) => NetworkModel.fromJson(data as Map<String, dynamic>),
+            fromJson: (data) =>
+                NetworkModel.fromJson(data as Map<String, dynamic>),
           )
         : await ApiService.instance.post<NetworkModel>(
             ApiConstants.networks,
             data: fields,
-            fromJson: (data) => NetworkModel.fromJson(data as Map<String, dynamic>),
+            fromJson: (data) =>
+                NetworkModel.fromJson(data as Map<String, dynamic>),
           );
     final result = response.data;
     if (result == null) {
@@ -414,12 +423,14 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
             filePath: logoPath,
             fileField: 'network_logo',
             extraFields: {...fields, '_method': 'PUT'},
-            fromJson: (data) => NetworkModel.fromJson(data as Map<String, dynamic>),
+            fromJson: (data) =>
+                NetworkModel.fromJson(data as Map<String, dynamic>),
           )
         : await ApiService.instance.put<NetworkModel>(
             ApiConstants.network(networkId),
             data: fields,
-            fromJson: (data) => NetworkModel.fromJson(data as Map<String, dynamic>),
+            fromJson: (data) =>
+                NetworkModel.fromJson(data as Map<String, dynamic>),
           );
     final result = response.data;
     if (result == null) {
@@ -453,10 +464,7 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
   }
 
   @override
-  Future<PosModel> updatePos(
-    int posId,
-    Map<String, dynamic> payload,
-  ) async {
+  Future<PosModel> updatePos(int posId, Map<String, dynamic> payload) async {
     final fields = Map<String, dynamic>.from(payload);
     final logoPath = fields.remove('_pos_logo_path') as String?;
     final response = logoPath != null
@@ -485,7 +493,9 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
       ApiConstants.network(networkId),
     );
     if (!response.success) {
-      throw AppException(response.message.isNotEmpty ? response.message : 'تعذر حذف الشبكة.');
+      throw AppException(
+        response.message.isNotEmpty ? response.message : 'تعذر حذف الشبكة.',
+      );
     }
   }
 
@@ -495,7 +505,9 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
       ApiConstants.posItem(posId),
     );
     if (!response.success) {
-      throw AppException(response.message.isNotEmpty ? response.message : 'تعذر حذف نقطة البيع.');
+      throw AppException(
+        response.message.isNotEmpty ? response.message : 'تعذر حذف نقطة البيع.',
+      );
     }
   }
 
@@ -528,7 +540,11 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
       ApiConstants.networkRestore(networkId),
     );
     if (!response.success) {
-      throw AppException(response.message.isNotEmpty ? response.message : 'تعذرت استعادة الشبكة.');
+      throw AppException(
+        response.message.isNotEmpty
+            ? response.message
+            : 'تعذرت استعادة الشبكة.',
+      );
     }
   }
 
@@ -561,7 +577,11 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
       ApiConstants.posRestore(posId),
     );
     if (!response.success) {
-      throw AppException(response.message.isNotEmpty ? response.message : 'تعذرت استعادة نقطة البيع.');
+      throw AppException(
+        response.message.isNotEmpty
+            ? response.message
+            : 'تعذرت استعادة نقطة البيع.',
+      );
     }
   }
 
@@ -592,18 +612,21 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
     }
     return result;
   }
+
   @override
   Future<PaginatedList<NetworkPosAgreementModel>> getNetworkPosAgreements({
     required int networkPosId,
     String? cursor,
     int perPage = 15,
   }) async {
-    final response = await ApiService.instance.getList<NetworkPosAgreementModel>(
-      ApiConstants.networkPosAgreements(networkPosId),
-      fromJson: (data) => NetworkPosAgreementModel.fromJson(data as Map<String, dynamic>),
-      cursor: cursor,
-      perPage: perPage,
-    );
+    final response = await ApiService.instance
+        .getList<NetworkPosAgreementModel>(
+          ApiConstants.networkPosAgreements(networkPosId),
+          fromJson: (data) =>
+              NetworkPosAgreementModel.fromJson(data as Map<String, dynamic>),
+          cursor: cursor,
+          perPage: perPage,
+        );
     return PaginatedList<NetworkPosAgreementModel>(
       items: response.data ?? const [],
       nextCursor: response.nextCursor,
@@ -620,7 +643,8 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
     final response = await ApiService.instance.post<NetworkPosAgreementModel>(
       ApiConstants.networkPosAgreements(networkPosId),
       data: payload,
-      fromJson: (data) => NetworkPosAgreementModel.fromJson(data as Map<String, dynamic>),
+      fromJson: (data) =>
+          NetworkPosAgreementModel.fromJson(data as Map<String, dynamic>),
     );
     final result = response.data;
     if (result == null) throw AppException('تعذر إنشاء مسودة الاتفاقية.');
@@ -636,7 +660,8 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
     final response = await ApiService.instance.put<NetworkPosAgreementModel>(
       ApiConstants.networkPosAgreement(networkPosId, agreementId),
       data: payload,
-      fromJson: (data) => NetworkPosAgreementModel.fromJson(data as Map<String, dynamic>),
+      fromJson: (data) =>
+          NetworkPosAgreementModel.fromJson(data as Map<String, dynamic>),
     );
     final result = response.data;
     if (result == null) throw AppException('تعذر تحديث مسودة الاتفاقية.');
@@ -650,7 +675,8 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
   }) async {
     final response = await ApiService.instance.post<NetworkPosAgreementModel>(
       ApiConstants.networkPosAgreementActivate(networkPosId, agreementId),
-      fromJson: (data) => NetworkPosAgreementModel.fromJson(data as Map<String, dynamic>),
+      fromJson: (data) =>
+          NetworkPosAgreementModel.fromJson(data as Map<String, dynamic>),
     );
     final result = response.data;
     if (result == null) throw AppException('تعذر اعتماد الاتفاقية.');
@@ -664,7 +690,8 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
   }) async {
     final response = await ApiService.instance.post<NetworkPosAgreementModel>(
       ApiConstants.networkPosAgreementTerminate(networkPosId, agreementId),
-      fromJson: (data) => NetworkPosAgreementModel.fromJson(data as Map<String, dynamic>),
+      fromJson: (data) =>
+          NetworkPosAgreementModel.fromJson(data as Map<String, dynamic>),
     );
     final result = response.data;
     if (result == null) throw AppException('تعذر إنهاء الاتفاقية.');
@@ -679,7 +706,8 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
   }) async {
     final response = await ApiService.instance.getList<NetworkPosEventModel>(
       ApiConstants.networkPosEvents(networkPosId),
-      fromJson: (data) => NetworkPosEventModel.fromJson(data as Map<String, dynamic>),
+      fromJson: (data) =>
+          NetworkPosEventModel.fromJson(data as Map<String, dynamic>),
       cursor: cursor,
       perPage: perPage,
     );
@@ -697,7 +725,11 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
       ApiConstants.networkPosRestore(networkPosId),
     );
     if (!response.success) {
-      throw AppException(response.message.isNotEmpty ? response.message : 'تعذرت استعادة العلاقة التجارية.');
+      throw AppException(
+        response.message.isNotEmpty
+            ? response.message
+            : 'تعذرت استعادة العلاقة التجارية.',
+      );
     }
   }
 
@@ -713,7 +745,8 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
         : ApiConstants.networkPosPosTrashed(entityId);
     final response = await ApiService.instance.getList<NetworkPosLinkModel>(
       path,
-      fromJson: (data) => NetworkPosLinkModel.fromJson(data as Map<String, dynamic>),
+      fromJson: (data) =>
+          NetworkPosLinkModel.fromJson(data as Map<String, dynamic>),
       cursor: cursor,
       perPage: perPage,
     );
@@ -724,5 +757,4 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
       perPage: response.meta?['per_page'] as int? ?? perPage,
     );
   }
-
 }

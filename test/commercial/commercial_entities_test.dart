@@ -20,8 +20,7 @@ void main() {
         networkName: 'شبكة الأمل',
         networkPhoneNumber: '771234567',
         status: 'ACTIVE',
-        governorateName: 'صنعاء',
-        directorateName: 'السبعين',
+
         networkAddress: 'شارع حدة',
       );
 
@@ -109,7 +108,10 @@ void main() {
       expect(pendingChallenge.isPending, isTrue);
       expect(pendingChallenge.isConsumed, isFalse);
       expect(pendingChallenge.isRevoked, isFalse);
-      expect(pendingChallenge.typedStatus, equals(LinkingChallengeStatus.pending));
+      expect(
+        pendingChallenge.typedStatus,
+        equals(LinkingChallengeStatus.pending),
+      );
     });
 
     test('NetworkModel fromJson and toJson serialization', () {

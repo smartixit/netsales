@@ -1,3 +1,7 @@
+import 'dart:developer';
+
+import 'package:netsales/features/auth/data/models/directorate_model.dart';
+import 'package:netsales/features/auth/data/models/governorate_model.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 
 /// نموذج بيانات نقطة البيع التجارية (POS Model)
@@ -12,8 +16,8 @@ class PosModel extends PosEntity {
     super.posAddress,
     super.governorateId,
     super.directorateId,
-    super.governorateName,
-    super.directorateName,
+    super.governorate,
+    super.directorate,
     super.status,
     super.statusLabel,
     super.ownerName,
@@ -23,20 +27,7 @@ class PosModel extends PosEntity {
   });
 
   factory PosModel.fromJson(Map<String, dynamic> json) {
-    String? govName;
-    if (json['governorate'] is Map<String, dynamic>) {
-      govName = json['governorate']['governorate_name']?.toString();
-    } else if (json['governorate_name'] != null) {
-      govName = json['governorate_name']?.toString();
-    }
-
-    String? dirName;
-    if (json['directorate'] is Map<String, dynamic>) {
-      dirName = json['directorate']['directorate_name']?.toString();
-    } else if (json['directorate_name'] != null) {
-      dirName = json['directorate_name']?.toString();
-    }
-
+    log(json.toString());
     String? ownerFullName;
     if (json['owner'] is Map<String, dynamic>) {
       ownerFullName = json['owner']['user_full_name']?.toString();
@@ -56,8 +47,16 @@ class PosModel extends PosEntity {
       posAddress: json['pos_address']?.toString(),
       governorateId: (json['governorate_id'] as num?)?.toInt(),
       directorateId: (json['directorate_id'] as num?)?.toInt(),
-      governorateName: govName,
-      directorateName: dirName,
+      governorate: json['governorate'] is Map<String, dynamic>
+          ? GovernorateModel.fromJson(
+              json['governorate'] as Map<String, dynamic>,
+            )
+          : null,
+      directorate: json['directorate'] is Map<String, dynamic>
+          ? DirectorateModel.fromJson(
+              json['directorate'] as Map<String, dynamic>,
+            )
+          : null,
       status: json['status']?.toString(),
       statusLabel: json['status_label']?.toString(),
       ownerName: ownerFullName,
@@ -78,8 +77,8 @@ class PosModel extends PosEntity {
       'pos_address': posAddress,
       'governorate_id': governorateId,
       'directorate_id': directorateId,
-      'governorate_name': governorateName,
-      'directorate_name': directorateName,
+      'governorate_name': governorate,
+      'directorate_name': directorate,
       'status': status,
       'status_label': statusLabel,
       'owner_name': ownerName,

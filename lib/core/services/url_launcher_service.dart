@@ -3,6 +3,7 @@ import 'dart:developer' as developer;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
+import 'package:netsales/widgets/toasts/custom_toast.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 /// ============================================================================
@@ -889,6 +890,7 @@ class UrlLauncherService {
       if (instance._config.enableLogging) {
         developer.log('[UrlLauncherService] Copied to clipboard: $text');
       }
+      CustomToast.show(message: confirmationMessage ?? 'تم النسخ بنجاح');
       return true;
     } catch (e, stackTrace) {
       if (instance._config.enableLogging) {

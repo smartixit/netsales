@@ -21,6 +21,7 @@ class ProfileBody extends GetView<ProfileController> {
         const ProfileSecurityCard(),
         AppSpacing.vLg,
         const ProfileAppCard(),
+        AppSpacing.vLg,
         // Obx(() {
         //   final hasMemberships =
         //       controller.profile.value?.hasOperationalMemberships ?? false;

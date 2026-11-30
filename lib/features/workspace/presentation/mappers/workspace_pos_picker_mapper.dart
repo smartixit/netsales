@@ -9,8 +9,8 @@ class WorkspacePosPickerMapper {
   ) => List.unmodifiable(
     points.map((pos) {
       final location = [
-        if (pos.governorateName?.isNotEmpty == true) pos.governorateName!,
-        if (pos.directorateName?.isNotEmpty == true) pos.directorateName!,
+        if (pos.governorate?.governorateName.isNotEmpty == true) pos.governorate!,
+        if (pos.directorate?.directorateName.isNotEmpty == true) pos.directorate!,
       ].join(' • ');
 
       return WorkspacePosPickerItemViewModel(

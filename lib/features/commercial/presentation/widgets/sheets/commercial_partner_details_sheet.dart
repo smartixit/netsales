@@ -10,9 +10,9 @@ import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
-import 'package:netsales/features/commercial/presentation/widgets/commercial_detail_row.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
+import 'package:netsales/widgets/cards/custom_detail_info_section.dart';
 
 /// ورقة سفلية لاستعراض التفاصيل الكاملة للشريك التجاري (شبكة أو نقطة بيع)
 class CommercialPartnerDetailsSheet extends StatelessWidget {
@@ -39,7 +39,9 @@ class CommercialPartnerDetailsSheet extends StatelessWidget {
     final manager = isNetworkView ? link.posOwnerName : link.networkOwnerName;
     final location = isNetworkView ? link.posLocation : link.networkLocation;
 
-    final linkStatusPres = EnumPresentationRegistry.resolveLinkStatus(link.isActive);
+    final linkStatusPres = EnumPresentationRegistry.resolveLinkStatus(
+      link.isActive,
+    );
     final statusPres = isNetworkView
         ? EnumPresentationRegistry.resolvePosStatus(
             link.pos?.typedStatus ??
@@ -102,92 +104,55 @@ class CommercialPartnerDetailsSheet extends StatelessWidget {
               ],
             ),
           ),
+
           SizedBox(height: AppSpacing.md),
 
           // 2. قائمة التفاصيل المعيارية
-          Container(
-            padding: EdgeInsets.all(AppSpacing.sm),
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(14.r),
-              border: Border.all(
-                color: colors.outlineVariant.withValues(alpha: .3),
-                width: 1.0,
+          CustomDetailInfoSection(
+            title: 'التفاصيل التجارية',
+            children: [
+              CustomDetailInfoTile(
+                icon: Icons.phone_android_rounded,
+                label: 'رقم الهاتف',
+                value: phone,
+                onCopy: () => UrlLauncherService.copyToClipboard(phone),
               ),
-            ),
-            child: Column(
-              children: [
-                CommercialDetailRow(
-                  icon: Icons.phone_android_rounded,
-                  label: 'رقم الهاتف',
-                  value: phone,
-                  onTap: () => UrlLauncherService.callPhone(phone),
-                ),
-                Divider(
-                  color: colors.outlineVariant.withValues(alpha: .4),
-                  height: 12.h,
-                ),
-                CommercialDetailRow(
-                  icon: Icons.person_outline_rounded,
-                  label: 'المسؤول التجاري',
-                  value: manager,
-                ),
-                Divider(
-                  color: colors.outlineVariant.withValues(alpha: .4),
-                  height: 12.h,
-                ),
-                CommercialDetailRow(
-                  icon: Icons.place_outlined,
-                  label: 'العنوان والموقع',
-                  value: location,
-                ),
-                Divider(
-                  color: colors.outlineVariant.withValues(alpha: .4),
-                  height: 12.h,
-                ),
-                CommercialDetailRow(
-                  icon: Icons.tag_rounded,
-                  label: 'معرف العلاقة التجارية',
-                  value: '#${link.networkPosId}',
-                ),
-                Divider(
-                  color: colors.outlineVariant.withValues(alpha: .4),
-                  height: 12.h,
-                ),
-                CommercialDetailRow(
-                  icon: Icons.link_rounded,
-                  label: 'حالة الارتباط التجاري',
-                  value: linkStatusPres.label,
-                ),
-                Divider(
-                  color: colors.outlineVariant.withValues(alpha: .4),
-                  height: 12.h,
-                ),
-                CommercialDetailRow(
-                  icon: Icons.verified_outlined,
-                  label: 'حالة الكيان الشريك',
-                  value: statusPres.label,
-                ),
-                Divider(
-                  color: colors.outlineVariant.withValues(alpha: .4),
-                  height: 12.h,
-                ),
-                CommercialDetailRow(
-                  icon: Icons.event_available_rounded,
-                  label: 'تاريخ بدء الارتباط',
-                  value: link.formattedLinkedDate,
-                ),
-                Divider(
-                  color: colors.outlineVariant.withValues(alpha: .4),
-                  height: 12.h,
-                ),
-                CommercialDetailRow(
-                  icon: Icons.update_rounded,
-                  label: 'آخر تحديث للعلاقة',
-                  value: link.updatedAt ?? 'غير متوفر',
-                ),
-              ],
-            ),
+              CustomDetailInfoDivider(),
+              CustomDetailInfoTile(
+                icon: Icons.person_outline_rounded,
+                label: 'المسؤول التجاري',
+                value: manager,
+              ),
+              CustomDetailInfoTile(
+                icon: Icons.place_outlined,
+                label: 'العنوان والموقع',
+                value: location,
+              ),
+              CustomDetailInfoDivider(),
+              CustomDetailInfoTile(
+                icon: Icons.link_rounded,
+                label: 'حالة الارتباط التجاري',
+                value: linkStatusPres.label,
+              ),
+              CustomDetailInfoDivider(),
+              CustomDetailInfoTile(
+                icon: Icons.verified_outlined,
+                label: 'حالة الكيان الشريك',
+                value: statusPres.label,
+              ),
+              CustomDetailInfoDivider(),
+              CustomDetailInfoTile(
+                icon: Icons.event_available_rounded,
+                label: 'تاريخ بدء الارتباط',
+                value: link.formattedLinkedDate,
+              ),
+              CustomDetailInfoDivider(),
+              CustomDetailInfoTile(
+                icon: Icons.update_rounded,
+                label: 'آخر تحديث للعلاقة',
+                value: link.updatedAt ?? 'غير متوفر',
+              ),
+            ],
           ),
 
           // 3. قسم دفتر الأستاذ والمحفظة المالية (خاص بسياق مساحة الشبكة)
@@ -262,15 +227,6 @@ class CommercialPartnerDetailsSheet extends StatelessWidget {
           ],
 
           SizedBox(height: AppSpacing.lg),
-
-          // 4. زر الإغلاق
-          CustomButton.primary(
-            text: 'إغلاق',
-            size: AppButtonSize.medium,
-            shape: AppButtonShape.rounded,
-            onPressed: () => Get.back<void>(),
-          ),
-          SizedBox(height: AppSpacing.md),
         ],
       ),
     );

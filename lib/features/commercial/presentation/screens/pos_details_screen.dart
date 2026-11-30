@@ -36,8 +36,10 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
         );
       }
       if (pos == null) return const SizedBox.shrink();
-      final location = [pos.governorateName, pos.directorateName]
-          .whereType<String>().where((v) => v.trim().isNotEmpty).join(' - ');
+      final location = [
+        pos.governorate,
+        pos.directorate,
+      ].whereType<String>().where((v) => v.trim().isNotEmpty).join(' - ');
       return ListView(
         padding: EdgeInsets.all(AppSpacing.md),
         children: [
@@ -49,16 +51,25 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
           AppSpacing.vMd,
           CustomExecutiveCard(
             header: ExecutiveCardHeader(
-              leading: CustomCachedImage.logo(url: pos.posProfileLogoUrl, size: 68,
-                fallbackText: pos.displayName),
-              title: Text(pos.displayName,
-                style: Theme.of(context).textTheme.titleLarge),
-              subtitle: ExecutiveCardMetadata(icon: Icons.tag_rounded,
-                child: Text(pos.displayReference)),
+              leading: CustomCachedImage.logo(
+                url: pos.posProfileLogoUrl,
+                size: 68,
+                fallbackText: pos.displayName,
+              ),
+              title: Text(
+                pos.displayName,
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              subtitle: ExecutiveCardMetadata(
+                icon: Icons.tag_rounded,
+                child: Text(pos.displayReference),
+              ),
               badges: [
                 CustomStatusBadge.fromPresentation(
                   EnumPresentationRegistry.resolvePosStatus(
-                    pos.typedStatus, serverLabel: pos.statusLabel),
+                    pos.typedStatus,
+                    serverLabel: pos.statusLabel,
+                  ),
                 ),
               ],
             ),
@@ -67,43 +78,70 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
               children: [
                 _DetailLine(label: 'المالك', value: pos.displayOwnerName),
                 _DetailLine(label: 'رقم الهاتف', value: pos.displayPhone),
-                _DetailLine(label: 'البريد الإلكتروني', value: pos.posEmail ?? 'غير محدد'),
-                _DetailLine(label: 'المحافظة والمديرية', value: location.isEmpty ? 'غير محدد' : location),
-                _DetailLine(label: 'العنوان', value: pos.posAddress ?? 'غير محدد'),
-                _DetailLine(label: 'تاريخ الإنشاء', value: pos.formattedCreatedAt),
+                _DetailLine(
+                  label: 'البريد الإلكتروني',
+                  value: pos.posEmail ?? 'غير محدد',
+                ),
+                _DetailLine(
+                  label: 'المحافظة والمديرية',
+                  value: location.isEmpty ? 'غير محدد' : location,
+                ),
+                _DetailLine(
+                  label: 'العنوان',
+                  value: pos.posAddress ?? 'غير محدد',
+                ),
+                _DetailLine(
+                  label: 'تاريخ الإنشاء',
+                  value: pos.formattedCreatedAt,
+                ),
               ],
             ),
           ),
           AppSpacing.vMd,
-          if (controller.canManageMembers) CustomButton.secondary(
-            text: 'إدارة فريق العمل والعضويات',
-            prefix: Icons.groups_rounded,
-            onPressed: () => Get.toNamed<void>(
-              AppRoutes.posEntityMembers.replaceFirst(':id', pos.posId.toString()),
+          if (controller.canManageMembers)
+            CustomButton.secondary(
+              text: 'إدارة فريق العمل والعضويات',
+              prefix: Icons.groups_rounded,
+              onPressed: () => Get.toNamed<void>(
+                AppRoutes.posEntityMembers.replaceFirst(
+                  ':id',
+                  pos.posId.toString(),
+                ),
+              ),
             ),
-          ),
           AppSpacing.vSm,
-          if (controller.canViewRelationships) CustomButton.primary(
-            text: 'إدارة العلاقات التجارية',
-            prefix: Icons.hub_rounded,
-            onPressed: () => Get.toNamed<void>(
-              AppRoutes.posEntityRelationships.replaceFirst(':id', pos.posId.toString()),
+          if (controller.canViewRelationships)
+            CustomButton.primary(
+              text: 'إدارة العلاقات التجارية',
+              prefix: Icons.hub_rounded,
+              onPressed: () => Get.toNamed<void>(
+                AppRoutes.posEntityRelationships.replaceFirst(
+                  ':id',
+                  pos.posId.toString(),
+                ),
+              ),
             ),
-          ),
           AppSpacing.vSm,
-          if (controller.canEdit) CustomButton.secondary(
-            text: 'تحديث البيانات',
-            onPressed: () async {
-              final saved = await Get.toNamed<bool>(AppRoutes.posEntityEdit.replaceFirst(':id', pos.posId.toString()), arguments: pos);
-              if (saved == true) {
-                await controller.load();
-                if (Get.isRegistered<PosDirectoryController>()) {
-                  await Get.find<PosDirectoryController>().refreshDirectory();
+          if (controller.canEdit)
+            CustomButton.secondary(
+              text: 'تحديث البيانات',
+              onPressed: () async {
+                final saved = await Get.toNamed<bool>(
+                  AppRoutes.posEntityEdit.replaceFirst(
+                    ':id',
+                    pos.posId.toString(),
+                  ),
+                  arguments: pos,
+                );
+                if (saved == true) {
+                  await controller.load();
+                  if (Get.isRegistered<PosDirectoryController>()) {
+                    await Get.find<PosDirectoryController>().refreshDirectory();
+                  }
                 }
-              }
-            },
-            prefix: Icons.edit_outlined,
-          ),
+              },
+              prefix: Icons.edit_outlined,
+            ),
           if (controller.canDelete) ...[
             AppSpacing.vSm,
             CustomButton.danger(
@@ -133,10 +171,24 @@ class _DetailLine extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
-    child: Row(children: [
-      Expanded(child: Text(label, style: Theme.of(context).textTheme.bodySmall?.copyWith(color: context.colors.onSurfaceVariant))),
-      AppSpacing.hMd,
-      Flexible(child: Text(value, textAlign: TextAlign.end, style: Theme.of(context).textTheme.bodyMedium)),
-    ]),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: Theme.of(context).textTheme.bodySmall
+                ?.copyWith(color: context.colors.onSurfaceVariant),
+          ),
+        ),
+        AppSpacing.hMd,
+        Flexible(
+          child: Text(
+            value,
+            textAlign: TextAlign.end,
+            style: Theme.of(context).textTheme.bodyMedium,
+          ),
+        ),
+      ],
+    ),
   );
 }

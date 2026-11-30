@@ -33,11 +33,12 @@ void main() {
         posPhoneNumber: '777112233',
         ownerName: 'محمد أحمد',
         posAddress: 'شارع حدة',
-        governorateName: 'صنعاء',
       ),
     );
 
-    testWidgets('Renders partner name, reference, and active status badge', (tester) async {
+    testWidgets('Renders partner name, reference, and active status badge', (
+      tester,
+    ) async {
       await tester.pumpWidget(
         buildTestableWidget(
           CommercialPartnerCard(
@@ -63,7 +64,9 @@ void main() {
       expect(find.text('ملف نقطة البيع'), findsOneWidget);
     });
 
-    testWidgets('Triggers callbacks when details action is tapped', (tester) async {
+    testWidgets('Triggers callbacks when details action is tapped', (
+      tester,
+    ) async {
       bool detailsTapped = false;
 
       await tester.pumpWidget(
@@ -90,29 +93,32 @@ void main() {
       expect(detailsTapped, isTrue);
     });
 
-    testWidgets('Triggers onTap callback when partner card body is tapped directly', (tester) async {
-      bool cardBodyTapped = false;
+    testWidgets(
+      'Triggers onTap callback when partner card body is tapped directly',
+      (tester) async {
+        bool cardBodyTapped = false;
 
-      await tester.pumpWidget(
-        buildTestableWidget(
-          CommercialPartnerCard(
-            link: link,
-            isNetworkView: true,
-            onTap: () => cardBodyTapped = true,
-            actions: CommercialPartnerCardActions(
+        await tester.pumpWidget(
+          buildTestableWidget(
+            CommercialPartnerCard(
               link: link,
               isNetworkView: true,
-              onViewDetails: () {},
-              onMoreActions: () {},
+              onTap: () => cardBodyTapped = true,
+              actions: CommercialPartnerCardActions(
+                link: link,
+                isNetworkView: true,
+                onViewDetails: () {},
+                onMoreActions: () {},
+              ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
+        );
+        await tester.pumpAndSettle();
 
-      await tester.tap(find.text('مركز المدينة للاتصالات'));
-      await tester.pumpAndSettle();
-      expect(cardBodyTapped, isTrue);
-    });
+        await tester.tap(find.text('مركز المدينة للاتصالات'));
+        await tester.pumpAndSettle();
+        expect(cardBodyTapped, isTrue);
+      },
+    );
   });
 }

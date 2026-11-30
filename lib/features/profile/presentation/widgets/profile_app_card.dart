@@ -37,23 +37,25 @@ class ProfileAppCard extends GetView<ProfileController> {
           color: colors.primary,
           onTap: controller.goToAboutDeveloper,
         ),
-        ProfileSettingsTile(
-          icon: Icons.cleaning_services_outlined,
-          title: 'ذاكرة التخزين المؤقت',
-          subtitle: controller.appCacheSize.value.isEmpty
-              ? 'جاري الحساب...'
-              : 'الحجم الحالي: ${controller.appCacheSize.value}',
-          color: colors.secondary,
-          trailing: controller.isClearingCache.value
-              ? SizedBox.square(
-                  dimension: 20.r,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2,
-                    color: colors.primary,
-                  ),
-                )
-              : Icon(Icons.delete_outline_rounded, color: colors.error),
-          onTap: controller.confirmClearAppCacheDialog,
+        Obx(
+          () => ProfileSettingsTile(
+            icon: Icons.cleaning_services_outlined,
+            title: 'ذاكرة التخزين المؤقت',
+            subtitle: controller.appCacheSize.value.isEmpty
+                ? 'جاري الحساب...'
+                : 'الحجم الحالي: ${controller.appCacheSize.value}',
+            color: colors.secondary,
+            trailing: controller.isClearingCache.value
+                ? SizedBox.square(
+                    dimension: 20.r,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: colors.primary,
+                    ),
+                  )
+                : Icon(Icons.delete_outline_rounded, color: colors.error),
+            onTap: controller.confirmClearAppCacheDialog,
+          ),
         ),
       ],
     );

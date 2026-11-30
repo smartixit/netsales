@@ -13,8 +13,7 @@ void main() {
         networkName: 'شبكة صنعاء',
         networkPhoneNumber: '777000001',
         networkProfileLogoUrl: 'https://example.test/network.png',
-        governorateName: 'صنعاء',
-        directorateName: 'التحرير',
+     
         status: 'ACTIVE',
       );
 
@@ -53,8 +52,6 @@ void main() {
         posName: 'متجر صنعاء',
         posPhoneNumber: '711000001',
         posProfileLogoUrl: 'https://example.test/pos.png',
-        governorateName: 'صنعاء',
-        directorateName: 'حدة',
         status: 'ACTIVE',
       );
 
