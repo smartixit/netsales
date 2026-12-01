@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
+import 'package:netsales/widgets/badges/custom_chip.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
-import 'package:netsales/widgets/cards/custom_executive_card.dart';
-import 'package:netsales/widgets/cards/executive_card_header.dart';
+import 'package:netsales/widgets/cards/custom_card_info_bar.dart';
+import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/images/custom_avatar_badge.dart';
 
-/// Displays the partner entity and the commercial relationship as separate concepts.
+/// بطاقة الشريك التجاري التنفيذية بأسلوب قيد — تفصل هرمياً بين هوية الشريك وحالة العلاقة.
 class CommercialPartnerCard extends StatelessWidget {
   const CommercialPartnerCard({
     super.key,
@@ -24,6 +29,7 @@ class CommercialPartnerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final linkStatus = EnumPresentationRegistry.resolveLinkStatus(
       link.isActive,
     );
@@ -40,6 +46,7 @@ class CommercialPartnerCard extends StatelessWidget {
                   link.network!.typedStatus,
                   serverLabel: link.network!.statusLabel,
                 ));
+
     final name = isNetworkView ? link.displayPosName : link.displayNetworkName;
     final reference = isNetworkView
         ? link.displayPosReference
@@ -50,69 +57,122 @@ class CommercialPartnerCard extends StatelessWidget {
     final logo = isNetworkView
         ? link.pos?.posProfileLogoUrl
         : link.network?.networkProfileLogoUrl;
+    final accentColor = linkStatus.tone.resolveColor(colors);
 
-    return CustomExecutiveCard(
+    return CustomSurfaceCard(
       onTap: onTap,
-      header: ExecutiveCardHeader(
-        leading: CustomAvatarBadge(
-          imageUrl: logo,
-          initials: TextFormatter.avatarInitial(name),
-        ),
-        title: Text(
-          name,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: Theme.of(context).textTheme.titleMedium
-              ?.copyWith(fontWeight: FontWeight.w900),
-        ),
-        subtitle: ExecutiveCardMetadata(
-          icon: Icons.tag_rounded,
-          child: Text(reference, maxLines: 1, overflow: TextOverflow.ellipsis),
-        ),
-        metadata: [
-          ExecutiveCardMetadata(
-            icon: Icons.phone_outlined,
-            child: Text(phone, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-          ExecutiveCardMetadata(
-            icon: Icons.person_outline_rounded,
-            child: Text(
-              'المالك: $owner',
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+      padding: EdgeInsets.all(AppSpacing.md),
+      borderColor: accentColor.withValues(alpha: 0.35),
+      backgroundColor: colors.surfaceContainerLowest,
+      child: Stack(
+        children: [
+          PositionedDirectional(
+            end: -8.w,
+            bottom: -10.h,
+            child: Icon(
+              isNetworkView ? Icons.storefront_rounded : Icons.hub_rounded,
+              size: 64.sp,
+              color: accentColor.withValues(alpha: 0.05),
             ),
           ),
-          ExecutiveCardMetadata(
-            icon: Icons.location_on_outlined,
-            child: Text(location, maxLines: 1, overflow: TextOverflow.ellipsis),
-          ),
-          ExecutiveCardMetadata(
-            icon: Icons.calendar_today_rounded,
-            child: Text(link.formattedLinkedDate),
-          ),
-          ExecutiveCardMetadata(
-            icon: Icons.link_rounded,
-            child: Text('رقم الارتباط: ${link.networkPosId}'),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CustomAvatarBadge(
+                    imageUrl: logo,
+                    initials: TextFormatter.avatarInitial(name),
+                  ),
+                  AppSpacing.hMd,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Expanded(
+                              child: Text(
+                                name,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.titleSmall.copyWith(
+                                  color: colors.onSurface,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                            ),
+                            AppSpacing.hXs,
+                            CustomStatusBadge(
+                              label: 'الارتباط: ${linkStatus.label}',
+                              tone: linkStatus.tone,
+                              icon: linkStatus.icon,
+                              showDot: true,
+                              isCompact: true,
+                            ),
+                          ],
+                        ),
+                        AppSpacing.vXs,
+                        Wrap(
+                          spacing: AppSpacing.xs,
+                          runSpacing: AppSpacing.xs,
+                          children: [
+                            if (entityStatus != null)
+                              CustomStatusBadge(
+                                label: 'الكيان: ${entityStatus.label}',
+                                tone: entityStatus.tone,
+                                icon: entityStatus.icon,
+                                isCompact: true,
+                              ),
+                            CustomChip(
+                              label: owner,
+                              icon: Icons.person_outline_rounded,
+                              backgroundColor:
+                                  colors.primary.withValues(alpha: 0.08),
+                              foregroundColor: colors.primary,
+                            ),
+                            if (location.trim().isNotEmpty)
+                              CustomChip(
+                                label: location,
+                                icon: Icons.location_on_outlined,
+                                backgroundColor: colors.surfaceContainerHigh,
+                                foregroundColor: colors.onSurfaceVariant,
+                              ),
+                            CustomChip(
+                              label: reference,
+                              icon: Icons.tag_rounded,
+                              backgroundColor: colors.surfaceContainerHigh,
+                              foregroundColor: colors.onSurfaceVariant,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              AppSpacing.vSm,
+              CustomCardInfoBar(
+                items: [
+                  CustomCardInfoItem(
+                    icon: Icons.phone_outlined,
+                    text: phone,
+                    color: colors.primary,
+                  ),
+                  CustomCardInfoItem(
+                    icon: Icons.calendar_today_rounded,
+                    text: 'ربط: ${link.formattedLinkedDate}',
+                    color: colors.onSurfaceVariant,
+                  ),
+                ],
+              ),
+              AppSpacing.vSm,
+              actions,
+            ],
           ),
         ],
-        badges: [
-          CustomStatusBadge(
-            label: 'الارتباط: ${linkStatus.label}',
-            tone: linkStatus.tone,
-            icon: linkStatus.icon,
-            isCompact: true,
-          ),
-          if (entityStatus != null)
-            CustomStatusBadge(
-              label: 'الكيان: ${entityStatus.label}',
-              tone: entityStatus.tone,
-              icon: entityStatus.icon,
-              isCompact: true,
-            ),
-        ],
-        accentColor: linkStatus.tone.color(context),
       ),
-      footer: actions,
     );
   }
 }
