@@ -8,9 +8,9 @@ import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/wallet/domain/entities/wallet_log_entry.dart';
-import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
+import 'package:netsales/widgets/cards/custom_surface_card.dart';
 
-/// عنصر سجل حركة الحساب، مع إظهار أثر الحركة على الرصيد.
+/// سطر دفتر حسابات أنيق لحركة محفظة واحدة بأسلوب قيد المصرفي.
 class PosWalletLedgerTile extends StatelessWidget {
   const PosWalletLedgerTile({super.key, required this.log, this.onTap});
 
@@ -30,20 +30,17 @@ class PosWalletLedgerTile extends StatelessWidget {
     final amountPrefix = log.amount == 0
         ? ''
         : isDeposit
-            ? '+'
-            : isWithdraw
-                ? '−'
-                : '';
+        ? '+'
+        : isWithdraw
+        ? '−'
+        : '';
     final amountColor = isDeposit
         ? colors.success
         : isWithdraw
-            ? colors.error
-            : colors.onSurface;
+        ? colors.error
+        : colors.onSurface;
     final amountFormatted = AmountFormatter.format(
       log.amount.toStringAsFixed(2),
-    );
-    final beforeFormatted = AmountFormatter.format(
-      log.balanceBefore.toStringAsFixed(2),
     );
     final afterFormatted = AmountFormatter.format(
       log.balanceAfter.toStringAsFixed(2),
@@ -58,186 +55,110 @@ class PosWalletLedgerTile extends StatelessWidget {
       } catch (_) {}
     }
 
-    final toneColor = presentation.tone.color(context);
+    final toneColor = presentation.tone.resolveColor(colors);
 
-    return CustomInteractiveBounce(
+    return CustomSurfaceCard(
       onTap: onTap,
-      child: Container(
-        margin: EdgeInsets.only(bottom: AppSpacing.sm),
-        padding: EdgeInsets.all(AppSpacing.md),
-        decoration: BoxDecoration(
-          color: colors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(
-            color: colors.outlineVariant.withValues(alpha: 0.48),
+      padding: EdgeInsets.symmetric(
+        horizontal: AppSpacing.md,
+        vertical: AppSpacing.sm,
+      ),
+      borderColor: colors.outlineVariant.withValues(alpha: 0.42),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Container(
+            width: 38.r,
+            height: 38.r,
+            decoration: BoxDecoration(
+              color: toneColor.withValues(alpha: 0.12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              isDeposit
+                  ? Icons.arrow_upward_rounded
+                  : isWithdraw
+                  ? Icons.arrow_downward_rounded
+                  : (presentation.icon ?? Icons.swap_horiz_rounded),
+              size: 18.r,
+              color: toneColor,
+            ),
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
+          AppSpacing.hSm,
+          Expanded(
+            child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(
-                  width: 40.r,
-                  height: 40.r,
-                  decoration: BoxDecoration(
-                    color: toneColor.withValues(alpha: 0.11),
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                  child: Icon(
-                    presentation.icon ??
-                        Icons.swap_horiz_rounded,
-                    size: 19.r,
-                    color: toneColor,
+                Text(
+                  log.statement.trim().isNotEmpty
+                      ? log.statement
+                      : presentation.label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
-                SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
+                AppSpacing.vXxs,
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: 2,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    if (dateFormatted.isNotEmpty)
                       Text(
-                        log.statement.trim().isNotEmpty
-                            ? log.statement
-                            : presentation.label,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.titleSmall.copyWith(
-                          color: colors.onSurface,
-                          fontWeight: AppTypography.semiBold,
+                        dateFormatted,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: colors.onSurfaceVariant,
                         ),
                       ),
-                      if (dateFormatted.isNotEmpty) ...[
-                        SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          dateFormatted,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
+                    if (log.createdByName?.trim().isNotEmpty == true)
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: 6.w,
+                          vertical: 1.h,
+                        ),
+                        decoration: BoxDecoration(
+                          color: colors.surfaceContainerHigh,
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                        ),
+                        child: Text(
+                          log.createdByName!,
                           style: AppTypography.labelSmall.copyWith(
                             color: colors.onSurfaceVariant,
+                            fontSize: 10.sp,
                           ),
                         ),
-                      ],
-                    ],
-                  ),
-                ),
-                SizedBox(width: AppSpacing.sm),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      '$amountPrefix$amountFormatted',
-                      maxLines: 1,
-                      style: AppTypography.titleMedium.copyWith(
-                        color: amountColor,
-                        fontWeight: AppTypography.bold,
                       ),
-                    ),
-                    SizedBox(height: AppSpacing.xxs),
-                    Text(
-                      log.currencyCode,
-                      style: AppTypography.labelSmall.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
                   ],
                 ),
               ],
             ),
-            SizedBox(height: AppSpacing.md),
-            Container(
-              width: double.infinity,
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
+          ),
+          AppSpacing.hSm,
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Text(
+                '$amountPrefix$amountFormatted ${log.currencyCode}',
+                maxLines: 1,
+                style: AppTypography.bodyMedium.copyWith(
+                  color: amountColor,
+                  fontWeight: FontWeight.w800,
+                ),
               ),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerLow,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'الرصيد قبل الحركة',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                        SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          beforeFormatted,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.titleSmall.copyWith(
-                            color: colors.onSurface,
-                            fontWeight: AppTypography.semiBold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 17.r,
-                    color: colors.onSurfaceVariant,
-                  ),
-                  SizedBox(width: AppSpacing.md),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'الرصيد بعد الحركة',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                        SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          afterFormatted,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.titleSmall.copyWith(
-                            color: colors.onSurface,
-                            fontWeight: AppTypography.bold,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (log.createdByName?.trim().isNotEmpty == true) ...[
-              SizedBox(height: AppSpacing.sm),
-              Row(
-                children: [
-                  Icon(
-                    Icons.person_outline_rounded,
-                    size: 14.r,
-                    color: colors.onSurfaceVariant,
-                  ),
-                  SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      log.createdByName!,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelSmall.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
+              AppSpacing.vXxs,
+              Text(
+                'الرصيد: $afterFormatted',
+                maxLines: 1,
+                style: AppTypography.labelSmall.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
               ),
             ],
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

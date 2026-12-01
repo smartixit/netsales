@@ -125,16 +125,18 @@ class ExpensesScreen extends GetView<NetworkExpensesController> {
               final isExpanded =
                   controller.expandedExpenseId.value == expense.expenseId;
 
-              return ExpenseCard(
-                key: ValueKey<String>('expense-${expense.expenseId}'),
-                expense: expense,
-                isExpanded: isExpanded,
-                onToggleExpand: () =>
-                    controller.toggleExpenseExpansion(expense.expenseId),
-                onDetails: () => controller.openExpenseDetails(expense),
-                onPrint: () => controller.printExpense(expense),
-                onShare: () => controller.shareExpense(expense),
-                actions: controller.buildCardActions(context, expense),
+              return Obx(
+                ()=> ExpenseCard(
+                  key: ValueKey<String>('expense-${expense.expenseId}'),
+                  expense: expense,
+                  isExpanded: isExpanded,
+                  onToggleExpand: () =>
+                      controller.toggleExpenseExpansion(expense.expenseId),
+                  onDetails: () => controller.openExpenseDetails(expense),
+                  onPrint: () => controller.printExpense(expense),
+                  onShare: () => controller.shareExpense(expense),
+                  actions: controller.buildCardActions(context, expense),
+                ),
               );
             }, childCount: expenseCount == 0 ? 0 : expenseCount * 2 - 1),
           );

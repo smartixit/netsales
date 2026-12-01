@@ -7,23 +7,32 @@ import 'package:netsales/widgets/inputs/custom_search_filter_bar.dart';
 
 /// البحث والتصفية في سجل حركات المحفظة عبر المكون الموحد [CustomSearchFilterBar].
 class PosWalletFilterRibbon extends StatelessWidget {
-  const PosWalletFilterRibbon({super.key, required this.controller});
+  const PosWalletFilterRibbon({
+    super.key,
+    required this.controller,
+    this.resultsCount,
+  });
 
   final WalletFilterController controller;
+  final int? resultsCount;
 
   @override
   Widget build(BuildContext context) {
     final depositPresentation =
         EnumPresentationRegistry.resolveWalletOperationType(
-      WalletOperationType.deposit,
-    );
+          WalletOperationType.deposit,
+        );
     final withdrawPresentation =
         EnumPresentationRegistry.resolveWalletOperationType(
-      WalletOperationType.withdraw,
-    );
+          WalletOperationType.withdraw,
+        );
 
-    return Obx(
-      () => CustomSearchFilterBar<WalletOperationType?>(
+    return Obx(() {
+      final hasActiveFilters =
+          controller.searchQuery.value.trim().isNotEmpty ||
+          controller.selectedOperationType.value != null;
+
+      return CustomSearchFilterBar<WalletOperationType?>(
         searchController: controller.searchController,
         searchQuery: controller.searchQuery.value,
         searchHint: 'ابحث في بيان الحركة...',
@@ -47,8 +56,10 @@ class PosWalletFilterRibbon extends StatelessWidget {
             value: WalletOperationType.withdraw,
           ),
         ],
+        resultsCount: resultsCount,
+        hasActiveFilters: hasActiveFilters,
         onClearAll: controller.clearFilters,
-      ),
-    );
+      );
+    });
   }
 }

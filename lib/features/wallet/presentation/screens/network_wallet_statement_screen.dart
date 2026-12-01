@@ -1,23 +1,40 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/wallet/presentation/controllers/network_wallet_statement_controller.dart';
 import 'package:netsales/features/wallet/presentation/widgets/network_wallet_hero_card.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_filter_ribbon.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_ledger_tile.dart';
+import 'package:netsales/features/wallet/presentation/widgets/wallet_info_section.dart';
+import 'package:netsales/features/wallet/presentation/widgets/wallet_kpi_grid.dart';
+import 'package:netsales/features/wallet/presentation/widgets/wallet_ledger_detail_sheet.dart';
+import 'package:netsales/features/wallet/presentation/widgets/wallet_ledger_table.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
+import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
 
-/// شاشة كشف حساب ودفتر أستاذ خزينة مزود الشبكة (Network Wallet Statement Screen)
-///
-/// شاشة تنفيذية للقراءة والمراقبة المالية فقط، خالية من أي دوال مساعدة خاصة.
-class NetworkWalletStatementScreen
-    extends GetView<NetworkWalletStatementController> {
+/// شاشة كشف حساب ودفتر أستاذ خزينة مزود الشبكة بأسلوب قيد التنفيذي الفاخر.
+class NetworkWalletStatementScreen extends StatefulWidget {
   const NetworkWalletStatementScreen({super.key});
 
   @override
+  State<NetworkWalletStatementScreen> createState() =>
+      _NetworkWalletStatementScreenState();
+}
+
+class _NetworkWalletStatementScreenState
+    extends State<NetworkWalletStatementScreen> {
+  bool _isTableView = false;
+
+  @override
   Widget build(BuildContext context) {
+    final controller = Get.find<NetworkWalletStatementController>();
+    final colors = context.colors;
+
     return CustomAppScaffold(
       appBarTitle: 'دفتر أستاذ الخزينة',
       showBackButton: true,
@@ -49,56 +66,238 @@ class NetworkWalletStatementScreen
           );
         }
 
-        return RefreshIndicator(
-          onRefresh: () => controller.loadWalletAndLogs(isRefresh: true),
-          child: NotificationListener<ScrollNotification>(
-            onNotification: (ScrollNotification scrollInfo) {
-              if (scrollInfo.metrics.pixels >=
-                      scrollInfo.metrics.maxScrollExtent - 200 &&
-                  controller.hasMore.value &&
-                  !controller.isLoadingMore.value) {
-                controller.loadMoreLogs();
-              }
-              return false;
-            },
-            child: ListView(
-              padding: EdgeInsets.all(AppSpacing.screenPadding),
-              children: [
-                // 1. بطاقة خزينة الشبكة التنفيذية
-                NetworkWalletHeroCard(
-                  wallet: wallet,
-                  onRefresh: () =>
-                      controller.loadWalletAndLogs(isRefresh: true),
+        double totalDeposits = 0;
+        double totalWithdrawals = 0;
+        for (final log in controller.logs) {
+          if (log.isDeposit) totalDeposits += log.amount;
+          if (log.isWithdraw) totalWithdrawals += log.amount;
+        }
+
+        return NotificationListener<ScrollNotification>(
+          onNotification: (ScrollNotification scrollInfo) {
+            if (scrollInfo.metrics.pixels >=
+                    scrollInfo.metrics.maxScrollExtent - 200 &&
+                controller.hasMore.value &&
+                !controller.isLoadingMore.value) {
+              controller.loadMoreLogs();
+            }
+            return false;
+          },
+          child: CustomRefreshablePage.slivers(
+            onRefresh: () => controller.loadWalletAndLogs(isRefresh: true),
+            maxContentWidth: 760,
+            padding: EdgeInsets.all(AppSpacing.screenPadding),
+            slivers: [
+              SliverToBoxAdapter(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    NetworkWalletHeroCard(
+                      wallet: wallet,
+                      onRefresh: () =>
+                          controller.loadWalletAndLogs(isRefresh: true),
+                    ),
+                    AppSpacing.vMd,
+                    WalletKpiGrid(
+                      items: [
+                        WalletKpiItem(
+                          label: 'إجمالي الإيداعات',
+                          amount: totalDeposits,
+                          currency: wallet.currencyCode,
+                          icon: Icons.north_east_rounded,
+                          accentColor: colors.success,
+                        ),
+                        WalletKpiItem(
+                          label: 'إجمالي السحوبات',
+                          amount: totalWithdrawals,
+                          currency: wallet.currencyCode,
+                          icon: Icons.south_west_rounded,
+                          accentColor: colors.error,
+                        ),
+                        WalletKpiItem(
+                          label: 'الرصيد الافتتاحي',
+                          amount: wallet.openingBalance,
+                          currency: wallet.currencyCode,
+                          icon: Icons.account_balance_outlined,
+                          accentColor: colors.primary,
+                        ),
+                        WalletKpiItem(
+                          label: 'الحركات المحملة',
+                          valueText: '${controller.logs.length}',
+                          icon: Icons.receipt_long_rounded,
+                          accentColor: colors.secondary,
+                        ),
+                      ],
+                    ),
+                    AppSpacing.vMd,
+                    NetworkWalletInfoSection(wallet: wallet),
+                    AppSpacing.vLg,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'دفتر الأستاذ',
+                                style: AppTypography.titleMedium.copyWith(
+                                  color: colors.onSurface,
+                                  fontWeight: FontWeight.w800,
+                                ),
+                              ),
+                              Text(
+                                'اضغط على أي حركة لعرض تفاصيل الرصيد قبل وبعد',
+                                style: AppTypography.bodySmall.copyWith(
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        _LedgerViewModeToggle(
+                          isTableView: _isTableView,
+                          onChanged: (value) =>
+                              setState(() => _isTableView = value),
+                        ),
+                      ],
+                    ),
+                    AppSpacing.vSm,
+                    PosWalletFilterRibbon(
+                      controller: controller,
+                      resultsCount: controller.logs.length,
+                    ),
+                    AppSpacing.vMd,
+                  ],
                 ),
-                SizedBox(height: AppSpacing.md),
-
-                // 2. شريط البحث والفلترة الموحد
-                PosWalletFilterRibbon(controller: controller),
-                SizedBox(height: AppSpacing.md),
-
-                // 3. قائمة قيود دفتر أستاذ الخزينة
-                if (controller.logs.isEmpty)
-                  const CustomStateView.empty(
+              ),
+              if (controller.logs.isEmpty)
+                const SliverToBoxAdapter(
+                  child: CustomStateView.empty(
                     title: 'لا توجد قيود مالية مسجلة',
-                    subtitle: 'لم يتم العثور على أي حركات تطابق معايير التصفية الحالية.',
-                  )
-                else ...[
-                  ...controller.logs.map(
-                    (log) =>
-                        PosWalletLedgerTile(key: ValueKey(log.logId), log: log),
+                    subtitle:
+                        'لم يتم العثور على أي حركات تطابق معايير التصفية الحالية.',
                   ),
-                  CustomCursorLoadMore(
-                    hasMore: controller.hasMore.value,
-                    isLoading: controller.isLoadingMore.value,
-                    error: null,
-                    onPressed: controller.loadMoreLogs,
+                )
+              else if (_isTableView)
+                SliverToBoxAdapter(
+                  child: WalletLedgerTable(
+                    logs: controller.logs,
+                    onTapLog: (log) =>
+                        WalletLedgerDetailSheet.show(context, log),
                   ),
-                ],
-              ],
-            ),
+                )
+              else
+                SliverList.separated(
+                  itemCount: controller.logs.length,
+                  separatorBuilder: (_, _) => AppSpacing.vSm,
+                  itemBuilder: (context, index) {
+                    final log = controller.logs[index];
+                    return PosWalletLedgerTile(
+                      key: ValueKey(log.logId),
+                      log: log,
+                      onTap: () => WalletLedgerDetailSheet.show(context, log),
+                    );
+                  },
+                ),
+              if (controller.logs.isNotEmpty)
+                SliverToBoxAdapter(
+                  child: Padding(
+                    padding: EdgeInsets.only(top: AppSpacing.md),
+                    child: CustomCursorLoadMore(
+                      hasMore: controller.hasMore.value,
+                      isLoading: controller.isLoadingMore.value,
+                      error: null,
+                      onPressed: controller.loadMoreLogs,
+                    ),
+                  ),
+                ),
+            ],
           ),
         );
       }),
+    );
+  }
+}
+
+class _LedgerViewModeToggle extends StatelessWidget {
+  const _LedgerViewModeToggle({
+    required this.isTableView,
+    required this.onChanged,
+  });
+
+  final bool isTableView;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Container(
+      padding: const EdgeInsets.all(3),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.45),
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _ToggleChip(
+            icon: Icons.view_agenda_outlined,
+            tooltip: 'عرض البطاقات',
+            selected: !isTableView,
+            onTap: () => onChanged(false),
+          ),
+          _ToggleChip(
+            icon: Icons.table_chart_outlined,
+            tooltip: 'عرض الجدول المحاسبي',
+            selected: isTableView,
+            onTap: () => onChanged(true),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ToggleChip extends StatelessWidget {
+  const _ToggleChip({
+    required this.icon,
+    required this.tooltip,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return Tooltip(
+      message: tooltip,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        onTap: onTap,
+        child: Container(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
+          decoration: BoxDecoration(
+            color: selected ? colors.primary : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.sm),
+          ),
+          child: Icon(
+            icon,
+            size: 17,
+            color: selected ? colors.onPrimary : colors.onSurfaceVariant,
+          ),
+        ),
+      ),
     );
   }
 }

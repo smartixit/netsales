@@ -1,20 +1,19 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
-import 'package:netsales/core/themes/app_gradients.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/features/wallet/domain/entities/network_wallet_entity.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 
-/// بطاقة خزينة مزود الشبكة التنفيذية (Network Wallet Hero Card)
-///
-/// مصممة للمراقبة المالية والحوكمة بدون أي أزرار تعديل أو حذف يدوي.
+/// بطاقة خزينة مزود الشبكة التنفيذية بأسلوب قيد الفاخر (Qayd DetailHeroHeader Style).
 class NetworkWalletHeroCard extends StatelessWidget {
   const NetworkWalletHeroCard({
     super.key,
@@ -36,181 +35,269 @@ class NetworkWalletHeroCard extends StatelessWidget {
       wallet.walletBalance.toStringAsFixed(2),
     );
 
-    const statusPresentation = EnumPresentation(
-      label: 'خزينة نشطة',
-      tone: SemanticTone.success,
-      icon: Icons.verified_user_rounded,
+    final statusPresentation = wallet.status
+        ? const EnumPresentation(
+            label: 'خزينة نشطة',
+            tone: SemanticTone.success,
+            icon: Icons.verified_user_rounded,
+          )
+        : const EnumPresentation(
+            label: 'خزينة موقوفة',
+            tone: SemanticTone.danger,
+            icon: Icons.pause_circle_outline_rounded,
+          );
+
+    final gradient = LinearGradient(
+      begin: Alignment.topLeft,
+      end: Alignment.bottomRight,
+      colors: isDark
+          ? [
+              colors.surfaceContainerHigh,
+              colors.surfaceContainer,
+              colors.surfaceContainerLow,
+            ]
+          : [
+              colors.primary,
+              colors.primary.withValues(alpha: 0.90),
+              colors.secondary.withValues(alpha: 0.92),
+            ],
     );
+
+    final onHeader = isDark ? colors.onSurface : Colors.white;
+    final onHeaderSub = isDark ? colors.onSurfaceVariant : Colors.white70;
 
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        gradient: isDark
-            ? AppGradients.entitySapphire(context)
-            : LinearGradient(
-                colors: [
-                  colors.primaryContainer.withValues(alpha: 0.95),
-                  colors.surface,
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
         borderRadius: BorderRadius.circular(AppRadius.xl),
+        gradient: gradient,
         border: Border.all(
-          color: colors.primary.withValues(alpha: 0.2),
-          width: 1.2,
+          color: isDark
+              ? colors.outlineVariant.withValues(alpha: 0.35)
+              : Colors.white.withValues(alpha: 0.2),
         ),
         boxShadow: [
           BoxShadow(
-            color: colors.shadow.withValues(alpha: 0.08),
-            blurRadius: 16.r,
-            offset: const Offset(0, 4),
+            color: colors.primary.withValues(alpha: isDark ? 0.18 : 0.24),
+            blurRadius: 18,
+            offset: const Offset(0, 6),
           ),
         ],
       ),
-      child: Padding(
-        padding: EdgeInsets.all(AppSpacing.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(AppRadius.xl),
+        child: Stack(
           children: [
-            // 1. ترويسة البطاقة: اسم الشبكة + شارة الحالة + زر التحديث
-            Row(
-              children: [
-                Container(
-                  width: 44.r,
-                  height: 44.r,
+            Positioned(
+              left: -28,
+              top: -28,
+              child: IgnorePointer(
+                child: Container(
+                  width: 120,
+                  height: 120,
                   decoration: BoxDecoration(
-                    color: colors.primary.withValues(alpha: 0.12),
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(
-                      color: colors.primary.withValues(alpha: 0.25),
-                      width: 1,
-                    ),
-                  ),
-                  child: Icon(
-                    Icons.account_balance_rounded,
-                    color: colors.primary,
-                    size: 22.sp,
+                    shape: BoxShape.circle,
+                    color: onHeader.withValues(alpha: isDark ? 0.04 : 0.08),
                   ),
                 ),
-                SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
+              ),
+            ),
+            Positioned(
+              left: -12,
+              bottom: -20,
+              child: IgnorePointer(
+                child: Icon(
+                  Icons.account_balance_rounded,
+                  size: 112,
+                  color: onHeader.withValues(alpha: isDark ? 0.04 : 0.07),
+                ),
+              ),
+            ),
+            Padding(
+              padding: EdgeInsets.all(AppSpacing.lg),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        wallet.networkName ?? 'محفظة الخزينة المركزية',
-                        style: AppTypography.titleMedium.copyWith(
-                          color: colors.onSurface,
-                          fontWeight: FontWeight.bold,
+                      Container(
+                        width: 46.r,
+                        height: 46.r,
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? colors.primary.withValues(alpha: 0.14)
+                              : Colors.white.withValues(alpha: 0.18),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                          border: Border.all(
+                            color: isDark
+                                ? colors.primary.withValues(alpha: 0.28)
+                                : Colors.white.withValues(alpha: 0.25),
+                          ),
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        child: Icon(
+                          Icons.account_balance_rounded,
+                          color: isDark ? colors.primary : Colors.white,
+                          size: 22.r,
+                        ),
                       ),
-                      SizedBox(height: 2.h),
+                      AppSpacing.hSm,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              wallet.networkName?.trim().isNotEmpty == true
+                                  ? wallet.networkName!
+                                  : 'محفظة الخزينة المركزية',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.titleMedium.copyWith(
+                                color: onHeader,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            AppSpacing.vXxs,
+                            Text(
+                              'دفتر أستاذ سيادي غير قابل للتعديل اليدوي',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTypography.bodySmall.copyWith(
+                                color: onHeaderSub,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      if (wallet.walletUuid.trim().isNotEmpty) ...[
+                        AppSpacing.hXs,
+                        InkWell(
+                          borderRadius: BorderRadius.circular(AppRadius.sm),
+                          onTap: () {
+                            HapticFeedback.lightImpact();
+                            UrlLauncherService.copyToClipboard(
+                              wallet.walletUuid,
+                            );
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xxs,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? colors.surfaceContainerHighest
+                                  : Colors.white.withValues(alpha: 0.16),
+                              borderRadius: BorderRadius.circular(AppRadius.sm),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.copy_rounded,
+                                  size: 12.r,
+                                  color: onHeaderSub,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '#${wallet.walletId}',
+                                  style: AppTypography.labelSmall.copyWith(
+                                    color: onHeader,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  AppSpacing.vLg,
+                  Text(
+                    'الرصيد التشغيلي المتاح',
+                    style: AppTypography.labelMedium.copyWith(
+                      color: onHeaderSub,
+                    ),
+                  ),
+                  AppSpacing.vXxs,
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            balanceFormatted,
+                            maxLines: 1,
+                            style: AppTypography.displaySmall.copyWith(
+                              color: onHeader,
+                              fontWeight: FontWeight.w900,
+                              letterSpacing: -0.6,
+                            ),
+                          ),
+                        ),
+                      ),
+                      AppSpacing.hXs,
                       Text(
-                        'دفتر أستاذ سيادي غير قابل للتعديل اليدوي',
-                        style: AppTypography.bodySmall.copyWith(
-                          color: colors.onSurfaceVariant,
+                        wallet.currencyCode,
+                        style: AppTypography.titleSmall.copyWith(
+                          color: onHeaderSub,
+                          fontWeight: FontWeight.w700,
                         ),
                       ),
                     ],
                   ),
-                ),
-                if (onRefresh != null)
-                  CustomButton.icon(
-                    icon: Icons.refresh_rounded,
-                    onPressed: onRefresh,
-                  ),
-              ],
-            ),
-            SizedBox(height: AppSpacing.md),
-
-            // 2. الرصيد التشغيلي المتاح وشارة الحالة
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.end,
-              children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      'الرصيد التشغيلي المتاح',
-                      style: AppTypography.labelMedium.copyWith(
-                        color: colors.onSurfaceVariant,
+                  AppSpacing.vMd,
+                  Wrap(
+                    spacing: AppSpacing.xs,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      CustomStatusBadge.fromPresentation(
+                        statusPresentation,
+                        isCompact: true,
+                        showDot: true,
                       ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.baseline,
-                      textBaseline: TextBaseline.alphabetic,
-                      children: [
-                        Text(
-                          balanceFormatted,
-                          style: AppTypography.headlineMedium.copyWith(
-                            color: colors.primary,
-                            fontWeight: FontWeight.w900,
-                            letterSpacing: -0.5,
-                          ),
+                      Container(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: AppSpacing.sm,
+                          vertical: AppSpacing.xxs,
                         ),
-                        SizedBox(width: AppSpacing.xs),
-                        Text(
-                          wallet.currencyCode,
-                          style: AppTypography.titleSmall.copyWith(
-                            color: colors.onSurfaceVariant,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        decoration: BoxDecoration(
+                          color: isDark
+                              ? colors.surfaceContainerHighest
+                              : Colors.white.withValues(alpha: 0.16),
+                          borderRadius: BorderRadius.circular(AppRadius.md),
                         ),
-                      ],
-                    ),
-                  ],
-                ),
-                CustomStatusBadge.fromPresentation(statusPresentation),
-              ],
-            ),
-            SizedBox(height: AppSpacing.md),
-
-            // 3. شريط التدقيق والأمان المؤسسي
-            Container(
-              padding: EdgeInsets.symmetric(
-                horizontal: AppSpacing.md,
-                vertical: AppSpacing.sm,
-              ),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest.withValues(alpha: 0.5),
-                borderRadius: BorderRadius.circular(AppRadius.md),
-                border: Border.all(
-                  color: colors.outlineVariant.withValues(alpha: 0.25),
-                  width: 0.8,
-                ),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    Icons.lock_outline_rounded,
-                    size: 16.sp,
-                    color: colors.primary,
-                  ),
-                  SizedBox(width: AppSpacing.xs),
-                  Expanded(
-                    child: Text(
-                      'الحركات مرتبطة آلياً بفواتير المبيعات والتغذية وسندات الصرف المعتمدة',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: colors.onSurfaceVariant,
-                        fontSize: 11.sp,
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.lock_outline_rounded,
+                              size: 13.r,
+                              color: onHeader,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              'مرتبط آلياً بالفواتير والسندات',
+                              style: AppTypography.labelSmall.copyWith(
+                                color: onHeader,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
+                      if (onExportStatement != null)
+                        CustomButton.secondary(
+                          text: 'تصدير PDF',
+                          icon: Icons.picture_as_pdf_outlined,
+                          onPressed: onExportStatement,
+                        ),
+                    ],
                   ),
-                  if (onExportStatement != null) ...[
-                    SizedBox(width: AppSpacing.xs),
-                    CustomButton.secondary(
-                      text: 'تصدير PDF',
-                      icon: Icons.picture_as_pdf_outlined,
-                      onPressed: onExportStatement,
-                    ),
-                  ],
                 ],
               ),
             ),
