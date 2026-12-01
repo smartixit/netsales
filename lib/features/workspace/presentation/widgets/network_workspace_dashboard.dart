@@ -3,10 +3,10 @@ import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/workspace/presentation/controllers/network_workspace_controller.dart';
 import 'package:netsales/features/workspace/presentation/widgets/executive_metrics_grid.dart';
-import 'package:netsales/features/workspace/presentation/widgets/executive_sales_trend_chart.dart';
 import 'package:netsales/features/workspace/presentation/widgets/executive_welcome_hero_card.dart';
 import 'package:netsales/features/workspace/presentation/widgets/network_pending_requests_section.dart';
 import 'package:netsales/features/workspace/presentation/widgets/workspace_function_access_section.dart';
+import 'package:netsales/widgets/charts/charting.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
@@ -109,12 +109,23 @@ class NetworkWorkspaceDashboard extends StatelessWidget {
             ),
             if (dashboard.kpiMetrics.isNotEmpty) AppSpacing.vLg,
             if (dashboard.showSalesSection) ...[
-              ExecutiveSalesTrendChart(
-                chartDefinition: dashboard.salesChartDefinition,
-                summary: dashboard.salesTrendSummary,
-                selectedPeriod: controller.selectedPeriod.value,
+              CustomAnalyticsHubCard(
+                seriesPoints: dashboard.analyticsPoints,
+                distributionSlices: dashboard.distributionSlices,
+                ribbonMetrics: dashboard.ribbonMetrics,
+                datePresets: controller.chartDatePresets,
+                selectedPresetId: controller.selectedPeriod.value,
+                selectedMode: controller.chartViewMode.value,
+                onModeChanged: controller.setChartViewMode,
+                onPresetSelected: controller.selectPeriod,
+                onCustomRangeSelected: controller.selectCustomChartRange,
+                onResetFilter: controller.resetChartFilter,
+                activeFilterLabel: controller.activeChartFilterLabel,
+                isCustomFilterActive: controller.isCustomChartFilterActive,
+                customRangeInitialFrom: controller.customFromDate.value,
+                customRangeInitialTo: controller.customToDate.value,
+                centerMetricRatio: dashboard.collectionRate,
                 isLoading: controller.isLoadingOverview.value,
-                onPeriodChanged: controller.selectPeriod,
               ),
               AppSpacing.vLg,
             ],

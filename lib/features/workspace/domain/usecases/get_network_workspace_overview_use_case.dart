@@ -9,7 +9,9 @@ class GetNetworkWorkspaceOverviewUseCase {
   Future<NetworkWorkspaceOverviewEntity> call(
     int networkId, {
     String period = '30d',
+    String? from,
+    String? to,
   }) {
-    return _repository.getOverview(networkId, period: period);
+    return _repository.getOverview(networkId, period: period, from: from, to: to);
   }
 }

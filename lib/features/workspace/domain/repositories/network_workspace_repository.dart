@@ -4,5 +4,7 @@ abstract interface class NetworkWorkspaceRepository {
   Future<NetworkWorkspaceOverviewEntity> getOverview(
     int networkId, {
     required String period,
+    String? from,
+    String? to,
   });
 }

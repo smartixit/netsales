@@ -11,7 +11,14 @@ class NetworkWorkspaceRepositoryImpl implements NetworkWorkspaceRepository {
   Future<NetworkWorkspaceOverviewEntity> getOverview(
     int networkId, {
     required String period,
+    String? from,
+    String? to,
   }) {
-    return _remoteDataSource.getOverview(networkId, period: period);
+    return _remoteDataSource.getOverview(
+      networkId,
+      period: period,
+      from: from,
+      to: to,
+    );
   }
 }

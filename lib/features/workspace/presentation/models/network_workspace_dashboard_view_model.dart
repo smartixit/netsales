@@ -14,6 +14,10 @@ class NetworkWorkspaceDashboardViewModel {
     required this.salesTrendSummary,
     required this.salesChartDefinition,
     required this.kpiMetrics,
+    this.analyticsPoints = const <AnalyticsSeriesPoint>[],
+    this.distributionSlices = const <AnalyticsDistributionSlice>[],
+    this.ribbonMetrics = const <AnalyticsRibbonMetric>[],
+    this.collectionRate = 0,
   });
 
   final bool showSalesSection;
@@ -21,4 +25,8 @@ class NetworkWorkspaceDashboardViewModel {
   final NetworkSalesTrendSummary salesTrendSummary;
   final ChartDefinition salesChartDefinition;
   final List<DashboardMetricData> kpiMetrics;
+  final List<AnalyticsSeriesPoint> analyticsPoints;
+  final List<AnalyticsDistributionSlice> distributionSlices;
+  final List<AnalyticsRibbonMetric> ribbonMetrics;
+  final double collectionRate;
 }

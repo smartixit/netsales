@@ -1,4 +1,5 @@
 import 'package:netsales/core/enums/request_status.dart';
+import 'package:netsales/features/workspace/domain/entities/network_analytics_entities.dart';
 import 'package:netsales/features/workspace/domain/entities/network_daily_sales_entity.dart';
 import 'package:netsales/features/workspace/domain/entities/network_expenses_metrics_entity.dart';
 import 'package:netsales/features/workspace/domain/entities/network_packages_metrics_entity.dart';
@@ -26,6 +27,8 @@ class NetworkWorkspaceOverviewModel extends NetworkWorkspaceOverviewEntity {
     required super.packages,
     required super.expenses,
     super.wallet,
+    super.analyticsTrend,
+    super.financialBreakdown,
     required super.recentPendingRequests,
   });
 
@@ -94,6 +97,8 @@ class NetworkWorkspaceOverviewModel extends NetworkWorkspaceOverviewEntity {
       packages: _parsePackages(metrics['packages']),
       expenses: _parseExpenses(metrics['expenses']),
       wallet: _parseWallet(metrics['wallet']),
+      analyticsTrend: _parseAnalyticsTrend(metrics['analytics_trend']),
+      financialBreakdown: _parseFinancialBreakdown(metrics['financial_breakdown']),
       recentPendingRequests: List.unmodifiable(pendingRequests),
     );
   }
@@ -282,6 +287,44 @@ class NetworkWorkspaceOverviewModel extends NetworkWorkspaceOverviewEntity {
       balance: balance,
       isActive: json['is_active'] == true,
       todayCashCollected: todayCash is String && _isAmount(todayCash) ? todayCash : '0.00',
+    );
+  }
+
+  static List<NetworkAnalyticsPointEntity> _parseAnalyticsTrend(dynamic raw) {
+    if (raw is! List<dynamic>) return const <NetworkAnalyticsPointEntity>[];
+    return raw
+        .whereType<Map<String, dynamic>>()
+        .map(
+          (item) => NetworkAnalyticsPointEntity(
+            period: item['period']?.toString() ?? '',
+            granularity: item['granularity']?.toString() ?? 'day',
+            invoiceCount: (item['invoice_count'] as num?)?.toInt() ?? 0,
+            salesTotal: (item['sales_total'] as num?)?.toDouble() ?? 0,
+            paidAmount: (item['paid_amount'] as num?)?.toDouble() ?? 0,
+            outstandingAmount:
+                (item['outstanding_amount'] as num?)?.toDouble() ?? 0,
+            expensesTotal: (item['expenses_total'] as num?)?.toDouble() ?? 0,
+            netCashflow: (item['net_cashflow'] as num?)?.toDouble() ?? 0,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  static NetworkFinancialBreakdownEntity? _parseFinancialBreakdown(
+    dynamic raw,
+  ) {
+    if (raw is! Map<String, dynamic>) return null;
+    double parseNum(dynamic value) =>
+        value is num ? value.toDouble() : double.tryParse('$value') ?? 0.0;
+
+    return NetworkFinancialBreakdownEntity(
+      salesTotal: parseNum(raw['sales_total']),
+      collectedAmount: parseNum(raw['collected_amount']),
+      outstandingAmount: parseNum(raw['outstanding_amount']),
+      expensesAmount: parseNum(raw['expenses_amount']),
+      netCashflow: parseNum(raw['net_cashflow']),
+      collectionRate: parseNum(raw['collection_rate']),
+      expenseRatio: parseNum(raw['expense_ratio']),
     );
   }
 

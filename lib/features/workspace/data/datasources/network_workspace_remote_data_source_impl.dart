@@ -12,11 +12,19 @@ class NetworkWorkspaceRemoteDataSourceImpl
   Future<NetworkWorkspaceOverviewModel> getOverview(
     int networkId, {
     required String period,
+    String? from,
+    String? to,
   }) async {
+    final query = <String, dynamic>{
+      'period': period,
+      if (from != null && from.isNotEmpty) 'from': from,
+      if (to != null && to.isNotEmpty) 'to': to,
+    };
+
     final response = await ApiService.instance
         .get<NetworkWorkspaceOverviewModel>(
           ApiConstants.networkWorkspaceOverview(networkId),
-          queryParameters: {'period': period},
+          queryParameters: query,
           fromJson: NetworkWorkspaceOverviewModel.fromJson,
         );
     if (!response.success || response.data == null) {

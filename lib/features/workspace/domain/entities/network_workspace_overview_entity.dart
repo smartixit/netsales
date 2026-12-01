@@ -1,3 +1,4 @@
+import 'package:netsales/features/workspace/domain/entities/network_analytics_entities.dart';
 import 'package:netsales/features/workspace/domain/entities/network_expenses_metrics_entity.dart';
 import 'package:netsales/features/workspace/domain/entities/network_packages_metrics_entity.dart';
 import 'package:netsales/features/workspace/domain/entities/network_pending_request_entity.dart';
@@ -23,6 +24,8 @@ class NetworkWorkspaceOverviewEntity {
     required this.packages,
     required this.expenses,
     this.wallet,
+    this.analyticsTrend = const <NetworkAnalyticsPointEntity>[],
+    this.financialBreakdown,
     required this.recentPendingRequests,
   });
 
@@ -40,5 +43,7 @@ class NetworkWorkspaceOverviewEntity {
   final NetworkPackagesMetricsEntity? packages;
   final NetworkExpensesMetricsEntity? expenses;
   final NetworkWalletMetricsEntity? wallet;
+  final List<NetworkAnalyticsPointEntity> analyticsTrend;
+  final NetworkFinancialBreakdownEntity? financialBreakdown;
   final List<NetworkPendingRequestEntity> recentPendingRequests;
 }

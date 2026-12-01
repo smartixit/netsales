@@ -1,5 +1,11 @@
 export 'adapters/netsales_charts_theme_adapter.dart';
 export 'adapters/netsales_charts_export_adapter.dart';
+export 'analytics_hub/analytics_hub_models.dart';
+export 'analytics_hub/custom_analytics_date_filter_bar.dart';
+export 'analytics_hub/custom_analytics_donut_chart.dart';
+export 'analytics_hub/custom_analytics_hub_card.dart';
+export 'analytics_hub/custom_analytics_metrics_ribbon.dart';
+export 'analytics_hub/custom_analytics_spline_chart.dart';
 export 'src/enums/chart_axis_kind.dart';
 export 'src/enums/chart_family.dart';
 export 'src/enums/chart_state.dart';

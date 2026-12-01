@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
+import 'package:netsales/core/utils/date_formatter.dart';
+import 'package:netsales/features/workspace/domain/entities/network_analytics_entities.dart';
 import 'package:netsales/features/workspace/domain/entities/network_expenses_metrics_entity.dart';
 import 'package:netsales/features/workspace/domain/entities/network_packages_metrics_entity.dart';
 import 'package:netsales/features/workspace/domain/entities/network_points_of_sale_metrics_entity.dart';
@@ -36,8 +38,19 @@ class NetworkWorkspaceDashboardMapper {
             .toList(growable: false) ??
         const <ChartDataPoint>[];
 
+    final analyticsPoints = _mapAnalyticsPoints(overview.analyticsTrend);
+    final distributionSlices = _mapDistributionSlices(overview.financialBreakdown);
+    final ribbonMetrics = _mapRibbonMetrics(
+      points: analyticsPoints,
+      breakdown: overview.financialBreakdown,
+    );
+
     return NetworkWorkspaceDashboardViewModel(
-      showSalesSection: sales != null,
+      showSalesSection:
+          sales != null ||
+          expenses != null ||
+          analyticsPoints.isNotEmpty ||
+          distributionSlices.isNotEmpty,
       pendingRequestsCount: requests?.pending,
       salesTrendSummary: (
         totalSales: sales == null
@@ -77,7 +90,149 @@ class NetworkWorkspaceDashboardMapper {
         expenses: expenses,
         wallet: overview.wallet,
       ),
+      analyticsPoints: analyticsPoints,
+      distributionSlices: distributionSlices,
+      ribbonMetrics: ribbonMetrics,
+      collectionRate: overview.financialBreakdown?.collectionRate ?? 0,
     );
+  }
+
+  static List<AnalyticsSeriesPoint> _mapAnalyticsPoints(
+    List<NetworkAnalyticsPointEntity> rawPoints,
+  ) {
+    return rawPoints
+        .map(
+          (point) => AnalyticsSeriesPoint(
+            label: _formatAnalyticsPeriodLabel(point.period, point.granularity),
+            periodKey: point.period,
+            primaryValue: point.salesTotal,
+            secondaryValue: point.paidAmount,
+            tertiaryValue: point.expensesTotal,
+            netValue: point.netCashflow,
+            count: point.invoiceCount,
+          ),
+        )
+        .toList(growable: false);
+  }
+
+  static List<AnalyticsDistributionSlice> _mapDistributionSlices(
+    NetworkFinancialBreakdownEntity? breakdown,
+  ) {
+    if (breakdown == null) return const <AnalyticsDistributionSlice>[];
+    return [
+      if (breakdown.collectedAmount > 0)
+        AnalyticsDistributionSlice(
+          id: 'collected',
+          label: 'المحصّل النقدي',
+          amount: breakdown.collectedAmount,
+          color: const Color(0xFF10B981),
+          icon: Icons.payments_rounded,
+        ),
+      if (breakdown.outstandingAmount > 0)
+        AnalyticsDistributionSlice(
+          id: 'outstanding',
+          label: 'المستحق الآجل',
+          amount: breakdown.outstandingAmount,
+          color: const Color(0xFF8B5CF6),
+          icon: Icons.account_balance_wallet_outlined,
+        ),
+      if (breakdown.expensesAmount > 0)
+        AnalyticsDistributionSlice(
+          id: 'expenses',
+          label: 'المصروفات',
+          amount: breakdown.expensesAmount,
+          color: const Color(0xFFF59E0B),
+          icon: Icons.receipt_long_rounded,
+        ),
+    ];
+  }
+
+  static List<AnalyticsRibbonMetric> _mapRibbonMetrics({
+    required List<AnalyticsSeriesPoint> points,
+    required NetworkFinancialBreakdownEntity? breakdown,
+  }) {
+    if (points.isEmpty && breakdown == null) {
+      return const <AnalyticsRibbonMetric>[];
+    }
+
+    final peak = points.isNotEmpty
+        ? points.reduce(
+            (curr, next) =>
+                next.primaryValue > curr.primaryValue ? next : curr,
+          )
+        : null;
+    final totalSales = breakdown?.salesTotal ??
+        points.fold<double>(0, (sum, p) => sum + p.primaryValue);
+    final peakRatio = (totalSales > 0 && peak != null)
+        ? ((peak.primaryValue / totalSales) * 100).round()
+        : 0;
+
+    final expenseRatio = breakdown?.expenseRatio ?? 0.0;
+    final isHealthyExpense = expenseRatio <= 45;
+    final expenseColor = isHealthyExpense
+        ? const Color(0xFF10B981)
+        : (expenseRatio <= 70
+              ? const Color(0xFFF59E0B)
+              : const Color(0xFFEF4444));
+    final expenseStatus = isHealthyExpense
+        ? 'إنفاق متوازن'
+        : (expenseRatio <= 70 ? 'إنفاق متوسط' : 'إنفاق مرتفع');
+
+    final avgSales = points.isNotEmpty ? totalSales / points.length : totalSales;
+    final netCashflow = breakdown?.netCashflow ?? 0.0;
+    final collectionRate = breakdown?.collectionRate ?? 0.0;
+
+    return [
+      AnalyticsRibbonMetric(
+        label: 'ذروة المبيعات',
+        valueText: AmountFormatter.formatValue(
+          peak?.primaryValue ?? totalSales,
+          decimalPlaces: 0,
+        ),
+        subValueText: peak?.label ?? 'الفترة الحالية',
+        unit: 'ر.ي',
+        badgeText: peakRatio > 0 ? '$peakRatio%' : null,
+        icon: Icons.auto_graph_rounded,
+        accentColor: const Color(0xFF0EA5E9),
+      ),
+      AnalyticsRibbonMetric(
+        label: 'نسبة المصاريف',
+        valueText: '${expenseRatio.toStringAsFixed(1)}%',
+        subValueText: expenseStatus,
+        badgeText: isHealthyExpense ? 'ممتاز' : 'تنبيه',
+        icon: Icons.balance_rounded,
+        accentColor: expenseColor,
+      ),
+      AnalyticsRibbonMetric(
+        label: points.length > 1 ? 'متوسط الفترة' : 'صافي التدفق',
+        valueText: AmountFormatter.formatValue(
+          points.length > 1 ? avgSales : netCashflow,
+          decimalPlaces: 0,
+        ),
+        subValueText: 'تحصيل ${collectionRate.toStringAsFixed(1)}%',
+        unit: 'ر.ي',
+        badgeText: netCashflow >= 0 ? 'موجب' : 'عجز',
+        icon: Icons.savings_rounded,
+        accentColor: netCashflow >= 0
+            ? const Color(0xFF10B981)
+            : const Color(0xFFEF4444),
+      ),
+    ];
+  }
+
+  static String _formatAnalyticsPeriodLabel(String raw, String granularity) {
+    if (granularity == 'month') {
+      final parts = raw.split('-');
+      if (parts.length == 2) {
+        final year = int.tryParse(parts[0]);
+        final month = int.tryParse(parts[1]);
+        if (year != null && month != null) {
+          return DateFormatter.monthName(DateTime(year, month));
+        }
+      }
+      return raw;
+    }
+    return _formatChartDate(raw);
   }
 
   static NetworkWorkspaceDashboardViewModel _empty() =>

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:developer';
 
+import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/enums/app_workspace.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
@@ -25,6 +26,7 @@ import 'package:netsales/features/workspace/presentation/mappers/network_workspa
 import 'package:netsales/features/workspace/presentation/mappers/network_workspace_transaction_mapper.dart';
 import 'package:netsales/features/workspace/presentation/models/network_workspace_dashboard_view_model.dart';
 import 'package:netsales/features/workspace/presentation/models/workspace_transaction_item_view_model.dart';
+import 'package:netsales/widgets/charts/charting.dart';
 
 class NetworkWorkspaceController extends GetxController {
   NetworkWorkspaceController({
@@ -46,6 +48,63 @@ class NetworkWorkspaceController extends GetxController {
   final RxnString networksError = RxnString();
   final RxnString overviewError = RxnString();
   final RxString selectedPeriod = '30d'.obs;
+  final RxInt chartViewMode = 0.obs;
+  final Rxn<DateTime> customFromDate = Rxn<DateTime>();
+  final Rxn<DateTime> customToDate = Rxn<DateTime>();
+
+  List<AnalyticsDatePresetOption> get chartDatePresets => const [
+    AnalyticsDatePresetOption(
+      id: '7d',
+      label: 'آخر 7 أيام',
+      icon: Icons.today_rounded,
+    ),
+    AnalyticsDatePresetOption(
+      id: '30d',
+      label: 'آخر 30 يوماً',
+      icon: Icons.calendar_view_month_rounded,
+    ),
+    AnalyticsDatePresetOption(
+      id: '90d',
+      label: 'آخر 3 أشهر',
+      icon: Icons.timelapse_rounded,
+    ),
+    AnalyticsDatePresetOption(
+      id: '6m',
+      label: 'آخر 6 أشهر',
+      icon: Icons.date_range_rounded,
+    ),
+    AnalyticsDatePresetOption(
+      id: 'this_year',
+      label: 'هذا العام',
+      icon: Icons.calendar_today_rounded,
+    ),
+    AnalyticsDatePresetOption(
+      id: '12m',
+      label: 'آخر سنة',
+      icon: Icons.history_rounded,
+    ),
+    AnalyticsDatePresetOption(
+      id: 'custom',
+      label: 'فترة مخصصة',
+      icon: Icons.tune_rounded,
+      isCustomRange: true,
+    ),
+  ];
+
+  bool get isCustomChartFilterActive =>
+      selectedPeriod.value == 'custom' || selectedPeriod.value != '30d';
+
+  String get activeChartFilterLabel {
+    if (selectedPeriod.value == 'custom' &&
+        customFromDate.value != null &&
+        customToDate.value != null) {
+      return 'من ${DateFormatter.date(customFromDate.value!)} إلى ${DateFormatter.date(customToDate.value!)}';
+    }
+    final match = chartDatePresets.firstWhereOrNull(
+      (item) => item.id == selectedPeriod.value,
+    );
+    return match != null ? 'الفترة: ${match.label}' : '';
+  }
 
   int _revision = 0;
   StreamSubscription<void>? _requestStatusSubscription;
@@ -261,6 +320,12 @@ class NetworkWorkspaceController extends GetxController {
       final result = await getOverviewUseCase(
         networkId,
         period: selectedPeriod.value,
+        from: selectedPeriod.value == 'custom' && customFromDate.value != null
+            ? DateFormatter.iso(customFromDate.value!)
+            : null,
+        to: selectedPeriod.value == 'custom' && customToDate.value != null
+            ? DateFormatter.iso(customToDate.value!)
+            : null,
       );
       if (requestRevision != _revision || isClosed) return;
       if (result.networkId != networkId) {
@@ -300,9 +365,31 @@ class NetworkWorkspaceController extends GetxController {
     await loadOverview(revision: revision, clearOverview: true);
   }
 
+  void setChartViewMode(int mode) {
+    chartViewMode.value = mode;
+  }
+
   Future<void> selectPeriod(String period) async {
     if (selectedPeriod.value == period) return;
     selectedPeriod.value = period;
+    if (period != 'custom') {
+      customFromDate.value = null;
+      customToDate.value = null;
+    }
+    await loadOverview(clearOverview: false);
+  }
+
+  Future<void> selectCustomChartRange(DateTime from, DateTime to) async {
+    customFromDate.value = from;
+    customToDate.value = to;
+    selectedPeriod.value = 'custom';
+    await loadOverview(clearOverview: false);
+  }
+
+  Future<void> resetChartFilter() async {
+    customFromDate.value = null;
+    customToDate.value = null;
+    selectedPeriod.value = '30d';
     await loadOverview(clearOverview: false);
   }
 

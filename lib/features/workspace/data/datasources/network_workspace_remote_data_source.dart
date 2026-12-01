@@ -4,5 +4,7 @@ abstract interface class NetworkWorkspaceRemoteDataSource {
   Future<NetworkWorkspaceOverviewModel> getOverview(
     int networkId, {
     required String period,
+    String? from,
+    String? to,
   });
 }
