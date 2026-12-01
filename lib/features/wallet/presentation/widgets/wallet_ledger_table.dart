@@ -6,18 +6,21 @@ import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
-import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/wallet/domain/entities/wallet_log_entry.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 
 /// جدول دفتر محاسبة احترافي بأسلوب `LedgerTable` في قيد.
 ///
-/// يعرض الحركات مجمعة بالتاريخ بأعمدة ثابتة (البيان | إيداع | سحب | الرصيد)
-/// مع تمرير أفقي سلس عند ضيق الشاشة ونقر لفتح تفاصيل القيد.
+/// يستقبل الحركات مجمعة بالتاريخ من المتحكم ويعرضها بأعمدة ثابتة
+/// (البيان | إيداع | سحب | الرصيد) مع تمرير أفقي سلس دون أي دوال مساعدة خاصة.
 class WalletLedgerTable extends StatelessWidget {
-  const WalletLedgerTable({super.key, required this.logs, this.onTapLog});
+  const WalletLedgerTable({
+    super.key,
+    required this.groupedLogs,
+    this.onTapLog,
+  });
 
-  final List<WalletLogEntry> logs;
+  final Map<String, List<WalletLogEntry>> groupedLogs;
   final void Function(WalletLogEntry log)? onTapLog;
 
   static const double _descWidth = 200;
@@ -31,24 +34,6 @@ class WalletLedgerTable extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    final grouped = <String, List<WalletLogEntry>>{};
-    for (final log in logs) {
-      final raw = log.logDate ?? log.createdAt ?? '';
-      final parsed = DateTime.tryParse(raw);
-      final key = parsed != null ? DateFormatter.date(parsed) : 'حركات أخرى';
-      grouped.putIfAbsent(key, () => []).add(log);
-    }
-
-    final rows = <Widget>[_buildHeaderRow(context)];
-    var rowIndex = 0;
-    grouped.forEach((dateLabel, entries) {
-      rows.add(_buildGroupBar(context, dateLabel, entries.length));
-      for (final log in entries) {
-        rows.add(_buildDataRow(context, log: log, isEven: rowIndex.isOdd));
-        rowIndex++;
-      }
-    });
-
     return CustomSurfaceCard(
       padding: EdgeInsets.zero,
       borderColor: colors.outlineVariant.withValues(alpha: 0.55),
@@ -60,15 +45,36 @@ class WalletLedgerTable extends StatelessWidget {
             width: _totalWidth,
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: rows,
+              children: [
+                const _LedgerHeaderRow(),
+                for (final entry in groupedLogs.entries) ...[
+                  _LedgerGroupBar(
+                    label: entry.key,
+                    count: entry.value.length,
+                  ),
+                  for (var i = 0; i < entry.value.length; i++)
+                    _LedgerDataRow(
+                      log: entry.value[i],
+                      isEven: i.isOdd,
+                      onTap: onTapLog == null
+                          ? null
+                          : () => onTapLog!(entry.value[i]),
+                    ),
+                ],
+              ],
             ),
           ),
         ),
       ),
     );
   }
+}
 
-  Widget _buildHeaderRow(BuildContext context) {
+class _LedgerHeaderRow extends StatelessWidget {
+  const _LedgerHeaderRow();
+
+  @override
+  Widget build(BuildContext context) {
     final colors = context.colors;
     return Container(
       height: 38.h,
@@ -77,7 +83,7 @@ class WalletLedgerTable extends StatelessWidget {
       child: Row(
         children: [
           SizedBox(
-            width: _descWidth - AppSpacing.sm,
+            width: WalletLedgerTable._descWidth - AppSpacing.sm,
             child: Text(
               'البيان',
               style: AppTypography.labelMedium.copyWith(
@@ -87,7 +93,7 @@ class WalletLedgerTable extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: _creditWidth,
+            width: WalletLedgerTable._creditWidth,
             child: Text(
               'إيداع (+)',
               textAlign: TextAlign.end,
@@ -98,7 +104,7 @@ class WalletLedgerTable extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: _debitWidth,
+            width: WalletLedgerTable._debitWidth,
             child: Text(
               'سحب (−)',
               textAlign: TextAlign.end,
@@ -109,7 +115,7 @@ class WalletLedgerTable extends StatelessWidget {
             ),
           ),
           SizedBox(
-            width: _balanceWidth - AppSpacing.sm,
+            width: WalletLedgerTable._balanceWidth - AppSpacing.sm,
             child: Text(
               'الرصيد',
               textAlign: TextAlign.end,
@@ -123,8 +129,16 @@ class WalletLedgerTable extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildGroupBar(BuildContext context, String label, int count) {
+class _LedgerGroupBar extends StatelessWidget {
+  const _LedgerGroupBar({required this.label, required this.count});
+
+  final String label;
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
     final colors = context.colors;
     return Container(
       height: 32.h,
@@ -156,12 +170,21 @@ class WalletLedgerTable extends StatelessWidget {
       ),
     );
   }
+}
 
-  Widget _buildDataRow(
-    BuildContext context, {
-    required WalletLogEntry log,
-    required bool isEven,
-  }) {
+class _LedgerDataRow extends StatelessWidget {
+  const _LedgerDataRow({
+    required this.log,
+    required this.isEven,
+    this.onTap,
+  });
+
+  final WalletLogEntry log;
+  final bool isEven;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
     final colors = context.colors;
     final presentation = EnumPresentationRegistry.resolveWalletOperationType(
       log.typedOperationType,
@@ -175,12 +198,10 @@ class WalletLedgerTable extends StatelessWidget {
     );
 
     return InkWell(
-      onTap: onTapLog == null ? null : () => onTapLog!(log),
+      onTap: onTap,
       child: Container(
         constraints: BoxConstraints(minHeight: 52.h),
-        color: isEven
-            ? colors.surfaceContainerLowest
-            : colors.surface,
+        color: isEven ? colors.surfaceContainerLowest : colors.surface,
         padding: EdgeInsets.symmetric(
           horizontal: AppSpacing.sm,
           vertical: AppSpacing.xs,
@@ -188,7 +209,7 @@ class WalletLedgerTable extends StatelessWidget {
         child: Row(
           children: [
             SizedBox(
-              width: _descWidth - AppSpacing.sm,
+              width: WalletLedgerTable._descWidth - AppSpacing.sm,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -218,7 +239,7 @@ class WalletLedgerTable extends StatelessWidget {
               ),
             ),
             SizedBox(
-              width: _creditWidth,
+              width: WalletLedgerTable._creditWidth,
               child: Text(
                 log.isDeposit ? formattedAmount : '—',
                 textAlign: TextAlign.end,
@@ -231,7 +252,7 @@ class WalletLedgerTable extends StatelessWidget {
               ),
             ),
             SizedBox(
-              width: _debitWidth,
+              width: WalletLedgerTable._debitWidth,
               child: Text(
                 log.isWithdraw ? formattedAmount : '—',
                 textAlign: TextAlign.end,
@@ -239,14 +260,12 @@ class WalletLedgerTable extends StatelessWidget {
                   color: log.isWithdraw
                       ? colors.error
                       : colors.onSurfaceVariant.withValues(alpha: 0.45),
-                  fontWeight: log.isWithdraw
-                      ? FontWeight.w700
-                      : FontWeight.w400,
+                  fontWeight: log.isWithdraw ? FontWeight.w700 : FontWeight.w400,
                 ),
               ),
             ),
             SizedBox(
-              width: _balanceWidth - AppSpacing.sm,
+              width: WalletLedgerTable._balanceWidth - AppSpacing.sm,
               child: Text(
                 formattedBalance,
                 textAlign: TextAlign.end,

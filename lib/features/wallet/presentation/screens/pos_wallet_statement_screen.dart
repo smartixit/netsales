@@ -19,20 +19,11 @@ import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
 
 /// شاشة حساب نقطة البيع وسجل حركاته بأسلوب قيد التنفيذي الفاخر.
-class PosWalletStatementScreen extends StatefulWidget {
+class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
   const PosWalletStatementScreen({super.key});
 
   @override
-  State<PosWalletStatementScreen> createState() =>
-      _PosWalletStatementScreenState();
-}
-
-class _PosWalletStatementScreenState extends State<PosWalletStatementScreen> {
-  bool _isTableView = false;
-
-  @override
   Widget build(BuildContext context) {
-    final controller = Get.find<PosWalletStatementController>();
     final colors = context.colors;
 
     return CustomAppScaffold(
@@ -66,12 +57,7 @@ class _PosWalletStatementScreenState extends State<PosWalletStatementScreen> {
           );
         }
 
-        double totalDeposits = 0;
-        double totalWithdrawals = 0;
-        for (final log in controller.logs) {
-          if (log.isDeposit) totalDeposits += log.amount;
-          if (log.isWithdraw) totalWithdrawals += log.amount;
-        }
+        final isTableView = controller.isTableView.value;
 
         return NotificationListener<ScrollNotification>(
           onNotification: (ScrollNotification scrollInfo) {
@@ -98,14 +84,14 @@ class _PosWalletStatementScreenState extends State<PosWalletStatementScreen> {
                       items: [
                         WalletKpiItem(
                           label: 'إجمالي الإيداعات',
-                          amount: totalDeposits,
+                          amount: controller.totalDeposits,
                           currency: wallet.currencyCode,
                           icon: Icons.north_east_rounded,
                           accentColor: colors.success,
                         ),
                         WalletKpiItem(
                           label: 'إجمالي السحوبات',
-                          amount: totalWithdrawals,
+                          amount: controller.totalWithdrawals,
                           currency: wallet.currencyCode,
                           icon: Icons.south_west_rounded,
                           accentColor: colors.error,
@@ -153,9 +139,8 @@ class _PosWalletStatementScreenState extends State<PosWalletStatementScreen> {
                           ),
                         ),
                         _LedgerViewModeToggle(
-                          isTableView: _isTableView,
-                          onChanged: (value) =>
-                              setState(() => _isTableView = value),
+                          isTableView: isTableView,
+                          onChanged: controller.setTableView,
                         ),
                       ],
                     ),
@@ -176,10 +161,10 @@ class _PosWalletStatementScreenState extends State<PosWalletStatementScreen> {
                         'لا توجد حركات تطابق معايير البحث والتصفية الحالية.',
                   ),
                 )
-              else if (_isTableView)
+              else if (isTableView)
                 SliverToBoxAdapter(
                   child: WalletLedgerTable(
-                    logs: controller.logs,
+                    groupedLogs: controller.groupedLogs,
                     onTapLog: (log) =>
                         WalletLedgerDetailSheet.show(context, log),
                   ),

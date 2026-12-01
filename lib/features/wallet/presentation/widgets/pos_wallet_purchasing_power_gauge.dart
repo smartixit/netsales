@@ -21,9 +21,7 @@ class PosWalletPurchasingPowerGauge extends StatelessWidget {
     final creditLimit = wallet.creditLimit ?? 0;
     final availableOverdraft = wallet.availableOverdraftCapacity;
 
-    final double availableRatio = hasFacility && creditLimit > 0
-        ? (availableOverdraft / creditLimit).clamp(0.0, 1.0)
-        : 0.0;
+    final double availableRatio = wallet.availableCreditRatio;
 
     final creditLimitFormatted = hasFacility
         ? AmountFormatter.format(creditLimit.toStringAsFixed(2))

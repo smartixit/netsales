@@ -75,11 +75,7 @@ class PosWalletLedgerTile extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              isDeposit
-                  ? Icons.arrow_upward_rounded
-                  : isWithdraw
-                  ? Icons.arrow_downward_rounded
-                  : (presentation.icon ?? Icons.swap_horiz_rounded),
+              presentation.icon ?? Icons.swap_horiz_rounded,
               size: 18.r,
               color: toneColor,
             ),

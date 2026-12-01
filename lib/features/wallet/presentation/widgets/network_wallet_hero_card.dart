@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
-import 'package:netsales/core/presentation/enums/enum_presentation.dart';
-import 'package:netsales/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales/core/enums/network_status.dart';
+import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
@@ -35,17 +35,9 @@ class NetworkWalletHeroCard extends StatelessWidget {
       wallet.walletBalance.toStringAsFixed(2),
     );
 
-    final statusPresentation = wallet.status
-        ? const EnumPresentation(
-            label: 'خزينة نشطة',
-            tone: SemanticTone.success,
-            icon: Icons.verified_user_rounded,
-          )
-        : const EnumPresentation(
-            label: 'خزينة موقوفة',
-            tone: SemanticTone.danger,
-            icon: Icons.pause_circle_outline_rounded,
-          );
+    final statusPresentation = EnumPresentationRegistry.resolveNetworkStatus(
+      wallet.status ? NetworkStatus.active : NetworkStatus.inactive,
+    );
 
     final gradient = LinearGradient(
       begin: Alignment.topLeft,

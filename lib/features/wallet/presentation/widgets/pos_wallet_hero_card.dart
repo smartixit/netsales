@@ -3,8 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/enums/pos_status.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
-import 'package:netsales/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
@@ -24,6 +24,9 @@ class PosWalletHeroCard extends StatelessWidget {
     final colors = context.colors;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
+    final posStatusPresentation = EnumPresentationRegistry.resolvePosStatus(
+      wallet.status ? PosStatus.active : PosStatus.inactive,
+    );
     final accountingPresentation =
         EnumPresentationRegistry.resolveAccountingStatus(
           wallet.typedAccountingStatus,
@@ -252,11 +255,8 @@ class PosWalletHeroCard extends StatelessWidget {
                     spacing: AppSpacing.xs,
                     runSpacing: AppSpacing.xs,
                     children: [
-                      CustomStatusBadge(
-                        label: wallet.status ? 'الحساب نشط' : 'الحساب موقوف',
-                        tone: wallet.status
-                            ? SemanticTone.success
-                            : SemanticTone.danger,
+                      CustomStatusBadge.fromPresentation(
+                        posStatusPresentation,
                         isCompact: true,
                         showDot: true,
                       ),

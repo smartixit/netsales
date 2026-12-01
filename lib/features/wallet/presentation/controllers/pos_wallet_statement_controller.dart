@@ -5,8 +5,10 @@ import 'package:get/get.dart';
 import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
+import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_log_entity.dart';
+import 'package:netsales/features/wallet/domain/entities/wallet_log_entry.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_by_network_and_pos_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_logs_use_case.dart';
 import 'package:netsales/features/wallet/presentation/controllers/wallet_filter_controller.dart';
@@ -48,6 +50,28 @@ class PosWalletStatementController extends GetxController
   // الترقيم التدريجي بالمؤشر
   final RxnString nextCursor = RxnString();
   final RxBool hasMore = false.obs;
+  final RxBool isTableView = false.obs;
+
+  void setTableView(bool value) => isTableView.value = value;
+
+  double get totalDeposits => logs
+      .where((log) => log.isDeposit)
+      .fold<double>(0, (sum, log) => sum + log.amount);
+
+  double get totalWithdrawals => logs
+      .where((log) => log.isWithdraw)
+      .fold<double>(0, (sum, log) => sum + log.amount);
+
+  Map<String, List<WalletLogEntry>> get groupedLogs {
+    final grouped = <String, List<WalletLogEntry>>{};
+    for (final log in logs) {
+      final raw = log.logDate ?? log.createdAt ?? '';
+      final parsed = DateTime.tryParse(raw);
+      final key = parsed != null ? DateFormatter.date(parsed) : 'حركات أخرى';
+      grouped.putIfAbsent(key, () => <WalletLogEntry>[]).add(log);
+    }
+    return grouped;
+  }
 
   Timer? _searchDebounceTimer;
   int _requestRevision = 0;

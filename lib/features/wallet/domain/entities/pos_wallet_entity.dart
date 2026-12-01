@@ -68,6 +68,11 @@ class PosWalletEntity extends Equatable {
   /// هل المحفظة تمتلك سقفاً ائتمانياً معتمداً
   bool get hasCreditFacility => creditLimit != null && creditLimit! > 0;
 
+  /// نسبة التسهيل المتاح إلى السقف الائتماني المعتمد
+  double get availableCreditRatio => hasCreditFacility && creditLimit! > 0
+      ? (availableOverdraftCapacity / creditLimit!).clamp(0.0, 1.0)
+      : 0.0;
+
   @override
   List<Object?> get props => [
     walletId,
