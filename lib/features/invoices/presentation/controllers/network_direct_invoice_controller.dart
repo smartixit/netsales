@@ -58,10 +58,56 @@ class NetworkDirectInvoiceController extends GetxController {
 
   bool get isPosContextExpanded => expandedInvoiceContext.value == 'pos';
 
-  NetworkPosLinkEntity? get activePosLink =>
-      posLinks.firstWhereOrNull((link) => link.posId == selectedPosId.value);
+  NetworkPosLinkEntity? get activePosLink {
+    final posId = selectedPosId.value;
+    if (posId == null) return null;
+
+    return posLinks.firstWhereOrNull(
+      (link) => link.posId == posId && link.isActive,
+    );
+  }
 
   NetworkPosLinkEntity? get selectedPosLink => activePosLink;
+
+  /// Only a currently active relationship may scope POS-specific package prices.
+  /// A stale persisted/controller ID must never be sent to the catalog endpoint.
+  int? get effectivePosId => activePosLink?.posId;
+
+  void _clearPosDependentInvoiceState() {
+    selectedPosId.value = null;
+    expandedInvoiceContext.value = '';
+    clearDirectInvoiceCart();
+    _setSelectedPackage(null);
+    availablePackages.clear();
+    packageNextCursor.value = null;
+    packageErrorMessage.value = null;
+    packageLoadMoreErrorMessage.value = null;
+    _packageRevision++;
+    isLoadingPackages.value = false;
+    isLoadingMorePackages.value = false;
+  }
+
+  void _reconcilePosSelection() {
+    final currentPosId = selectedPosId.value;
+    final hasCurrentSelection = currentPosId != null &&
+        posLinks.any((link) => link.posId == currentPosId && link.isActive);
+
+    if (hasCurrentSelection) return;
+
+    final nextPosId = posLinks.firstWhereOrNull((link) => link.isActive)?.posId;
+    if (nextPosId == null) {
+      _clearPosDependentInvoiceState();
+      return;
+    }
+
+    selectedPosId.value = nextPosId;
+    expandedInvoiceContext.value = '';
+    clearDirectInvoiceCart();
+    _setSelectedPackage(null);
+    availablePackages.clear();
+    packageNextCursor.value = null;
+    _packageRevision++;
+  }
 
   // 2. باقات الشبكة والبحث والترقيم الخادمي
   final availablePackages = <PackageEntity>[].obs;
@@ -196,7 +242,7 @@ class NetworkDirectInvoiceController extends GetxController {
   }
 
   bool get canSubmitInvoice {
-    if (selectedPosId.value == null || !hasCartItems || isSubmitting.value) {
+    if (effectivePosId == null || !hasCartItems || isSubmitting.value) {
       return false;
     }
     if (selectedSaleType.value == SaleType.credit &&
@@ -321,6 +367,11 @@ class NetworkDirectInvoiceController extends GetxController {
 
   /// اختيار نقطة البيع المستلمة وتحديث الباقات
   Future<void> onPosSelected(int posId) async {
+    final selectedLink = posLinks.firstWhereOrNull(
+      (link) => link.posId == posId && link.isActive,
+    );
+    if (selectedLink == null) return;
+
     if (selectedPosId.value == posId) {
       expandedInvoiceContext.value = '';
       return;
@@ -396,7 +447,12 @@ class NetworkDirectInvoiceController extends GetxController {
   }
 
   Future<void> loadInitialData() async {
-    await Future.wait([loadPosList(), loadPackages()]);
+    // Resolve the current active POS links before requesting package pricing.
+    // Parallel loading here could send a stale selectedPosId from an earlier
+    // screen/controller lifecycle to the package endpoint.
+    await loadPosList();
+    if (isClosed) return;
+    await loadPackages();
   }
 
   /// جلب قائمة نقاط البيع المرتبطة بالشبكة
@@ -411,13 +467,16 @@ class NetworkDirectInvoiceController extends GetxController {
     try {
       final paginated = await getNetworkPosListUseCase!(networkId: netId);
       if (lifecycleRevision != _lifecycleRevision) return;
-      posLinks.assignAll(paginated.items);
-      if (posLinks.isNotEmpty && selectedPosId.value == null) {
-        selectedPosId.value = posLinks.first.posId;
-      }
+      posLinks.assignAll(
+        paginated.items.where((link) => link.isActive),
+      );
+      _reconcilePosSelection();
     } catch (e) {
       if (lifecycleRevision != _lifecycleRevision) return;
       posErrorMessage.value = AppException.sanitizeMessage(e);
+      // A failed refresh cannot authorize reuse of an old POS-specific price.
+      posLinks.clear();
+      _clearPosDependentInvoiceState();
     } finally {
       if (lifecycleRevision == _lifecycleRevision) {
         isLoadingPosList.value = false;
@@ -429,6 +488,8 @@ class NetworkDirectInvoiceController extends GetxController {
   Future<void> loadPackages() async {
     final netId = activeNetworkId;
     if (netId == null) return;
+
+    _reconcilePosSelection();
     _suppressPackageSearchListener = true;
     packageSearchController.clear();
     packageSearchQuery.value = '';
@@ -442,6 +503,7 @@ class NetworkDirectInvoiceController extends GetxController {
   Future<void> loadMorePackages() async {
     final netId = activeNetworkId;
     if (netId == null) return;
+    _reconcilePosSelection();
     await _fetchPackages(reset: false);
   }
 
@@ -449,6 +511,9 @@ class NetworkDirectInvoiceController extends GetxController {
     final netId = activeNetworkId;
     if (netId == null || getPackagesUseCase == null) return;
 
+    // Null means network-default pricing. Never fall back to a POS that is no
+    // longer present in the active network relationship list.
+    final posId = effectivePosId;
     final revision = reset ? ++_packageRevision : _packageRevision;
 
     if (reset) {
@@ -471,7 +536,7 @@ class NetworkDirectInvoiceController extends GetxController {
     try {
       final paginated = await getPackagesUseCase!(
         networkId: netId,
-        posId: selectedPosId.value,
+        posId: posId,
         status: true,
         search: packageSearchQuery.value.isEmpty
             ? null
@@ -480,7 +545,11 @@ class NetworkDirectInvoiceController extends GetxController {
         perPage: 20,
       );
 
-      if (revision != _packageRevision || isClosed) return;
+      if (revision != _packageRevision ||
+          isClosed ||
+          posId != effectivePosId) {
+        return;
+      }
 
       if (reset) {
         availablePackages.assignAll(paginated.items);
@@ -520,7 +589,7 @@ class NetworkDirectInvoiceController extends GetxController {
     if (!canSubmitInvoice || isClosed) return;
 
     final netId = activeNetworkId;
-    final posId = selectedPosId.value;
+    final posId = effectivePosId;
 
     if (netId == null || posId == null) {
       CustomSnackbar.show(
