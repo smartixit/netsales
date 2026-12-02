@@ -4,10 +4,10 @@ import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/reports/presentation/controllers/operational_reports_controller.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
+import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 
-/// Compact mobile-first report actions; secondary operations are progressively
-/// disclosed in the shared action sheet rather than stacked on the report view.
+/// شريط إجراءات التقرير التنفيذي مع وصول مباشر لتصدير PDF و CSV وبقية الخيارات.
 class OperationalReportActionsBar extends StatelessWidget {
   const OperationalReportActionsBar({required this.controller, super.key});
 
@@ -16,7 +16,8 @@ class OperationalReportActionsBar extends StatelessWidget {
   Future<void> _confirmDeletePreset(SavedReportPreset preset) async {
     await CustomBottomSheet.showConfirmation<void>(
       title: 'حذف إعداد التقرير',
-      message: 'سيتم حذف إعداد «${preset.name}» نهائياً. لا يمكن التراجع عن هذه العملية.',
+      message:
+          'سيتم حذف إعداد «${preset.name}» نهائياً. لا يمكن التراجع عن هذه العملية.',
       leadingIcon: Icons.delete_outline_rounded,
       confirmLabel: 'حذف الإعداد',
       isDestructive: true,
@@ -81,7 +82,8 @@ class OperationalReportActionsBar extends StatelessWidget {
 
     await CustomBottomSheet.showActions<void>(
       title: 'إجراءات التقرير',
-      subtitle: 'اختر الإجراء المطلوب. ستظهر حالة التحميل أثناء العمليات الطويلة.',
+      subtitle:
+          'اختر الإجراء المطلوب. ستظهر حالة التحميل أثناء العمليات الطويلة.',
       leadingIcon: Icons.more_horiz_rounded,
       items: items,
     );
@@ -89,38 +91,46 @@ class OperationalReportActionsBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
+    return CustomSurfaceCard(
+      padding: EdgeInsets.all(AppSpacing.sm),
+      child: Obx(
+        () => Row(
           children: [
             Expanded(
-              child: Obx(
-                () => CustomButton.primary(
-                  text: 'تصدير CSV',
-                  prefix: Icons.table_view_outlined,
-                  size: AppButtonSize.medium,
-                  onPressed: controller.canExport &&
-                          !controller.isExportActionRunning.value
-                      ? controller.requestExport
-                      : null,
-                  loading: controller.isExportActionRunning.value,
-                ),
+              child: CustomButton.primary(
+                text: 'ملخص PDF',
+                prefix: Icons.picture_as_pdf_outlined,
+                size: AppButtonSize.medium,
+                onPressed: controller.isPdfActionRunning.value
+                    ? null
+                    : controller.exportSummaryPdf,
+                loading: controller.isPdfActionRunning.value,
               ),
             ),
-            AppSpacing.hSm,
+            AppSpacing.hXs,
             Expanded(
-              child: CustomButton.outline(
-                text: 'إجراءات أخرى',
-                prefix: Icons.tune_rounded,
+              child: CustomButton.secondary(
+                text: 'تصدير CSV',
+                prefix: Icons.table_view_outlined,
                 size: AppButtonSize.medium,
-                onPressed: _showMoreActions,
+                onPressed:
+                    controller.canExport &&
+                        !controller.isExportActionRunning.value
+                    ? controller.requestExport
+                    : null,
+                loading: controller.isExportActionRunning.value,
               ),
+            ),
+            AppSpacing.hXs,
+            CustomButton.outline(
+              text: 'المزيد',
+              prefix: Icons.tune_rounded,
+              size: AppButtonSize.medium,
+              onPressed: _showMoreActions,
             ),
           ],
         ),
-
-      ],
+      ),
     );
   }
 }

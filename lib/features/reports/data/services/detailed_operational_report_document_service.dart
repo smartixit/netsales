@@ -202,6 +202,44 @@ class DetailedOperationalReportDocumentService {
       }
     }
 
+    if (presentation.includeMetrics &&
+        summary.metrics.any((metric) => metric.isCurrency)) {
+      nodes.add(
+        DocumentFinancialSummary(
+          title: 'ملخص القيم المالية المعتمدة',
+          lines: summary.metrics
+              .where((metric) => metric.isCurrency)
+              .take(12)
+              .map(
+                (metric) => DocumentFinancialLine(
+                  label: metric.label,
+                  value: DocumentTextValue(
+                    '${metric.value} ${currencyCode ?? ''}'.trim(),
+                  ),
+                ),
+              ),
+        ),
+      );
+    }
+
+    nodes.add(DocumentDivider());
+    nodes.add(
+      DocumentQrCode(
+        payload:
+            'NETSALES|DETAILED:${type.wireValue}|ORG:$organization|ROWS:${records.length}|DATE:${_date(generatedAt)}',
+        caption: 'مرجع التحقق الرقمي للتقرير التفصيلي',
+        sizePoints: 72,
+      ),
+    );
+    nodes.add(
+      DocumentSignatureArea(
+        label: 'اعتماد التقرير التشغيلي التفصيلي',
+        roleLabel: 'منصة NetSales للمبيعات والشبكات',
+        approvalReference:
+            'RPT-${type.wireValue.toUpperCase()}-${generatedAt.millisecondsSinceEpoch}',
+        approvedAt: generatedAt,
+      ),
+    );
     nodes.add(
       const DocumentParagraph(
         text: 'القيم والتفاصيل من استجابة الخادم كما وردت. لم يجرِ التطبيق أي تجميع مالي أو إعادة احتساب للأرصدة أو الإجماليات.',
@@ -423,8 +461,8 @@ class DetailedOperationalReportDocumentService {
         stripedRows: true,
         compact: true,
         showBorders: true,
-        headerColor: 'E8F3EF',
-        alternateRowColor: 'F7FAF9',
+        headerColor: 'E0E7FF',
+        alternateRowColor: 'F8FAFC',
         columnWeights: weights,
       ),
     );

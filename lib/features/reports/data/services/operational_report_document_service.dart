@@ -47,37 +47,34 @@ class OperationalReportDocumentService {
     );
 
     return DocumentEnginePdfService.instance.render(
-          snapshot: snapshot,
-          template: _template(type),
-          options: DocumentRenderOptions(
-            pageProfile: pageProfile,
-            generatedAt: generatedAt,
-            coverPage: true,
-            coverTitle: 'التقرير التنفيذي',
-            coverSubtitle: _reportTitle(summary, type),
-            coverMetadata: {
-              'الجهة': normalizedOrganization,
-              if (_hasText(scopeLabel)) 'النطاق': scopeLabel!.trim(),
-              'تاريخ الإصدار': _date(generatedAt),
-            },
-            showPageNumbers: true,
-            headerText:
-                '$normalizedOrganization · ${_reportTitle(summary, type)}',
-            footerText:
-                'ملخص تنفيذي محسوب على كامل النتائج المطابقة للفلاتر المحددة',
-            watermark: DocumentWatermark(
-              imageBytes: logoBytes,
-              opacity: 0.075,
-              angleRadians: -0.6108652381980153,
-              widthFactor: 0.58,
-              heightFactor: 0.46,
-            ),
-            branding: branding,
-            maxPages: 20,
-          ),
-        );
-
-
+      snapshot: snapshot,
+      template: _template(type),
+      options: DocumentRenderOptions(
+        pageProfile: pageProfile,
+        generatedAt: generatedAt,
+        coverPage: true,
+        coverTitle: 'التقرير التنفيذي',
+        coverSubtitle: _reportTitle(summary, type),
+        coverMetadata: {
+          'الجهة': normalizedOrganization,
+          if (_hasText(scopeLabel)) 'النطاق': scopeLabel!.trim(),
+          'تاريخ الإصدار': _date(generatedAt),
+        },
+        showPageNumbers: true,
+        headerText: '$normalizedOrganization · ${_reportTitle(summary, type)}',
+        footerText:
+            'ملخص تنفيذي محسوب على كامل النتائج المطابقة للفلاتر المحددة',
+        watermark: DocumentWatermark(
+          imageBytes: logoBytes,
+          opacity: 0.075,
+          angleRadians: -0.6108652381980153,
+          widthFactor: 0.58,
+          heightFactor: 0.46,
+        ),
+        branding: branding,
+        maxPages: 20,
+      ),
+    );
   }
 
   Future<FileExportResult> exportAndSaveSummary({
@@ -284,16 +281,49 @@ class OperationalReportDocumentService {
             else
               DocumentMetricGrid(
                 columns: 3,
-                metrics: metrics.map((metric) => DocumentMetric(
-                  label: metric.label,
-                  value: DocumentTextValue(
-                    metric.isCurrency
-                        ? '${metric.value} ${currencyCode ?? ''}'
-                        : metric.value,
+                metrics: metrics.map(
+                  (metric) => DocumentMetric(
+                    label: metric.label,
+                    value: DocumentTextValue(
+                      metric.isCurrency
+                          ? '${metric.value} ${currencyCode ?? ''}'
+                          : metric.value,
+                    ),
+                    caption: metric.isCurrency ? 'قيمة معتمدة من الخادم' : null,
                   ),
-                  caption: metric.isCurrency ? 'قيمة معتمدة من الخادم' : null,
-                )),
+                ),
               ),
+            if (metrics.any((metric) => metric.isCurrency)) ...[
+              DocumentFinancialSummary(
+                title: 'ملخص القيم المالية المعتمدة',
+                lines: metrics
+                    .where((metric) => metric.isCurrency)
+                    .take(12)
+                    .map(
+                      (metric) => DocumentFinancialLine(
+                        label: metric.label,
+                        value: DocumentTextValue(
+                          '${metric.value} ${currencyCode ?? ''}'.trim(),
+                        ),
+                      ),
+                    ),
+              ),
+            ],
+            ..._buildSummaryCharts(summary),
+            DocumentDivider(),
+            DocumentQrCode(
+              payload:
+                  'NETSALES|REPORT:${type.wireValue}|ORG:$organizationName|DATE:${_date(generatedAt)}',
+              caption: 'مرجع التحقق الرقمي للتقرير التنفيذي',
+              sizePoints: 72,
+            ),
+            DocumentSignatureArea(
+              label: 'اعتماد التقارير التشغيلية',
+              roleLabel: 'منصة NetSales للمبيعات والشبكات',
+              approvalReference:
+                  'RPT-${type.wireValue.toUpperCase()}-${generatedAt.millisecondsSinceEpoch}',
+              approvedAt: generatedAt,
+            ),
             DocumentCallout(
               title: 'نطاق هذا المستند',
               body: 'يعرض هذا المستند ملخصاً مجمعاً محسوباً على كامل النتائج المطابقة. لتصدير التفاصيل الكاملة لكل سجل استخدم ملف CSV من شاشة التقارير.',
@@ -323,6 +353,7 @@ class OperationalReportDocumentService {
           TemplateCapability.repeatingFooter,
           TemplateCapability.tables,
           TemplateCapability.metrics,
+          TemplateCapability.charts,
           TemplateCapability.coverPage,
           TemplateCapability.watermark,
           TemplateCapability.portraitPage,
@@ -331,6 +362,76 @@ class OperationalReportDocumentService {
         isDefault: true,
         layout: DocumentTemplateLayout.executive,
       );
+
+  static List<DocumentNode> _buildSummaryCharts(
+    OperationalReportSummary summary,
+  ) {
+    final nodes = <DocumentNode>[];
+    final chartValues = summary.charts;
+    for (var i = 0; i < summary.chartSlots.length; i++) {
+      final slot = summary.chartSlots[i];
+      final rawPoints = chartValues[slot.id] ?? const <Map<String, dynamic>>[];
+      final points = <DocumentChartPoint>[];
+      for (final raw in rawPoints) {
+        final rawValue = raw[slot.valueKey];
+        final value = rawValue is num
+            ? rawValue.toDouble()
+            : double.tryParse(rawValue?.toString() ?? '');
+        final label = raw[slot.labelKey]?.toString().trim() ?? '';
+        if (value == null || !value.isFinite || label.isEmpty) continue;
+        points.add(
+          DocumentChartPoint(
+            label: label,
+            value: value,
+            displayValue: rawValue.toString(),
+          ),
+        );
+      }
+      final chartType = switch (slot.chartType) {
+        'line' => DocumentChartType.line,
+        'pie' => DocumentChartType.pie,
+        'donut' => DocumentChartType.donut,
+        _ => DocumentChartType.bar,
+      };
+      final maxPoints =
+          chartType == DocumentChartType.pie ||
+              chartType == DocumentChartType.donut
+          ? 12
+          : 24;
+      if (points.isEmpty ||
+          points.length > maxPoints ||
+          ((chartType == DocumentChartType.pie ||
+                  chartType == DocumentChartType.donut) &&
+              (points.any((point) => point.value < 0) ||
+                  points.every((point) => point.value == 0)))) {
+        continue;
+      }
+      if (nodes.isEmpty) {
+        nodes.add(
+          DocumentHeading(
+            text: 'الرسوم البيانية التحليلية',
+            level: 2,
+            direction: DocumentTextDirection.rightToLeft,
+          ),
+        );
+      }
+      nodes.add(
+        DocumentChart(
+          title: slot.label,
+          type: chartType,
+          series: [
+            DocumentChartSeries(
+              id: slot.id,
+              label: slot.label,
+              color: i.isEven ? '1D4ED8' : '0D9488',
+              points: points,
+            ),
+          ],
+        ),
+      );
+    }
+    return nodes;
+  }
 
   static String _reportTitle(
     OperationalReportSummary summary,

@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/enums/invoice_payment_status.dart';
-import 'package:netsales/core/enums/request_status.dart';
-import 'package:netsales/core/enums/wallet_operation_type.dart';
-import 'package:netsales/core/enums/sale_type.dart';
 import 'package:netsales/core/enums/receivable_aging_bucket.dart';
+import 'package:netsales/core/enums/request_status.dart';
+import 'package:netsales/core/enums/sale_type.dart';
+import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
@@ -15,6 +17,7 @@ import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_record.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
+import 'package:netsales/widgets/cards/custom_card_info_bar.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 
 class OperationalReportRecordCard extends StatelessWidget {
@@ -190,57 +193,45 @@ class OperationalReportRecordCard extends StatelessWidget {
     };
 
     final statusPresentation = _statusPresentation(descriptor.status);
+    final toneColor = statusPresentation.tone.resolveColor(colors);
 
     return CustomSurfaceCard(
-      padding: EdgeInsets.all(AppSpacing.cardPadding),
-      backgroundColor: colors.surfaceContainerLow,
-      borderColor: colors.outlineVariant.withValues(alpha: 0.65),
-      radius: 18,
+      padding: EdgeInsets.all(AppSpacing.md),
+      borderColor: toneColor.withValues(alpha: 0.25),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Expanded(
-                child: Text(
-                  descriptor.reference,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.titleSmall.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w700,
-                  ),
+              Container(
+                width: 34.r,
+                height: 34.r,
+                decoration: BoxDecoration(
+                  color: toneColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Icon(
+                  statusPresentation.icon ?? Icons.receipt_long_rounded,
+                  size: 17.r,
+                  color: toneColor,
                 ),
               ),
-              const SizedBox(width: 8),
-              CustomStatusBadge(
-                label: statusPresentation.label,
-                tone: statusPresentation.tone,
-                isCompact: true,
-              ),
-            ],
-          ),
-          AppSpacing.vSm,
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
+              AppSpacing.hSm,
               Expanded(
-                flex: 5,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
                       descriptor.party,
-                      maxLines: 2,
+                      maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTypography.bodyMedium.copyWith(
+                      style: AppTypography.titleSmall.copyWith(
                         color: colors.onSurface,
-                        fontWeight: FontWeight.w600,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                    const SizedBox(height: 4),
                     Text(
-                      descriptor.date,
+                      descriptor.reference,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: AppTypography.labelSmall.copyWith(
@@ -250,34 +241,48 @@ class OperationalReportRecordCard extends StatelessWidget {
                   ],
                 ),
               ),
-              const SizedBox(width: 12),
+              AppSpacing.hXs,
+              CustomStatusBadge.fromPresentation(
+                statusPresentation,
+                isCompact: true,
+                showDot: true,
+              ),
+            ],
+          ),
+          AppSpacing.vSm,
+          Row(
+            children: [
               Expanded(
-                flex: 4,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Text(
-                      descriptor.amount,
-                      maxLines: 1,
-                      softWrap: false,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: AppTypography.titleMedium.copyWith(
-                        color: colors.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    Text(
-                      descriptor.detail,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      textAlign: TextAlign.end,
-                      style: AppTypography.labelSmall.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  descriptor.detail,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.bodySmall.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
+              ),
+              AppSpacing.hSm,
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  descriptor.amount,
+                  maxLines: 1,
+                  style: AppTypography.titleMedium.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          AppSpacing.vSm,
+          CustomCardInfoBar(
+            items: [
+              CustomCardInfoItem(
+                icon: Icons.calendar_today_outlined,
+                text: descriptor.date,
+                color: colors.onSurfaceVariant,
               ),
             ],
           ),
