@@ -84,5 +84,8 @@ jobs:
           flutter pub get
           flutter pub get --enforce-lockfile
 
+      - name: Run package form network authorization regression tests
+        run: flutter test test/catalog/package_catalog_controller_test.dart --reporter expanded
+
       - name: Run complete Flutter test suite
         run: flutter test --reporter expanded
