@@ -31,7 +31,7 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
   }) {
     return CustomBottomSheet.show<bool>(
       title: 'تأكيد الارتباط التجاري',
-      subtitle: 'تم فحص وقراءة رمز الدعوة المشفر بنجاح',
+      subtitle: 'تم فحص وقراءة رمز الدعوة بنجاح',
       leadingIcon: Icons.link_rounded,
       child: NetworkPosLinkConfirmSheet(
         preview: preview,

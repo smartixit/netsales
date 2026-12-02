@@ -353,7 +353,7 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
 
     final result = response.data;
     if (result == null) {
-      throw AppException('فشل تأكيد الارتباط التجاري عبر الرمز المشفر.');
+      throw AppException('فشل تأكيد الارتباط التجاري عبر الرمز.');
     }
     return result;
   }

@@ -248,7 +248,7 @@ class AppCryptoService {
   EncryptedPayload sealRequestPayload(dynamic rawData) {
     if (!isReady || _serverBoxPublicKey == null) {
       throw const AppException(
-        'مكتبة التشفير أو مفتاح الخادم العام غير جاهز للإرسال المشفر.',
+        'مكتبة التشفير أو مفتاح الخادم العام غير جاهز للإرسال.',
       );
     }
 
