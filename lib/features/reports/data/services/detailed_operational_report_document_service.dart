@@ -315,6 +315,10 @@ class DetailedOperationalReportDocumentService {
             coverPage: true,
             coverTitle: 'التقرير التشغيلي التفصيلي',
             coverSubtitle: entry.label,
+            reportCategory: scopeLabel?.trim().isNotEmpty == true
+                ? scopeLabel!.trim()
+                : 'تقرير تفصيلي',
+            reportReferenceCode: 'DTL-${type.wireValue.toUpperCase()}',
             coverMetadata: {
               'الجهة': organization,
               if (scopeLabel != null && scopeLabel.trim().isNotEmpty)
@@ -328,10 +332,10 @@ class DetailedOperationalReportDocumentService {
                 'NetSales — تقرير تشغيلي · ${currencyCode ?? 'بيانات غير نقدية'}',
             watermark: DocumentWatermark(
               imageBytes: logoBytes,
-              opacity: 0.075,
-              angleRadians: -0.6108652381980153,
-              widthFactor: 0.58,
-              heightFactor: 0.46,
+              opacity: 0.06,
+              angleRadians: 0,
+              widthFactor: 0.54,
+              heightFactor: 0.42,
             ),
             branding: branding,
             maxPages: 100,
@@ -399,7 +403,12 @@ class DetailedOperationalReportDocumentService {
           title: slot.label,
           type: chartType,
           series: [
-            DocumentChartSeries(id: slot.id, label: slot.label, points: points),
+            DocumentChartSeries(
+              id: slot.id,
+              label: slot.label,
+              color: '059669',
+              points: points,
+            ),
           ],
         ),
       );
@@ -460,8 +469,8 @@ class DetailedOperationalReportDocumentService {
       style: DocumentTableStyle(
         stripedRows: true,
         compact: true,
-        showBorders: true,
-        headerColor: 'E0E7FF',
+        showBorders: false,
+        headerColor: '064E3B',
         alternateRowColor: 'F8FAFC',
         columnWeights: weights,
       ),

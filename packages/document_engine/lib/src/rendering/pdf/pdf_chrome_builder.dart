@@ -1,0 +1,623 @@
+import 'package:pdf/pdf.dart';
+import 'package:pdf/widgets.dart' as pw;
+
+import '../../document/document_locale.dart';
+import '../document_page_profile.dart';
+import '../document_render_options.dart';
+import 'document_font_weight.dart';
+import 'pdf_theme_tokens.dart';
+
+typedef PdfShapedTextFn = pw.Widget Function(
+  String text, {
+  pw.TextStyle? style,
+  pw.TextAlign? textAlign,
+  DocumentTextDirection direction,
+  DocumentFontWeight fontWeight,
+});
+
+/// Builds the executive PDF page chrome: Full-bleed cover page, 3-zone
+/// balanced running header, 2-row NetSales colophon footer, and straight
+/// centered watermark.
+final class PdfChromeBuilder {
+  const PdfChromeBuilder({
+    required this.tokens,
+    required this.buildText,
+    required this.isRtl,
+  });
+
+  final PdfThemeTokens tokens;
+  final PdfShapedTextFn buildText;
+  final bool isRtl;
+
+  DocumentTextDirection get _dir =>
+      isRtl ? DocumentTextDirection.rightToLeft : DocumentTextDirection.leftToRight;
+
+  // ══════════════════════════════════════════════════════════════
+  //  FULL-BLEED EXECUTIVE COVER PAGE
+  // ══════════════════════════════════════════════════════════════
+
+  pw.Widget buildCoverPage(DocumentRenderOptions options) {
+    final entries = options.coverMetadata.entries.toList();
+    final branding = options.branding;
+    final orgName = branding?.organizationName ?? 'NetSales';
+    final tagline = branding?.tagline?.trim() ?? '';
+    final systemBadge = branding?.systemBadgeText ?? 'NETSALES  |  نت سيلز';
+
+    return pw.FullPage(
+      ignoreMargins: true,
+      child: pw.Stack(
+        children: [
+          if (options.watermark != null)
+            pw.Positioned.fill(
+              child: buildWatermark(options.watermark!, options.pageProfile),
+            ),
+
+          // Decorative vertical edge accent line
+          pw.Positioned(
+            top: 120,
+            left: isRtl ? 0 : null,
+            right: isRtl ? null : 0,
+            child: pw.Container(
+              width: 3,
+              height: 420,
+              color: PdfThemeTokens.solidTint(tokens.primary, 0.20),
+            ),
+          ),
+
+          pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+            children: [
+              // Top full-bleed gradient strip
+              pw.Container(
+                width: double.infinity,
+                padding: const pw.EdgeInsets.symmetric(
+                  horizontal: 38,
+                  vertical: 16,
+                ),
+                decoration: pw.BoxDecoration(
+                  gradient: pw.LinearGradient(
+                    colors: [tokens.primary, tokens.secondary],
+                    begin: isRtl
+                        ? pw.Alignment.centerRight
+                        : pw.Alignment.centerLeft,
+                    end: isRtl
+                        ? pw.Alignment.centerLeft
+                        : pw.Alignment.centerRight,
+                  ),
+                ),
+                child: pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: pw.CrossAxisAlignment.center,
+                  children: [
+                    pw.Expanded(
+                      child: pw.Row(
+                        mainAxisSize: pw.MainAxisSize.min,
+                        crossAxisAlignment: pw.CrossAxisAlignment.center,
+                        children: [
+                          if (branding?.logoBytes case final logo?) ...[
+                            pw.Container(
+                              width: 34,
+                              height: 34,
+                              padding: const pw.EdgeInsets.all(3),
+                              decoration: const pw.BoxDecoration(
+                                color: PdfColors.white,
+                                borderRadius: pw.BorderRadius.all(
+                                  pw.Radius.circular(5),
+                                ),
+                              ),
+                              child: pw.Image(
+                                pw.MemoryImage(logo),
+                                fit: pw.BoxFit.contain,
+                              ),
+                            ),
+                            pw.SizedBox(width: 12),
+                          ],
+                          pw.Expanded(
+                            child: pw.Column(
+                              crossAxisAlignment: pw.CrossAxisAlignment.start,
+                              mainAxisSize: pw.MainAxisSize.min,
+                              children: [
+                                buildText(
+                                  orgName,
+                                  direction: _dir,
+                                  fontWeight: DocumentFontWeight.bold,
+                                  style: const pw.TextStyle(
+                                    fontSize: 13.5,
+                                    color: PdfColors.white,
+                                  ),
+                                ),
+                                if (tagline.isNotEmpty)
+                                  pw.Padding(
+                                    padding: const pw.EdgeInsets.only(top: 2),
+                                    child: buildText(
+                                      tagline,
+                                      direction: _dir,
+                                      fontWeight: DocumentFontWeight.light,
+                                      style: pw.TextStyle(
+                                        fontSize: 8.5,
+                                        color: PdfThemeTokens.solidTint(
+                                          tokens.primary,
+                                          0.15,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    pw.SizedBox(width: 12),
+                    buildText(
+                      systemBadge,
+                      direction: DocumentTextDirection.leftToRight,
+                      fontWeight: DocumentFontWeight.semiBold,
+                      style: const pw.TextStyle(
+                        fontSize: 10,
+                        color: PdfColors.white,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+
+              // Hero title & metadata dossier zone
+              pw.Expanded(
+                child: pw.Padding(
+                  padding: const pw.EdgeInsets.symmetric(horizontal: 48),
+                  child: pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    children: [
+                      pw.SizedBox(height: 68),
+                      pw.Container(
+                        width: 76,
+                        height: 3.5,
+                        decoration: pw.BoxDecoration(
+                          color: tokens.primary,
+                          borderRadius: const pw.BorderRadius.all(
+                            pw.Radius.circular(2),
+                          ),
+                        ),
+                      ),
+                      pw.SizedBox(height: 22),
+                      buildText(
+                        options.coverTitle ?? 'التقرير التنفيذي',
+                        direction: _dir,
+                        fontWeight: DocumentFontWeight.bold,
+                        style: pw.TextStyle(
+                          fontSize: 32,
+                          color: tokens.textPrimary,
+                        ),
+                      ),
+                      if (options.coverSubtitle case final subtitle?)
+                        pw.Padding(
+                          padding: const pw.EdgeInsets.only(top: 10),
+                          child: buildText(
+                            subtitle,
+                            direction: _dir,
+                            fontWeight: DocumentFontWeight.regular,
+                            style: pw.TextStyle(
+                              fontSize: 14.5,
+                              color: tokens.textSecondary,
+                            ),
+                          ),
+                        ),
+                      if (entries.isNotEmpty) ...[
+                        pw.SizedBox(height: 38),
+                        pw.Container(
+                          width: double.infinity,
+                          padding: const pw.EdgeInsets.all(18),
+                          decoration: pw.BoxDecoration(
+                            color: tokens.surfaceAlt,
+                            border: pw.Border.all(
+                              color: tokens.border,
+                              width: 0.7,
+                            ),
+                            borderRadius: const pw.BorderRadius.all(
+                              pw.Radius.circular(8),
+                            ),
+                          ),
+                          child: pw.Column(
+                            crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+                            children: [
+                              for (var i = 0; i < entries.length; i++) ...[
+                                if (i > 0)
+                                  pw.Container(
+                                    height: 0.5,
+                                    color: tokens.border,
+                                  ),
+                                pw.Padding(
+                                  padding: const pw.EdgeInsets.symmetric(
+                                    vertical: 7,
+                                  ),
+                                  child: pw.Row(
+                                    children: [
+                                      pw.SizedBox(
+                                        width: 130,
+                                        child: buildText(
+                                          entries[i].key,
+                                          direction: _dir,
+                                          fontWeight: DocumentFontWeight.medium,
+                                          style: pw.TextStyle(
+                                            fontSize: 9.5,
+                                            color: tokens.textMuted,
+                                          ),
+                                        ),
+                                      ),
+                                      pw.Expanded(
+                                        child: buildText(
+                                          entries[i].value,
+                                          direction: DocumentTextDirection.auto,
+                                          fontWeight:
+                                              DocumentFontWeight.semiBold,
+                                          style: pw.TextStyle(
+                                            fontSize: 10.5,
+                                            color: tokens.textPrimary,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ],
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+
+              // Cover bottom institutional bar
+              pw.Container(
+                width: double.infinity,
+                padding: const pw.EdgeInsets.symmetric(
+                  horizontal: 38,
+                  vertical: 14,
+                ),
+                color: tokens.deepPrimary,
+                child: pw.Row(
+                  mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+                  children: [
+                    pw.Container(
+                      padding: const pw.EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: pw.BoxDecoration(
+                        color: tokens.primary,
+                        borderRadius: const pw.BorderRadius.all(
+                          pw.Radius.circular(4),
+                        ),
+                      ),
+                      child: buildText(
+                        options.documentClassification,
+                        direction: _dir,
+                        fontWeight: DocumentFontWeight.bold,
+                        style: const pw.TextStyle(
+                          fontSize: 8,
+                          color: PdfColors.white,
+                        ),
+                      ),
+                    ),
+                    buildText(
+                      '${branding?.systemName ?? 'NetSales'} · ${_formatTimestamp(options.generatedAt)}',
+                      direction: DocumentTextDirection.auto,
+                      fontWeight: DocumentFontWeight.regular,
+                      style: pw.TextStyle(
+                        fontSize: 8,
+                        color: PdfThemeTokens.solidTint(tokens.primary, 0.2),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  //  3-ZONE BALANCED RUNNING HEADER
+  // ══════════════════════════════════════════════════════════════
+
+  pw.Widget buildRunningHeader(
+    String titleText,
+    DocumentRenderOptions options,
+  ) {
+    final branding = options.branding;
+    final orgName = branding?.organizationName ?? 'NetSales';
+    final tagline = branding?.tagline?.trim() ?? '';
+    final category = options.reportCategory?.trim();
+    final period = options.reportingPeriod?.trim();
+    final refCode = options.reportReferenceCode?.trim();
+
+    return pw.Container(
+      margin: const pw.EdgeInsets.only(bottom: 12),
+      child: pw.Column(
+        mainAxisSize: pw.MainAxisSize.min,
+        children: [
+          pw.Row(
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
+            children: [
+              // Zone 1: Organization + Framed Logo
+              pw.Row(
+                mainAxisSize: pw.MainAxisSize.min,
+                children: [
+                  if (branding?.logoBytes case final logo?) ...[
+                    pw.Container(
+                      width: 26,
+                      height: 26,
+                      padding: const pw.EdgeInsets.all(2),
+                      decoration: pw.BoxDecoration(
+                        color: PdfColors.white,
+                        border: pw.Border.all(
+                          color: tokens.border,
+                          width: 0.5,
+                        ),
+                        borderRadius: const pw.BorderRadius.all(
+                          pw.Radius.circular(4),
+                        ),
+                      ),
+                      child: pw.Image(
+                        pw.MemoryImage(logo),
+                        fit: pw.BoxFit.contain,
+                      ),
+                    ),
+                    pw.SizedBox(width: 8),
+                  ],
+                  pw.Column(
+                    crossAxisAlignment: pw.CrossAxisAlignment.start,
+                    mainAxisSize: pw.MainAxisSize.min,
+                    children: [
+                      buildText(
+                        orgName,
+                        direction: _dir,
+                        fontWeight: DocumentFontWeight.bold,
+                        style: pw.TextStyle(
+                          fontSize: 9.5,
+                          color: tokens.textPrimary,
+                        ),
+                      ),
+                      if (tagline.isNotEmpty)
+                        buildText(
+                          tagline,
+                          direction: _dir,
+                          fontWeight: DocumentFontWeight.regular,
+                          style: pw.TextStyle(
+                            fontSize: 7.5,
+                            color: tokens.textSecondary,
+                          ),
+                        ),
+                    ],
+                  ),
+                ],
+              ),
+              pw.SizedBox(width: 14),
+              // Zone 2: Report Title + Category / Period
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  mainAxisSize: pw.MainAxisSize.min,
+                  children: [
+                    buildText(
+                      titleText,
+                      direction: _dir,
+                      fontWeight: DocumentFontWeight.semiBold,
+                      style: pw.TextStyle(
+                        fontSize: 9,
+                        color: tokens.deepPrimary,
+                      ),
+                    ),
+                    if ((category != null && category.isNotEmpty) ||
+                        (period != null && period.isNotEmpty))
+                      buildText(
+                        [
+                          if (category != null && category.isNotEmpty) category,
+                          if (period != null && period.isNotEmpty) period,
+                        ].join('  •  '),
+                        direction: DocumentTextDirection.auto,
+                        fontWeight: DocumentFontWeight.regular,
+                        style: pw.TextStyle(
+                          fontSize: 7.5,
+                          color: tokens.textMuted,
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              // Zone 3: Tinted Report Reference Badge
+              if (refCode != null && refCode.isNotEmpty) ...[
+                pw.SizedBox(width: 10),
+                pw.Container(
+                  padding: const pw.EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: pw.BoxDecoration(
+                    color: PdfThemeTokens.solidTint(tokens.primary, 0.07),
+                    border: pw.Border.all(
+                      color: PdfThemeTokens.solidTint(tokens.primary, 0.25),
+                      width: 0.5,
+                    ),
+                    borderRadius: const pw.BorderRadius.all(
+                      pw.Radius.circular(4),
+                    ),
+                  ),
+                  child: buildText(
+                    refCode,
+                    direction: DocumentTextDirection.leftToRight,
+                    fontWeight: DocumentFontWeight.semiBold,
+                    style: pw.TextStyle(
+                      fontSize: 7.5,
+                      color: tokens.deepPrimary,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          pw.SizedBox(height: 6),
+          pw.Container(
+            width: double.infinity,
+            height: 1.5,
+            color: tokens.primary,
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  //  2-ROW ENTERPRISE COLOPHON FOOTER (WITH EXPLICIT NETSALES BRAND)
+  // ══════════════════════════════════════════════════════════════
+
+  pw.Widget buildRunningFooter(
+    String? footerText,
+    String? pageNumber,
+    DocumentRenderOptions options,
+  ) {
+    final branding = options.branding;
+    final systemName = branding?.systemName ?? 'NetSales';
+    final appLogo = branding?.appLogoBytes ?? branding?.logoBytes;
+
+    return pw.Container(
+      margin: const pw.EdgeInsets.only(top: 10),
+      child: pw.Column(
+        mainAxisSize: pw.MainAxisSize.min,
+        children: [
+          pw.Container(
+            width: double.infinity,
+            height: 1.5,
+            color: tokens.primary,
+          ),
+          pw.SizedBox(height: 6),
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
+            children: [
+              pw.Expanded(
+                child: buildText(
+                  footerText ?? '$systemName · ${_formatTimestamp(options.generatedAt)}',
+                  direction: _dir,
+                  fontWeight: DocumentFontWeight.regular,
+                  style: pw.TextStyle(
+                    fontSize: 7.5,
+                    color: tokens.textSecondary,
+                  ),
+                ),
+              ),
+              if (pageNumber != null) ...[
+                pw.SizedBox(width: 8),
+                pw.Container(
+                  padding: const pw.EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 3,
+                  ),
+                  decoration: pw.BoxDecoration(
+                    color: tokens.primary,
+                    borderRadius: const pw.BorderRadius.all(
+                      pw.Radius.circular(10),
+                    ),
+                  ),
+                  child: buildText(
+                    pageNumber,
+                    direction: DocumentTextDirection.leftToRight,
+                    fontWeight: DocumentFontWeight.bold,
+                    style: const pw.TextStyle(
+                      fontSize: 7.5,
+                      color: PdfColors.white,
+                    ),
+                  ),
+                ),
+              ],
+            ],
+          ),
+          pw.SizedBox(height: 5),
+          // Explicit NetSales Attribution Row
+          pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: pw.CrossAxisAlignment.center,
+            children: [
+              pw.Row(
+                mainAxisSize: pw.MainAxisSize.min,
+                children: [
+                  if (appLogo != null) ...[
+                    pw.Container(
+                      width: 18,
+                      height: 18,
+                      padding: const pw.EdgeInsets.all(1.5),
+                      decoration: pw.BoxDecoration(
+                        border: pw.Border.all(
+                          color: tokens.border,
+                          width: 0.5,
+                        ),
+                        borderRadius: const pw.BorderRadius.all(
+                          pw.Radius.circular(3),
+                        ),
+                      ),
+                      child: pw.Image(
+                        pw.MemoryImage(appLogo),
+                        fit: pw.BoxFit.contain,
+                      ),
+                    ),
+                    pw.SizedBox(width: 6),
+                  ],
+                  buildText(
+                    'تم إنشاء هذا التقرير بواسطة نظام $systemName للمبيعات والشبكات',
+                    direction: _dir,
+                    fontWeight: DocumentFontWeight.medium,
+                    style: pw.TextStyle(
+                      fontSize: 7,
+                      color: tokens.textMuted,
+                    ),
+                  ),
+                ],
+              ),
+              buildText(
+                _formatTimestamp(options.generatedAt),
+                direction: DocumentTextDirection.leftToRight,
+                fontWeight: DocumentFontWeight.regular,
+                style: pw.TextStyle(
+                  fontSize: 7,
+                  color: tokens.textMuted,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  //  STRAIGHT CENTERED WATERMARK (ZERO ROTATION)
+  // ══════════════════════════════════════════════════════════════
+
+  pw.Widget buildWatermark(
+    DocumentWatermark watermark,
+    DocumentPageProfile profile,
+  ) {
+    final image = pw.Image(
+      pw.MemoryImage(watermark.imageBytes),
+      width: profile.widthPoints * watermark.widthFactor,
+      height: profile.heightPoints * watermark.heightFactor,
+      fit: pw.BoxFit.contain,
+    );
+    return pw.Center(
+      child: pw.Opacity(
+        opacity: watermark.opacity,
+        child: watermark.angleRadians == 0
+            ? image
+            : pw.Transform.rotate(angle: watermark.angleRadians, child: image),
+      ),
+    );
+  }
+
+  String _formatTimestamp(DateTime value) =>
+      value.toIso8601String().replaceFirst('T', ' ').substring(0, 19);
+}

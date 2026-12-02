@@ -19,7 +19,10 @@ import '../document_render_result.dart';
 import '../document_renderer.dart';
 import 'document_font_weight.dart';
 import 'payv_text_shaping_provider.dart';
+import 'pdf_chrome_builder.dart';
 import 'pdf_font_face_cache.dart';
+import 'pdf_section_components.dart';
+import 'pdf_theme_tokens.dart';
 import 'shaped_pdf_paragraph.dart';
 import 'shaped_pdf_text_line.dart';
 
@@ -66,19 +69,42 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         profile.heightPoints,
       );
       int? pageCount;
+      final tokens = PdfThemeTokens.fromBranding(options.branding);
+      final isRtl =
+          snapshot.metadata.locale.direction ==
+          DocumentTextDirection.rightToLeft;
+      pw.Widget buildShapedText(
+        String text, {
+        pw.TextStyle? style,
+        pw.TextAlign? textAlign,
+        DocumentTextDirection direction = DocumentTextDirection.auto,
+        DocumentFontWeight fontWeight = DocumentFontWeight.regular,
+      }) => _text(
+        text,
+        style: style,
+        textAlign: textAlign,
+        direction: direction,
+        fontWeight: fontWeight,
+        branding: options.branding,
+      );
+      final chrome = PdfChromeBuilder(
+        tokens: tokens,
+        buildText: buildShapedText,
+        isRtl: isRtl,
+      );
+      final sections = PdfSectionComponents(
+        tokens: tokens,
+        buildText: buildShapedText,
+        isRtl: isRtl,
+      );
 
       if (options.coverPage) {
         document.addPage(
           pw.Page(
             theme: _pdfTheme(options.branding, textShapingProvider),
             pageFormat: pageFormat,
-            margin: pw.EdgeInsets.fromLTRB(
-              profile.marginLeft,
-              profile.marginTop,
-              profile.marginRight,
-              profile.marginBottom,
-            ),
-            build: (_) => _coverWidget(options),
+            margin: pw.EdgeInsets.zero,
+            build: (_) => chrome.buildCoverPage(options),
           ),
         );
       }
@@ -96,7 +122,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             ),
             buildBackground: options.watermark == null
                 ? null
-                : (_) => _watermarkBackground(options.watermark!, profile),
+                : (_) => chrome.buildWatermark(options.watermark!, profile),
           ),
           maxPages: options.maxPages - (options.coverPage ? 1 : 0),
           header: (context) {
@@ -104,7 +130,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                 ? options.firstPageHeaderText ?? options.headerText
                 : options.headerText;
             if (text == null) return pw.SizedBox();
-            return _runningHeader(text);
+            return chrome.buildRunningHeader(text, options);
           },
           footer: (context) {
             final text = context.pageNumber == 1
@@ -114,14 +140,16 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             if (text == null && !options.showPageNumbers) {
               return pw.SizedBox();
             }
-            return _runningFooter(
+            return chrome.buildRunningFooter(
               text,
               options.showPageNumbers
                   ? '${context.pageNumber + (options.coverPage ? 1 : 0)} / ${context.pagesCount + (options.coverPage ? 1 : 0)}'
                   : null,
+              options,
             );
           },
-          build: (_) => _buildContent(snapshot, template, options.branding),
+          build: (_) =>
+              _buildContent(snapshot, template, options.branding, sections),
         ),
       );
 
@@ -404,6 +432,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     DocumentSnapshot snapshot,
     DocumentTemplateDefinition template,
     DocumentBranding? branding,
+    PdfSectionComponents sections,
   ) {
     final layout = template.layout;
     final primary = _pdfColor(branding?.primaryColor ?? '0D7A5F');
@@ -556,23 +585,43 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             :final direction,
             :final weight,
           ):
-            widgets.add(
-              pw.Header(
-                level: level > 5 ? 5 : level,
-                child: _text(
-                  text,
-                  direction: direction,
-                  fontWeight: _pdfFontWeight(weight),
-                  branding: branding,
+            if (level == 2 && layout == DocumentTemplateLayout.executive) {
+              widgets.add(sections.buildSectionTitleBar(text));
+            } else {
+              widgets.add(
+                pw.Header(
+                  level: level > 5 ? 5 : level,
+                  child: _text(
+                    text,
+                    direction: direction,
+                    fontWeight: _pdfFontWeight(weight),
+                    branding: branding,
+                  ),
                 ),
+              );
+            }
+          case DocumentMetric(:final label, :final value, :final caption):
+            widgets.add(
+              sections.buildKpiCard(
+                label: label,
+                value: _valueText(value),
+                caption: caption,
+                accentColor: sections.tokens.primary,
               ),
             );
-          case DocumentMetric(:final label, :final value, :final caption):
-            widgets.add(_metricWidget(label, value, caption, branding));
           case DocumentMetricGrid(:final metrics, :final columns):
-            widgets.add(_metricGridWidget(metrics, columns, branding));
+            widgets.add(
+              _metricGridWidget(metrics, columns, branding, sections),
+            );
           case DocumentTable(:final columns, :final rows, :final style):
-            widgets.add(_tableWidget(columns, rows, style));
+            widgets.add(
+              sections.buildTable(
+                columns: columns,
+                rows: rows,
+                style: style,
+                formatValue: (value) => _valueText(value as DocumentValue),
+              ),
+            );
           case DocumentChart():
             widgets.addAll(_chartWidgets(node));
           case DocumentImage():
@@ -1139,49 +1188,120 @@ final class PdfDocumentRenderer implements DocumentRenderer {
 
   pw.Widget _coverWidget(DocumentRenderOptions options) {
     final entries = options.coverMetadata.entries.toList();
+    final primary = _pdfColor(options.branding?.primaryColor ?? '1D4ED8');
+    final secondary = _pdfColor(options.branding?.secondaryColor ?? '0D9488');
+    final surface = _pdfColor(options.branding?.surfaceColor ?? 'F8FAFC');
+    final textColor = _pdfColor(options.branding?.textColor ?? '0F172A');
+    final muted = _pdfColor(options.branding?.mutedTextColor ?? '64748B');
+
     return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.start,
-      mainAxisAlignment: pw.MainAxisAlignment.center,
+      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
       children: [
-        if (options.branding?.logoBytes case final logo?)
-          pw.Container(
-            height: 54,
-            margin: const pw.EdgeInsets.only(bottom: 12),
-            child: pw.Image(pw.MemoryImage(logo), fit: pw.BoxFit.contain),
-          ),
-        if (options.branding case final branding?)
-          _text(
-            branding.organizationName,
-            style: pw.TextStyle(
-              fontSize: 10,
-              color: _pdfColor(branding.mutedTextColor),
+        pw.Row(
+          children: [
+            pw.Expanded(
+              flex: 3,
+              child: pw.Container(height: 6, color: primary),
             ),
-          ),
+            pw.Expanded(
+              flex: 1,
+              child: pw.Container(height: 6, color: secondary),
+            ),
+          ],
+        ),
+        pw.SizedBox(height: 36),
+        pw.Row(
+          crossAxisAlignment: pw.CrossAxisAlignment.center,
+          children: [
+            if (options.branding?.logoBytes case final logo?)
+              pw.Container(
+                width: 56,
+                height: 56,
+                margin: const pw.EdgeInsets.only(left: 12, right: 12),
+                padding: const pw.EdgeInsets.all(6),
+                decoration: pw.BoxDecoration(
+                  color: surface,
+                  border: pw.Border.all(color: primary, width: 0.8),
+                  borderRadius: const pw.BorderRadius.all(
+                    pw.Radius.circular(8),
+                  ),
+                ),
+                child: pw.Image(pw.MemoryImage(logo), fit: pw.BoxFit.contain),
+              ),
+            if (options.branding case final branding?)
+              pw.Expanded(
+                child: pw.Column(
+                  crossAxisAlignment: pw.CrossAxisAlignment.start,
+                  children: [
+                    _text(
+                      branding.organizationName,
+                      style: pw.TextStyle(
+                        fontSize: 15,
+                        fontWeight: pw.FontWeight.bold,
+                        color: textColor,
+                      ),
+                    ),
+                    if (branding.tagline != null &&
+                        branding.tagline!.trim().isNotEmpty)
+                      pw.Padding(
+                        padding: const pw.EdgeInsets.only(top: 3),
+                        child: _text(
+                          branding.tagline!,
+                          style: pw.TextStyle(fontSize: 9.5, color: muted),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+        pw.Spacer(),
         pw.Container(
-          width: 64,
-          height: 4,
-          color: _pdfColor(options.branding?.primaryColor ?? '0D7A5F'),
-          margin: const pw.EdgeInsets.only(bottom: 28),
-        ),
-        _text(
-          options.coverTitle!,
-          style: pw.TextStyle(
-            fontSize: 30,
-            fontWeight: pw.FontWeight.bold,
-            color: _pdfColor(options.branding?.textColor ?? '172033'),
-          ),
-        ),
-        if (options.coverSubtitle case final subtitle?)
-          pw.Padding(
-            padding: const pw.EdgeInsets.only(top: 12),
-            child: _text(
-              subtitle,
-              style: const pw.TextStyle(fontSize: 14, color: PdfColors.grey700),
+          padding: const pw.EdgeInsets.symmetric(horizontal: 18, vertical: 20),
+          decoration: pw.BoxDecoration(
+            color: surface,
+            border: pw.Border(
+              right: pw.BorderSide(color: primary, width: 4),
+              left: pw.BorderSide(color: secondary, width: 1),
+              top: const pw.BorderSide(color: PdfColors.grey300, width: 0.6),
+              bottom: const pw.BorderSide(color: PdfColors.grey300, width: 0.6),
             ),
           ),
+          child: pw.Column(
+            crossAxisAlignment: pw.CrossAxisAlignment.start,
+            children: [
+              _text(
+                options.coverTitle!,
+                style: pw.TextStyle(
+                  fontSize: 28,
+                  fontWeight: pw.FontWeight.bold,
+                  color: primary,
+                ),
+              ),
+              if (options.coverSubtitle case final subtitle?)
+                pw.Padding(
+                  padding: const pw.EdgeInsets.only(top: 10),
+                  child: _text(
+                    subtitle,
+                    style: pw.TextStyle(
+                      fontSize: 14,
+                      fontWeight: pw.FontWeight.bold,
+                      color: textColor,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
         if (entries.isNotEmpty)
-          pw.Padding(
-            padding: const pw.EdgeInsets.only(top: 42),
+          pw.Container(
+            margin: const pw.EdgeInsets.only(top: 28),
+            padding: const pw.EdgeInsets.all(16),
+            decoration: pw.BoxDecoration(
+              color: PdfColors.white,
+              border: pw.Border.all(color: PdfColors.grey300, width: 0.8),
+              borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
+            ),
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               children: entries
@@ -1191,19 +1311,23 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                       child: pw.Row(
                         children: [
                           pw.SizedBox(
-                            width: 110,
+                            width: 120,
                             child: _text(
                               entry.key,
-                              style: const pw.TextStyle(
-                                fontSize: 9,
-                                color: PdfColors.grey600,
+                              style: pw.TextStyle(
+                                fontSize: 9.5,
+                                color: muted,
                               ),
                             ),
                           ),
                           pw.Expanded(
                             child: _text(
                               entry.value,
-                              style: const pw.TextStyle(fontSize: 10),
+                              style: pw.TextStyle(
+                                fontSize: 10.5,
+                                fontWeight: pw.FontWeight.bold,
+                                color: textColor,
+                              ),
                             ),
                           ),
                         ],
@@ -1214,9 +1338,26 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             ),
           ),
         pw.Spacer(),
-        _text(
-          'Generated ${options.generatedAt.toUtc().toIso8601String()}',
-          style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey500),
+        pw.Container(
+          padding: const pw.EdgeInsets.only(top: 10),
+          decoration: pw.BoxDecoration(
+            border: pw.Border(
+              top: pw.BorderSide(color: primary, width: 1),
+            ),
+          ),
+          child: pw.Row(
+            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+            children: [
+              _text(
+                options.branding?.organizationName ?? 'NetSales',
+                style: pw.TextStyle(fontSize: 8.5, color: muted),
+              ),
+              _text(
+                options.generatedAt.toIso8601String().replaceFirst('T', ' ').substring(0, 19),
+                style: pw.TextStyle(fontSize: 8.5, color: muted),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -1229,59 +1370,112 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     DocumentWatermark watermark,
     DocumentPageProfile profile,
   ) {
+    final image = pw.Image(
+      pw.MemoryImage(watermark.imageBytes),
+      width: profile.widthPoints * watermark.widthFactor,
+      height: profile.heightPoints * watermark.heightFactor,
+      fit: pw.BoxFit.contain,
+    );
     return pw.Center(
       child: pw.Opacity(
         opacity: watermark.opacity,
-        child: pw.Transform.rotate(
-          angle: watermark.angleRadians,
-          child: pw.Image(
-            pw.MemoryImage(watermark.imageBytes),
-            width: profile.widthPoints * watermark.widthFactor,
-            height: profile.heightPoints * watermark.heightFactor,
-            fit: pw.BoxFit.contain,
-          ),
-        ),
+        child: watermark.angleRadians == 0
+            ? image
+            : pw.Transform.rotate(angle: watermark.angleRadians, child: image),
       ),
     );
   }
 
-  pw.Widget _runningHeader(String text) => pw.Container(
-    alignment: pw.Alignment.centerLeft,
-    padding: const pw.EdgeInsets.only(bottom: 8),
-    decoration: const pw.BoxDecoration(
-      border: pw.Border(
-        bottom: pw.BorderSide(color: PdfColors.grey400, width: 0.5),
-      ),
-    ),
-    child: _text(
-      text,
-      style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700),
-      fontWeight: DocumentFontWeight.medium,
-    ),
-  );
+  pw.Widget _runningHeader(String text, DocumentBranding? branding) {
+    final primary = _pdfColor(branding?.primaryColor ?? '1D4ED8');
+    final secondary = _pdfColor(branding?.secondaryColor ?? '0D9488');
+    final muted = _pdfColor(branding?.mutedTextColor ?? '475569');
 
-  pw.Widget _runningFooter(String? text, String? pageNumber) {
+    return pw.Container(
+      margin: const pw.EdgeInsets.only(bottom: 10),
+      padding: const pw.EdgeInsets.only(bottom: 8),
+      decoration: pw.BoxDecoration(
+        border: pw.Border(
+          bottom: pw.BorderSide(color: primary, width: 1.2),
+        ),
+      ),
+      child: pw.Row(
+        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+        children: [
+          pw.Expanded(
+            child: _text(
+              text,
+              style: pw.TextStyle(
+                fontSize: 9.5,
+                fontWeight: pw.FontWeight.bold,
+                color: primary,
+              ),
+            ),
+          ),
+          if (branding?.tagline != null && branding!.tagline!.trim().isNotEmpty)
+            pw.Container(
+              padding: const pw.EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 2,
+              ),
+              decoration: pw.BoxDecoration(
+                color: _pdfColor(branding.surfaceColor),
+                border: pw.Border.all(color: secondary, width: 0.6),
+                borderRadius: const pw.BorderRadius.all(
+                  pw.Radius.circular(4),
+                ),
+              ),
+              child: _text(
+                branding.tagline!,
+                style: pw.TextStyle(fontSize: 7.5, color: muted),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  pw.Widget _runningFooter(
+    String? text,
+    String? pageNumber,
+    DocumentBranding? branding,
+  ) {
+    final primary = _pdfColor(branding?.primaryColor ?? '1D4ED8');
+    final surface = _pdfColor(branding?.surfaceColor ?? 'F1F5F9');
+    final muted = _pdfColor(branding?.mutedTextColor ?? '64748B');
+
     final parts = <pw.Widget>[
       if (text != null)
         pw.Expanded(
           child: _text(
             text,
-            style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
-            fontWeight: DocumentFontWeight.thin,
+            style: pw.TextStyle(fontSize: 8, color: muted),
           ),
         ),
       if (pageNumber != null)
-        _text(
-          pageNumber,
-          style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
-          fontWeight: DocumentFontWeight.thin,
+        pw.Container(
+          padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+          decoration: pw.BoxDecoration(
+            color: surface,
+            border: pw.Border.all(color: primary, width: 0.6),
+            borderRadius: const pw.BorderRadius.all(pw.Radius.circular(10)),
+          ),
+          child: _text(
+            pageNumber,
+            style: pw.TextStyle(
+              fontSize: 8,
+              fontWeight: pw.FontWeight.bold,
+              color: primary,
+            ),
+          ),
         ),
     ];
     return pw.Container(
+      margin: const pw.EdgeInsets.only(top: 10),
       padding: const pw.EdgeInsets.only(top: 8),
-      decoration: const pw.BoxDecoration(
+      decoration: pw.BoxDecoration(
         border: pw.Border(
-          top: pw.BorderSide(color: PdfColors.grey300, width: 0.5),
+          top: pw.BorderSide(color: primary, width: 0.8),
         ),
       ),
       child: pw.Row(
@@ -1344,7 +1538,14 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     List<DocumentMetric> metrics,
     int columns,
     DocumentBranding? branding,
+    PdfSectionComponents sections,
   ) {
+    final palette = [
+      sections.tokens.primary,
+      sections.tokens.secondary,
+      sections.tokens.accent,
+      sections.tokens.deepPrimary,
+    ];
     final rows = <pw.Widget>[];
     for (var start = 0; start < metrics.length; start += columns) {
       final row = metrics.skip(start).take(columns).toList();
@@ -1352,15 +1553,15 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         pw.Row(
           crossAxisAlignment: pw.CrossAxisAlignment.start,
           children: [
-            for (final metric in row)
+            for (var i = 0; i < row.length; i++)
               pw.Expanded(
                 child: pw.Padding(
-                  padding: const pw.EdgeInsets.all(3),
-                  child: _metricWidget(
-                    metric.label,
-                    metric.value,
-                    metric.caption,
-                    branding,
+                  padding: const pw.EdgeInsets.all(4),
+                  child: sections.buildKpiCard(
+                    label: row[i].label,
+                    value: _valueText(row[i].value),
+                    caption: row[i].caption,
+                    accentColor: palette[(start + i) % palette.length],
                   ),
                 ),
               ),

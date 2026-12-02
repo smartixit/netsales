@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/reports/presentation/controllers/operational_reports_controller.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_actions_bar.dart';
+import 'package:netsales/features/reports/presentation/widgets/operational_report_active_filters_strip.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_records_list.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_studio_workspace.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_summary_and_charts.dart';
@@ -149,6 +150,7 @@ class _ReportSummaryPane extends StatelessWidget {
     return Column(
       children: [
         OperationalReportActionsBar(controller: controller),
+        OperationalReportActiveFiltersStrip(controller: controller),
         AppSpacing.vSm,
         Expanded(
           child: SingleChildScrollView(
@@ -170,6 +172,7 @@ class _ReportRecordsPane extends StatelessWidget {
     return Column(
       children: [
         OperationalReportActionsBar(controller: controller),
+        OperationalReportActiveFiltersStrip(controller: controller),
         AppSpacing.vSm,
         Expanded(child: OperationalReportRecordsList(controller: controller)),
       ],

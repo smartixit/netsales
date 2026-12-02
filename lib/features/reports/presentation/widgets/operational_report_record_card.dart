@@ -16,6 +16,7 @@ import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_record.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
+import 'package:netsales/features/reports/presentation/widgets/operational_report_record_detail_sheet.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/cards/custom_card_info_bar.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
@@ -196,6 +197,11 @@ class OperationalReportRecordCard extends StatelessWidget {
     final toneColor = statusPresentation.tone.resolveColor(colors);
 
     return CustomSurfaceCard(
+      onTap: () => OperationalReportRecordDetailSheet.show(
+        context,
+        record: record,
+        title: descriptor.party,
+      ),
       padding: EdgeInsets.all(AppSpacing.md),
       borderColor: toneColor.withValues(alpha: 0.25),
       child: Column(

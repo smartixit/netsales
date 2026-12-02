@@ -22,11 +22,15 @@ class DocumentEnginePdfService {
   }) async {
     final logo = await DocumentEngineBrandAssetService.instance
         .resolveLogoBytes(logoUrl);
+    final appLogo = await DocumentEngineBrandAssetService.instance
+        .resolveLogoBytes(null);
     final fonts = DocumentEngineFontService.instance;
 
     return DocumentBranding(
       organizationName: organizationName,
       tagline: tagline,
+      systemName: 'NetSales',
+      systemBadgeText: 'NETSALES  |  نت سيلز',
       primaryColor: _hex(AppColors.lightColors.primary),
       secondaryColor: _hex(AppColors.lightColors.secondary),
       accentColor: _hex(AppColors.lightColors.tertiary),
@@ -34,6 +38,7 @@ class DocumentEnginePdfService {
       textColor: _hex(AppColors.lightColors.onSurface),
       mutedTextColor: _hex(AppColors.lightColors.onSurfaceVariant),
       logoBytes: logo,
+      appLogoBytes: appLogo,
       fonts: await fonts.loadArabicBrandingFonts(),
     );
   }

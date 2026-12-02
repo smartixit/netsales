@@ -2,6 +2,7 @@ import 'package:netsales/features/reports/domain/entities/operational_report_fil
 
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:document_engine/document_engine.dart';
@@ -13,6 +14,7 @@ import 'package:netsales/core/services/file_export_service.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_network_pos_list_use_case.dart';
+import 'package:netsales/features/reports/data/services/operational_report_document_service.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_export.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_catalog.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_record.dart';
@@ -1108,6 +1110,43 @@ class OperationalReportsController extends GetxController {
       } catch (_) {
         // The export job was accepted by the server.
       }
+    }
+  }
+
+  Future<Uint8List?> generateSummaryPdfPreviewBytes() async {
+    final type = selectedType.value;
+    final data = summary.value;
+    final pageProfileId = selectedPageProfileId;
+    if (type == null ||
+        data == null ||
+        pageProfileId == null ||
+        isPdfActionRunning.value ||
+        !canExport) {
+      return null;
+    }
+
+    isPdfActionRunning.value = true;
+    try {
+      return await OperationalReportDocumentService.instance.generateSummaryPdf(
+        type: type,
+        pageProfileId: pageProfileId,
+        summary: data,
+        organizationName: reportOrganizationName,
+        logoUrl: reportLogoUrl,
+        activeFilters: List<OperationalReportFilterDisplay>.of(
+          activeFilterDisplays,
+        ),
+        scopeLabel: reportScopeLabel,
+      );
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'تعذر تجهيز معاينة PDF',
+        message: error.toString(),
+        type: SnackType.error,
+      );
+      return null;
+    } finally {
+      isPdfActionRunning.value = false;
     }
   }
 

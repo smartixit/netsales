@@ -27,13 +27,16 @@ final class DocumentBranding {
   DocumentBranding({
     required String organizationName,
     this.tagline,
-    this.primaryColor = '0D7A5F',
-    this.secondaryColor = '1ABC9C',
-    this.accentColor = '2563EB',
+    this.systemName = 'NetSales',
+    this.systemBadgeText = 'NETSALES  |  نت سيلز',
+    this.primaryColor = '059669',
+    this.secondaryColor = '0D9488',
+    this.accentColor = '10B981',
     this.surfaceColor = 'F8FAFC',
-    this.textColor = '172033',
+    this.textColor = '0F172A',
     this.mutedTextColor = '64748B',
     Uint8List? logoBytes,
+    Uint8List? appLogoBytes,
     Map<DocumentFontRole, Uint8List> fonts = const {},
   }) : organizationName = _validateText(
          organizationName,
@@ -41,6 +44,7 @@ final class DocumentBranding {
          maxLength: 120,
        ),
        _logoBytes = _copyImage(logoBytes),
+       _appLogoBytes = _copyImage(appLogoBytes),
        _fonts = _copyFonts(fonts) {
     if (tagline != null && (tagline!.trim().isEmpty || tagline!.length > 180)) {
       throw ArgumentError.value(
@@ -69,6 +73,8 @@ final class DocumentBranding {
 
   final String organizationName;
   final String? tagline;
+  final String systemName;
+  final String systemBadgeText;
   final String primaryColor;
   final String secondaryColor;
   final String accentColor;
@@ -76,11 +82,16 @@ final class DocumentBranding {
   final String textColor;
   final String mutedTextColor;
   final Uint8List? _logoBytes;
+  final Uint8List? _appLogoBytes;
   final Map<DocumentFontRole, Uint8List> _fonts;
 
   /// Returns a defensive copy of the logo bytes, if supplied.
   Uint8List? get logoBytes =>
       _logoBytes == null ? null : Uint8List.fromList(_logoBytes);
+
+  /// Returns a defensive copy of the platform/app logo bytes, if supplied.
+  Uint8List? get appLogoBytes =>
+      _appLogoBytes == null ? null : Uint8List.fromList(_appLogoBytes);
 
   /// Font roles supplied by the host.
   Set<DocumentFontRole> get fontRoles =>

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/reports/presentation/controllers/operational_reports_controller.dart';
+import 'package:netsales/features/reports/presentation/widgets/operational_report_pdf_preview_sheet.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
@@ -98,12 +99,29 @@ class OperationalReportActionsBar extends StatelessWidget {
           children: [
             Expanded(
               child: CustomButton.primary(
-                text: 'ملخص PDF',
-                prefix: Icons.picture_as_pdf_outlined,
+                text: 'معاينة PDF',
+                prefix: Icons.visibility_outlined,
                 size: AppButtonSize.medium,
                 onPressed: controller.isPdfActionRunning.value
                     ? null
-                    : controller.exportSummaryPdf,
+                    : () async {
+                        final bytes = await controller
+                            .generateSummaryPdfPreviewBytes();
+                        if (bytes == null || !context.mounted) return;
+                        final type = controller.selectedType.value;
+                        await OperationalReportPdfPreviewSheet.show(
+                          context,
+                          bytes: bytes,
+                          title: type != null
+                              ? controller.reportLabel(type)
+                              : 'معاينة التقرير',
+                          fileName:
+                              'تقرير_${type?.wireValue ?? 'operational'}.pdf',
+                          onSave: controller.exportSummaryPdf,
+                          onShare: controller.shareSummaryPdf,
+                          onPrint: controller.printSummaryPdf,
+                        );
+                      },
                 loading: controller.isPdfActionRunning.value,
               ),
             ),

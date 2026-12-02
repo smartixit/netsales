@@ -55,6 +55,10 @@ class OperationalReportDocumentService {
         coverPage: true,
         coverTitle: 'التقرير التنفيذي',
         coverSubtitle: _reportTitle(summary, type),
+        reportCategory: _hasText(scopeLabel)
+            ? scopeLabel!.trim()
+            : 'تقرير تنفيذي',
+        reportReferenceCode: 'RPT-${type.wireValue.toUpperCase()}',
         coverMetadata: {
           'الجهة': normalizedOrganization,
           if (_hasText(scopeLabel)) 'النطاق': scopeLabel!.trim(),
@@ -66,10 +70,10 @@ class OperationalReportDocumentService {
             'ملخص تنفيذي محسوب على كامل النتائج المطابقة للفلاتر المحددة',
         watermark: DocumentWatermark(
           imageBytes: logoBytes,
-          opacity: 0.075,
-          angleRadians: -0.6108652381980153,
-          widthFactor: 0.58,
-          heightFactor: 0.46,
+          opacity: 0.06,
+          angleRadians: 0,
+          widthFactor: 0.54,
+          heightFactor: 0.42,
         ),
         branding: branding,
         maxPages: 20,
@@ -423,7 +427,7 @@ class OperationalReportDocumentService {
             DocumentChartSeries(
               id: slot.id,
               label: slot.label,
-              color: i.isEven ? '1D4ED8' : '0D9488',
+              color: i.isEven ? '059669' : '0D9488',
               points: points,
             ),
           ],

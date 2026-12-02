@@ -96,6 +96,10 @@ final class DocumentRenderOptions {
     this.branding,
     this.coverTitle,
     this.coverSubtitle,
+    this.reportCategory,
+    this.reportingPeriod,
+    this.reportReferenceCode,
+    this.documentClassification = 'وثيقة رسمية معتمدة',
     Map<String, String> coverMetadata = const {},
     this.maxPages = 100,
   }) : coverMetadata = Map<String, String>.unmodifiable(coverMetadata) {
@@ -136,6 +140,10 @@ final class DocumentRenderOptions {
   final DocumentBranding? branding;
   final String? coverTitle;
   final String? coverSubtitle;
+  final String? reportCategory;
+  final String? reportingPeriod;
+  final String? reportReferenceCode;
+  final String documentClassification;
   final Map<String, String> coverMetadata;
   final int maxPages;
 }
