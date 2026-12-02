@@ -45,6 +45,8 @@ class _NetworkOverviewRepository implements NetworkWorkspaceRepository {
   Future<NetworkWorkspaceOverviewEntity> getOverview(
     int networkId, {
     required String period,
+    String? from,
+    String? to,
   }) async {
     return NetworkWorkspaceOverviewEntity(
       networkId: networkId,
