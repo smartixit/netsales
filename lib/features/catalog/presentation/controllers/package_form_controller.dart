@@ -241,9 +241,18 @@ class PackageFormController extends GetxController {
       final networks = await useCase();
       authorizedNetworks.assignAll(networks);
 
-      if (selectedNetworkId.value == null && networks.isNotEmpty) {
-        selectedNetworkId.value = networks.first.networkId;
-      }
+      final authorizedNetworkIds = networks
+          .map((network) => network.networkId)
+          .toList(growable: false);
+      final currentSelection = selectedNetworkId.value;
+
+      // Never submit a persisted or manually selected tenant that is absent
+      // from the server-returned list of networks available to this account.
+      selectedNetworkId.value = authorizedNetworkIds.contains(currentSelection)
+          ? currentSelection
+          : WorkspaceService.instance.resolveActiveNetworkId(
+              authorizedNetworkIds,
+            );
     } catch (error) {
       networkLoadError.value = AppException.sanitizeMessage(error);
     } finally {
