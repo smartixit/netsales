@@ -2,7 +2,9 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/utils/package_spec_formatter.dart';
@@ -13,6 +15,7 @@ import 'package:netsales/features/catalog/domain/usecases/create_package_use_cas
 import 'package:netsales/features/catalog/domain/usecases/update_package_use_case.dart';
 import 'package:netsales/features/catalog/presentation/controllers/package_catalog_controller.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
+import 'package:netsales/core/models/user_model.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_networks_use_case.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
@@ -33,6 +36,38 @@ class PackageFormController extends GetxController {
     required this.updatePackageUseCase,
     this.getMyNetworksUseCase,
   });
+
+  /// Filters the viewable network directory to networks where this user may
+  /// create voucher packages. Ownership follows the backend's explicit
+  /// owner authorization path; membership grants remain tenant-specific.
+  ///
+  /// This is a presentation guard only. Laravel remains the authorization
+  /// authority for every create request.
+  static List<NetworkEntity> filterCreatableNetworks({
+    required UserModel user,
+    required Iterable<NetworkEntity> networks,
+  }) {
+    final creatableMembershipIds = user.workspaceMemberships
+        .where(
+          (membership) =>
+              membership.isNetwork &&
+              membership.permissions.contains(
+                AppPermissions.voucherPackagesCreate,
+              ),
+        )
+        .map((membership) => membership.tenantId)
+        .where((networkId) => networkId > 0)
+        .toSet();
+
+    return networks
+        .where(
+          (network) =>
+              network.networkId > 0 &&
+              (network.ownerId == user.userId ||
+                  creatableMembershipIds.contains(network.networkId)),
+        )
+        .toList(growable: false);
+  }
 
   final formKey = GlobalKey<FormState>();
 
@@ -233,18 +268,32 @@ class PackageFormController extends GetxController {
   /// جلب الشبكات المصرح للمستخدم إدارتها
   Future<void> _loadAuthorizedNetworks() async {
     final useCase = getMyNetworksUseCase;
-    if (useCase == null) return;
+    if (useCase == null) {
+      authorizedNetworks.clear();
+      selectedNetworkId.value = null;
+      return;
+    }
 
     try {
       isLoadingNetworks.value = true;
       networkLoadError.value = null;
-      final networks = await useCase();
-      authorizedNetworks.assignAll(networks);
 
-      if (selectedNetworkId.value == null && networks.isNotEmpty) {
-        selectedNetworkId.value = networks.first.networkId;
-      }
+      final networks = await useCase();
+      final user = SessionService.instance.currentUser;
+      final creatableNetworks = user == null
+          ? const <NetworkEntity>[]
+          : filterCreatableNetworks(user: user, networks: networks);
+
+      authorizedNetworks.assignAll(creatableNetworks);
+
+      final creatableNetworkIds = creatableNetworks
+          .map((network) => network.networkId)
+          .toList(growable: false);
+      selectedNetworkId.value = WorkspaceService.instance
+          .resolveActiveNetworkId(creatableNetworkIds);
     } catch (error) {
+      authorizedNetworks.clear();
+      selectedNetworkId.value = null;
       networkLoadError.value = AppException.sanitizeMessage(error);
     } finally {
       isLoadingNetworks.value = false;
@@ -338,17 +387,24 @@ class PackageFormController extends GetxController {
   Future<void> submitForm() async {
     if (isSaving.value || isClosed) return;
 
-    if (selectedNetworkId.value == null) {
+    final editing = isEditing.value;
+    final networkId = selectedNetworkId.value;
+    final isCreatableNetworkSelected =
+        networkId != null &&
+        authorizedNetworks.any((network) => network.networkId == networkId);
+
+    if (networkId == null || (!editing && !isCreatableNetworkSelected)) {
       CustomSnackbar.show(
-        title: 'تنبيه',
-        message: 'يرجى تحديد شبكة الكروت التابعة للباقة أولاً.',
-        type: SnackType.warning,
+        title: 'تعذر حفظ الباقة',
+        message: editing
+            ? 'تعذر تحديد شبكة الباقة. أعد فتح الباقة وحاول مجدداً.'
+            : 'الشبكة المحددة غير متاحة أو لا تملك صلاحية إنشاء الباقات فيها. اختر شبكة أخرى.',
+        type: SnackType.error,
       );
       return;
     }
     if (formKey.currentState?.validate() != true) return;
 
-    final editing = isEditing.value;
     var saved = false;
     isSaving.value = true;
     try {
@@ -407,7 +463,7 @@ class PackageFormController extends GetxController {
         await updatePackageUseCase(packageId.value!, updateInput);
       } else {
         final createInput = CreatePackageInput(
-          networkId: selectedNetworkId.value!,
+          networkId: networkId,
           packageName: nameController.text.trim(),
           packageColor: selectedColor.value,
           packageBalance: balanceInBytes,
