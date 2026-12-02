@@ -32,9 +32,9 @@ class PackageSpecsFormSection extends GetView<PackageFormController> {
               fieldName: 'عدد الكروت في الورقة',
             ),
           ),
-    
+
           AppSpacing.vSm,
-    
+
           // رصيد البيانات مع محدد الوحدة
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -86,9 +86,9 @@ class PackageSpecsFormSection extends GetView<PackageFormController> {
               ),
             ],
           ),
-    
+
           AppSpacing.vSm,
-    
+
           // وقت الاتصال المسموح مع محدد الوحدة
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -97,8 +97,9 @@ class PackageSpecsFormSection extends GetView<PackageFormController> {
                 flex: 3,
                 child: CustomTextField(
                   controller: controller.uptimeController,
-                  label: 'وقت الاستخدام (اختياري)',
+                  label: 'وقت الاستخدام',
                   hint: 'مفتوح',
+                  isRequired: false,
                   textInputAction: TextInputAction.next,
                   prefixIcon: const Icon(Icons.timer_outlined),
                   keyboardType: const TextInputType.numberWithOptions(
@@ -140,9 +141,9 @@ class PackageSpecsFormSection extends GetView<PackageFormController> {
               ),
             ],
           ),
-    
+
           AppSpacing.vSm,
-    
+
           // فترة الصلاحية مع محدد الوحدة
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,8 +152,9 @@ class PackageSpecsFormSection extends GetView<PackageFormController> {
                 flex: 3,
                 child: CustomTextField(
                   controller: controller.validityController,
-                  label: 'فترة الصلاحية (اختياري)',
+                  label: 'فترة الصلاحية',
                   hint: 'مفتوح',
+                  isRequired: false,
                   textInputAction: TextInputAction.next,
                   prefixIcon: const Icon(Icons.event_available_outlined),
                   keyboardType: const TextInputType.numberWithOptions(
