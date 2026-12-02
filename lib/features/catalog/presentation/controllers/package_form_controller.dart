@@ -355,6 +355,19 @@ class PackageFormController extends GetxController {
       );
       return;
     }
+
+    if (!isEditing.value &&
+        !authorizedNetworks.any(
+          (network) => network.networkId == selectedNetworkId.value,
+        )) {
+      CustomSnackbar.show(
+        title: 'تعذر إنشاء الباقة',
+        message: 'الشبكة المحددة ليست ضمن الشبكات المصرح لك بإدارتها. حدّث قائمة الشبكات ثم حاول مجدداً.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
     if (formKey.currentState?.validate() != true) return;
 
     final editing = isEditing.value;
