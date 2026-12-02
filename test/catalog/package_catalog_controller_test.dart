@@ -484,5 +484,64 @@ void main() {
       expect(formController.uptimeController.text, '-3');
       expect(formController.validityController.text, '-4');
     });
+
+  group('PackageFormController authorized network selection', () {
+    late MockCatalogRepository mockRepo;
+    late MockCommercialRepository commercialRepo;
+    late PackageFormController controller;
+
+    setUp(() {
+      mockRepo = MockCatalogRepository([]);
+      commercialRepo = MockCommercialRepository([
+        const NetworkEntity(
+          networkId: 10,
+          ownerId: 1,
+          networkName: 'الشبكة المصرح بها',
+          networkPhoneNumber: '700000010',
+        ),
+        const NetworkEntity(
+          networkId: 20,
+          ownerId: 1,
+          networkName: 'شبكة أخرى',
+          networkPhoneNumber: '700000020',
+        ),
+      ]);
+      controller = PackageFormController(
+        createPackageUseCase: CreatePackageUseCase(mockRepo),
+        updatePackageUseCase: UpdatePackageUseCase(mockRepo),
+        getMyNetworksUseCase: GetMyNetworksUseCase(commercialRepo),
+      );
+    });
+
+    tearDown(() => controller.onClose());
+
+    test('replaces a stale selected network with an authorized network', () async {
+      controller.selectedNetworkId.value = 999;
+
+      await controller.retryLoadNetworks();
+
+      expect(controller.authorizedNetworks.map((network) => network.networkId),
+          [10, 20]);
+      expect(controller.selectedNetworkId.value, 10);
+    });
+
+    test('preserves the selected network while it remains authorized', () async {
+      controller.selectedNetworkId.value = 20;
+
+      await controller.retryLoadNetworks();
+
+      expect(controller.selectedNetworkId.value, 20);
+    });
+
+    test('clears the selected network when no authorized networks exist', () async {
+      commercialRepo.networks = [];
+      controller.selectedNetworkId.value = 999;
+
+      await controller.retryLoadNetworks();
+
+      expect(controller.authorizedNetworks, isEmpty);
+      expect(controller.selectedNetworkId.value, isNull);
+    });
+  });
   });
 }
