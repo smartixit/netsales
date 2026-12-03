@@ -403,6 +403,7 @@ class PosNewProcurementOrderController extends GetxController {
 
   /// جلب وتحديد نقطة البيع النشطة التابعة للمستخدم الحالي
   Future<void> loadMyPos({int? preferredPosId, int? preferredNetworkId}) async {
+    try {
     if (getMyPosUseCase == null) return;
 
     final lifecycleRevision = _lifecycleRevision;
@@ -410,17 +411,9 @@ class PosNewProcurementOrderController extends GetxController {
     isLoadingNetworks.value = true;
     isLoadingPackages.value = true;
     late final List<PosEntity> posList;
-    try {
       posList = await getMyPosUseCase!();
       if (lifecycleRevision != _lifecycleRevision) return;
       myPosList.assignAll(posList);
-    } catch (_) {
-      // Non-fatal; the context selector will present its empty state.
-      myPosList.clear();
-      return;
-    } finally {
-      isLoadingMyPos.value = false;
-    }
 
     if (lifecycleRevision != _lifecycleRevision) return;
     final availablePosIds = posList.map((p) => p.posId).toList();
@@ -447,6 +440,13 @@ class PosNewProcurementOrderController extends GetxController {
       _setSelectedPackage(null);
       linkedNetworks.clear();
       availablePackages.clear();
+    }
+    } catch (_) {
+      // Non-fatal; the context selector will present its empty state.
+      myPosList.clear();
+      return;
+    } finally {
+      isLoadingMyPos.value = false;
     }
   }
 

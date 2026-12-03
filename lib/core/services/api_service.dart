@@ -210,6 +210,8 @@ class ApiService {
         extra: {...?options?.extra, 'idempotency_key': idempotencyKey},
       );
 
+      log(data.toString());
+
       final response = await _dio.post<dynamic>(
         endpoint,
         data: data,
