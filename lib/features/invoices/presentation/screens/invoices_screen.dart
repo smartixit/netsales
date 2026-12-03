@@ -69,6 +69,7 @@ class InvoicesScreen extends GetView<BaseInvoicesController> {
                   onClearAll: controller.resetFilters,
                 ),
               ),
+              AppSpacing.vSm,
 
               controller.buildExtraFilters(context) ?? const SizedBox.shrink(),
 
