@@ -404,43 +404,45 @@ class PosNewProcurementOrderController extends GetxController {
   /// جلب وتحديد نقطة البيع النشطة التابعة للمستخدم الحالي
   Future<void> loadMyPos({int? preferredPosId, int? preferredNetworkId}) async {
     try {
-    if (getMyPosUseCase == null) return;
+      if (getMyPosUseCase == null) return;
 
-    final lifecycleRevision = _lifecycleRevision;
-    isLoadingMyPos.value = true;
-    isLoadingNetworks.value = true;
-    isLoadingPackages.value = true;
-    late final List<PosEntity> posList;
+      final lifecycleRevision = _lifecycleRevision;
+      isLoadingMyPos.value = true;
+      isLoadingNetworks.value = true;
+      isLoadingPackages.value = true;
+      late final List<PosEntity> posList;
       posList = await getMyPosUseCase!();
       if (lifecycleRevision != _lifecycleRevision) return;
       myPosList.assignAll(posList);
 
-    if (lifecycleRevision != _lifecycleRevision) return;
-    final availablePosIds = posList.map((p) => p.posId).toList();
-    final resolvedId =
-        preferredPosId != null && availablePosIds.contains(preferredPosId)
-        ? preferredPosId
-        : WorkspaceService.to.resolveActivePosId(availablePosIds);
+      if (lifecycleRevision != _lifecycleRevision) return;
+      final availablePosIds = posList.map((p) => p.posId).toList();
+      final resolvedId =
+          preferredPosId != null && availablePosIds.contains(preferredPosId)
+          ? preferredPosId
+          : WorkspaceService.to.resolveActivePosId(availablePosIds);
 
-    if (resolvedId != null) {
-      selectedPosId.value = resolvedId;
-      await loadLinkedNetworks(
-        resolvedId,
-        preferredNetworkId: preferredNetworkId,
-      );
-      if (preferredNetworkId != null &&
-          linkedNetworks.any((link) => link.networkId == preferredNetworkId)) {
-        selectedNetworkId.value = preferredNetworkId;
-      } else if (selectedNetworkId.value == null) {
-        selectedNetworkId.value = linkedNetworks.firstOrNull?.networkId;
+      if (resolvedId != null) {
+        selectedPosId.value = resolvedId;
+        await loadLinkedNetworks(
+          resolvedId,
+          preferredNetworkId: preferredNetworkId,
+        );
+        if (preferredNetworkId != null &&
+            linkedNetworks.any(
+              (link) => link.networkId == preferredNetworkId,
+            )) {
+          selectedNetworkId.value = preferredNetworkId;
+        } else if (selectedNetworkId.value == null) {
+          selectedNetworkId.value = linkedNetworks.firstOrNull?.networkId;
+        }
+      } else {
+        selectedPosId.value = null;
+        _setSelectedNetworkId(null);
+        _setSelectedPackage(null);
+        linkedNetworks.clear();
+        availablePackages.clear();
       }
-    } else {
-      selectedPosId.value = null;
-      _setSelectedNetworkId(null);
-      _setSelectedPackage(null);
-      linkedNetworks.clear();
-      availablePackages.clear();
-    }
     } catch (_) {
       // Non-fatal; the context selector will present its empty state.
       myPosList.clear();
@@ -519,7 +521,7 @@ class PosNewProcurementOrderController extends GetxController {
       _setSelectedNetworkId(null);
       _setSelectedPackage(null);
     } finally {
-      // isLoadingNetworks.value = false;
+      isLoadingNetworks.value = false;
       // isLoadingPackages.value = false;
     }
   }
