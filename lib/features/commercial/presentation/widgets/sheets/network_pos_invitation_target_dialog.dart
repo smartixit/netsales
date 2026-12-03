@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
@@ -65,19 +66,16 @@ class NetworkPosInvitationTargetDialog extends StatelessWidget {
           ),
           SizedBox(height: AppSpacing.sm),
           ConstrainedBox(
-            constraints: const BoxConstraints(maxHeight: 300),
+            constraints: BoxConstraints(maxHeight: 200.h),
             child: Obx(() {
               if (isLoading.value) {
                 return CustomStateView.loading(
                   title: 'جارٍ البحث عن نقاط البيع المؤهلة',
                   subtitle: 'يتم استبعاد المرتبطة مسبقاً والدعوات السارية.',
                   presentation: CustomStatePresentation.skeletonOnly,
-                  skeleton: SkeletonRecipes.list(
-                    itemCount: 3,
-                    cardHeight: 68,
-                    hasLeading: true,
-                    hasTrailing: false,
-                    lineCount: 2,
+                  skeleton: SkeletonRecipes.detail(
+                    itemCount: 1,
+                    cardHeight: 60,
                   ),
                 );
               }
@@ -123,60 +121,67 @@ class NetworkPosInvitationTargetDialog extends StatelessWidget {
                     child: ListView.separated(
                       shrinkWrap: true,
                       itemCount: targets.length,
-                separatorBuilder: (_, _) => SizedBox(height: AppSpacing.xs),
-                itemBuilder: (context, index) {
-                  final target = targets[index];
-                  final selected = resolvedTarget.value?.posUuid == target.posUuid;
+                      separatorBuilder: (_, _) =>
+                          SizedBox(height: AppSpacing.xs),
+                      itemBuilder: (context, index) {
+                        final target = targets[index];
+                        final selected =
+                            resolvedTarget.value?.posUuid == target.posUuid;
 
-                  return CustomButton.secondary(
-                    onPressed: () => onSelect(target),
-                    width: double.infinity,
-                    padding: EdgeInsets.symmetric(
-                      horizontal: AppSpacing.md,
-                      vertical: AppSpacing.sm,
-                    ),
-                    backgroundColor: selected
-                        ? colors.primaryContainer
-                        : colors.surfaceContainerLow,
-                    foregroundColor: colors.onSurface,
-                    child: Row(
-                      children: [
-                        Icon(
-                          selected
-                              ? Icons.check_circle_rounded
-                              : Icons.storefront_rounded,
-                          color: selected ? colors.primary : colors.onSurfaceVariant,
-                        ),
-                        SizedBox(width: AppSpacing.sm),
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                        return CustomButton.secondary(
+                          onPressed: () => onSelect(target),
+                          width: double.infinity,
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.md,
+                            vertical: AppSpacing.sm,
+                          ),
+                          backgroundColor: selected
+                              ? colors.primaryContainer
+                              : colors.surfaceContainerLow,
+                          foregroundColor: colors.onSurface,
+                          child: Row(
                             children: [
-                              Text(
-                                target.posName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.labelLarge.copyWith(
-                                  fontWeight: FontWeight.w700,
+                              Icon(
+                                selected
+                                    ? Icons.check_circle_rounded
+                                    : Icons.storefront_rounded,
+                                color: selected
+                                    ? colors.primary
+                                    : colors.onSurfaceVariant,
+                              ),
+                              SizedBox(width: AppSpacing.sm),
+                              Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      target.posName,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.labelLarge.copyWith(
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                    ),
+                                    Text(
+                                      target.posUuid,
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AppTypography.labelSmall.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                    ),
+                                  ],
                                 ),
                               ),
-                              Text(
-                                target.posUuid,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: colors.onSurfaceVariant,
+                              if (selected)
+                                Icon(
+                                  Icons.check_rounded,
+                                  color: colors.primary,
                                 ),
-                              ),
                             ],
                           ),
-                        ),
-                        if (selected)
-                          Icon(Icons.check_rounded, color: colors.primary),
-                      ],
-                    ),
-                    );
-                  },
+                        );
+                      },
                     ),
                   ),
                 ],
@@ -261,10 +266,7 @@ class NetworkPosInvitationTargetDialog extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: CustomButton.outline(
-                  text: 'إلغاء',
-                  onPressed: onCancel,
-                ),
+                child: CustomButton.outline(text: 'إلغاء', onPressed: onCancel),
               ),
               SizedBox(width: AppSpacing.sm),
               Expanded(
