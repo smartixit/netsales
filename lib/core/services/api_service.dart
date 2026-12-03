@@ -118,7 +118,7 @@ class ApiService {
         options: options,
         cancelToken: cancelToken,
       );
-      _logResponse(endpoint, response.statusCode);
+      _logResponse(endpoint, response.toString());
       return _processResponse<T>(response, fromJson);
     } on DioException catch (e) {
       final Object? statusLabel;
@@ -180,7 +180,7 @@ class ApiService {
             return list.map((item) => fromJson(item)).toList();
           }
         }
-        _logResponse(endpoint, response.statusCode);
+        _logResponse(endpoint, response.toString());
         return <T>[];
       }, statusCode: response.statusCode);
     } on DioException catch (e) {
@@ -220,7 +220,7 @@ class ApiService {
         cancelToken: cancelToken,
         onSendProgress: onSendProgress,
       );
-      _logResponse(endpoint, response.statusCode);
+      _logResponse(endpoint, response.toString());
       return _processResponse<T>(response, fromJson);
     } on DioException catch (e) {
       log(
@@ -255,7 +255,7 @@ class ApiService {
         options: effectiveOptions,
         cancelToken: cancelToken,
       );
-      _logResponse(endpoint, response.statusCode);
+      _logResponse(endpoint, response.toString());
       return _processResponse<T>(response, fromJson);
     } on DioException catch (e) {
       log(
@@ -290,7 +290,7 @@ class ApiService {
         options: effectiveOptions,
         cancelToken: cancelToken,
       );
-      _logResponse(endpoint, response.statusCode);
+      _logResponse(endpoint, response.toString());
       return _processResponse<T>(response, fromJson);
     } on DioException catch (e) {
       log(
@@ -325,7 +325,7 @@ class ApiService {
         options: effectiveOptions,
         cancelToken: cancelToken,
       );
-      _logResponse(endpoint, response.statusCode);
+      _logResponse(endpoint, response.toString());
       return _processResponse<T>(response, fromJson);
     } on DioException catch (e) {
       log(
@@ -380,7 +380,7 @@ class ApiService {
         cancelToken: cancelToken,
         onSendProgress: onSendProgress,
       );
-      _logResponse(endpoint, response.statusCode);
+      _logResponse(endpoint, response.toString());
       return _processResponse<T>(response, fromJson);
     } on DioException catch (e) {
       log(
@@ -655,9 +655,9 @@ class ApiService {
     );
   }
 
-  void _logResponse(String endpoint, int? statusCode) {
+  void _logResponse(String endpoint, String response) {
     if (AppEnvironment.enableLogging) {
-      log('📍 API response received [$endpoint] | Status: $statusCode');
+      log('📍 API response received [$endpoint] | Response: $response');
     }
   }
 
