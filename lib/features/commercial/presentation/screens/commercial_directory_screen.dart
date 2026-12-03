@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/commercial/presentation/controllers/base_commercial_directory_controller.dart';
 import 'package:netsales/features/commercial/presentation/flows/commercial_presentation_coordinator.dart';
 import 'package:netsales/features/commercial/presentation/widgets/commercial_partner_card.dart';
@@ -41,6 +42,7 @@ class CommercialDirectoryScreen
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final presentation = CommercialPresentationCoordinator(controller);
     final content = CustomRefreshablePage.slivers(
       embedded: embedded,
@@ -66,8 +68,8 @@ class CommercialDirectoryScreen
                           icon: controller.isNetworkView
                               ? Icons.qr_code_rounded
                               : Icons.qr_code_scanner_rounded,
-                          backgroundColor: Theme.of(context).colorScheme.surfaceContainer,
-                          foregroundColor: Theme.of(context).colorScheme.primary,
+                          backgroundColor: colors.surfaceContainer,
+                          foregroundColor: colors.primary,
                           shape: AppButtonShape.rounded,
                           size: AppButtonSize.small,
                           onPressed: controller.onHeaderAction,
