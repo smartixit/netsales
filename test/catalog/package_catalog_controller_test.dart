@@ -485,4 +485,94 @@ void main() {
       expect(formController.validityController.text, '-4');
     });
   });
+
+  group('PackageFormController active authorized network selection', () {
+    late MockCatalogRepository mockRepo;
+    late MockCommercialRepository commercialRepo;
+    late PackageFormController formController;
+
+    setUp(() {
+      mockRepo = MockCatalogRepository([]);
+      commercialRepo = MockCommercialRepository(const [
+        NetworkEntity(
+          networkId: 10,
+          ownerId: 1,
+          networkName: 'الشبكة النشطة',
+          networkPhoneNumber: '700000010',
+          status: 'ACTIVE',
+        ),
+        NetworkEntity(
+          networkId: 20,
+          ownerId: 1,
+          networkName: 'الشبكة غير المفعّلة',
+          networkPhoneNumber: '700000020',
+          status: 'INACTIVE',
+        ),
+      ]);
+      formController = PackageFormController(
+        createPackageUseCase: CreatePackageUseCase(mockRepo),
+        updatePackageUseCase: UpdatePackageUseCase(mockRepo),
+        getMyNetworksUseCase: GetMyNetworksUseCase(commercialRepo),
+      );
+    });
+
+    tearDown(() => formController.onClose());
+
+    test('replaces a stale tenant selection with an authorized active network',
+        () async {
+      formController.selectedNetworkId.value = 999;
+
+      await formController.retryLoadNetworks();
+
+      expect(
+        formController.authorizedNetworks.map((network) => network.networkId),
+        [10],
+      );
+      expect(formController.selectedNetworkId.value, 10);
+    });
+
+    test('preserves the selected network while it remains active and authorized',
+        () async {
+      commercialRepo.networks = const [
+        NetworkEntity(
+          networkId: 10,
+          ownerId: 1,
+          networkName: 'الشبكة الأولى',
+          networkPhoneNumber: '700000010',
+          status: 'ACTIVE',
+        ),
+        NetworkEntity(
+          networkId: 20,
+          ownerId: 1,
+          networkName: 'الشبكة الثانية',
+          networkPhoneNumber: '700000020',
+          status: 'ACTIVE',
+        ),
+      ];
+      formController.selectedNetworkId.value = 20;
+
+      await formController.retryLoadNetworks();
+
+      expect(formController.selectedNetworkId.value, 20);
+    });
+
+    test('clears the selection when the user has no active network', () async {
+      commercialRepo.networks = const [
+        NetworkEntity(
+          networkId: 20,
+          ownerId: 1,
+          networkName: 'شبكة قيد المراجعة',
+          networkPhoneNumber: '700000020',
+          status: 'PENDING',
+        ),
+      ];
+      formController.selectedNetworkId.value = 999;
+
+      await formController.retryLoadNetworks();
+
+      expect(formController.authorizedNetworks, isEmpty);
+      expect(formController.selectedNetworkId.value, isNull);
+    });
+  });
+
 }

@@ -239,12 +239,26 @@ class PackageFormController extends GetxController {
       isLoadingNetworks.value = true;
       networkLoadError.value = null;
       final networks = await useCase();
-      authorizedNetworks.assignAll(networks);
+      final activeNetworks = networks
+          .where((network) => network.isActive)
+          .toList(growable: false);
+      authorizedNetworks.assignAll(activeNetworks);
 
-      if (selectedNetworkId.value == null && networks.isNotEmpty) {
-        selectedNetworkId.value = networks.first.networkId;
-      }
+      final authorizedNetworkIds = activeNetworks
+          .map((network) => network.networkId)
+          .toList(growable: false);
+      final currentSelection = selectedNetworkId.value;
+
+      // Workspace storage is only a preference. Always resolve it against the
+      // active networks returned by the backend before using it in a write.
+      selectedNetworkId.value = authorizedNetworkIds.contains(currentSelection)
+          ? currentSelection
+          : WorkspaceService.instance.resolveActiveNetworkId(
+              authorizedNetworkIds,
+            );
     } catch (error) {
+      authorizedNetworks.clear();
+      selectedNetworkId.value = null;
       networkLoadError.value = AppException.sanitizeMessage(error);
     } finally {
       isLoadingNetworks.value = false;
@@ -346,6 +360,20 @@ class PackageFormController extends GetxController {
       );
       return;
     }
+    if (!isEditing.value &&
+        !authorizedNetworks.any(
+          (network) =>
+              network.networkId == selectedNetworkId.value && network.isActive,
+        )) {
+      CustomSnackbar.show(
+        title: 'تعذر إنشاء الباقة',
+        message:
+            'الشبكة المحددة ليست شبكة نشطة ضمن الشبكات المصرح لك بإدارة باقاتها. حدّث القائمة واختر شبكة مفعّلة.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
     if (formKey.currentState?.validate() != true) return;
 
     final editing = isEditing.value;
