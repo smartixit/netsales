@@ -6,7 +6,6 @@ import 'package:netsales/features/catalog/domain/entities/package_entity.dart';
 import 'package:netsales/features/catalog/domain/repositories/package_catalog_repository.dart';
 import 'package:netsales/features/catalog/domain/usecases/get_effective_package_discounts_for_pos_use_case.dart';
 import 'package:netsales/features/commercial/domain/repositories/commercial_repository.dart';
-import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_networks_list_use_case.dart';
 import 'package:netsales/features/requests/domain/repositories/request_repository.dart';
 import 'package:netsales/features/requests/domain/usecases/create_request_use_case.dart';
@@ -112,7 +111,6 @@ void main() {
     final repository = _PackageRepository();
     final controller = PosNewProcurementOrderController(
       createRequestUseCase: CreateRequestUseCase(_RequestRepository()),
-      getMyPosUseCase: GetMyPosUseCase(_CommercialRepository()),
       getPosNetworksListUseCase: GetPosNetworksListUseCase(
         _CommercialRepository(),
       ),
