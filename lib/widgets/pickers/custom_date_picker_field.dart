@@ -526,8 +526,8 @@ Widget _buildCustomDatePickerField(FormFieldState<List<DateTime?>> fieldState) {
               AppSpacing.vXs,
               Material(
                 color: field.enabled
-                    ? colors.surfaceContainer.withValues(alpha: 0.45)
-                    : colors.surfaceContainer.withValues(alpha: 0.2),
+                    ? colors.surfaceContainerHighest.withValues(alpha: 0.45)
+                    : colors.surfaceContainerHighest.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(AppRadius.input),
                 child: InkWell(
                   onTap: canInteract ? handleTap : null,
