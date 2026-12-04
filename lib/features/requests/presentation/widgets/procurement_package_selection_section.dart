@@ -42,14 +42,14 @@ class ProcurementPackageSelectionSection
                   controller.packageSearchQuery.value.isNotEmpty ||
                   controller.isLoadingPackages.value)
                 CustomSearchFilterBar<void>(
-                searchController: controller.packageSearchController,
-                searchQuery: controller.packageSearchQuery.value,
-                searchHint: 'اكتب اسم الباقة للبحث...',
-                onClearSearch: controller.clearPackageSearch,
-                resultsCount: controller.availablePackages.length,
-                recordLabel: 'باقة محمّلة',
-                isLoadingResults: controller.isLoadingPackages.value,
-              ),
+                  searchController: controller.packageSearchController,
+                  searchQuery: controller.packageSearchQuery.value,
+                  searchHint: 'اكتب اسم الباقة للبحث...',
+                  onClearSearch: controller.clearPackageSearch,
+                  resultsCount: controller.availablePackages.length,
+                  recordLabel: 'باقة محمّلة',
+                  isLoadingResults: controller.isLoadingPackages.value,
+                ),
               AppSpacing.vSm,
               if (controller.isLoadingPackages.value)
                 const CustomStateView.loading(
