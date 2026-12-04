@@ -71,6 +71,7 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                     padding: EdgeInsets.only(bottom: AppSpacing.sm),
                     child: SmsNetworkTile(
                       network: network,
+                      platformSmsEnabled: overview.platformSmsEnabled,
                       isUpdating: controller.updatingNetworkIds.contains(
                         network.networkId,
                       ),
