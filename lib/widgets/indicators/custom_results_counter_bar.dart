@@ -86,11 +86,7 @@ class CustomResultsCounterBar extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
-                      analyticsIcon,
-                      size: 14.sp,
-                      color: colors.primary,
-                    ),
+                    Icon(analyticsIcon, size: 14.sp, color: colors.primary),
                     AppSpacing.hXs,
                     Text(
                       'النتائج: $countText',
@@ -129,10 +125,11 @@ class CustomResultsCounterBar extends StatelessWidget {
 
               if (showClearButton) ...[
                 AppSpacing.hXs,
-                CustomButton.text(
-                  text: 'مسح الكل',
+                CustomButton.icon(
+                  tooltip: 'مسح الفلتر',
                   icon: Icons.filter_alt_off_rounded,
                   size: AppButtonSize.small,
+                  backgroundColor: Colors.transparent,
                   foregroundColor: colors.error,
                   onPressed: onClear,
                 ),

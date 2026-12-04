@@ -304,7 +304,7 @@ class CustomAppScaffold extends StatelessWidget {
               : defaultPadding.top;
           final topContentPadding = appBarClearance == 0
               ? defaultPadding.top
-              : appBarClearance + defaultTopSpacing;
+              : appBarClearance + AppSpacing.sm;
           final scrollPadding = defaultPadding.copyWith(
             top: topContentPadding,
           );
