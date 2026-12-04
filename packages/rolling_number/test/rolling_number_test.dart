@@ -52,6 +52,44 @@ void main() {
     expect(digitDuringUpdate, lessThan(digitBeforeUpdate));
   });
 
+  testWidgets('animates newly introduced leading digits from zero', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(const RollingNumber(value: '0.00')));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.pumpWidget(host(const RollingNumber(value: '150.00')));
+    final newLeadingDigit = find.descendant(
+      of: find.byKey(const ValueKey<int>(4)),
+      matching: find.text('1'),
+    );
+    final initialTop = tester.getTopLeft(newLeadingDigit).dy;
+
+    await tester.pump(const Duration(milliseconds: 200));
+    final animatedTop = tester.getTopLeft(newLeadingDigit).dy;
+
+    expect(animatedTop, lessThan(initialTop));
+    expect(semanticLabel('150.00'), findsOneWidget);
+  });
+
+  testWidgets('retains removed leading digits until they roll back to zero', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(const RollingNumber(value: '150.00')));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.pumpWidget(host(const RollingNumber(value: '0.00')));
+
+    // The former hundreds column remains mounted while it animates to zero.
+    expect(find.byKey(const ValueKey<int>(5)), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(find.byKey(const ValueKey<int>(5)), findsOneWidget);
+
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<int>(5)), findsNothing);
+    expect(semanticLabel('0.00'), findsOneWidget);
+  });
+
   testWidgets('updates the accessible value when the source string changes', (
     tester,
   ) async {
