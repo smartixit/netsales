@@ -38,6 +38,8 @@ class NetworkDirectInvoiceScreen
 
       return CustomAppScaffold(
         appBarTitle: 'إصدار فاتورة مبيعات مباشرة',
+        applyDefaultContentPadding: true,
+        maxWidth: AppBreakpoints.maxFormWidth,
         bottomNavigationBar: CustomCheckoutBar(
           metrics: [
             CheckoutMetricData(
@@ -83,31 +85,9 @@ class NetworkDirectInvoiceScreen
               ? controller.submitDirectInvoice
               : null,
         ),
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-            final horizontalPadding =
-                constraints.maxWidth < AppBreakpoints.mobileSmallMax
-                ? AppSpacing.sm
-                : AppSpacing.cardPadding;
-
-            return Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppBreakpoints.maxFormWidth,
-                ),
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.fromLTRB(
-                    horizontalPadding,
-                    AppSpacing.appBarHeight + AppSpacing.md,
-                    horizontalPadding,
-                    AppSpacing.xl,
-                  ),
-                  child: Form(
-                    key: controller.formKey,
-                    child: Column(
+        body: Form(
+          key: controller.formKey,
+          child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         // 1. ترويسة الصفحة القيادية (CustomPageHeroCard)
@@ -158,12 +138,7 @@ class NetworkDirectInvoiceScreen
                         const DirectInvoicePackageSelectionSection(),
                         AppSpacing.vXxl,
                       ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          },
+          ),
         ),
       );
     });
