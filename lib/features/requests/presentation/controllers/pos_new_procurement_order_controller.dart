@@ -138,6 +138,10 @@ class PosNewProcurementOrderController extends GetxController {
   bool _suppressPackageSearchListener = false;
   bool _hasCatalogPackages = false;
 
+  /// True once the unfiltered catalogue has confirmed at least one package.
+  /// Search visibility must not depend on the current filtered result set.
+  bool get hasCatalogPackages => _hasCatalogPackages;
+
   final effectiveDiscountsByPackageId =
       <int, EffectivePackageDiscountEntity>{}.obs;
   final isLoadingPackageDiscounts = false.obs;
