@@ -10,12 +10,14 @@ class SmsNetworkTile extends StatelessWidget {
   const SmsNetworkTile({
     super.key,
     required this.network,
+    required this.platformSmsEnabled,
     required this.isUpdating,
     required this.onTap,
     required this.onChanged,
   });
 
   final SmsNetworkEntity network;
+  final bool platformSmsEnabled;
   final bool isUpdating;
   final VoidCallback onTap;
   final ValueChanged<bool> onChanged;
@@ -26,11 +28,13 @@ class SmsNetworkTile extends StatelessWidget {
     final theme = Theme.of(context);
     final statusText = !network.isActive
         ? 'الشبكة غير نشطة'
-        : network.effectiveEnabled
-        ? 'الرسائل تعمل'
-        : network.isEnabled
+        : !network.isEnabled
+        ? 'معطّلة للشبكة'
+        : !platformSmsEnabled
         ? 'موقوفة من المنصة'
-        : 'معطّلة للشبكة';
+        : !network.hasEnabledTypes
+        ? 'لا توجد أنواع مفعّلة'
+        : 'الرسائل تعمل';
 
     return Container(
       padding: EdgeInsetsDirectional.fromSTEB(
