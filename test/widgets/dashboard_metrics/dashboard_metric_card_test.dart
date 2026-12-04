@@ -40,8 +40,8 @@ void main() {
   ) async {
     await tester.pumpWidget(harness(DashboardMetricCard(metric: metric)));
 
-    expect(find.text('1,284'), findsOneWidget);
-    expect(find.text('+12.5%'), findsOneWidget);
+    expect(find.bySemanticsLabel('1,284'), findsOneWidget);
+    expect(find.bySemanticsLabel('+12.5%'), findsOneWidget);
     expect(find.text('Compared with previous period'), findsOneWidget);
     expect(find.textContaining('Platform reporting'), findsOneWidget);
   });
@@ -75,7 +75,7 @@ void main() {
 
     await tester.pumpWidget(harness(DashboardMetricCard(metric: targetMetric)));
 
-    expect(find.text('72% / 100%'), findsOneWidget);
+    expect(find.bySemanticsLabel('72% / 100%'), findsOneWidget);
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
@@ -111,6 +111,6 @@ void main() {
     );
 
     expect(find.text('Active networks'), findsOneWidget);
-    expect(find.text('1,284'), findsOneWidget);
+    expect(find.bySemanticsLabel('1,284'), findsOneWidget);
   });
 }
