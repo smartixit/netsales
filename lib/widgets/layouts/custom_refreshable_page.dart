@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 
@@ -14,7 +13,6 @@ class CustomRefreshablePage extends StatelessWidget {
     required this.onRefresh,
     required Widget this.child,
     this.embedded = false,
-    this.appBarClearance = false,
     this.padding,
     this.maxContentWidth = 760,
     this.edgeOffset,
@@ -33,7 +31,6 @@ class CustomRefreshablePage extends StatelessWidget {
     required this.onRefresh,
     required this.slivers,
     this.embedded = false,
-    this.appBarClearance = false,
     this.padding,
     this.maxContentWidth = 760,
     this.edgeOffset,
@@ -49,7 +46,6 @@ class CustomRefreshablePage extends StatelessWidget {
 
   final Future<void> Function() onRefresh;
   final bool embedded;
-  final bool appBarClearance;
   final EdgeInsetsGeometry? padding;
   final Widget? child;
   final List<Widget>? slivers;
@@ -69,17 +65,10 @@ class CustomRefreshablePage extends StatelessWidget {
   static EdgeInsets resolvePagePadding(
     BuildContext context, {
     bool embedded = false,
-    bool appBarClearance = false,
   }) {
-    final padding = CustomAppScaffold.resolveDefaultContentPadding(
+    return CustomAppScaffold.resolveDefaultContentPadding(
       context,
       embedded: embedded,
-    );
-
-    if (!appBarClearance || embedded) return padding;
-
-    return padding.copyWith(
-      top: AppSpacing.appBarHeight + padding.top,
     );
   }
 
@@ -89,11 +78,7 @@ class CustomRefreshablePage extends StatelessWidget {
 
     final effectivePadding =
         padding?.resolve(Directionality.of(context)) ??
-        resolvePagePadding(
-          context,
-          embedded: embedded,
-          appBarClearance: appBarClearance,
-        );
+        resolvePagePadding(context, embedded: embedded);
 
     final effectiveEdgeOffset =
         edgeOffset ??
