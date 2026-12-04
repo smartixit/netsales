@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
@@ -58,6 +59,7 @@ class _RollingNumberState extends State<RollingNumber> {
   int _visibleDigitCount = 0;
   int _retainedLeadingDigits = 0;
   int _transitionGeneration = 0;
+  Timer? _retainedDigitsTimer;
   Map<int, int> _previousDigitValuesByPosition = <int, int>{};
 
   @override
@@ -65,6 +67,9 @@ class _RollingNumberState extends State<RollingNumber> {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.value == widget.value) return;
+
+    _retainedDigitsTimer?.cancel();
+    _retainedDigitsTimer = null;
 
     final previousVisibleCount = _visibleDigitCount == 0
         ? _countDigits(oldWidget.value)
@@ -82,8 +87,9 @@ class _RollingNumberState extends State<RollingNumber> {
     if (_retainedLeadingDigits > 0) {
       final config = RollingNumberScope.configOf(context);
       final transitionDuration = widget.duration ?? config.duration;
-      Future<void>.delayed(transitionDuration, () {
+      _retainedDigitsTimer = Timer(transitionDuration, () {
         if (!mounted || generation != _transitionGeneration) return;
+        _retainedDigitsTimer = null;
         setState(() {
           _retainedLeadingDigits = 0;
           _visibleDigitCount = nextDigitCount;
@@ -104,6 +110,8 @@ class _RollingNumberState extends State<RollingNumber> {
         !MediaQuery.of(context).disableAnimations;
 
     if (!shouldAnimate) {
+      _retainedDigitsTimer?.cancel();
+      _retainedDigitsTimer = null;
       _hasPresentedValue = true;
       _visibleDigitCount = _countDigits(widget.value);
       _retainedLeadingDigits = 0;
@@ -115,6 +123,8 @@ class _RollingNumberState extends State<RollingNumber> {
         .where((codePoint) => _DigitGlyph.tryParse(codePoint) != null)
         .length;
     if (digitCount == 0) {
+      _retainedDigitsTimer?.cancel();
+      _retainedDigitsTimer = null;
       _hasPresentedValue = true;
       _visibleDigitCount = 0;
       _retainedLeadingDigits = 0;
@@ -158,10 +168,10 @@ class _RollingNumberState extends State<RollingNumber> {
       return WidgetSpan(
         alignment: PlaceholderAlignment.middle,
         child: SizedBox(
+          key: ValueKey<int>(position),
           width: metrics.width,
           height: metrics.height,
           child: _RollingDigit(
-            key: ValueKey<int>(position),
             digit: digit.value,
             initialDigit: initialDigit,
             zeroCodePoint: digit.zeroCodePoint,
@@ -265,6 +275,14 @@ class _RollingNumberState extends State<RollingNumber> {
         ),
       ),
     );
+  }
+
+  @override
+  void dispose() {
+    _transitionGeneration++;
+    _retainedDigitsTimer?.cancel();
+    _retainedDigitsTimer = null;
+    super.dispose();
   }
 
   Widget _accessibleStaticText(TextStyle resolvedStyle) {
