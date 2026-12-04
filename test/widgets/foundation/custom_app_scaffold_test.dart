@@ -120,6 +120,51 @@ void main() {
     },
   );
 
+  testWidgets(
+    'embedded tablet keeps default spacing below an extended AppBar',
+    (tester) async {
+      tester.view.physicalSize = const Size(1600, 2048);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      const contentKey = ValueKey<String>('embedded-tablet-content');
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (context, child) => MaterialApp(
+            theme: ThemeData(useMaterial3: true),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                padding: const EdgeInsets.only(top: 24),
+                viewPadding: const EdgeInsets.only(top: 24),
+              ),
+              child: child!,
+            ),
+            home: CustomAppScaffold(
+              appBarTitle: 'Tablet page',
+              showBackButton: false,
+              useSurfaceMesh: false,
+              embedded: true,
+              applyDefaultContentPadding: true,
+              body: SizedBox(
+                key: contentKey,
+                height: 1200,
+                child: const ColoredBox(color: Colors.red),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final appBarRect = tester.getRect(find.byType(AppBar));
+      final contentRect = tester.getRect(find.byKey(contentKey));
+      expect(contentRect.top, greaterThan(appBarRect.bottom));
+    },
+  );
+
   testWidgets('explicit body-behind-AppBar setting remains authoritative', (
     tester,
   ) async {
