@@ -101,15 +101,11 @@ class SmsNetworkSettingsController extends GetxController {
       'base_url': baseUrlController.text.trim(),
       'username': usernameController.text.trim(),
       'device_id': deviceIdController.text.trim(),
-      'server_type': 'cloud',
       'auth_type':
           usernameController.text.trim().isNotEmpty &&
               passwordController.text.isNotEmpty
           ? 'basic'
           : 'bearer',
-      'sim_number': 1,
-      'skip_phone_validation': false,
-      'device_active_within': 0,
     };
     if (passwordController.text.isNotEmpty) {
       changes['password'] = passwordController.text;
