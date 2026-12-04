@@ -26,9 +26,7 @@ void main() {
   testWidgets('renders the initial formatted value without changing it', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      host(const RollingNumber(value: '12,450.75 ر.ي')),
-    );
+    await tester.pumpWidget(host(const RollingNumber(value: '12,450.75 ر.ي')));
 
     expect(find.byType(RollingNumber), findsOneWidget);
     expect(semanticLabel('12,450.75 ر.ي'), findsOneWidget);
@@ -38,12 +36,8 @@ void main() {
   testWidgets('updates the accessible value when the source string changes', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      host(const RollingNumber(value: '9,999')),
-    );
-    await tester.pumpWidget(
-      host(const RollingNumber(value: '10,000')),
-    );
+    await tester.pumpWidget(host(const RollingNumber(value: '9,999')));
+    await tester.pumpWidget(host(const RollingNumber(value: '10,000')));
 
     expect(semanticLabel('10,000'), findsOneWidget);
     await tester.pumpAndSettle();
@@ -53,15 +47,11 @@ void main() {
   testWidgets('supports Arabic-Indic and Eastern Arabic-Indic digits', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      host(const RollingNumber(value: '١٢٬٣٤٥٫٦٧')),
-    );
+    await tester.pumpWidget(host(const RollingNumber(value: '١٢٬٣٤٥٫٦٧')));
 
     expect(semanticLabel('١٢٬٣٤٥٫٦٧'), findsOneWidget);
 
-    await tester.pumpWidget(
-      host(const RollingNumber(value: '۱۲٬۳۴۶٫۰۰')),
-    );
+    await tester.pumpWidget(host(const RollingNumber(value: '۱۲٬۳۴۶٫۰۰')));
     await tester.pumpAndSettle();
 
     expect(semanticLabel('۱۲٬۳۴۶٫۰۰'), findsOneWidget);
@@ -118,9 +108,7 @@ void main() {
   testWidgets('leaves text without supported digits as a normal text value', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      host(const RollingNumber(value: 'INV-REF')),
-    );
+    await tester.pumpWidget(host(const RollingNumber(value: 'INV-REF')));
 
     expect(find.text('INV-REF'), findsOneWidget);
     expect(
@@ -134,16 +122,10 @@ void main() {
   testWidgets('rapid successive updates settle on the latest string', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      host(const RollingNumber(value: '10,000')),
-    );
-    await tester.pumpWidget(
-      host(const RollingNumber(value: '10,020')),
-    );
+    await tester.pumpWidget(host(const RollingNumber(value: '10,000')));
+    await tester.pumpWidget(host(const RollingNumber(value: '10,020')));
     await tester.pump(const Duration(milliseconds: 80));
-    await tester.pumpWidget(
-      host(const RollingNumber(value: '9,875')),
-    );
+    await tester.pumpWidget(host(const RollingNumber(value: '9,875')));
     await tester.pumpAndSettle();
 
     expect(semanticLabel('9,875'), findsOneWidget);

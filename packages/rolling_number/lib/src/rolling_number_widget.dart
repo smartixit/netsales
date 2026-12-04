@@ -56,7 +56,8 @@ class RollingNumber extends StatelessWidget {
     final resolvedStyle =
         style ?? Theme.of(context).textTheme.bodyLarge ?? const TextStyle();
     final shouldAnimate =
-        (enabled ?? config.enabled) && !MediaQuery.of(context).disableAnimations;
+        (enabled ?? config.enabled) &&
+        !MediaQuery.of(context).disableAnimations;
 
     if (!shouldAnimate) {
       return _accessibleStaticText(resolvedStyle);
@@ -190,10 +191,7 @@ class RollingNumber extends StatelessWidget {
       }
     }
 
-    return _DigitMetrics(
-      width: maxWidth,
-      height: maxHeight,
-    );
+    return _DigitMetrics(width: maxWidth, height: maxHeight);
   }
 }
 
@@ -222,10 +220,7 @@ class _RollingDigit extends StatelessWidget {
 
     return ClipRect(
       child: TweenAnimationBuilder<double>(
-        tween: _CircularDigitTween(
-          begin: targetPosition,
-          end: targetPosition,
-        ),
+        tween: _CircularDigitTween(begin: targetPosition, end: targetPosition),
         duration: duration,
         curve: curve,
         builder: (context, position, child) {
@@ -235,9 +230,11 @@ class _RollingDigit extends StatelessWidget {
           return Stack(
             clipBehavior: Clip.hardEdge,
             children: [
-              for (var relativePosition = -1;
-                  relativePosition <= 1;
-                  relativePosition++)
+              for (
+                var relativePosition = -1;
+                relativePosition <= 1;
+                relativePosition++
+              )
                 Positioned(
                   top: (relativePosition - progress) * height,
                   left: 0,
@@ -249,7 +246,10 @@ class _RollingDigit extends StatelessWidget {
                       child: Text(
                         String.fromCharCode(
                           zeroCodePoint +
-                              _positiveModulo(basePosition + relativePosition, 10),
+                              _positiveModulo(
+                                basePosition + relativePosition,
+                                10,
+                              ),
                         ),
                         style: style,
                         maxLines: 1,
@@ -289,10 +289,7 @@ class _CircularDigitTween extends Tween<double> {
 }
 
 class _DigitGlyph {
-  const _DigitGlyph({
-    required this.value,
-    required this.zeroCodePoint,
-  });
+  const _DigitGlyph({required this.value, required this.zeroCodePoint});
 
   final int value;
   final int zeroCodePoint;
@@ -312,10 +309,7 @@ class _DigitGlyph {
 }
 
 class _DigitMetrics {
-  const _DigitMetrics({
-    required this.width,
-    required this.height,
-  });
+  const _DigitMetrics({required this.width, required this.height});
 
   final double width;
   final double height;

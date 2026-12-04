@@ -37,9 +37,7 @@ class _RollingNumberExampleAppState extends State<RollingNumberExampleApp> {
         debugShowCheckedModeBanner: false,
         theme: ThemeData(
           useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF0F766E),
-          ),
+          colorScheme: ColorScheme.fromSeed(seedColor: const Color(0xFF0F766E)),
         ),
         home: Scaffold(
           appBar: AppBar(title: const Text('Rolling Number')),
@@ -54,7 +52,10 @@ class _RollingNumberExampleAppState extends State<RollingNumberExampleApp> {
                   children: [
                     const Text(
                       'Odometer-style digit animation',
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: 12),
                     DecoratedBox(
@@ -72,9 +73,7 @@ class _RollingNumberExampleAppState extends State<RollingNumberExampleApp> {
                             fit: BoxFit.scaleDown,
                             child: RollingNumber(
                               value: _samples[_sampleIndex],
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineMedium
+                              style: Theme.of(context).textTheme.headlineMedium
                                   ?.copyWith(fontWeight: FontWeight.w700),
                             ),
                           ),
