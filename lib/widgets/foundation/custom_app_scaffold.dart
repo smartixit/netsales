@@ -298,20 +298,17 @@ class CustomAppScaffold extends StatelessWidget {
           // scrolls away with the content instead of pushing the viewport
           // below the AppBar. This keeps the content clear on first paint and
           // lets it pass behind the glass surface while scrolling.
-          final defaultTopSpacing =
-              embedded && AppBreakpoints.usesBottomBar(insetContext)
-              ? defaultPadding.top - mediaQuery.padding.top
-              : defaultPadding.top;
+          // final defaultTopSpacing =
+          //     embedded && AppBreakpoints.usesBottomBar(insetContext)
+          //     ? defaultPadding.top - mediaQuery.padding.top
+          //     : defaultPadding.top;
           final topContentPadding = appBarClearance == 0
               ? defaultPadding.top
-              : appBarClearance + AppSpacing.sm;
-          final scrollPadding = defaultPadding.copyWith(
-            top: topContentPadding,
-          );
+              : AppSpacing.appBarHeight + AppSpacing.md;
+          final scrollPadding = defaultPadding.copyWith(top: topContentPadding);
 
           final scrollableBody = SingleChildScrollView(
-            keyboardDismissBehavior:
-                ScrollViewKeyboardDismissBehavior.onDrag,
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             padding: scrollPadding,
             child: scrollableContent,
           );
