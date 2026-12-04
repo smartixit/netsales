@@ -55,7 +55,10 @@ class DirectInvoicePosContextSection
         emptyMessage: options.isEmpty && !controller.isLoadingPosList.value
             ? 'لا توجد نقاط بيع مرتبطة بشبكتك حالياً.'
             : null,
-        onToggle: options.length > 5
+        onToggle: CustomContextPickerSheet.shouldUsePicker(
+              optionCount: options.length,
+              hasMore: controller.hasMorePosLinks.value,
+            )
             ? () => CustomContextPickerSheet.show(
                   title: 'اختيار نقطة البيع',
                   subtitle: 'ابحث واختر نقطة البيع المرتبطة بالشبكة.',
