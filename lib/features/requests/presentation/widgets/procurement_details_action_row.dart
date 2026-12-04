@@ -25,7 +25,7 @@ class ProcurementDetailsActionRow extends StatelessWidget {
             Expanded(
               flex: 2,
               child: CustomButton.danger(
-                text: 'رفض الطلب',
+                text: 'رفض',
                 icon: Icons.cancel_outlined,
                 onPressed: controller.promptRejectRequest,
               ),

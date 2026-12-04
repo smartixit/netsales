@@ -61,6 +61,7 @@ class ProcurementActionDialogs {
                 label: 'ملاحظات الاعتماد (اختياري)',
                 hint: 'أضف أي ملاحظات للوكيل بخصوص الفاتورة...',
                 maxLines: 2,
+                isRequired: false,
                 validator: FormValidators.descriptionValidator(
                   isRequired: false,
                 ),
