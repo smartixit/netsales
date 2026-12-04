@@ -155,6 +155,12 @@ jobs:
             "repos/${GITHUB_REPOSITORY}/actions/workflows/datagrid-quality.yml/dispatches" \
             -f ref="${GITHUB_REF_NAME}"
 
+      - name: Verify rolling-number package formatting
+        run: dart format --output=none --set-exit-if-changed packages/rolling_number
+
+      - name: Run reusable rolling-number package tests
+        run: flutter test packages/rolling_number/test
+
       - name: Run InfinityFree and affected procurement controller tests
         run: |
           flutter test test/core/services/infinityfree_challenge_interceptor_test.dart
@@ -162,12 +168,6 @@ jobs:
           flutter test test/requests/local_checkout_calculation_test.dart
           flutter test test/requests/procurement_requests_controller_test.dart
           flutter test test/catalog/package_catalog_controller_test.dart
-
-      - name: Verify rolling-number package formatting
-        run: dart format --output=none --set-exit-if-changed packages/rolling_number
-
-      - name: Run reusable rolling-number package tests
-        run: flutter test packages/rolling_number/test
 
       - name: Run Document Engine PDF and IBM Arabic font tests
         run: flutter test packages/document_engine/test/rendering/pdf_document_renderer_test.dart
