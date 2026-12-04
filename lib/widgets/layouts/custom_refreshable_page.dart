@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:netsales/core/constants/app_spacing.dart';
-import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 
 /// ودجت الصفحة القابلة للتحديث الموحدة والمسؤولة مركزياً عن:
 /// 1. حساب الهوامش والمسافات الآمنة (Padding) للهواتف والأجهزة اللوحية
@@ -61,31 +60,15 @@ class CustomRefreshablePage extends StatelessWidget {
   final Key? scrollKey;
   final ScrollPhysics? physics;
 
-  /// حساب الهوامش القياسية المركزية للمنظومة
+  /// حساب الهوامش القياسية المركزية للمنظومة.
+  /// يبقى هذا المدخل للتوافق مع المستهلكين الحاليين، ويعتمد سياسة Scaffold نفسها.
   static EdgeInsets resolvePagePadding(
     BuildContext context, {
     bool embedded = false,
   }) {
-    final mediaQuery = MediaQuery.of(context);
-
-    // Only the portrait-phone shell extends content beneath its translucent
-    // app bar and floating bottom bar. At other breakpoints Scaffold already
-    // reserves the app bar and uses a side navigation rail/drawer.
-    final overlaysWorkspaceBars =
-        embedded && AppBreakpoints.usesBottomBar(context);
-    final topPadding = overlaysWorkspaceBars
-        ? mediaQuery.padding.top + AppSpacing.md
-        : AppSpacing.md;
-    final bottomPadding = overlaysWorkspaceBars
-        ? 115.h + mediaQuery.padding.bottom
-        : mediaQuery.padding.bottom + AppSpacing.xl;
-    final horizontalPadding = AppBreakpoints.screenMargin(context);
-
-    return EdgeInsets.fromLTRB(
-      horizontalPadding,
-      topPadding,
-      horizontalPadding,
-      bottomPadding,
+    return CustomAppScaffold.resolveDefaultContentPadding(
+      context,
+      embedded: embedded,
     );
   }
 

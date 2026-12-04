@@ -46,6 +46,8 @@ class CustomAppScaffold extends StatelessWidget {
     this.safeAreaBottom = true,
     this.maxWidth,
     this.contentPadding,
+    this.applyDefaultContentPadding = false,
+    this.embedded = false,
     this.resizeToAvoidBottomInset,
   });
 
@@ -117,8 +119,15 @@ class CustomAppScaffold extends StatelessWidget {
   /// أقصى اتساع للمحتوى (مثل AppBreakpoints.maxFormWidth)
   final double? maxWidth;
 
-  /// حواشي المحتوى الخارجية
+  /// حواشي مخصصة للمحتوى، ولها الأولوية على الحواشي الافتراضية.
   final EdgeInsetsGeometry? contentPadding;
+
+  /// تطبيق حواشي الصفحة القياسية عند عدم تمرير [contentPadding].
+  /// لا تُفعّل تلقائياً لتبقى الشاشات ذات التصميم الكامل دون تغيير.
+  final bool applyDefaultContentPadding;
+
+  /// يحدد أن الصفحة تعمل داخل مساحة عمل ذات AppBar وشريط سفلي عائم.
+  final bool embedded;
 
   /// تجنب صعود لوحة المفاتيح
   final bool? resizeToAvoidBottomInset;
@@ -126,6 +135,30 @@ class CustomAppScaffold extends StatelessWidget {
   /// دالة مساعدة لحساب ارتفاع شريط الحالة + الـ AppBar بدقة لضبط بداية التمرير
   static double topBarHeight(BuildContext context) {
     return MediaQuery.paddingOf(context).top + kToolbarHeight;
+  }
+
+  /// الحواشي القياسية المشتركة بين الصفحات العادية والصفحات القابلة للتحديث.
+  static EdgeInsets resolveDefaultContentPadding(
+    BuildContext context, {
+    bool embedded = false,
+  }) {
+    final mediaQuery = MediaQuery.of(context);
+    final overlaysWorkspaceBars =
+        embedded && AppBreakpoints.usesBottomBar(context);
+    final topPadding = overlaysWorkspaceBars
+        ? mediaQuery.padding.top + AppSpacing.md
+        : AppSpacing.md;
+    final bottomPadding = overlaysWorkspaceBars
+        ? 115.h + mediaQuery.padding.bottom
+        : mediaQuery.padding.bottom + AppSpacing.xl;
+    final horizontalPadding = AppBreakpoints.screenMargin(context);
+
+    return EdgeInsets.fromLTRB(
+      horizontalPadding,
+      topPadding,
+      horizontalPadding,
+      bottomPadding,
+    );
   }
 
   PreferredSizeWidget? _buildAppBar(BuildContext context) {
@@ -240,7 +273,27 @@ class CustomAppScaffold extends StatelessWidget {
       content = Padding(padding: contentPadding!, child: content);
     }
 
-    if (maxWidth != null) {
+    if (applyDefaultContentPadding && contentPadding == null) {
+      final contentBeforeDefaultPadding = content;
+      content = Builder(
+        builder: (insetContext) {
+          final paddedContent = Padding(
+            padding: resolveDefaultContentPadding(
+              insetContext,
+              embedded: embedded,
+            ),
+            child: contentBeforeDefaultPadding,
+          );
+          if (maxWidth == null) return paddedContent;
+          return ResponsiveContentWrapper(
+            maxWidth: maxWidth!,
+            alignment: Alignment.topCenter,
+            padding: EdgeInsets.zero,
+            child: paddedContent,
+          );
+        },
+      );
+    } else if (maxWidth != null) {
       content = ResponsiveContentWrapper(
         maxWidth: maxWidth!,
         alignment: Alignment.topCenter,
