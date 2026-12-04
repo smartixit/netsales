@@ -425,6 +425,27 @@ class _CustomFilePickerState extends State<CustomFilePicker> {
                   enabled: _canAddMore && !_isPicking,
                   onPressed: _canAddMore && !_isPicking ? _onPickPressed : null,
                 ),
+              ] else if (widget.displayMode == FilePickerDisplayMode.button) ...[
+                AppSpacing.vXs,
+                CustomButton.outline(
+                  text: widget.maxFiles > 1 ? 'إضافة مرفق' : 'اختيار المرفق',
+                  icon: Icons.add_rounded,
+                  width: double.infinity,
+                  shape: AppButtonShape.rounded,
+                  loading: _isPicking,
+                  enabled: !_isPicking && _canAddMore,
+                  onPressed: !_isPicking && _canAddMore ? _onPickPressed : null,
+                ),
+                if (widget.hint != null) ...[
+                  AppSpacing.vXs,
+                  Text(
+                    widget.hint!,
+                    textAlign: TextAlign.center,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ] else ...[
                 AppSpacing.vMd,
                 _FilePickerEmptyBox(
