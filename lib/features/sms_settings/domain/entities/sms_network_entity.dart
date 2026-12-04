@@ -1,0 +1,28 @@
+class SmsNetworkEntity {
+  const SmsNetworkEntity({
+    required this.networkId,
+    required this.name,
+    required this.status,
+    required this.isEnabled,
+    required this.effectiveEnabled,
+    required this.useCustomGateway,
+  });
+
+  final int networkId;
+  final String name;
+  final String status;
+  final bool isEnabled;
+  final bool effectiveEnabled;
+  final bool useCustomGateway;
+
+  factory SmsNetworkEntity.fromJson(Map<String, dynamic> json) {
+    return SmsNetworkEntity(
+      networkId: (json['network_id'] as num?)?.toInt() ?? 0,
+      name: json['name']?.toString() ?? '',
+      status: json['status']?.toString() ?? '',
+      isEnabled: json['is_enabled'] == true,
+      effectiveEnabled: json['effective_enabled'] == true,
+      useCustomGateway: json['use_custom_gateway'] == true,
+    );
+  }
+}
