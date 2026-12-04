@@ -120,6 +120,10 @@ class PosNewProcurementOrderController extends GetxController {
   final networkSearchQuery = ''.obs;
   int _linkedNetworksRevision = 0;
   bool _skipNextNetworkSearch = false;
+  Worker? _posSearchWorker;
+  Worker? _networkSearchWorker;
+  Worker? _packageSearchWorker;
+  Worker? _saleTypeWorker;
 
   /// الشبكة المورّدة النشطة المحددة حالياً
   NetworkPosLinkEntity? get activeNetworkLink => linkedNetworks
@@ -393,12 +397,12 @@ class PosNewProcurementOrderController extends GetxController {
       quantityInput.value = quantityController.text;
     });
 
-    debounce(
+    _posSearchWorker = debounce(
       posSearchQuery,
       (_) => loadMyPos(preserveSelection: true),
       time: const Duration(milliseconds: 350),
     );
-    debounce(
+    _networkSearchWorker = debounce(
       networkSearchQuery,
       (_) {
         if (_skipNextNetworkSearch) {
@@ -412,20 +416,27 @@ class PosNewProcurementOrderController extends GetxController {
       },
       time: const Duration(milliseconds: 350),
     );
-    debounce(
+    _packageSearchWorker = debounce(
       packageSearchQuery,
       (_) => _refreshPackageSearchResults(),
       time: const Duration(milliseconds: 350),
     );
 
     // POS checkout estimates use cached tariff values; snapshot expiry only gates submission.
-    ever(selectedSaleType, (_) => _refreshProcurementPresentation());
+    _saleTypeWorker = ever(
+      selectedSaleType,
+      (_) => _refreshProcurementPresentation(),
+    );
 
     _initializeForm();
   }
 
   @override
   void onClose() {
+    _posSearchWorker?.dispose();
+    _networkSearchWorker?.dispose();
+    _packageSearchWorker?.dispose();
+    _saleTypeWorker?.dispose();
     packageSearchController.dispose();
     quantityController.dispose();
     notesController.dispose();
