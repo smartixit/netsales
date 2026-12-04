@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
+import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/enums/sale_type.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
@@ -20,6 +22,7 @@ import 'package:netsales/features/requests/presentation/widgets/procurement_pack
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
+import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 import 'package:netsales/widgets/document_details/custom_document_parties_card.dart';
 import 'package:netsales/widgets/inputs/custom_amount_field.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
@@ -41,12 +44,10 @@ class NetworkRequestModificationSheet
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (request != null) ...[
+            _RequestModificationDocumentIdentity(request: request),
+            AppSpacing.vSm,
             CustomDocumentPartiesCard(
               title: 'أطراف طلب التوريد',
-              badgeText: EnumPresentationRegistry.resolveSaleType(
-                request.saleType,
-                serverLabel: request.saleTypeLabel,
-              ).label,
               firstParty: DocumentPartyData(
                 roleLabel: 'الشبكة المورّدة',
                 name: request.displayNetworkName,
@@ -80,6 +81,99 @@ class NetworkRequestModificationSheet
         ],
       );
     });
+  }
+}
+
+/// هوية مستند الطلب ورقمه المرجعي؛ تبقى منفصلة عن بطاقة أطراف المعاملة.
+class _RequestModificationDocumentIdentity extends StatelessWidget {
+  const _RequestModificationDocumentIdentity({required this.request});
+
+  final RequestEntity request;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final saleType = EnumPresentationRegistry.resolveSaleType(
+      request.saleType,
+      serverLabel: request.saleTypeLabel,
+    );
+    final reference = request.displayReference;
+
+    return Container(
+      padding: EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLowest,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.35),
+        ),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 36.r,
+            height: 36.r,
+            decoration: BoxDecoration(
+              color: colors.primary.withValues(alpha: 0.10),
+              borderRadius: BorderRadius.circular(AppRadius.sm),
+            ),
+            child: Icon(
+              Icons.receipt_long_rounded,
+              size: 18.r,
+              color: colors.primary,
+            ),
+          ),
+          AppSpacing.hSm,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'طلب توريد كروت',
+                  style: AppTypography.labelSmall.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                Text(
+                  reference,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.titleSmall.copyWith(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          AppSpacing.hXs,
+          CustomButton.icon(
+            icon: Icons.copy_rounded,
+            backgroundColor: colors.surfaceContainer,
+            size: AppButtonSize.small,
+            shape: AppButtonShape.rounded,
+            onPressed: () {
+              UrlLauncherService.copyToClipboard(
+                reference,
+                confirmationMessage: 'تم نسخ رقم الطلب',
+              );
+              CustomSnackbar.show(
+                title: 'تم النسخ',
+                message: 'تم نسخ $reference للحافظة',
+                type: SnackType.info,
+              );
+            },
+          ),
+          AppSpacing.hXs,
+          CustomStatusBadge(
+            label: saleType.label,
+            icon: saleType.icon,
+            tone: saleType.tone,
+            isCompact: true,
+          ),
+        ],
+      ),
+    );
   }
 }
 
