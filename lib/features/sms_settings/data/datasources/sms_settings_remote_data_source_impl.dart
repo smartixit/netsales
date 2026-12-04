@@ -7,13 +7,11 @@ import 'package:netsales/features/sms_settings/domain/entities/sms_network_setti
 import 'package:netsales/features/sms_settings/domain/entities/sms_settings_overview_entity.dart';
 
 class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
-  SmsSettingsRemoteDataSourceImpl(this._api);
-
-  final ApiService _api;
+  const SmsSettingsRemoteDataSourceImpl();
 
   @override
   Future<SmsSettingsOverviewEntity> getOverview() async {
-    final ApiResponse<SmsSettingsOverviewEntity> response = await _api
+    final ApiResponse<SmsSettingsOverviewEntity> response = await ApiService.instance
         .get<SmsSettingsOverviewEntity>(
           ApiConstants.smsSettingsOverview,
           fromJson: (json) => SmsSettingsOverviewEntity.fromJson(
@@ -32,7 +30,7 @@ class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
 
   @override
   Future<void> updateProviderGlobal(bool enabled) async {
-    final response = await _api.put<Map<String, dynamic>>(
+    final response = await ApiService.instance.put<Map<String, dynamic>>(
       ApiConstants.smsSettingsUpdateGlobal,
       data: {'enabled': enabled},
       fromJson: (json) => Map<String, dynamic>.from(json as Map),
@@ -48,7 +46,7 @@ class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
 
   @override
   Future<SmsNetworkSettingsEntity> getNetworkSettings(int networkId) async {
-    final response = await _api.get<SmsNetworkSettingsEntity>(
+    final response = await ApiService.instance.get<SmsNetworkSettingsEntity>(
       ApiConstants.smsSettingsNetwork(networkId),
       fromJson: (json) => SmsNetworkSettingsEntity.fromJson(
         Map<String, dynamic>.from(json as Map),
@@ -88,7 +86,7 @@ class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
 
   @override
   Future<void> testGateway(int networkId, String phoneNumber) async {
-    final response = await _api.post<Map<String, dynamic>>(
+    final response = await ApiService.instance.post<Map<String, dynamic>>(
       ApiConstants.smsSettingsTest(networkId),
       data: {'phone_number': phoneNumber},
       fromJson: (json) => Map<String, dynamic>.from(json as Map),
