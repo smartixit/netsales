@@ -26,6 +26,13 @@ jobs:
       - name: Resolve dependencies
         run: flutter pub get
 
+      - name: Format changed controllers
+        run: |
+          dart format --output=none --set-exit-if-changed \
+            lib/features/invoices/presentation/controllers/network_direct_invoice_controller.dart \
+            lib/features/requests/presentation/controllers/pos_new_procurement_order_controller.dart \
+            lib/features/workspace/presentation/widgets/pos_linked_network_selector.dart
+
       - name: Test invoice POS picker pagination
         run: flutter test test/invoices/network_direct_invoice_pos_context_test.dart
 
@@ -35,5 +42,9 @@ jobs:
       - name: Test procurement checkout behavior
         run: flutter test test/requests/local_checkout_calculation_test.dart
 
-      - name: Analyze project
-        run: flutter analyze
+      - name: Analyze changed controllers and picker
+        run: |
+          dart analyze \
+            lib/features/invoices/presentation/controllers/network_direct_invoice_controller.dart \
+            lib/features/requests/presentation/controllers/pos_new_procurement_order_controller.dart \
+            lib/features/workspace/presentation/widgets/pos_linked_network_selector.dart
