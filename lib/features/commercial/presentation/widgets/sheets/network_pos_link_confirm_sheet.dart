@@ -3,9 +3,9 @@ import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/themes/app_colors.dart';
-import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_preview_entity.dart';
 import 'package:netsales/widgets/cards/custom_detail_info_section.dart';
+import 'package:netsales/widgets/document_details/custom_document_parties_card.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
@@ -43,7 +43,6 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final statusPres = EnumPresentationRegistry.resolveNetworkStatus(
       preview.network.typedStatus,
       serverLabel: preview.network.statusLabel,
@@ -56,8 +55,30 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            CustomDocumentPartiesCard(
+              title: 'أطراف الارتباط التجاري',
+              firstParty: DocumentPartyData(
+                roleLabel: 'الشبكة المورّدة',
+                name: preview.network.displayName,
+                phoneNumber: preview.network.networkPhoneNumber.trim().isEmpty
+                    ? null
+                    : preview.network.networkPhoneNumber,
+                logoUrl: preview.network.networkProfileLogoUrl,
+                accentColor: context.colors.primary,
+              ),
+              flowLabel: 'دعوة ربط الشبكة بنقطة البيع',
+              secondParty: DocumentPartyData(
+                roleLabel: 'نقطة البيع المستلمة',
+                name: preview.pos?.displayName ?? 'غير محددة في الدعوة',
+                phoneNumber: preview.pos?.posPhoneNumber,
+                logoUrl: preview.pos?.posProfileLogoUrl,
+                address: preview.pos?.displayLocation,
+                accentColor: context.colors.emeraldDeep,
+              ),
+            ),
+            SizedBox(height: AppSpacing.md),
             CustomDetailInfoSection(
-              title: 'بيانات مزود الشبكة المعتمد',
+              title: 'تفاصيل دعوة الربط',
               icon: Icons.verified_rounded,
               trailing: CustomStatusBadge(
                 label: statusPres.label,
@@ -70,18 +91,6 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
                 vertical: AppSpacing.sm,
               ),
               children: [
-                Padding(
-                  padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                  child: Text(
-                    preview.displayNetworkName,
-                    softWrap: true,
-                    style: AppTypography.titleMedium.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: colors.onSurface,
-                    ),
-                  ),
-                ),
-                CustomDetailInfoDivider(),
                 CustomDetailInfoTile(
                   icon: Icons.tag_rounded,
                   label: 'المعرف المرجعي',

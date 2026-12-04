@@ -22,6 +22,7 @@ import 'package:netsales/features/requests/domain/usecases/reject_request_use_ca
 import 'package:netsales/features/requests/presentation/controllers/network_procurement_review_controller.dart';
 import 'package:netsales/features/requests/presentation/widgets/network_request_modification_sheet.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
+import 'package:netsales/widgets/document_details/custom_document_parties_card.dart';
 
 class _FakeGetRequestsUseCase implements GetRequestsUseCase {
   @override
@@ -249,6 +250,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+
+      expect(find.byType(CustomDocumentPartiesCard), findsOneWidget);
 
       // التحقق من ظهور الرقم المرجعي وشارة نوع البيع
       expect(find.textContaining('REQ-2026-TEST'), findsOneWidget);
