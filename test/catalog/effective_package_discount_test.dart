@@ -99,6 +99,10 @@ void main() {
     expect(model.packageId, 101);
     expect(model.isEffectiveNow, isTrue);
     expect(model.isCustom, isTrue);
+    expect(model.discountCash, 15);
+    expect(model.discountCredit, 8);
+    expect(model.cashSavings, 180);
+    expect(model.creditSavings, 96);
     expect(model.effectiveCashPrice, 1020);
     expect(model.effectiveCreditPrice, 1104);
   });

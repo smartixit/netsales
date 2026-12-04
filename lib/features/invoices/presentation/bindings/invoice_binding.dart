@@ -3,6 +3,11 @@ import 'package:netsales/core/di/register_lazy_if_absent.dart';
 import 'package:netsales/core/enums/app_workspace.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/workspace_service.dart';
+import 'package:netsales/features/catalog/data/datasources/package_catalog_remote_datasource.dart';
+import 'package:netsales/features/catalog/data/datasources/package_catalog_remote_datasource_impl.dart';
+import 'package:netsales/features/catalog/data/repositories/package_catalog_repository_impl.dart';
+import 'package:netsales/features/catalog/domain/repositories/package_catalog_repository.dart';
+import 'package:netsales/features/catalog/domain/usecases/get_effective_package_discounts_for_pos_use_case.dart';
 import 'package:netsales/features/catalog/domain/usecases/get_packages_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_network_pos_list_use_case.dart';
 import 'package:netsales/features/invoices/data/datasources/invoice_remote_data_source.dart';
@@ -27,6 +32,27 @@ import 'package:netsales/features/invoices/presentation/controllers/pos_invoices
 class InvoiceBinding extends Bindings {
   @override
   void dependencies() {
+    registerLazyIfAbsent<PackageCatalogRemoteDataSource>(
+      () => const PackageCatalogRemoteDataSourceImpl(),
+      fenix: true,
+    );
+    registerLazyIfAbsent<PackageCatalogRepository>(
+      () => PackageCatalogRepositoryImpl(
+        Get.find<PackageCatalogRemoteDataSource>(),
+      ),
+      fenix: true,
+    );
+    registerLazyIfAbsent<GetPackagesUseCase>(
+      () => GetPackagesUseCase(Get.find<PackageCatalogRepository>()),
+      fenix: true,
+    );
+    registerLazyIfAbsent<GetEffectivePackageDiscountsForPosUseCase>(
+      () => GetEffectivePackageDiscountsForPosUseCase(
+        Get.find<PackageCatalogRepository>(),
+      ),
+      fenix: true,
+    );
+
     // 1. مصادر البيانات والمستودعات
     registerLazyIfAbsent<InvoiceRemoteDataSource>(
       () => const InvoiceRemoteDataSourceImpl(),
@@ -118,6 +144,8 @@ class InvoiceBinding extends Bindings {
         getNetworkPosListUseCase: Get.isRegistered<GetNetworkPosListUseCase>()
             ? Get.find<GetNetworkPosListUseCase>()
             : null,
+        getEffectivePackageDiscountsForPosUseCase:
+            Get.find<GetEffectivePackageDiscountsForPosUseCase>(),
       ),
       fenix: true,
     );

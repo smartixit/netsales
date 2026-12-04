@@ -12,10 +12,13 @@ class PackageEntity {
   final int? packageValidity; // بالدقائق
   final int packageVoucherCount;
   final double packageVoucherPrice;
+  /// Default cash discount rate in percent (not a currency amount).
   final double packageDefaultCashDiscount;
+
+  /// Default credit discount rate in percent (not a currency amount).
   final double packageDefaultCreditDiscount;
 
-  /// الحسابات المالية المعتمدة سيادياً من الخادم (Server-Authoritative)
+  /// Server-calculated discount amounts per voucher, in currency units.
   final double cashDiscountAmount;
   final double creditDiscountAmount;
   final double effectiveCashPrice;

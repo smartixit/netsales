@@ -71,6 +71,17 @@ class DirectInvoicePackageSelectionSection
                   ),
                 )
               else ...[
+                if (controller.packageDiscountError.value != null) ...[
+                  SizedBox(
+                    width: double.infinity,
+                    child: CustomErrorState.compact(
+                      title: 'تعذر تحميل خصم نقطة البيع',
+                      subtitle: controller.packageDiscountError.value!,
+                      onRetry: controller.loadEffectivePackageDiscounts,
+                    ),
+                  ),
+                  AppSpacing.vSm,
+                ],
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final columns =
@@ -104,6 +115,12 @@ class DirectInvoicePackageSelectionSection
                                       SaleType.cash;
                                   return DirectInvoicePackageOptionCard(
                                     package: package,
+                                    customDiscount: controller.discountForPackage(
+                                      package.packageId,
+                                    ),
+                                    isDiscountLoading:
+                                        controller.isLoadingPackageDiscounts.value ||
+                                        controller.packageDiscountError.value != null,
                                     quantity: quantity,
                                     quantityController: controller
                                         .quantityControllerForPackage(

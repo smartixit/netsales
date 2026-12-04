@@ -9,7 +9,9 @@ import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/core/utils/idempotency_helper.dart';
 import 'package:netsales/core/utils/voucher_sheet_calculator.dart';
+import 'package:netsales/features/catalog/domain/entities/effective_package_discount_entity.dart';
 import 'package:netsales/features/catalog/domain/entities/package_entity.dart';
+import 'package:netsales/features/catalog/domain/usecases/get_effective_package_discounts_for_pos_use_case.dart';
 import 'package:netsales/features/catalog/domain/usecases/get_packages_use_case.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_network_pos_list_use_case.dart';
@@ -34,11 +36,14 @@ class NetworkDirectInvoiceController extends GetxController {
   final CreateDirectSaleInvoiceUseCase createDirectSaleInvoiceUseCase;
   final GetPackagesUseCase? getPackagesUseCase;
   final GetNetworkPosListUseCase? getNetworkPosListUseCase;
+  final GetEffectivePackageDiscountsForPosUseCase?
+  getEffectivePackageDiscountsForPosUseCase;
 
   NetworkDirectInvoiceController({
     required this.createDirectSaleInvoiceUseCase,
     this.getPackagesUseCase,
     this.getNetworkPosListUseCase,
+    this.getEffectivePackageDiscountsForPosUseCase,
   });
 
   final formKey = GlobalKey<FormState>();
@@ -74,6 +79,7 @@ class NetworkDirectInvoiceController extends GetxController {
   int? get effectivePosId => activePosLink?.posId;
 
   void _clearPosDependentInvoiceState() {
+    _clearEffectivePackageDiscounts();
     selectedPosId.value = null;
     expandedInvoiceContext.value = '';
     clearDirectInvoiceCart();
@@ -100,6 +106,7 @@ class NetworkDirectInvoiceController extends GetxController {
       return;
     }
 
+    _clearEffectivePackageDiscounts();
     selectedPosId.value = nextPosId;
     expandedInvoiceContext.value = '';
     clearDirectInvoiceCart();
@@ -120,6 +127,11 @@ class NetworkDirectInvoiceController extends GetxController {
   final packageNextCursor = RxnString();
   final packageErrorMessage = RxnString();
   final packageLoadMoreErrorMessage = RxnString();
+  final effectiveDiscountsByPackageId =
+      <int, EffectivePackageDiscountEntity>{}.obs;
+  final isLoadingPackageDiscounts = false.obs;
+  final packageDiscountError = RxnString();
+  int _packageDiscountRevision = 0;
   int _lifecycleRevision = 0;
   int _packageRevision = 0;
   bool _suppressPackageSearchListener = false;
@@ -127,6 +139,80 @@ class NetworkDirectInvoiceController extends GetxController {
   void _setSelectedPackage(PackageEntity? value) {
     selectedPackage.value = value;
     selectedPackageId.value = value?.packageId;
+  }
+
+  EffectivePackageDiscountEntity? discountForPackage(int packageId) =>
+      effectiveDiscountsByPackageId[packageId];
+
+  void _clearEffectivePackageDiscounts() {
+    _packageDiscountRevision++;
+    effectiveDiscountsByPackageId.clear();
+    packageDiscountError.value = null;
+    isLoadingPackageDiscounts.value = false;
+  }
+
+  void _applyEffectiveDiscountsToCart() {
+    if (directInvoiceCart.isEmpty) return;
+    final updatedLines = directInvoiceCart
+        .map(
+          (line) => DirectInvoiceCartLineEntity(
+            package: line.package,
+            voucherCount: line.voucherCount,
+            sheets: line.sheets,
+            effectiveDiscount: discountForPackage(line.packageId),
+          ),
+        )
+        .toList(growable: false);
+    directInvoiceCart.assignAll(updatedLines);
+  }
+
+  /// Loads current POS-effective discounts and discards stale POS responses.
+  Future<void> loadEffectivePackageDiscounts() async {
+    if (isClosed) return;
+    final networkId = activeNetworkId;
+    final posId = effectivePosId;
+    final useCase = getEffectivePackageDiscountsForPosUseCase;
+
+    if (networkId == null || posId == null) {
+      _clearEffectivePackageDiscounts();
+      return;
+    }
+    if (useCase == null) {
+      _clearEffectivePackageDiscounts();
+      packageDiscountError.value = 'لم تتم تهيئة خدمة تحميل خصومات نقطة البيع.';
+      return;
+    }
+
+    final revision = ++_packageDiscountRevision;
+    isLoadingPackageDiscounts.value = true;
+    packageDiscountError.value = null;
+    try {
+      final discounts = await useCase(networkId: networkId, posId: posId);
+      if (revision != _packageDiscountRevision ||
+          isClosed ||
+          networkId != activeNetworkId ||
+          posId != effectivePosId) {
+        return;
+      }
+      effectiveDiscountsByPackageId.assignAll({
+        for (final discount in discounts)
+          if (discount.packageId != null && discount.isEffectiveNow)
+            discount.packageId!: discount,
+      });
+      _applyEffectiveDiscountsToCart();
+    } catch (error) {
+      if (revision != _packageDiscountRevision || isClosed) return;
+      effectiveDiscountsByPackageId.clear();
+      _applyEffectiveDiscountsToCart();
+      packageDiscountError.value = AppException.sanitizeMessage(
+        error,
+        fallback: 'تعذر تحميل التعرفات الخاصة بنقطة البيع.',
+      );
+    } finally {
+      if (revision == _packageDiscountRevision && !isClosed) {
+        isLoadingPackageDiscounts.value = false;
+      }
+    }
   }
 
   bool get isSelectedPackageInCart {
@@ -242,7 +328,12 @@ class NetworkDirectInvoiceController extends GetxController {
   }
 
   bool get canSubmitInvoice {
-    if (effectivePosId == null || !hasCartItems || isSubmitting.value) {
+    if (effectivePosId == null ||
+        !hasCartItems ||
+        isSubmitting.value ||
+        isLoadingPackageDiscounts.value ||
+        packageDiscountError.value != null ||
+        getEffectivePackageDiscountsForPosUseCase == null) {
       return false;
     }
     if (selectedSaleType.value == SaleType.credit &&
@@ -314,6 +405,7 @@ class NetworkDirectInvoiceController extends GetxController {
         safeCount,
         package.packageVoucherCount,
       ).totalSheetsFraction,
+      effectiveDiscount: discountForPackage(package.packageId),
     );
 
     if (existingIndex == -1) {
@@ -376,6 +468,7 @@ class NetworkDirectInvoiceController extends GetxController {
       expandedInvoiceContext.value = '';
       return;
     }
+    _clearEffectivePackageDiscounts();
     selectedPosId.value = posId;
     expandedInvoiceContext.value = '';
     clearDirectInvoiceCart();
@@ -435,6 +528,8 @@ class NetworkDirectInvoiceController extends GetxController {
   void onClose() {
     packageSearchController.dispose();
     paidAmountController.dispose();
+    _packageDiscountRevision++;
+    isLoadingPackageDiscounts.value = false;
     for (final controller in _packageQuantityControllers.values) {
       controller.dispose();
     }
@@ -497,6 +592,7 @@ class NetworkDirectInvoiceController extends GetxController {
     packageNextCursor.value = null;
     packageLoadMoreErrorMessage.value = null;
     await _fetchPackages(reset: true);
+    await loadEffectivePackageDiscounts();
   }
 
   /// تحميل المزيد من باقات الكتالوج (Cursor Pagination)
