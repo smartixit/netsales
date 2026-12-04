@@ -58,6 +58,7 @@ class _RollingNumberState extends State<RollingNumber> {
   int _visibleDigitCount = 0;
   int _retainedLeadingDigits = 0;
   int _transitionGeneration = 0;
+  Map<int, int> _previousDigitValuesByPosition = <int, int>{};
 
   @override
   void didUpdateWidget(covariant RollingNumber oldWidget) {
@@ -71,6 +72,7 @@ class _RollingNumberState extends State<RollingNumber> {
     final nextDigitCount = _countDigits(widget.value);
 
     _previousVisibleDigitCount = previousVisibleCount;
+    _previousDigitValuesByPosition = _digitValuesByPosition(oldWidget.value);
     _retainedLeadingDigits = math
         .max(0, previousVisibleCount - nextDigitCount)
         .toInt();
@@ -210,9 +212,11 @@ class _RollingNumberState extends State<RollingNumber> {
               retained < _retainedLeadingDigits;
               retained++
             ) {
+              final retainedPosition = digitPositionFromRight;
               digitSpan(
                 _DigitGlyph(value: 0, zeroCodePoint: digit.zeroCodePoint),
-                initialDigit: 0,
+                initialDigit:
+                    _previousDigitValuesByPosition[retainedPosition] ?? 0,
               );
             }
             insertedRetainedDigits = true;
@@ -283,6 +287,17 @@ class _RollingNumberState extends State<RollingNumber> {
     return value.runes
         .where((codePoint) => _DigitGlyph.tryParse(codePoint) != null)
         .length;
+  }
+
+  Map<int, int> _digitValuesByPosition(String value) {
+    final digits = value.runes
+        .map(_DigitGlyph.tryParse)
+        .whereType<_DigitGlyph>()
+        .toList(growable: false);
+    return <int, int>{
+      for (var index = 0; index < digits.length; index++)
+        digits.length - index - 1: digits[index].value,
+    };
   }
 
   _DigitMetrics _measureDigits({
