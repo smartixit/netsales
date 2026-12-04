@@ -80,6 +80,7 @@ class DirectInvoicePosContextSection
                       )
                       .toList(growable: false),
                   onSearchChanged: controller.onPosSearchChanged,
+                  initialQuery: controller.posSearchQuery.value,
                   hasMore: controller.hasMorePosLinks,
                   isLoadingMore: controller.isLoadingMorePosList,
                   onLoadMore: controller.loadMorePosLinks,
