@@ -32,9 +32,9 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
           child: ListView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: EdgeInsetsDirectional.fromSTEB(
-              AppSpacing.page,
+              AppSpacing.screenPadding,
               AppSpacing.md,
-              AppSpacing.page,
+              AppSpacing.screenPadding,
               AppSpacing.xxl,
             ),
             children: [
