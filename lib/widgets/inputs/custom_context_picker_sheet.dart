@@ -26,8 +26,12 @@ class CustomContextPickerSheet {
     required RxBool isLoadingMore,
     required VoidCallback onLoadMore,
     bool filterLocally = false,
+    String initialQuery = '',
   }) async {
-    final controller = _CustomContextPickerController(onSearchChanged);
+    final controller = _CustomContextPickerController(
+      onSearchChanged,
+      initialQuery: initialQuery,
+    );
     try {
       final selected = await CustomBottomSheet.show<CustomContextOption>(
         title: title,
@@ -53,11 +57,16 @@ class CustomContextPickerSheet {
 }
 
 class _CustomContextPickerController extends GetxController {
-  _CustomContextPickerController(this.onSearchChanged);
+  _CustomContextPickerController(
+    this.onSearchChanged, {
+    required String initialQuery,
+  }) : query = initialQuery.obs {
+    searchController.text = initialQuery;
+  }
 
   final ValueChanged<String> onSearchChanged;
   final searchController = TextEditingController();
-  final query = ''.obs;
+  final RxString query;
 
   void updateQuery(String value) {
     query.value = value;
@@ -109,13 +118,15 @@ class _CustomContextPickerBody extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CustomSearchField(
-            controller: controller.searchController,
-            hintText: 'ابحث بالاسم أو التفاصيل...',
-            searchQuery: controller.query.value,
-            onChanged: controller.updateQuery,
-            onClear: controller.clearQuery,
-            autofocus: false,
+          Obx(
+            () => CustomSearchField(
+              controller: controller.searchController,
+              hintText: 'ابحث بالاسم أو التفاصيل...',
+              searchQuery: controller.query.value,
+              onChanged: controller.updateQuery,
+              onClear: controller.clearQuery,
+              autofocus: false,
+            ),
           ),
           AppSpacing.vSm,
           Expanded(
