@@ -223,10 +223,12 @@ class _RollingNumberState extends State<RollingNumber> {
               retained++
             ) {
               final retainedPosition = digitPositionFromRight;
-              digitSpan(
-                _DigitGlyph(value: 0, zeroCodePoint: digit.zeroCodePoint),
-                initialDigit:
-                    _previousDigitValuesByPosition[retainedPosition] ?? 0,
+              spans.add(
+                digitSpan(
+                  _DigitGlyph(value: 0, zeroCodePoint: digit.zeroCodePoint),
+                  initialDigit:
+                      _previousDigitValuesByPosition[retainedPosition] ?? 0,
+                ),
               );
             }
             insertedRetainedDigits = true;
