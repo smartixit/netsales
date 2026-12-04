@@ -122,8 +122,12 @@ class CustomAppScaffold extends StatelessWidget {
   /// حواشي مخصصة للمحتوى، ولها الأولوية على الحواشي الافتراضية.
   final EdgeInsetsGeometry? contentPadding;
 
-  /// تطبيق حواشي الصفحة القياسية عند عدم تمرير [contentPadding].
-  /// لا تُفعّل تلقائياً لتبقى الشاشات ذات التصميم الكامل دون تغيير.
+  /// تطبيق حواشي الصفحة القياسية وإدارة تمرير محتواها مركزياً.
+  ///
+  /// عند التفعيل، يجب تمرير محتوى الصفحة نفسه (مثل Form أو Column)، لا ScrollView
+  /// آخر. يتولى Scaffold إنشاء منفذ التمرير وحجز المسافة أسفل AppBar داخله،
+  /// بحيث يتحرك المحتوى خلف الشريط عند التمرير دون تكرار الحواشي في الشاشات.
+  /// تبقى [contentPadding] المخصصة ذات أولوية كاملة.
   final bool applyDefaultContentPadding;
 
   /// يحدد أن الصفحة تعمل داخل مساحة عمل ذات AppBar وشريط سفلي عائم.
@@ -278,22 +282,45 @@ class CustomAppScaffold extends StatelessWidget {
     }
 
     if (applyDefaultContentPadding && contentPadding == null) {
-      final contentBeforeDefaultPadding = content;
+      final scrollableContent = content;
       content = Builder(
         builder: (insetContext) {
-          final paddedContent = Padding(
-            padding: resolveDefaultContentPadding(
-              insetContext,
-              embedded: embedded,
-            ),
-            child: contentBeforeDefaultPadding,
+          final mediaQuery = MediaQuery.of(insetContext);
+          final defaultPadding = resolveDefaultContentPadding(
+            insetContext,
+            embedded: embedded,
           );
-          if (maxWidth == null) return paddedContent;
+          final appBarClearance = effectiveExtend && builtAppBar != null
+              ? mediaQuery.padding.top + builtAppBar.preferredSize.height
+              : 0.0;
+
+          // The scaffold owns the page scroll viewport so its leading inset
+          // scrolls away with the content instead of pushing the viewport
+          // below the AppBar. This keeps the content clear on first paint and
+          // lets it pass behind the glass surface while scrolling.
+          final defaultTopSpacing =
+              embedded && AppBreakpoints.usesBottomBar(insetContext)
+              ? defaultPadding.top - mediaQuery.padding.top
+              : defaultPadding.top;
+          final topContentPadding = appBarClearance == 0
+              ? defaultPadding.top
+              : appBarClearance + defaultTopSpacing;
+          final scrollPadding = defaultPadding.copyWith(
+            top: topContentPadding,
+          );
+
+          final scrollableBody = SingleChildScrollView(
+            keyboardDismissBehavior:
+                ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: scrollPadding,
+            child: scrollableContent,
+          );
+          if (maxWidth == null) return scrollableBody;
           return ResponsiveContentWrapper(
             maxWidth: maxWidth!,
             alignment: Alignment.topCenter,
             padding: EdgeInsets.zero,
-            child: paddedContent,
+            child: scrollableBody,
           );
         },
       );

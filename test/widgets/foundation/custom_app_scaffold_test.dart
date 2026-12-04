@@ -49,9 +49,9 @@ void main() {
                 applyDefaultContentPadding:
                     configuration.applyDefaultPadding,
                 embedded: configuration.embedded,
-                body: const ColoredBox(
-                  color: Colors.red,
-                  child: SizedBox.expand(),
+                body: const SizedBox(
+                  height: 1200,
+                  child: ColoredBox(color: Colors.red),
                 ),
               ),
             ),
@@ -62,9 +62,108 @@ void main() {
         final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
         expect(scaffold.extendBodyBehindAppBar, isTrue);
         expect(find.byType(BackdropFilter), findsOneWidget);
+        expect(
+          find.byType(SingleChildScrollView),
+          configuration.applyDefaultPadding ? findsOneWidget : findsNothing,
+        );
       },
     );
   }
+
+  testWidgets(
+    'scaffold-managed content starts below the glass AppBar and scrolls behind it',
+    (tester) async {
+      tester.view.physicalSize = const Size(750, 1624);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      const contentKey = ValueKey<String>('scaffold-managed-content');
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (context, child) => MaterialApp(
+            theme: ThemeData(useMaterial3: true),
+            home: CustomAppScaffold(
+              appBarTitleWidget: const Text('Custom title widget'),
+              showBackButton: false,
+              useSurfaceMesh: false,
+              applyDefaultContentPadding: true,
+              body: SizedBox(
+                key: contentKey,
+                height: 1200,
+                child: const ColoredBox(color: Colors.red),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final appBarRect = tester.getRect(find.byType(AppBar));
+      final scrollRect = tester.getRect(find.byType(SingleChildScrollView));
+      final contentRect = tester.getRect(find.byKey(contentKey));
+
+      expect(scrollRect.top, lessThanOrEqualTo(appBarRect.top));
+      expect(contentRect.top, greaterThan(appBarRect.bottom));
+
+      await tester.drag(
+        find.byType(SingleChildScrollView),
+        const Offset(0, -160),
+      );
+      await tester.pumpAndSettle();
+
+      final scrolledContentRect = tester.getRect(find.byKey(contentKey));
+      expect(scrolledContentRect.top, lessThan(appBarRect.bottom));
+      expect(find.byType(BackdropFilter), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'embedded tablet keeps default spacing below an extended AppBar',
+    (tester) async {
+      tester.view.physicalSize = const Size(1600, 2048);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      const contentKey = ValueKey<String>('embedded-tablet-content');
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (context, child) => MaterialApp(
+            theme: ThemeData(useMaterial3: true),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                padding: const EdgeInsets.only(top: 24),
+                viewPadding: const EdgeInsets.only(top: 24),
+              ),
+              child: child!,
+            ),
+            home: CustomAppScaffold(
+              appBarTitle: 'Tablet page',
+              showBackButton: false,
+              useSurfaceMesh: false,
+              embedded: true,
+              applyDefaultContentPadding: true,
+              body: SizedBox(
+                key: contentKey,
+                height: 1200,
+                child: const ColoredBox(color: Colors.red),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final appBarRect = tester.getRect(find.byType(AppBar));
+      final contentRect = tester.getRect(find.byKey(contentKey));
+      expect(contentRect.top, greaterThan(appBarRect.bottom));
+    },
+  );
 
   testWidgets('explicit body-behind-AppBar setting remains authoritative', (
     tester,
@@ -86,9 +185,9 @@ void main() {
             applyDefaultContentPadding: true,
             embedded: true,
             extendBodyBehindAppBar: false,
-            body: const ColoredBox(
-              color: Colors.red,
-              child: SizedBox.expand(),
+            body: const SizedBox(
+              height: 1200,
+              child: ColoredBox(color: Colors.red),
             ),
           ),
         ),
@@ -121,9 +220,9 @@ void main() {
             useSurfaceMesh: false,
             applyDefaultContentPadding: true,
             embedded: true,
-            body: const ColoredBox(
-              color: Colors.red,
-              child: SizedBox.expand(),
+            body: const SizedBox(
+              height: 1200,
+              child: ColoredBox(color: Colors.red),
             ),
           ),
         ),
