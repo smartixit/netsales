@@ -92,6 +92,7 @@ class PosWorkspaceController extends GetxController {
 
   final RxnString networkCursor = RxnString();
   final RxBool hasMoreNetworks = false.obs;
+  final RxString networkSearchQuery = ''.obs;
 
   int _posGeneration = 0;
   int _networkGeneration = 0;
@@ -182,6 +183,14 @@ class PosWorkspaceController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    debounce(
+      networkSearchQuery,
+      (_) {
+        final posId = activePos.value?.posId;
+        if (posId != null) unawaited(loadNetworks(posId));
+      },
+      time: const Duration(milliseconds: 350),
+    );
     RequestStatusChangeNotifier.instance.startObservingAppLifecycle();
     _requestStatusSubscription = RequestStatusChangeNotifier.instance.changes
         .listen((_) {
@@ -322,8 +331,12 @@ class PosWorkspaceController extends GetxController {
     try {
       final result = await getPosNetworksListUseCase(
         posId: posId,
+        status: true,
+        search: networkSearchQuery.value.trim().isEmpty
+            ? null
+            : networkSearchQuery.value.trim(),
         cursor: refresh ? null : networkCursor.value,
-        perPage: 10,
+        perPage: 20,
       );
       if (generation != _networkGeneration ||
           activePos.value?.posId != posId ||
@@ -547,6 +560,10 @@ class PosWorkspaceController extends GetxController {
     if (posId != null) await loadNetworks(posId);
   }
 
+  void onNetworkSearchChanged(String value) {
+    networkSearchQuery.value = value.trim();
+  }
+
   Future<void> loadMoreNetworks() async {
     final posId = activePos.value?.posId;
     if (posId != null) await loadNetworks(posId, refresh: false);
@@ -582,6 +599,7 @@ class PosWorkspaceController extends GetxController {
     networkLinks.clear();
     selectedNetworkLink.value = null;
     networkCursor.value = null;
+    networkSearchQuery.value = '';
     hasMoreNetworks.value = false;
     isLoadingNetworks.value = false;
     isLoadingMoreNetworks.value = false;
