@@ -244,7 +244,8 @@ class MockCommercialRepository implements CommercialRepository {
   final List<PosEntity> posList;
   final List<NetworkPosLinkEntity> links;
   final List<NetworkEntity> networks;
-  final networkListRequests = <({String? search, String? cursor, int? perPage})>[];
+  final networkListRequests =
+      <({String? search, String? cursor, int? perPage})>[];
   final posPageRequests = <({String? search, String? cursor, int perPage})>[];
   String? nextNetworkCursor;
   String? nextPosCursor;
@@ -552,13 +553,19 @@ void main() {
         controller.onNetworkSearchChanged('شبكة صنعاء');
         await Future<void>.delayed(const Duration(milliseconds: 500));
 
-        expect(mockCommercialRepo.networkListRequests.last.search, 'شبكة صنعاء');
+        expect(
+          mockCommercialRepo.networkListRequests.last.search,
+          'شبكة صنعاء',
+        );
         expect(controller.selectedNetworkId.value, 10);
         expect(controller.hasMoreLinkedNetworks.value, isTrue);
 
         await controller.loadMoreLinkedNetworks();
 
-        expect(mockCommercialRepo.networkListRequests.last.cursor, 'network-cursor-2');
+        expect(
+          mockCommercialRepo.networkListRequests.last.cursor,
+          'network-cursor-2',
+        );
         expect(mockCommercialRepo.networkListRequests.last.perPage, 20);
         expect(controller.selectedNetworkId.value, 10);
       },
