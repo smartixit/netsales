@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 
 /// ودجت الصفحة القابلة للتحديث الموحدة والمسؤولة مركزياً عن:
 /// 1. حساب الهوامش والمسافات الآمنة (Padding) للهواتف والأجهزة اللوحية
