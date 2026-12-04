@@ -76,13 +76,24 @@ void main() {
     expect(semanticLabel('۱۲٬۳۴۶٫۰۰'), findsOneWidget);
   });
 
-  testWidgets('keeps numeric separators ordered in RTL text', (tester) async {
+  testWidgets('keeps numeric separators ordered during RTL updates', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       host(
-        const RollingNumber(value: '١٢٬٣٤٥٫٦٧ ر.ي'),
+        const RollingNumber(value: '٩٬٩٩٩٫٩٩ ر.ي'),
         textDirection: TextDirection.rtl,
       ),
     );
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(
+      host(
+        const RollingNumber(value: '١٠٬٠٠٠٫٠٠ ر.ي'),
+        textDirection: TextDirection.rtl,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 210));
 
     final richText = tester
         .widgetList<Text>(find.byType(Text))
@@ -104,7 +115,7 @@ void main() {
     expect(thousandsSeparator, greaterThan(isolateStart));
     expect(decimalSeparator, greaterThan(thousandsSeparator));
     expect(decimalSeparator, lessThan(isolateEnd));
-    expect(semanticLabel('١٢٬٣٤٥٫٦٧ ر.ي'), findsOneWidget);
+    expect(semanticLabel('١٠٬٠٠٠٫٠٠ ر.ي'), findsOneWidget);
   });
 
   testWidgets('can be disabled globally and re-enabled locally', (
