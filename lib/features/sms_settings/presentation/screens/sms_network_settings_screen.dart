@@ -31,9 +31,9 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
 
         return ListView(
           padding: EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.page,
+            AppSpacing.screenPadding,
             AppSpacing.md,
-            AppSpacing.page,
+            AppSpacing.screenPadding,
             AppSpacing.xxl,
           ),
           children: [
