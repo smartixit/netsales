@@ -58,6 +58,7 @@ class DirectInvoicePosContextSection
         onToggle: CustomContextPickerSheet.shouldUsePicker(
               optionCount: options.length,
               hasMore: controller.hasMorePosLinks.value,
+              forcePicker: controller.posSearchQuery.value.isNotEmpty,
             )
             ? () => CustomContextPickerSheet.show(
                   title: 'اختيار نقطة البيع',
