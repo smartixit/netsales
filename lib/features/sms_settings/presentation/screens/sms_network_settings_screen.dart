@@ -34,7 +34,6 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
         }
 
         return CustomRefreshablePage(
-          appBarClearance: true,
           onRefresh: controller.loadSettings,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
