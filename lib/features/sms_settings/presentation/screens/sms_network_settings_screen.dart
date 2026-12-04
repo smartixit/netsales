@@ -43,7 +43,10 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
               title: 'تفعيل الرسائل لهذه الشبكة',
               value: settings.isEnabled,
               icon: Icons.sms_outlined,
-              onChanged: (value) => controller.updateSetting('is_enabled', value),
+              enabled: settings.isNetworkActive,
+              onChanged: settings.isNetworkActive
+                  ? (value) => controller.updateSetting('is_enabled', value)
+                  : null,
             ),
             AppSpacing.vLg,
             Text(
@@ -60,7 +63,10 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                 child: SmsSettingsSwitchTile(
                   title: entry.value,
                   value: settings.messageTypes[entry.key] ?? false,
-                  onChanged: (value) => controller.updateSetting(entry.key, value),
+                  enabled: settings.isNetworkActive,
+                  onChanged: settings.isNetworkActive
+                      ? (value) => controller.updateSetting(entry.key, value)
+                      : null,
                 ),
               ),
             ),
@@ -80,9 +86,24 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                   : 'سيتم الإرسال عبر بوابة النظام العامة',
               value: settings.useCustomGateway,
               icon: Icons.router_outlined,
-              onChanged: (value) => controller.updateSetting('use_custom_gateway', value),
+              enabled: settings.isNetworkActive,
+              onChanged: settings.isNetworkActive
+                  ? (value) => controller.updateSetting('use_custom_gateway', value)
+                  : null,
             ),
             if (settings.useCustomGateway) ...[
+              if (settings.gateway['has_api_token'] != true &&
+                  settings.gateway['has_password'] != true)
+                Padding(
+                  padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: Text(
+                    'بيانات اعتماد البوابة غير مكتملة؛ لن ينجح الإرسال حتى تضبط بيانات صالحة.',
+                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                      color: context.colors.error,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               AppSpacing.vMd,
               CustomTextField(
                 controller: controller.baseUrlController,
@@ -90,6 +111,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                 hint: 'https://gateway.example',
                 keyboardType: TextInputType.url,
                 isRequired: false,
+                enabled: settings.isNetworkActive,
+                enabled: settings.isNetworkActive,
               ),
               AppSpacing.vSm,
               CustomTextField(
@@ -103,6 +126,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                 label: 'كلمة المرور',
                 obscureText: true,
                 isRequired: false,
+                enabled: settings.isNetworkActive,
               ),
               AppSpacing.vSm,
               CustomTextField(
@@ -110,6 +134,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                 label: 'رمز الوصول',
                 obscureText: true,
                 isRequired: false,
+                enabled: settings.isNetworkActive,
               ),
               AppSpacing.vSm,
               CustomTextField(
@@ -117,6 +142,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                 label: 'رمز التجديد',
                 obscureText: true,
                 isRequired: false,
+                enabled: settings.isNetworkActive,
               ),
               AppSpacing.vSm,
               CustomTextField(
@@ -127,7 +153,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
               AppSpacing.vMd,
               CustomButton.primary(
                 text: 'حفظ إعدادات البوابة',
-                onPressed: controller.saveGateway,
+                onPressed: settings.isNetworkActive ? controller.saveGateway : null,
                 loading: controller.isSaving.value,
                 width: double.infinity,
               ),
@@ -164,7 +190,9 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
             AppSpacing.vSm,
             CustomButton.secondary(
               text: 'إرسال رسالة تجريبية',
-              onPressed: controller.testGateway,
+              onPressed: settings.platformSmsEnabled && settings.isNetworkActive
+                  ? controller.testGateway
+                  : null,
               loading: controller.isTesting.value,
               width: double.infinity,
             ),
