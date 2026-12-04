@@ -479,6 +479,9 @@ class _RollingDigitState extends State<_RollingDigit>
                     child: SizedBox(
                       width: widget.width,
                       child: Text(
+                        key: relativePosition == 0
+                            ? const ValueKey<String>('rolling-number-current-digit')
+                            : null,
                         String.fromCharCode(
                           widget.zeroCodePoint +
                               _positiveModulo(
