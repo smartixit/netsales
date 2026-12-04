@@ -27,7 +27,9 @@ class DirectInvoiceCartLineEntity extends Equatable {
   int get packageId => package.packageId;
 
   /// إجمالي السطر قبل الخصم
-  double get lineGrossTotal => package.packageVoucherPrice * voucherCount;
+  double get lineGrossTotal =>
+      (effectiveDiscount?.originalPackagePrice ?? package.packageVoucherPrice) *
+      voucherCount;
 
   /// إجمالي الخصم للسطر حسب نوع البيع (نقدي أو آجل)
   double lineDiscountTotal(bool isCash) {
