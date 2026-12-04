@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales/core/themes/app_colors.dart';
@@ -273,21 +274,18 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                           color: colors.onSurfaceVariant,
                         ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (
-                            int j = 0;
-                            j < expense.attachments.length;
-                            j++
-                          ) ...[
-                            if (j > 0) AppSpacing.vSm,
-                            ExpenseAttachmentTile(
-                              attachment: expense.attachments[j],
-                              onTap: () => controller.openAttachment(context, j),
-                            ),
-                          ],
-                        ],
+                      child: SizedBox(
+                        height: 72.w,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: expense.attachments.length,
+                          separatorBuilder: (_, __) => AppSpacing.hSm,
+                          itemBuilder: (context, index) => ExpenseAttachmentTile(
+                            attachment: expense.attachments[index],
+                            onTap: () => controller.openAttachment(context, index),
+                          ),
+                        ),
                       ),
                     ),
                   ],

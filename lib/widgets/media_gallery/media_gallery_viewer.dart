@@ -266,7 +266,7 @@ class _MediaGalleryViewerState extends State<MediaGalleryViewer> {
     final opacity = (1.0 - (_dragOffset.abs() / 320)).clamp(0.2, 1.0);
 
     return Scaffold(
-      backgroundColor: colors.scrim.withValues(alpha: opacity * 0.95),
+      backgroundColor: Colors.black.withValues(alpha: opacity * 0.96),
       body: GestureDetector(
         onVerticalDragUpdate: _onVerticalDragUpdate,
         onVerticalDragEnd: _onVerticalDragEnd,

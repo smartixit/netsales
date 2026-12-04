@@ -31,13 +31,13 @@ class MediaGalleryFilmstrip extends StatelessWidget {
     final colors = context.colors;
 
     return Container(
-      height: 76.h,
+      height: 72.h,
       padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
       decoration: BoxDecoration(
-        color: colors.surface.withValues(alpha: 0.85),
+        color: Colors.black.withValues(alpha: 0.88),
         border: Border(
           top: BorderSide(
-            color: colors.outlineVariant.withValues(alpha: 0.2),
+            color: Colors.white.withValues(alpha: 0.12),
             width: 1.w,
           ),
         ),
@@ -65,7 +65,7 @@ class MediaGalleryFilmstrip extends StatelessWidget {
                   border: Border.all(
                     color: isSelected
                         ? colors.primary
-                        : colors.outlineVariant.withValues(alpha: 0.3),
+                        : Colors.white.withValues(alpha: 0.24),
                     width: isSelected ? 2.5.w : 1.w,
                   ),
                   boxShadow: isSelected
@@ -74,7 +74,7 @@ class MediaGalleryFilmstrip extends StatelessWidget {
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Opacity(
-                  opacity: isSelected ? 1.0 : 0.55,
+                  opacity: isSelected ? 1.0 : 0.62,
                   child: _FilmstripThumbnail(item: item),
                 ),
               ),
