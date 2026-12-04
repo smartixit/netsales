@@ -741,7 +741,7 @@ class _FilePickerHeader extends StatelessWidget {
               vertical: AppSpacing.xxs,
             ),
             decoration: BoxDecoration(
-              color: colors.surfaceContainerHighest,
+              color: colors.surfaceContainer,
               borderRadius: BorderRadius.circular(AppRadius.full),
             ),
             child: Text(

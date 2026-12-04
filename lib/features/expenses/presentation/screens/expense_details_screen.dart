@@ -160,7 +160,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                     reference: displayReference,
                     statusPresentation: statusPres,
                     dateLabel: expense.formattedExpenseDate,
-                    heroTitle: 'سند صرف مصروف تشغيلي معتمد',
+                    heroTitle: 'سند صرف معتمد',
                     actorLabel:
                         expense.createdByName != null &&
                             expense.createdByName!.trim().isNotEmpty

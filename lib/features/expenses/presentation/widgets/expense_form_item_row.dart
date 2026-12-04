@@ -152,7 +152,7 @@ class ExpenseFormItemCard extends StatelessWidget {
                 CustomButton.icon(
                   icon: Icons.delete_outline_rounded,
                   size: AppButtonSize.small,
-                  shape: AppButtonShape.pill,
+                  shape: AppButtonShape.rounded,
                   backgroundColor: colors.error.withValues(alpha: 0.08),
                   foregroundColor: colors.error,
                   tooltip: 'حذف البند',

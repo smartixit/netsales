@@ -34,7 +34,7 @@ class CustomDocumentMetricsStrip extends StatelessWidget {
           builder: (context, constraints) {
             final isCompact = constraints.maxWidth < 520;
 
-            if (isCompact && metrics.length >= 4) {
+            if (isCompact && metrics.length >= 3) {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -50,18 +50,8 @@ class CustomDocumentMetricsStrip extends StatelessWidget {
                     ],
                   ),
                   AppSpacing.vSm,
-                  Row(
-                    children: [
-                      Expanded(
-                        child: CustomMetricDisplayCard(data: metrics[2]),
-                      ),
-                      AppSpacing.hSm,
-                      Expanded(
-                        child: CustomMetricDisplayCard(data: metrics[3]),
-                      ),
-                    ],
-                  ),
-                  for (var i = 4; i < metrics.length; i++) ...[
+
+                  for (var i = 2; i < metrics.length; i++) ...[
                     AppSpacing.vSm,
                     CustomMetricDisplayCard(data: metrics[i]),
                   ],
