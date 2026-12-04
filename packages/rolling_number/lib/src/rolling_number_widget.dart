@@ -1,9 +1,6 @@
 import 'dart:math' as math;
-import 'dart:ui' show FontFeature;
-
 import 'package:flutter/material.dart';
 
-import 'rolling_number_config.dart';
 import 'rolling_number_scope.dart';
 
 /// Displays formatted text while rolling each supported decimal digit
