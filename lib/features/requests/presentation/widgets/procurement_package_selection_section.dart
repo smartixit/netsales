@@ -38,7 +38,10 @@ class ProcurementPackageSelectionSection
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomSearchFilterBar<void>(
+              if (controller.availablePackages.isNotEmpty ||
+                  controller.packageSearchQuery.value.isNotEmpty ||
+                  controller.isLoadingPackages.value)
+                CustomSearchFilterBar<void>(
                 searchController: controller.packageSearchController,
                 searchQuery: controller.packageSearchQuery.value,
                 searchHint: 'اكتب اسم الباقة للبحث...',
