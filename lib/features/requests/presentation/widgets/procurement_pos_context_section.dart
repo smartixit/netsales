@@ -69,6 +69,7 @@ class ProcurementPosContextSection
                   optionsBuilder: () => options,
                   onSearchChanged: (_) {},
                   hasMore: false.obs,
+                  isLoading: false.obs,
                   isLoadingMore: false.obs,
                   onLoadMore: () {},
                   filterLocally: true,
