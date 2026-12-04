@@ -246,7 +246,8 @@ class MockCommercialRepository implements CommercialRepository {
   final List<NetworkEntity> networks;
   final networkListRequests =
       <({String? search, String? cursor, int? perPage})>[];
-  final posPageRequests = <({String? search, String? cursor, int perPage})>[];
+  final posPageRequests =
+      <({String? search, String? cursor, int perPage})>[];
   String? nextNetworkCursor;
   String? nextPosCursor;
 
@@ -266,12 +267,18 @@ class MockCommercialRepository implements CommercialRepository {
     String? cursor,
     int perPage = 15,
   }) async {
-    posPageRequests.add((search: search, cursor: cursor, perPage: perPage));
+    posPageRequests.add((
+      search: search,
+      cursor: cursor,
+      perPage: perPage,
+    ));
     final normalized = search?.trim().toLowerCase() ?? '';
     final filtered = normalized.isEmpty
         ? posList
         : posList
-            .where((pos) => pos.posName.toLowerCase().contains(normalized))
+            .where(
+              (pos) => pos.posName.toLowerCase().contains(normalized),
+            )
             .toList(growable: false);
     return PaginatedList<PosEntity>(
       items: filtered,
@@ -530,13 +537,19 @@ void main() {
         controller.onPosSearchChanged('الأمانة');
         await Future<void>.delayed(const Duration(milliseconds: 500));
 
-        expect(mockCommercialRepo.posPageRequests.last.search, 'الأمانة');
+        expect(
+          mockCommercialRepo.posPageRequests.last.search,
+          'الأمانة',
+        );
         expect(controller.selectedPosId.value, 20);
         expect(controller.hasMoreMyPos.value, isTrue);
 
         await controller.loadMoreMyPos();
 
-        expect(mockCommercialRepo.posPageRequests.last.cursor, 'pos-cursor-2');
+        expect(
+          mockCommercialRepo.posPageRequests.last.cursor,
+          'pos-cursor-2',
+        );
         expect(controller.selectedPosId.value, 20);
       },
     );
@@ -548,7 +561,10 @@ void main() {
 
         await controller.loadLinkedNetworks(20);
         expect(controller.hasMoreLinkedNetworks.value, isTrue);
-        expect(mockCommercialRepo.networkListRequests.last.cursor, isNull);
+        expect(
+          mockCommercialRepo.networkListRequests.last.cursor,
+          isNull,
+        );
 
         controller.onNetworkSearchChanged('شبكة صنعاء');
         await Future<void>.delayed(const Duration(milliseconds: 500));
