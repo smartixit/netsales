@@ -68,7 +68,31 @@ class ProcurementNetworkContextSection
                   subtitle: 'ابحث بين الشبكات المرتبطة بنقطة البيع.',
                   leadingIcon: Icons.cell_tower_rounded,
                   accent: colors.primary,
-                  options: options,
+                  optionsBuilder: () => controller.linkedNetworks
+                      .map(
+                        (link) => CustomContextOption(
+                          id: link.networkPosId,
+                          name: link.network?.networkName ??
+                              'شبكة #${link.networkId}',
+                          detail: link.network?.networkAddress ??
+                              'شبكة مورّدة مرتبطة',
+                          logoUrl: link.network?.networkProfileLogoUrl,
+                          initial: TextFormatter.avatarInitial(
+                            link.network?.networkName,
+                            fallback: 'ش',
+                          ),
+                          selected: link.networkId ==
+                              controller.selectedNetworkId.value,
+                          onTap: () => controller.onNetworkSelected(
+                            link.networkId,
+                          ),
+                        ),
+                      )
+                      .toList(growable: false),
+                  onSearchChanged: controller.onNetworkSearchChanged,
+                  hasMore: controller.hasMoreLinkedNetworks,
+                  isLoadingMore: controller.isLoadingMoreLinkedNetworks,
+                  onLoadMore: controller.loadMoreLinkedNetworks,
                 )
             : controller.toggleNetworkContextExpansion,
         options: options,
