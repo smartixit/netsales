@@ -89,6 +89,8 @@ class ProcurementPosContextSection
                   isLoadingMore: controller.isLoadingMoreMyPos,
                   onLoadMore: controller.loadMoreMyPos,
                   filterLocally: true,
+                  errorMessageBuilder: () => controller.posPickerErrorMessage.value,
+                  onRetry: () => controller.loadMyPos(preserveSelection: true),
                 )
             : controller.togglePosContextExpansion,
         options: options,
