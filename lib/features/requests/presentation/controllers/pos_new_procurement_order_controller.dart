@@ -525,6 +525,9 @@ class PosNewProcurementOrderController extends GetxController {
 
     final revision = ++_linkedNetworksRevision;
     final requestedQuery = networkSearchQuery.value.trim();
+    final previouslySelectedLink = linkedNetworks.firstWhereOrNull(
+      (link) => link.networkId == selectedNetworkId.value,
+    );
     if (loadMore) {
       isLoadingMoreLinkedNetworks.value = true;
     } else {
@@ -554,7 +557,12 @@ class PosNewProcurementOrderController extends GetxController {
         return;
       }
 
-      if (!loadMore) linkedNetworks.clear();
+      if (!loadMore) {
+        linkedNetworks.clear();
+        if (preserveSelection && previouslySelectedLink != null) {
+          linkedNetworks.add(previouslySelectedLink);
+        }
+      }
       final knownIds = linkedNetworks.map((link) => link.networkPosId).toSet();
       for (final link in paginated.items) {
         if (knownIds.add(link.networkPosId)) linkedNetworks.add(link);
