@@ -117,15 +117,17 @@ void main() {
     expect(semanticLabel('0.00'), findsOneWidget);
   });
 
-  testWidgets('rolls all removed leading columns from 999.99 back to zero', (
+  testWidgets('rolls five removed leading columns from 999999.99 back to zero', (
     tester,
   ) async {
-    await tester.pumpWidget(host(const RollingNumber(value: '999.99')));
+    await tester.pumpWidget(host(const RollingNumber(value: '999999.99')));
     await tester.pump(const Duration(milliseconds: 500));
 
     await tester.pumpWidget(host(const RollingNumber(value: '0.00')));
 
     final removedColumns = <Finder>[
+      find.byKey(const ValueKey<int>(7)),
+      find.byKey(const ValueKey<int>(6)),
       find.byKey(const ValueKey<int>(5)),
       find.byKey(const ValueKey<int>(4)),
       find.byKey(const ValueKey<int>(3)),
