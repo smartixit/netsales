@@ -24,92 +24,112 @@ class SmsNetworkTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final theme = Theme.of(context);
-    return Material(
-      color: colors.surfaceContainerLow,
-      borderRadius: AppRadius.lgRadius,
-      child: InkWell(
-        onTap: onTap,
+    final statusText = !network.isActive
+        ? 'الشبكة غير نشطة'
+        : network.effectiveEnabled
+        ? 'الرسائل تعمل'
+        : network.isEnabled
+        ? 'موقوفة من المنصة'
+        : 'معطّلة للشبكة';
+
+    return Container(
+      padding: EdgeInsetsDirectional.fromSTEB(
+        AppSpacing.md,
+        AppSpacing.sm,
+        AppSpacing.md,
+        AppSpacing.sm,
+      ),
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
         borderRadius: AppRadius.lgRadius,
-        child: Container(
-          padding: EdgeInsets.all(AppSpacing.md),
-          decoration: BoxDecoration(
-            borderRadius: AppRadius.lgRadius,
-            border: Border.all(
-              color: colors.outlineVariant.withValues(alpha: .45),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: .45)),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onTap,
+                borderRadius: AppRadius.mdRadius,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 44.r,
+                        height: 44.r,
+                        decoration: BoxDecoration(
+                          color: colors.primary.withValues(alpha: .10),
+                          borderRadius: AppRadius.mdRadius,
+                        ),
+                        child: Icon(
+                          Icons.network_cell_rounded,
+                          color: colors.primary,
+                          size: 23.r,
+                        ),
+                      ),
+                      AppSpacing.hMd,
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              network.name,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.titleSmall?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: colors.onSurface,
+                              ),
+                            ),
+                            SizedBox(height: 4.h),
+                            Row(
+                              children: [
+                                Container(
+                                  width: 7.r,
+                                  height: 7.r,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: network.effectiveEnabled
+                                        ? colors.primary
+                                        : colors.outline,
+                                  ),
+                                ),
+                                SizedBox(width: 6.w),
+                                Flexible(
+                                  child: Text(
+                                    statusText,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.bodySmall?.copyWith(
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                      Icon(
+                        Icons.chevron_left_rounded,
+                        color: colors.onSurfaceVariant,
+                        size: 22.r,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
           ),
-          child: Row(
-            children: [
-              Container(
-                width: 44.r,
-                height: 44.r,
-                decoration: BoxDecoration(
-                  color: colors.primary.withValues(alpha: .10),
-                  borderRadius: AppRadius.mdRadius,
-                ),
-                child: Icon(
-                  Icons.network_cell_rounded,
-                  color: colors.primary,
-                  size: 23.r,
-                ),
-              ),
-              AppSpacing.hMd,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      network.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        color: colors.onSurface,
-                      ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Row(
-                      children: [
-                        Container(
-                          width: 7.r,
-                          height: 7.r,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: network.effectiveEnabled
-                                ? colors.primary
-                                : colors.outline,
-                          ),
-                        ),
-                        SizedBox(width: 6.w),
-                        Text(
-                          !network.isActive
-                              ? 'الشبكة غير نشطة'
-                              : (network.effectiveEnabled
-                                    ? 'الرسائل تعمل'
-                                    : (network.isEnabled ? 'موقوفة من المنصة' : 'معطّلة للشبكة')),
-                          style: theme.textTheme.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              AppSpacing.hSm,
-              CustomSwitch(
-                value: network.isEnabled,
-                enabled: !isUpdating && network.isActive,
-                onChanged: network.isActive ? onChanged : null,
-              ),
-              Icon(
-                Icons.chevron_left_rounded,
-                color: colors.onSurfaceVariant,
-                size: 22.r,
-              ),
-            ],
+          AppSpacing.hSm,
+          CustomSwitch(
+            value: network.isEnabled,
+            enabled: !isUpdating && network.isActive,
+            onChanged: network.isActive ? onChanged : null,
           ),
-        ),
+        ],
       ),
     );
   }
