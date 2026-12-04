@@ -142,6 +142,14 @@ class SmsNetworkSettingsController extends GetxController {
   }
 
   Future<void> testGateway() async {
+    if (settings.value?.isEnabled != true) {
+      CustomSnackbar.show(
+        title: 'الرسائل معطّلة',
+        message: 'فعّل الرسائل لهذه الشبكة قبل اختبار البوابة.',
+        type: SnackType.warning,
+      );
+      return;
+    }
     final phone = phoneController.text.trim();
     if (phone.isEmpty) {
       CustomSnackbar.show(
