@@ -2,7 +2,8 @@ import 'package:get/get.dart';
 import 'package:netsales/core/di/register_lazy_if_absent.dart';
 import 'package:netsales/features/catalog/domain/usecases/get_effective_package_discounts_for_pos_use_case.dart';
 import 'package:netsales/features/catalog/domain/usecases/get_packages_use_case.dart';
-import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_pos_page_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_pos_details_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_networks_list_use_case.dart';
 import 'package:netsales/features/requests/domain/usecases/create_request_use_case.dart';
 import 'package:netsales/features/requests/domain/usecases/get_request_details_use_case.dart';
@@ -21,7 +22,8 @@ class PosNewProcurementOrderBinding extends Bindings {
         createRequestUseCase: Get.find<CreateRequestUseCase>(),
         updateRequestUseCase: Get.find<UpdateRequestUseCase>(),
         getRequestDetailsUseCase: Get.find<GetRequestDetailsUseCase>(),
-        getMyPosUseCase: Get.find<GetMyPosUseCase>(),
+        getPosPageUseCase: Get.find<GetPosPageUseCase>(),
+        getPosDetailsUseCase: Get.find<GetPosDetailsUseCase>(),
         getPosNetworksListUseCase: Get.find<GetPosNetworksListUseCase>(),
         getPackagesUseCase: Get.find<GetPackagesUseCase>(),
         getEffectivePackageDiscountsForPosUseCase:
