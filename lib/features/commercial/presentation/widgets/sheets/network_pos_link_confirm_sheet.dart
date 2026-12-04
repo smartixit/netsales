@@ -43,7 +43,6 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final statusPres = EnumPresentationRegistry.resolveNetworkStatus(
       preview.network.typedStatus,
       serverLabel: preview.network.statusLabel,
