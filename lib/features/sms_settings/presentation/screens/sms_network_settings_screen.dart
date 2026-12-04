@@ -88,18 +88,20 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                 ),
               ),
               AppSpacing.vSm,
-              SmsSettingsSwitchTile(
-                title: 'استخدام بوابة خاصة',
-                subtitle: settings.useCustomGateway
-                    ? 'سيتم الإرسال عبر بيانات هذه الشبكة'
-                    : 'سيتم الإرسال عبر بوابة النظام العامة',
-                value: settings.useCustomGateway,
-                icon: Icons.router_outlined,
-                enabled: settings.isNetworkActive,
-                onChanged: settings.isNetworkActive
-                    ? (value) =>
-                          controller.updateSetting('use_custom_gateway', value)
-                    : null,
+              Container(
+                padding: EdgeInsets.all(AppSpacing.md),
+                decoration: BoxDecoration(
+                  color: context.colors.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Text(
+                  settings.useCustomGateway
+                      ? 'بوابة الشبكة الخاصة معتمدة من مسؤول المنصة. يمكنك إدارة بيانات اعتمادها دون تغيير نوع البوابة.'
+                      : 'مسؤول المنصة حدّد بوابة النظام العامة لهذه الشبكة. لا يمكن تغيير اختيار البوابة من حساب الشبكة.',
+                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
               ),
               if (settings.useCustomGateway) ...[
                 if (settings.gateway['has_api_token'] != true &&
