@@ -5,6 +5,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
+import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/inputs/custom_context_option.dart';
 import 'package:netsales/widgets/inputs/custom_context_option_tile.dart';
@@ -29,6 +30,8 @@ class CustomContextPickerSheet {
     required VoidCallback onLoadMore,
     bool filterLocally = false,
     String initialQuery = '',
+    String? Function()? errorMessageBuilder,
+    VoidCallback? onRetry,
   }) async {
     final controller = _CustomContextPickerController(
       onSearchChanged,
@@ -50,6 +53,8 @@ class CustomContextPickerSheet {
           isLoadingMore: isLoadingMore,
           onLoadMore: onLoadMore,
           filterLocally: filterLocally,
+          errorMessageBuilder: errorMessageBuilder,
+          onRetry: onRetry,
         ),
       );
       selected?.onTap();
@@ -94,6 +99,8 @@ class _CustomContextPickerBody extends StatelessWidget {
     required this.isLoadingMore,
     required this.onLoadMore,
     required this.filterLocally,
+    required this.errorMessageBuilder,
+    required this.onRetry,
   });
 
   final _CustomContextPickerController controller;
@@ -104,6 +111,8 @@ class _CustomContextPickerBody extends StatelessWidget {
   final RxBool isLoadingMore;
   final VoidCallback onLoadMore;
   final bool filterLocally;
+  final String? Function()? errorMessageBuilder;
+  final VoidCallback? onRetry;
 
   List<CustomContextOption> get _visibleOptions {
     final sourceOptions = optionsBuilder();
@@ -147,6 +156,35 @@ class _CustomContextPickerBody extends StatelessWidget {
             ),
           ),
           AppSpacing.vSm,
+          if (errorMessageBuilder != null)
+            Obx(() {
+              final message = errorMessageBuilder!();
+              if (message == null || message.isEmpty) {
+                return const SizedBox.shrink();
+              }
+              return Padding(
+                padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      message,
+                      style: AppTypography.bodySmall.copyWith(
+                        color: colors.error,
+                      ),
+                    ),
+                    if (onRetry != null)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: CustomButton.text(
+                          text: 'إعادة المحاولة',
+                          onPressed: onRetry,
+                        ),
+                      ),
+                  ],
+                ),
+              );
+            }),
           Expanded(
             child: Obx(() {
               final options = _visibleOptions;
