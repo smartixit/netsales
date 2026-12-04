@@ -650,7 +650,7 @@ class NetworkDirectInvoiceController extends GetxController {
     } catch (error) {
       if (revision != _posListRevision || isClosed) return;
       posErrorMessage.value = AppException.sanitizeMessage(error);
-      if (!loadMore) {
+      if (!loadMore && !preserveSelection) {
         posLinks.clear();
         posLinksCursor.value = null;
         hasMorePosLinks.value = false;
