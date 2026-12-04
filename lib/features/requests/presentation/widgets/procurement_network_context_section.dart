@@ -55,7 +55,8 @@ class ProcurementNetworkContextSection
           fallback: 'ش',
         ),
         isExpanded: isExpanded,
-        canExpand: !isEditMode && options.length > 1,
+        canExpand: !isEditMode &&
+            (options.length > 1 || controller.hasMoreLinkedNetworks.value),
         isReadOnly: isEditMode,
         readOnlyBadgeText: 'للقراءة فقط',
         isLoading: controller.isLoadingNetworks.value,
