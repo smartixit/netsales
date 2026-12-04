@@ -66,7 +66,12 @@ class ProcurementPosContextSection
                   subtitle: 'ابحث بين نقاط البيع المصرح بها لحسابك.',
                   leadingIcon: Icons.storefront_rounded,
                   accent: colors.secondary,
-                  options: options,
+                  optionsBuilder: () => options,
+                  onSearchChanged: (_) {},
+                  hasMore: false.obs,
+                  isLoadingMore: false.obs,
+                  onLoadMore: () {},
+                  filterLocally: true,
                 )
             : controller.togglePosContextExpansion,
         options: options,
