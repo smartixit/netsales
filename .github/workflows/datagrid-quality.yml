@@ -165,6 +165,17 @@ jobs:
       - name: Run reusable rolling-number package tests
         run: flutter test packages/rolling_number/test
 
+      - name: Analyze rolling-number package and KPI integration
+        run: >-
+          flutter analyze
+          packages/rolling_number
+          lib/main.dart
+          lib/widgets/dashboard_metrics/src/widgets/dashboard_metric_content.dart
+          test/widgets/dashboard_metrics/dashboard_metric_card_test.dart
+
+      - name: Run dashboard KPI rolling-number widget tests
+        run: flutter test test/widgets/dashboard_metrics/dashboard_metric_card_test.dart
+
       - name: Run InfinityFree and affected procurement controller tests
         run: |
           flutter test test/core/services/infinityfree_challenge_interceptor_test.dart
