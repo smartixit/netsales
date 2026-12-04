@@ -58,6 +58,8 @@ class NetworkDirectInvoiceController extends GetxController {
   final posLinksCursor = RxnString();
   final posSearchQuery = ''.obs;
   int _posListRevision = 0;
+  Worker? _posSearchWorker;
+  Worker? _packageSearchWorker;
   final posErrorMessage = RxnString();
   final expandedInvoiceContext = ''.obs;
 
@@ -519,7 +521,7 @@ class NetworkDirectInvoiceController extends GetxController {
   void onInit() {
     super.onInit();
 
-    debounce(
+    _posSearchWorker = debounce(
       posSearchQuery,
       (_) => loadPosList(preserveSelection: true),
       time: const Duration(milliseconds: 350),
@@ -531,7 +533,7 @@ class NetworkDirectInvoiceController extends GetxController {
       }
     });
 
-    debounce(
+    _packageSearchWorker = debounce(
       packageSearchQuery,
       (_) => _refreshPackageSearchResults(),
       time: const Duration(milliseconds: 350),
@@ -549,6 +551,8 @@ class NetworkDirectInvoiceController extends GetxController {
 
   @override
   void onClose() {
+    _posSearchWorker?.dispose();
+    _packageSearchWorker?.dispose();
     packageSearchController.dispose();
     paidAmountController.dispose();
     _packageDiscountRevision++;
