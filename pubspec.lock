@@ -1259,6 +1259,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "1.1.1"
+  rolling_number:
+    dependency: "direct main"
+    description:
+      path: "packages/rolling_number"
+      relative: true
+    source: path
+    version: "0.1.0"
   rxdart:
     dependency: transitive
     description:
