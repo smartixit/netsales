@@ -43,13 +43,62 @@ void main() {
     await tester.pumpWidget(host(const RollingNumber(value: '1')));
     await tester.pump(const Duration(milliseconds: 500));
 
-    final digitBeforeUpdate = tester.getTopLeft(find.text('2')).dy;
+    final digitBeforeUpdate = tester.getTopLeft(find.text('1').first).dy;
 
     await tester.pumpWidget(host(const RollingNumber(value: '2')));
     await tester.pump(const Duration(milliseconds: 200));
 
-    final digitDuringUpdate = tester.getTopLeft(find.text('2')).dy;
+    final digitDuringUpdate = tester.getTopLeft(find.text('1').first).dy;
     expect(digitDuringUpdate, lessThan(digitBeforeUpdate));
+  });
+
+  testWidgets('animates newly introduced leading digits from zero', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(const RollingNumber(value: '0.00')));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.pumpWidget(host(const RollingNumber(value: '150.00')));
+    final newLeadingDigit = find.descendant(
+      of: find.byKey(const ValueKey<int>(4)),
+      matching: find.text('1'),
+    );
+    final initialTop = tester.getTopLeft(newLeadingDigit).dy;
+
+    await tester.pump(const Duration(milliseconds: 200));
+    final animatedTop = tester.getTopLeft(newLeadingDigit).dy;
+
+    expect(animatedTop, lessThan(initialTop));
+    expect(semanticLabel('150.00'), findsOneWidget);
+  });
+
+  testWidgets('retains removed leading digits until they roll back to zero', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(const RollingNumber(value: '150.00')));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.pumpWidget(host(const RollingNumber(value: '0.00')));
+
+    // The former hundreds column keeps its old digit (1), then rolls down
+    // toward zero while the reduced-width value is already displayed.
+    final formerHundreds = find.byKey(const ValueKey<int>(4));
+    final formerHundredsDigit = find.descendant(
+      of: formerHundreds,
+      matching: find.text('1'),
+    );
+    expect(formerHundreds, findsOneWidget);
+    expect(formerHundredsDigit, findsOneWidget);
+    final digitTopBeforeRoll = tester.getTopLeft(formerHundredsDigit).dy;
+
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(formerHundreds, findsOneWidget);
+    final digitTopDuringRoll = tester.getTopLeft(formerHundredsDigit).dy;
+    expect(digitTopDuringRoll, greaterThan(digitTopBeforeRoll));
+
+    await tester.pumpAndSettle();
+    expect(formerHundreds, findsNothing);
+    expect(semanticLabel('0.00'), findsOneWidget);
   });
 
   testWidgets('updates the accessible value when the source string changes', (

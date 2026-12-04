@@ -13,6 +13,7 @@ on:
       - fix/infinityfree-401-two-factor-session-protection
       - fix/date-picker-field-modal
       - feat/reusable-rolling-number
+      - fix/rolling-number-digit-lifecycle
   pull_request:
     branches:
       - main
