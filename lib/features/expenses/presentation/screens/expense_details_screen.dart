@@ -87,52 +87,49 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
         bottomNavigationBar: CustomDocumentActionBar(
           child: Row(
             children: [
-              Expanded(
-                child: CustomButton.primary(
-                  text: 'طباعة السند',
-                  icon: Icons.print_rounded,
-                  size: AppButtonSize.medium,
-                  shape: AppButtonShape.rounded,
-                  loading: controller.isPrinting.value,
-                  onPressed: controller.printCurrentExpense,
+              if (controller.canEditExpense) ...[
+                Expanded(
+                  child: CustomButton.primary(
+                    icon: Icons.edit_outlined,
+                    size: AppButtonSize.medium,
+                    shape: AppButtonShape.rounded,
+                    text: 'تعديل',
+                    onPressed: controller.onEditCurrentExpense,
+                  ),
                 ),
+              ],
+              CustomButton.icon(
+                tooltip: 'طباعة السند',
+                icon: Icons.print_rounded,
+                size: AppButtonSize.medium,
+                shape: AppButtonShape.rounded,
+                loading: controller.isPrinting.value,
+                onPressed: controller.printCurrentExpense,
               ),
               AppSpacing.hSm,
-              Expanded(
-                child: CustomButton.secondary(
-                  text: 'مشاركة PDF',
-                  icon: Icons.share_rounded,
-                  size: AppButtonSize.medium,
-                  shape: AppButtonShape.rounded,
-                  loading: controller.isSharing.value,
-                  onPressed: controller.shareCurrentExpense,
-                ),
+              CustomButton.icon(
+                tooltip: 'مشاركة PDF',
+                icon: Icons.share_rounded,
+                size: AppButtonSize.medium,
+                shape: AppButtonShape.rounded,
+                loading: controller.isSharing.value,
+                onPressed: controller.shareCurrentExpense,
               ),
               AppSpacing.hSm,
               CustomButton.icon(
                 icon: Icons.download_rounded,
                 size: AppButtonSize.medium,
-                shape: AppButtonShape.circle,
+                shape: AppButtonShape.rounded,
                 tooltip: 'حفظ PDF في الجهاز',
                 loading: controller.isExporting.value,
                 onPressed: controller.saveCurrentExpense,
               ),
-              if (controller.canEditExpense) ...[
-                AppSpacing.hXs,
-                CustomButton.icon(
-                  icon: Icons.edit_outlined,
-                  size: AppButtonSize.medium,
-                  shape: AppButtonShape.circle,
-                  tooltip: 'تعديل المصروف',
-                  onPressed: controller.onEditCurrentExpense,
-                ),
-              ],
               if (controller.canDeleteExpense) ...[
                 AppSpacing.hXs,
                 CustomButton.icon(
                   icon: Icons.delete_outline_rounded,
                   size: AppButtonSize.medium,
-                  shape: AppButtonShape.circle,
+                  shape: AppButtonShape.rounded,
                   backgroundColor: colors.error.withValues(alpha: 0.1),
                   foregroundColor: colors.error,
                   tooltip: 'حذف واسترداد',

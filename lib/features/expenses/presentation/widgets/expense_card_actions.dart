@@ -30,7 +30,7 @@ class ExpenseCardActions extends StatelessWidget {
       children: [
         // زر التفاصيل الرئيسي
         Expanded(
-          child: CustomButton.secondary(
+          child: CustomButton.primary(
             text: 'تفاصيل المصروف',
             icon: Icons.receipt_long_rounded,
             size: AppButtonSize.small,
