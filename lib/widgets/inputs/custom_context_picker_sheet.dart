@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/inputs/custom_context_option.dart';
 import 'package:netsales/widgets/inputs/custom_context_option_tile.dart';
@@ -23,6 +24,7 @@ class CustomContextPickerSheet {
     required List<CustomContextOption> Function() optionsBuilder,
     required ValueChanged<String> onSearchChanged,
     required RxBool hasMore,
+    required RxBool isLoading,
     required RxBool isLoadingMore,
     required VoidCallback onLoadMore,
     bool filterLocally = false,
@@ -44,6 +46,7 @@ class CustomContextPickerSheet {
           accent: accent,
           optionsBuilder: optionsBuilder,
           hasMore: hasMore,
+          isLoading: isLoading,
           isLoadingMore: isLoadingMore,
           onLoadMore: onLoadMore,
           filterLocally: filterLocally,
@@ -87,6 +90,7 @@ class _CustomContextPickerBody extends StatelessWidget {
     required this.accent,
     required this.optionsBuilder,
     required this.hasMore,
+    required this.isLoading,
     required this.isLoadingMore,
     required this.onLoadMore,
     required this.filterLocally,
@@ -96,6 +100,7 @@ class _CustomContextPickerBody extends StatelessWidget {
   final Color accent;
   final List<CustomContextOption> Function() optionsBuilder;
   final RxBool hasMore;
+  final RxBool isLoading;
   final RxBool isLoadingMore;
   final VoidCallback onLoadMore;
   final bool filterLocally;
@@ -138,6 +143,17 @@ class _CustomContextPickerBody extends StatelessWidget {
                       option.name.toLowerCase().contains(normalizedQuery) ||
                       option.detail.toLowerCase().contains(normalizedQuery)).toList(growable: false)
                   : sourceOptions;
+              if (options.isEmpty && isLoading.value) {
+                return const CustomStateView.loading(
+                  presentation: CustomStatePresentation.skeletonOnly,
+                  skeleton: CustomStateSkeleton(
+                    layout: CustomStateSkeletonLayout.list,
+                    itemCount: 4,
+                    cardHeight: 64,
+                    maxColumns: 1,
+                  ),
+                );
+              }
               if (options.isEmpty) {
                 return const CustomEmptyState(
                   icon: Icons.search_off_rounded,
