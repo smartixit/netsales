@@ -18,7 +18,8 @@ import 'package:netsales/features/catalog/domain/usecases/get_effective_package_
 import 'package:netsales/features/catalog/domain/usecases/get_packages_use_case.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
-import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_pos_page_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_pos_details_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_networks_list_use_case.dart';
 import 'package:netsales/features/requests/domain/entities/package_price_change_entity.dart';
 import 'package:netsales/features/requests/domain/entities/procurement_cart_line_entity.dart';
@@ -36,7 +37,8 @@ class PosNewProcurementOrderController extends GetxController {
   final CreateRequestUseCase createRequestUseCase;
   final UpdateRequestUseCase? updateRequestUseCase;
   final GetRequestDetailsUseCase? getRequestDetailsUseCase;
-  final GetMyPosUseCase? getMyPosUseCase;
+  final GetPosPageUseCase? getPosPageUseCase;
+  final GetPosDetailsUseCase? getPosDetailsUseCase;
   final GetPosNetworksListUseCase? getPosNetworksListUseCase;
   final GetPackagesUseCase? getPackagesUseCase;
   final GetEffectivePackageDiscountsForPosUseCase?
@@ -47,7 +49,8 @@ class PosNewProcurementOrderController extends GetxController {
     required this.createRequestUseCase,
     this.updateRequestUseCase,
     this.getRequestDetailsUseCase,
-    this.getMyPosUseCase,
+    this.getPosPageUseCase,
+    this.getPosDetailsUseCase,
     this.getPosNetworksListUseCase,
     this.getPackagesUseCase,
     this.getEffectivePackageDiscountsForPosUseCase,
@@ -87,6 +90,11 @@ class PosNewProcurementOrderController extends GetxController {
   final myPosList = <PosEntity>[].obs;
   final selectedPosId = RxnInt();
   final isLoadingMyPos = false.obs;
+  final isLoadingMoreMyPos = false.obs;
+  final hasMoreMyPos = false.obs;
+  final myPosCursor = RxnString();
+  final posSearchQuery = ''.obs;
+  int _myPosRevision = 0;
 
   RequestEntity? raw = Get.arguments as RequestEntity?;
 
@@ -382,6 +390,11 @@ class PosNewProcurementOrderController extends GetxController {
     });
 
     debounce(
+      posSearchQuery,
+      (_) => loadMyPos(preserveSelection: true),
+      time: const Duration(milliseconds: 350),
+    );
+    debounce(
       networkSearchQuery,
       (_) {
         final posId = selectedPosId.value;
@@ -412,6 +425,7 @@ class PosNewProcurementOrderController extends GetxController {
       controller.dispose();
     }
     _lifecycleRevision++;
+    _myPosRevision++;
     _linkedNetworksRevision++;
     _packageRevision++;
     _packageDiscountRevision++;
@@ -424,30 +438,92 @@ class PosNewProcurementOrderController extends GetxController {
   }
 
   /// جلب وتحديد نقطة البيع النشطة التابعة للمستخدم الحالي
-  Future<void> loadMyPos({int? preferredPosId, int? preferredNetworkId}) async {
-    try {
-      if (getMyPosUseCase == null) return;
+  Future<void> loadMyPos({
+    int? preferredPosId,
+    int? preferredNetworkId,
+    bool preserveSelection = false,
+    bool loadMore = false,
+  }) async {
+    final useCase = getPosPageUseCase;
+    if (useCase == null) return;
+    if (loadMore &&
+        (!hasMoreMyPos.value ||
+            isLoadingMyPos.value ||
+            isLoadingMoreMyPos.value)) {
+      return;
+    }
 
-      final lifecycleRevision = _lifecycleRevision;
+    final revision = ++_myPosRevision;
+    final previousSelection = activePos;
+    final requestedPosId =
+        preferredPosId ?? selectedPosId.value ?? WorkspaceService.to.savedActivePosId;
+    if (loadMore) {
+      isLoadingMoreMyPos.value = true;
+    } else {
       isLoadingMyPos.value = true;
-      isLoadingNetworks.value = true;
-      isLoadingPackages.value = true;
-      late final List<PosEntity> posList;
-      posList = await getMyPosUseCase!();
-      if (lifecycleRevision != _lifecycleRevision) return;
-      myPosList.assignAll(posList);
+      myPosCursor.value = null;
+      hasMoreMyPos.value = false;
+    }
 
-      if (lifecycleRevision != _lifecycleRevision) return;
-      final availablePosIds = posList.map((p) => p.posId).toList();
-      final resolvedId =
-          preferredPosId != null && availablePosIds.contains(preferredPosId)
-          ? preferredPosId
-          : WorkspaceService.to.resolveActivePosId(availablePosIds);
+    try {
+      final paginated = await useCase(
+        search: posSearchQuery.value.trim().isEmpty
+            ? null
+            : posSearchQuery.value.trim(),
+        cursor: loadMore ? myPosCursor.value : null,
+        perPage: 20,
+      );
+      if (revision != _myPosRevision || isClosed) return;
 
-      if (resolvedId != null) {
-        selectedPosId.value = resolvedId;
+      if (!loadMore) {
+        myPosList.assignAll(paginated.items);
+        if (preserveSelection &&
+            previousSelection != null &&
+            !myPosList.any((pos) => pos.posId == previousSelection.posId)) {
+          myPosList.insert(0, previousSelection);
+        }
+      } else {
+        final knownPosIds = myPosList.map((pos) => pos.posId).toSet();
+        for (final pos in paginated.items) {
+          if (knownPosIds.add(pos.posId)) myPosList.add(pos);
+        }
+      }
+      myPosCursor.value = paginated.nextCursor;
+      hasMoreMyPos.value = paginated.hasMore;
+
+      PosEntity? selectedPosition = requestedPosId == null
+          ? null
+          : myPosList.firstWhereOrNull(
+              (pos) => pos.posId == requestedPosId,
+            );
+      if (selectedPosition == null &&
+          requestedPosId != null &&
+          getPosDetailsUseCase != null) {
+        try {
+          selectedPosition = await getPosDetailsUseCase!(requestedPosId);
+          if (revision != _myPosRevision || isClosed) return;
+          if (!myPosList.any((pos) => pos.posId == selectedPosition!.posId)) {
+            myPosList.insert(0, selectedPosition);
+          }
+        } catch (_) {
+          // A stale or unauthorized saved POS is discarded below.
+        }
+      }
+
+      selectedPosition ??= myPosList.firstOrNull;
+      final previousPosId = selectedPosId.value;
+      selectedPosId.value = selectedPosition?.posId;
+
+      if (selectedPosition == null) {
+        _setSelectedNetworkId(null);
+        _setSelectedPackage(null);
+        linkedNetworks.clear();
+        availablePackages.clear();
+        _hasCatalogPackages = false;
+      } else if (previousPosId != selectedPosition.posId ||
+          selectedNetworkId.value == null) {
         await loadLinkedNetworks(
-          resolvedId,
+          selectedPosition.posId,
           preferredNetworkId: preferredNetworkId,
         );
         if (preferredNetworkId != null &&
@@ -458,21 +534,32 @@ class PosNewProcurementOrderController extends GetxController {
         } else if (selectedNetworkId.value == null) {
           selectedNetworkId.value = linkedNetworks.firstOrNull?.networkId;
         }
-      } else {
-        selectedPosId.value = null;
-        _setSelectedNetworkId(null);
-        _setSelectedPackage(null);
-        linkedNetworks.clear();
-        availablePackages.clear();
-        _hasCatalogPackages = false;
       }
-    } catch (_) {
-      // Non-fatal; the context selector will present its empty state.
-      myPosList.clear();
-      return;
+    } catch (error) {
+      if (revision != _myPosRevision || isClosed) return;
+      if (!loadMore && !preserveSelection) {
+        myPosList.clear();
+        selectedPosId.value = null;
+      }
+      CustomSnackbar.show(
+        title: 'تعذر تحميل نقاط البيع',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
-      isLoadingMyPos.value = false;
+      if (revision == _myPosRevision && !isClosed) {
+        isLoadingMyPos.value = false;
+        isLoadingMoreMyPos.value = false;
+      }
     }
+  }
+
+  void onPosSearchChanged(String value) {
+    posSearchQuery.value = value.trim();
+  }
+
+  Future<void> loadMoreMyPos() async {
+    await loadMyPos(preserveSelection: true, loadMore: true);
   }
 
   /// تغيير نقطة البيع النشطة صراحة من واجهة طلب التوريد
@@ -484,6 +571,9 @@ class PosNewProcurementOrderController extends GetxController {
     if (!isAuthorized) return;
 
     selectedPosId.value = posId;
+    posSearchQuery.value = '';
+    myPosCursor.value = null;
+    hasMoreMyPos.value = false;
     networkSearchQuery.value = '';
     linkedNetworksCursor.value = null;
     hasMoreLinkedNetworks.value = false;
