@@ -81,6 +81,9 @@ jobs:
           test/requests/local_checkout_calculation_test.dart
           test/requests/procurement_requests_controller_test.dart
           lib/features/requests/presentation/controllers/network_procurement_review_controller.dart
+          lib/main.dart
+          lib/widgets/dashboard_metrics/src/widgets/dashboard_metric_content.dart
+          test/widgets/dashboard_metrics/dashboard_metric_card_test.dart
           packages/rolling_number
 
       - name: Verify Dart formatting
@@ -109,6 +112,9 @@ jobs:
           if git diff --quiet -- \
             pubspec.lock lib/widgets/data_grid test/widgets/data_grid \
             packages/rolling_number \
+            lib/main.dart \
+            lib/widgets/dashboard_metrics/src/widgets/dashboard_metric_content.dart \
+            test/widgets/dashboard_metrics/dashboard_metric_card_test.dart \
             lib/widgets/pickers/custom_date_picker_field.dart \
             lib/widgets/pickers/custom_date_picker_modal.dart \
             lib/widgets/sheets/custom_bottom_sheet.dart \
@@ -132,6 +138,9 @@ jobs:
           git add \
             pubspec.lock lib/widgets/data_grid test/widgets/data_grid \
             packages/rolling_number \
+            lib/main.dart \
+            lib/widgets/dashboard_metrics/src/widgets/dashboard_metric_content.dart \
+            test/widgets/dashboard_metrics/dashboard_metric_card_test.dart \
             lib/widgets/pickers/custom_date_picker_field.dart \
             lib/widgets/pickers/custom_date_picker_modal.dart \
             lib/widgets/sheets/custom_bottom_sheet.dart \
