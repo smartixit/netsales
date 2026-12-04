@@ -472,7 +472,6 @@ class PosNewProcurementOrderController extends GetxController {
     }
 
     final revision = ++_myPosRevision;
-    final previousSelection = activePos;
     final requestedPosId =
         preferredPosId ?? selectedPosId.value ?? WorkspaceService.to.savedActivePosId;
     if (!loadMore) posPickerErrorMessage.value = null;
@@ -496,11 +495,6 @@ class PosNewProcurementOrderController extends GetxController {
 
       if (!loadMore) {
         myPosList.assignAll(paginated.items);
-        if (preserveSelection &&
-            previousSelection != null &&
-            !myPosList.any((pos) => pos.posId == previousSelection.posId)) {
-          myPosList.insert(0, previousSelection);
-        }
       } else {
         final knownPosIds = myPosList.map((pos) => pos.posId).toSet();
         for (final pos in paginated.items) {
