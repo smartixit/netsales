@@ -43,12 +43,12 @@ void main() {
     await tester.pumpWidget(host(const RollingNumber(value: '1')));
     await tester.pump(const Duration(milliseconds: 500));
 
-    final digitBeforeUpdate = tester.getTopLeft(find.text('2')).dy;
+    final digitBeforeUpdate = tester.getTopLeft(find.text('1').first).dy;
 
     await tester.pumpWidget(host(const RollingNumber(value: '2')));
     await tester.pump(const Duration(milliseconds: 200));
 
-    final digitDuringUpdate = tester.getTopLeft(find.text('2')).dy;
+    final digitDuringUpdate = tester.getTopLeft(find.text('1').first).dy;
     expect(digitDuringUpdate, lessThan(digitBeforeUpdate));
   });
 
@@ -80,13 +80,24 @@ void main() {
 
     await tester.pumpWidget(host(const RollingNumber(value: '0.00')));
 
-    // The former hundreds column remains mounted while it animates to zero.
-    expect(find.byKey(const ValueKey<int>(5)), findsOneWidget);
+    // The former hundreds column keeps its old digit (1), then rolls down
+    // toward zero while the reduced-width value is already displayed.
+    final formerHundreds = find.byKey(const ValueKey<int>(4));
+    final formerHundredsDigit = find.descendant(
+      of: formerHundreds,
+      matching: find.text('1'),
+    );
+    expect(formerHundreds, findsOneWidget);
+    expect(formerHundredsDigit, findsOneWidget);
+    final digitTopBeforeRoll = tester.getTopLeft(formerHundredsDigit).dy;
+
     await tester.pump(const Duration(milliseconds: 200));
-    expect(find.byKey(const ValueKey<int>(5)), findsOneWidget);
+    expect(formerHundreds, findsOneWidget);
+    final digitTopDuringRoll = tester.getTopLeft(formerHundredsDigit).dy;
+    expect(digitTopDuringRoll, greaterThan(digitTopBeforeRoll));
 
     await tester.pumpAndSettle();
-    expect(find.byKey(const ValueKey<int>(5)), findsNothing);
+    expect(formerHundreds, findsNothing);
     expect(semanticLabel('0.00'), findsOneWidget);
   });
 
