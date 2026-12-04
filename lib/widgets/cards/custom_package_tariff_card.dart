@@ -10,6 +10,7 @@ import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/models/package_tariff_specification_item.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
+import 'package:rolling_number/rolling_number.dart';
 
 export 'models/package_tariff_specification_item.dart';
 
@@ -1209,8 +1210,8 @@ class _TariffPaperEquivalent extends StatelessWidget {
           Icon(Icons.card_giftcard_rounded, size: 19.r, color: colors.primary),
           AppSpacing.hXs,
           Flexible(
-            child: Text(
-              description,
+            child: RollingNumber(
+              value: description,
               textAlign: TextAlign.center,
               style: AppTypography.labelMedium.copyWith(
                 color: colors.onSurface,
@@ -1284,9 +1285,8 @@ class _TariffLineTotal extends StatelessWidget {
             child: FittedBox(
               fit: BoxFit.scaleDown,
               alignment: Alignment.centerLeft,
-              child: Text(
-                '$displayTotal $currency',
-                textDirection: TextDirection.rtl,
+              child: RollingNumber(
+                value: '$displayTotal $currency',
                 style: AppTypography.currencyMedium.copyWith(
                   color: Colors.white,
                   fontWeight: FontWeight.w700,

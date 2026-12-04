@@ -8,6 +8,7 @@ import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/forms/models/checkout_metric_data.dart';
 import 'package:netsales/widgets/indicators/custom_amount_to_words_banner.dart';
+import 'package:rolling_number/rolling_number.dart';
 
 export 'package:netsales/widgets/forms/models/checkout_metric_data.dart';
 
@@ -434,8 +435,8 @@ class _CheckoutMetricItem extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  metric.value,
+                RollingNumber(
+                  value:metric.value,
                   style: AppTypography.labelMedium.copyWith(
                     color: textColor,
                     fontWeight: FontWeight.w900,
