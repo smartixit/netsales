@@ -419,6 +419,7 @@ class PosNewProcurementOrderController extends GetxController {
       controller.dispose();
     }
     _lifecycleRevision++;
+    _linkedNetworksRevision++;
     _packageRevision++;
     _packageDiscountRevision++;
     _cartPricingRefreshRevision++;
@@ -598,15 +599,13 @@ class PosNewProcurementOrderController extends GetxController {
       }
     } catch (error) {
       if (revision != _linkedNetworksRevision || isClosed) return;
-      if (!loadMore) {
+      if (!loadMore && !preserveSelection) {
         linkedNetworks.clear();
         linkedNetworksCursor.value = null;
         hasMoreLinkedNetworks.value = false;
-        if (!preserveSelection) {
-          availablePackages.clear();
-          _setSelectedNetworkId(null);
-          _setSelectedPackage(null);
-        }
+        availablePackages.clear();
+        _setSelectedNetworkId(null);
+        _setSelectedPackage(null);
       }
       CustomSnackbar.show(
         title: 'تعذر تحميل الشبكات',
