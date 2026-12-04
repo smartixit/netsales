@@ -64,7 +64,6 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
                     ? null
                     : preview.network.networkPhoneNumber,
                 logoUrl: preview.network.networkProfileLogoUrl,
-                address: preview.network.displayLocation,
                 accentColor: context.colors.primary,
               ),
               flowLabel: 'دعوة ربط الشبكة بنقطة البيع',
