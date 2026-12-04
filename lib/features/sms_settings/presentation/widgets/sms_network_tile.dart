@@ -82,7 +82,9 @@ class SmsNetworkTile extends StatelessWidget {
                         ),
                         SizedBox(width: 6.w),
                         Text(
-                          network.effectiveEnabled ? 'الرسائل تعمل' : 'الرسائل متوقفة',
+                          network.effectiveEnabled
+                              ? 'الرسائل تعمل'
+                              : (network.isEnabled ? 'موقوفة من المنصة' : 'معطّلة للشبكة'),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
