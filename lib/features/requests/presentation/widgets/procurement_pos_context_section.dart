@@ -53,7 +53,8 @@ class ProcurementPosContextSection
           fallback: 'ن',
         ),
         isExpanded: isExpanded,
-        canExpand: !isEditMode && options.length > 1,
+        canExpand: !isEditMode &&
+            (options.length > 1 || controller.hasMoreMyPos.value),
         isReadOnly: isEditMode,
         readOnlyBadgeText: 'للقراءة فقط',
         isLoading: controller.isLoadingMyPos.value,
