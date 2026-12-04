@@ -42,8 +42,20 @@ void main() {
     await tester.pumpWidget(harness(DashboardMetricCard(metric: metric)));
 
     expect(find.byType(RollingNumber), findsNWidgets(2));
-    expect(find.bySemanticsLabel(RegExp('1,284')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp(r'.*\+12\.5%.*')), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Semantics &&
+            (widget.properties.label ?? '').contains('1,284'),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Semantics &&
+            (widget.properties.label ?? '').contains('+12.5%'),
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Compared with previous period'), findsOneWidget);
     expect(find.textContaining('Platform reporting'), findsOneWidget);
   });
@@ -78,7 +90,13 @@ void main() {
     await tester.pumpWidget(harness(DashboardMetricCard(metric: targetMetric)));
 
     expect(find.byType(RollingNumber), findsNWidgets(2));
-    expect(find.bySemanticsLabel(RegExp('72% / 100%')), findsOneWidget);
+    expect(
+      find.byWidgetPredicate(
+        (widget) => widget is Semantics &&
+            (widget.properties.label ?? '').contains('72% / 100%'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
