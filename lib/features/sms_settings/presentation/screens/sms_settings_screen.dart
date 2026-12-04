@@ -29,7 +29,6 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
         }
 
         return CustomRefreshablePage.slivers(
-          appBarClearance: true,
           onRefresh: controller.loadOverview,
           slivers: [
             SliverToBoxAdapter(
