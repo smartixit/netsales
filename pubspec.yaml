@@ -68,6 +68,8 @@ dependencies:
   pdf: ^3.12.0
   document_engine:
     path: packages/document_engine
+  rolling_number:
+    path: packages/rolling_number
   path_provider: ^2.1.6
   crypto: ^3.0.8
   syncfusion_flutter_charts: ^34.2.6
