@@ -493,7 +493,7 @@ class NetworkDirectInvoiceController extends GetxController {
 
   void _refreshPackageSearchResults() {
     final netId = activeNetworkId;
-    if (netId != null) {
+    if (netId != null && effectivePosId != null) {
       _fetchPackages(reset: true);
     }
   }
@@ -542,18 +542,27 @@ class NetworkDirectInvoiceController extends GetxController {
   }
 
   Future<void> loadInitialData() async {
-    // Resolve the current active POS links before requesting package pricing.
-    // Parallel loading here could send a stale selectedPosId from an earlier
-    // screen/controller lifecycle to the package endpoint.
+    // A direct invoice must always target an active, linked receiving POS.
+    // Do not load the network-default catalog when no valid POS exists.
     await loadPosList();
-    if (isClosed) return;
+    if (isClosed || effectivePosId == null) return;
     await loadPackages();
   }
 
   /// جلب قائمة نقاط البيع المرتبطة بالشبكة
   Future<void> loadPosList() async {
     final netId = activeNetworkId;
-    if (netId == null || getNetworkPosListUseCase == null) return;
+    if (netId == null) {
+      posLinks.clear();
+      _clearPosDependentInvoiceState();
+      return;
+    }
+    if (getNetworkPosListUseCase == null) {
+      posErrorMessage.value = 'لم تتم تهيئة خدمة تحميل نقاط البيع المرتبطة.';
+      posLinks.clear();
+      _clearPosDependentInvoiceState();
+      return;
+    }
 
     final lifecycleRevision = _lifecycleRevision;
     isLoadingPosList.value = true;
@@ -585,6 +594,11 @@ class NetworkDirectInvoiceController extends GetxController {
     if (netId == null) return;
 
     _reconcilePosSelection();
+    if (effectivePosId == null) {
+      _clearPosDependentInvoiceState();
+      return;
+    }
+
     _suppressPackageSearchListener = true;
     packageSearchController.clear();
     packageSearchQuery.value = '';
@@ -600,6 +614,10 @@ class NetworkDirectInvoiceController extends GetxController {
     final netId = activeNetworkId;
     if (netId == null) return;
     _reconcilePosSelection();
+    if (effectivePosId == null) {
+      _clearPosDependentInvoiceState();
+      return;
+    }
     await _fetchPackages(reset: false);
   }
 
@@ -607,9 +625,13 @@ class NetworkDirectInvoiceController extends GetxController {
     final netId = activeNetworkId;
     if (netId == null || getPackagesUseCase == null) return;
 
-    // Null means network-default pricing. Never fall back to a POS that is no
-    // longer present in the active network relationship list.
+    // Direct invoices require a currently active linked POS. Unlike the
+    // general network catalog, this flow must never request default pricing.
     final posId = effectivePosId;
+    if (posId == null) {
+      _clearPosDependentInvoiceState();
+      return;
+    }
     final revision = reset ? ++_packageRevision : _packageRevision;
 
     if (reset) {
