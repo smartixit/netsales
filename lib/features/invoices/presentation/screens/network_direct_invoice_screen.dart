@@ -88,56 +88,57 @@ class NetworkDirectInvoiceScreen
         body: Form(
           key: controller.formKey,
           child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // 1. ترويسة الصفحة القيادية (CustomPageHeroCard)
-                        const CustomPageHeroCard(
-                          title: 'مساحة إصدار الفاتورة المباشرة',
-                          subtitle: 'حدد المنفذ التجاري وطريقة السداد، ثم اختر الباقات والكميات لإصدار الفاتورة فورياً.',
-                          icon: Icons.point_of_sale_rounded,
-                        ),
-                        AppSpacing.vMd,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. ترويسة الصفحة القيادية (CustomPageHeroCard)
+              const CustomPageHeroCard(
+                title: 'مساحة إصدار الفاتورة المباشرة',
+                subtitle:
+                    'حدد المنفذ التجاري وطريقة السداد، ثم اختر الباقات والكميات لإصدار الفاتورة فورياً.',
+                icon: Icons.point_of_sale_rounded,
+              ),
+              AppSpacing.vMd,
 
-                        // 2. سياق واختيار نقطة البيع
-                        const DirectInvoicePosContextSection(),
-                        AppSpacing.vLg,
+              // 2. سياق واختيار نقطة البيع
+              const DirectInvoicePosContextSection(),
+              AppSpacing.vLg,
 
-                        // 3. نوع البيع (نقدي / آجل)
-                        const CustomSectionHeading(
-                          title: 'نوع البيع وشروط التسوية',
-                          subtitle:
-                              'اختر طريقة التحصيل المالي المقررة للفاتورة',
-                          icon: Icons.payments_rounded,
-                        ),
-                        AppSpacing.vXs,
-                        const DirectInvoiceSaleTypeSelector(),
-                        if (isCredit) ...[
-                          AppSpacing.vSm,
-                          CustomAmountField(
-                            controller: controller.paidAmountController,
-                            label: 'الدفعة النقدية (اختياري)',
-                            hint: 'أدخل المبلغ المسلَّم نقداً',
-                            isRequired: false,
-                            validator: FormValidators.amountValidator(
-                              fieldName: 'المبلغ المقبوض',
-                              isRequired: false,
-                              minValue: 0,
-                              maxValue: controller.checkoutNetAmount,
-                            ),
-                          ),
-                        ],
-                        AppSpacing.vLg,
+              // 3. نوع البيع (نقدي / آجل)
+              const CustomSectionHeading(
+                title: 'نوع البيع وشروط التسوية',
+                subtitle: 'اختر طريقة التحصيل المالي المقررة للفاتورة',
+                icon: Icons.payments_rounded,
+              ),
+              AppSpacing.vXs,
+              const DirectInvoiceSaleTypeSelector(),
+              if (isCredit) ...[
+                AppSpacing.vSm,
+                CustomAmountField(
+                  controller: controller.paidAmountController,
+                  label: 'الدفعة النقدية (اختياري)',
+                  hint: 'أدخل المبلغ المسلَّم نقداً',
+                  isRequired: false,
+                  validator: FormValidators.amountValidator(
+                    fieldName: 'المبلغ المقبوض',
+                    isRequired: false,
+                    minValue: 0,
+                    maxValue: controller.checkoutNetAmount,
+                  ),
+                ),
+              ],
+              AppSpacing.vLg,
 
-                        // 4. اختيار الباقات والكميات
-                        const CustomSectionHeading(
-                          title: 'باقات الكروت والكميات',
-                          subtitle: 'حدد الباقات وكمية الكروت لكل صنف مع تطبيق تعرفة السعر',
-                          icon: Icons.inventory_2_rounded,
-                        ),
-                        AppSpacing.vSm,
-                        const DirectInvoicePackageSelectionSection(),
-                        AppSpacing.vXxl,
-                      ],
+              // 4. اختيار الباقات والكميات
+              const CustomSectionHeading(
+                title: 'باقات الكروت والكميات',
+                subtitle:
+                    'حدد الباقات وكمية الكروت لكل صنف مع تطبيق تعرفة السعر',
+                icon: Icons.inventory_2_rounded,
+              ),
+              AppSpacing.vSm,
+              const DirectInvoicePackageSelectionSection(),
+              AppSpacing.vXxl,
+            ],
           ),
         ),
       );
