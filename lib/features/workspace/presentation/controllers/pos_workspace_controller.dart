@@ -330,7 +330,6 @@ class PosWorkspaceController extends GetxController {
       networksError.value = null;
       networkLinks.clear();
       if (preserveSelection && previouslySelectedLink != null) {
-        networkLinks.add(previouslySelectedLink);
         selectedNetworkLink.value = previouslySelectedLink;
       } else {
         selectedNetworkLink.value = null;
@@ -360,11 +359,15 @@ class PosWorkspaceController extends GetxController {
 
       // A POS may have distinct relationship records for the same network.
       // The relationship ID, not the network ID, identifies a selectable link.
-      final knownLinkIds = networkLinks
-          .map((link) => link.networkPosId)
-          .toSet();
       for (final link in result.items) {
-        if (knownLinkIds.add(link.networkPosId)) networkLinks.add(link);
+        final existingIndex = networkLinks.indexWhere(
+          (existing) => existing.networkPosId == link.networkPosId,
+        );
+        if (existingIndex < 0) {
+          networkLinks.add(link);
+        } else {
+          networkLinks[existingIndex] = link;
+        }
       }
       networkCursor.value = result.nextCursor;
       hasMoreNetworks.value = result.hasMore;
