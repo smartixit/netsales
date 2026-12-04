@@ -62,6 +62,8 @@ class _CommercialRepository implements CommercialRepository {
 
   final List<NetworkPosLinkEntity> links;
   final bool shouldFail;
+  final requests = <({String? search, String? cursor, int? perPage})>[];
+  String? nextCursor;
 
   @override
   Future<PaginatedList<NetworkPosLinkEntity>> getNetworkPosList({
@@ -71,8 +73,12 @@ class _CommercialRepository implements CommercialRepository {
     String? cursor,
     int? perPage,
   }) async {
+    requests.add((search: search, cursor: cursor, perPage: perPage));
     if (shouldFail) throw StateError('POS list unavailable');
-    return PaginatedList<NetworkPosLinkEntity>(items: links);
+    return PaginatedList<NetworkPosLinkEntity>(
+      items: links,
+      nextCursor: cursor == null ? nextCursor : null,
+    );
   }
 
   @override
@@ -96,6 +102,7 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late _PackageRepository packages;
+  late _CommercialRepository commercial;
   late NetworkDirectInvoiceController controller;
 
   Future<void> prepareWorkspace() async {
@@ -125,6 +132,7 @@ void main() {
     List<NetworkPosLinkEntity> links, {
     bool posListShouldFail = false,
   }) {
+    commercial = _CommercialRepository(links, shouldFail: posListShouldFail);
     controller = NetworkDirectInvoiceController(
       createDirectSaleInvoiceUseCase: CreateDirectSaleInvoiceUseCase(
         _InvoiceRepository(),
@@ -132,9 +140,7 @@ void main() {
       getPackagesUseCase: GetPackagesUseCase(packages),
       getEffectivePackageDiscountsForPosUseCase:
           GetEffectivePackageDiscountsForPosUseCase(packages),
-      getNetworkPosListUseCase: GetNetworkPosListUseCase(
-        _CommercialRepository(links, shouldFail: posListShouldFail),
-      ),
+      getNetworkPosListUseCase: GetNetworkPosListUseCase(commercial),
     );
     return controller;
   }
@@ -172,6 +178,28 @@ void main() {
     expect(packages.getPackagesCalls, initialCalls);
     expect(packages.searches, [null]);
     expect(controller.availablePackages, isEmpty);
+  });
+
+  test('invoice POS picker uses debounced server search and cursor pagination', () async {
+    commercial.nextCursor = 'pos-cursor-2';
+    createController([_link(20, active: true), _link(30, active: true)]);
+    controller.onInit();
+    await Future<void>.delayed(const Duration(milliseconds: 100));
+
+    expect(controller.hasMorePosLinks.value, isTrue);
+
+    controller.onPosSearchChanged('الأمانة');
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+
+    expect(commercial.requests.last.search, 'الأمانة');
+    expect(controller.selectedPosId.value, 20);
+    expect(controller.hasMorePosLinks.value, isTrue);
+
+    await controller.loadMorePosLinks();
+
+    expect(commercial.requests.last.cursor, 'pos-cursor-2');
+    expect(commercial.requests.last.perPage, 20);
+    expect(controller.selectedPosId.value, 20);
   });
 
   test('does not load packages when fetching linked POS list fails', () async {
