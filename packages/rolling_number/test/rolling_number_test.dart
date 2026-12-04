@@ -33,6 +33,21 @@ void main() {
     expect(find.text('1'), findsWidgets);
   });
 
+  testWidgets('rolls a digit vertically when its value changes', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(const RollingNumber(value: '1')));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final digitBeforeUpdate = tester.getTopLeft(find.text('2')).dy;
+
+    await tester.pumpWidget(host(const RollingNumber(value: '2')));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final digitDuringUpdate = tester.getTopLeft(find.text('2')).dy;
+    expect(digitDuringUpdate, lessThan(digitBeforeUpdate));
+  });
+
   testWidgets('updates the accessible value when the source string changes', (
     tester,
   ) async {
