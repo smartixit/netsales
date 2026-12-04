@@ -13,15 +13,19 @@ class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
 
   @override
   Future<SmsSettingsOverviewEntity> getOverview() async {
-    final ApiResponse<SmsSettingsOverviewEntity> response =
-        await _api.get<SmsSettingsOverviewEntity>(
-      ApiConstants.smsSettingsOverview,
-      fromJson: (json) => SmsSettingsOverviewEntity.fromJson(
-        Map<String, dynamic>.from(json as Map),
-      ),
-    );
+    final ApiResponse<SmsSettingsOverviewEntity> response = await _api
+        .get<SmsSettingsOverviewEntity>(
+          ApiConstants.smsSettingsOverview,
+          fromJson: (json) => SmsSettingsOverviewEntity.fromJson(
+            Map<String, dynamic>.from(json as Map),
+          ),
+        );
     if (!response.success || response.data == null) {
-      throw AppException(response.message.isEmpty ? 'تعذر تحميل إعدادات الرسائل.' : response.message);
+      throw AppException(
+        response.message.isEmpty
+            ? 'تعذر تحميل إعدادات الرسائل.'
+            : response.message,
+      );
     }
     return response.data!;
   }
@@ -34,7 +38,11 @@ class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
       fromJson: (json) => Map<String, dynamic>.from(json as Map),
     );
     if (!response.success) {
-      throw AppException(response.message.isEmpty ? 'تعذر تحديث إعدادات جميع الشبكات.' : response.message);
+      throw AppException(
+        response.message.isEmpty
+            ? 'تعذر تحديث إعدادات جميع الشبكات.'
+            : response.message,
+      );
     }
   }
 
@@ -47,7 +55,11 @@ class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
       ),
     );
     if (!response.success || response.data == null) {
-      throw AppException(response.message.isEmpty ? 'تعذر تحميل إعدادات الشبكة.' : response.message);
+      throw AppException(
+        response.message.isEmpty
+            ? 'تعذر تحميل إعدادات الشبكة.'
+            : response.message,
+      );
     }
     return response.data!;
   }
@@ -65,7 +77,11 @@ class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
       ),
     );
     if (!response.success || response.data == null) {
-      throw AppException(response.message.isEmpty ? 'تعذر حفظ إعدادات الشبكة.' : response.message);
+      throw AppException(
+        response.message.isEmpty
+            ? 'تعذر حفظ إعدادات الشبكة.'
+            : response.message,
+      );
     }
     return response.data!;
   }
@@ -78,7 +94,11 @@ class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
       fromJson: (json) => Map<String, dynamic>.from(json as Map),
     );
     if (!response.success) {
-      throw AppException(response.message.isEmpty ? 'تعذر اختبار بوابة الرسائل.' : response.message);
+      throw AppException(
+        response.message.isEmpty
+            ? 'تعذر اختبار بوابة الرسائل.'
+            : response.message,
+      );
     }
   }
 }

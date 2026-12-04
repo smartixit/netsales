@@ -84,7 +84,11 @@ class SmsNetworkSettingsController extends GetxController {
     try {
       settings.value = await updateSettingsUseCase(networkId, {key: value});
     } catch (error) {
-      CustomSnackbar.show(title: 'تعذر حفظ الإعداد', message: AppException.sanitizeMessage(error), type: SnackType.error);
+      CustomSnackbar.show(
+        title: 'تعذر حفظ الإعداد',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
       isSaving.value = false;
     }
@@ -98,7 +102,11 @@ class SmsNetworkSettingsController extends GetxController {
       'username': usernameController.text.trim(),
       'device_id': deviceIdController.text.trim(),
       'server_type': 'cloud',
-      'auth_type': usernameController.text.trim().isNotEmpty && passwordController.text.isNotEmpty ? 'basic' : 'bearer',
+      'auth_type':
+          usernameController.text.trim().isNotEmpty &&
+              passwordController.text.isNotEmpty
+          ? 'basic'
+          : 'bearer',
       'sim_number': 1,
       'skip_phone_validation': false,
       'device_active_within': 0,
@@ -117,9 +125,17 @@ class SmsNetworkSettingsController extends GetxController {
       passwordController.clear();
       apiTokenController.clear();
       refreshTokenController.clear();
-      CustomSnackbar.show(title: 'تم الحفظ', message: 'تم تحديث إعدادات البوابة.', type: SnackType.success);
+      CustomSnackbar.show(
+        title: 'تم الحفظ',
+        message: 'تم تحديث إعدادات البوابة.',
+        type: SnackType.success,
+      );
     } catch (error) {
-      CustomSnackbar.show(title: 'تعذر حفظ البوابة', message: AppException.sanitizeMessage(error), type: SnackType.error);
+      CustomSnackbar.show(
+        title: 'تعذر حفظ البوابة',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
       isSaving.value = false;
     }
@@ -131,9 +147,17 @@ class SmsNetworkSettingsController extends GetxController {
     isTesting.value = true;
     try {
       await testGatewayUseCase(networkId, phone);
-      CustomSnackbar.show(title: 'نجح الاختبار', message: 'تم إرسال الرسالة عبر البوابة المحددة.', type: SnackType.success);
+      CustomSnackbar.show(
+        title: 'نجح الاختبار',
+        message: 'تم إرسال الرسالة عبر البوابة المحددة.',
+        type: SnackType.success,
+      );
     } catch (error) {
-      CustomSnackbar.show(title: 'فشل الاختبار', message: AppException.sanitizeMessage(error), type: SnackType.error);
+      CustomSnackbar.show(
+        title: 'فشل الاختبار',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
       isTesting.value = false;
     }

@@ -3,30 +3,33 @@ import 'package:netsales/features/sms_settings/domain/entities/sms_settings_over
 
 void main() {
   group('SmsSettingsOverviewEntity', () {
-    test('parses platform availability, provider switch and owned networks', () {
-      final result = SmsSettingsOverviewEntity.fromJson({
-        'platform': {'sms_enabled': true},
-        'provider': {'enabled': false},
-        'networks': [
-          {
-            'network_id': 12,
-            'name': 'شبكة الاختبار',
-            'status': 'ACTIVE',
-            'is_enabled': false,
-            'effective_enabled': false,
-            'use_custom_gateway': true,
-          },
-        ],
-      });
+    test(
+      'parses platform availability, provider switch and owned networks',
+      () {
+        final result = SmsSettingsOverviewEntity.fromJson({
+          'platform': {'sms_enabled': true},
+          'provider': {'enabled': false},
+          'networks': [
+            {
+              'network_id': 12,
+              'name': 'شبكة الاختبار',
+              'status': 'ACTIVE',
+              'is_enabled': false,
+              'effective_enabled': false,
+              'use_custom_gateway': true,
+            },
+          ],
+        });
 
-      expect(result.platformSmsEnabled, isTrue);
-      expect(result.providerEnabled, isFalse);
-      expect(result.networks, hasLength(1));
-      expect(result.networks.single.networkId, 12);
-      expect(result.networks.single.name, 'شبكة الاختبار');
-      expect(result.networks.single.isEnabled, isFalse);
-      expect(result.networks.single.useCustomGateway, isTrue);
-    });
+        expect(result.platformSmsEnabled, isTrue);
+        expect(result.providerEnabled, isFalse);
+        expect(result.networks, hasLength(1));
+        expect(result.networks.single.networkId, 12);
+        expect(result.networks.single.name, 'شبكة الاختبار');
+        expect(result.networks.single.isEnabled, isFalse);
+        expect(result.networks.single.useCustomGateway, isTrue);
+      },
+    );
 
     test('handles an empty owned network collection', () {
       final result = SmsSettingsOverviewEntity.fromJson({

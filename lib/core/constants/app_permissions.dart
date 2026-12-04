@@ -52,21 +52,32 @@ abstract final class AppPermissions {
   static const String networkDeletePosLink = 'networks.delete_pos_link';
   static const String networkTogglePosLink = 'networks.toggle_pos_link';
   static const String networkViewPosAgreements = 'networks.view_pos_agreements';
-  static const String networkManagePosAgreements = 'networks.manage_pos_agreements';
-  static const String networkViewPosLinkEvents = 'networks.view_pos_link_events';
+  static const String networkManagePosAgreements =
+      'networks.manage_pos_agreements';
+  static const String networkViewPosLinkEvents =
+      'networks.view_pos_link_events';
   static const String networkRestorePosLink = 'networks.restore_pos_link';
   static const String posViewNetworkAgreements = 'pos.view_network_agreements';
-  static const String posManageNetworkAgreements = 'pos.manage_network_agreements';
+  static const String posManageNetworkAgreements =
+      'pos.manage_network_agreements';
   static const String posViewNetworkLinkEvents = 'pos.view_network_link_events';
   static const String posRestoreNetworkLink = 'pos.restore_network_link';
-  static const String voucherPackageDiscountsView = 'voucher_package_discounts.view';
-  static const String voucherPackageDiscountsCreate = 'voucher_package_discounts.create';
-  static const String voucherPackageDiscountsEdit = 'voucher_package_discounts.edit';
-  static const String voucherPackageDiscountsToggleStatus = 'voucher_package_discounts.toggle_status';
-  static const String voucherPackageDiscountsDelete = 'voucher_package_discounts.delete';
-  static const String voucherPackageDiscountsRestore = 'voucher_package_discounts.restore';
-  static const String networkCreateLinkChallenge = 'networks.create_link_challenge';
-  static const String networkRevokeLinkChallenge = 'networks.revoke_link_challenge';
+  static const String voucherPackageDiscountsView =
+      'voucher_package_discounts.view';
+  static const String voucherPackageDiscountsCreate =
+      'voucher_package_discounts.create';
+  static const String voucherPackageDiscountsEdit =
+      'voucher_package_discounts.edit';
+  static const String voucherPackageDiscountsToggleStatus =
+      'voucher_package_discounts.toggle_status';
+  static const String voucherPackageDiscountsDelete =
+      'voucher_package_discounts.delete';
+  static const String voucherPackageDiscountsRestore =
+      'voucher_package_discounts.restore';
+  static const String networkCreateLinkChallenge =
+      'networks.create_link_challenge';
+  static const String networkRevokeLinkChallenge =
+      'networks.revoke_link_challenge';
   static const String networksDelete = 'networks.delete';
   static const String networksRestore = 'networks.restore';
   static const String networksApprove = 'networks.approve';
@@ -78,7 +89,8 @@ abstract final class AppPermissions {
   static const String networkMembersView = 'network_members.view';
   static const String networkMembersCreate = 'network_members.create';
   static const String networkMembersChangeRole = 'network_members.change_role';
-  static const String networkMembersChangeStatus = 'network_members.change_status';
+  static const String networkMembersChangeStatus =
+      'network_members.change_status';
   static const String networkMembersDelete = 'network_members.delete';
 
   // 6. محافظ الشبكات (network_wallets)
@@ -129,7 +141,8 @@ abstract final class AppPermissions {
   static const String requestsCancel = 'requests.cancel';
   static const String requestsDelete = 'requests.delete';
   static const String requestsApprove = 'requests.approve';
-  static const String requestsPreviewModification = 'requests.preview_modification';
+  static const String requestsPreviewModification =
+      'requests.preview_modification';
   static const String requestsReject = 'requests.reject';
   static const String requestsReport = 'requests.report';
 

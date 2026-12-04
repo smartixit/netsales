@@ -50,9 +50,7 @@ class SmsNetworkSettingsEntity {
       effectiveEnabled: json['effective_enabled'] == true,
       isEnabled: json['is_enabled'] == true,
       useCustomGateway: json['use_custom_gateway'] == true,
-      messageTypes: {
-        for (final key in typeKeys) key: json[key] == true,
-      },
+      messageTypes: {for (final key in typeKeys) key: json[key] == true},
       gateway: customGateway,
       effectiveGateway: effectiveGateway,
     );

@@ -45,7 +45,8 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                 subtitle: 'تغيير حالة الإرسال لكل شبكاتك دفعة واحدة',
                 icon: Icons.sms_outlined,
                 value: overview.providerEnabled,
-                enabled: !controller.isUpdatingGlobal.value &&
+                enabled:
+                    !controller.isUpdatingGlobal.value &&
                     overview.networks.isNotEmpty,
                 onChanged: controller.toggleProviderGlobal,
               ),
@@ -74,10 +75,8 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                         network.networkId,
                       ),
                       onTap: () => controller.openNetwork(network.networkId),
-                      onChanged: (value) => controller.toggleNetwork(
-                        network.networkId,
-                        value,
-                      ),
+                      onChanged: (value) =>
+                          controller.toggleNetwork(network.networkId, value),
                     ),
                   ),
                 ),
@@ -105,7 +104,9 @@ class _PlatformSmsStatus extends StatelessWidget {
             : colors.errorContainer.withValues(alpha: .55),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: (enabled ? colors.primary : colors.error).withValues(alpha: .28),
+          color: (enabled ? colors.primary : colors.error).withValues(
+            alpha: .28,
+          ),
         ),
       ),
       child: Row(
@@ -117,9 +118,7 @@ class _PlatformSmsStatus extends StatelessWidget {
           AppSpacing.hSm,
           Expanded(
             child: Text(
-              enabled
-                  ? 'خدمة الرسائل متاحة من المنصة.'
-                  : 'خدمة الرسائل معطّلة من المنصة. لن يتم الإرسال حتى يعاد تفعيلها.',
+              enabled ? 'خدمة الرسائل متاحة من المنصة.' : 'خدمة الرسائل معطّلة من المنصة. لن يتم الإرسال حتى يعاد تفعيلها.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: colors.onSurface,
                 fontWeight: FontWeight.w600,

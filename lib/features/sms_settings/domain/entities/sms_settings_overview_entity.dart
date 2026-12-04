@@ -25,7 +25,9 @@ class SmsSettingsOverviewEntity {
       providerEnabled: provider['enabled'] == true,
       networks: rows
           .whereType<Map>()
-          .map((row) => SmsNetworkEntity.fromJson(Map<String, dynamic>.from(row)))
+          .map(
+            (row) => SmsNetworkEntity.fromJson(Map<String, dynamic>.from(row)),
+          )
           .toList(growable: false),
     );
   }

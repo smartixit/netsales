@@ -40,8 +40,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
             AppSpacing.xxl,
           ),
           children: [
-            if (!settings.platformSmsEnabled)
-              _PlatformWarning(),
+            if (!settings.platformSmsEnabled) _PlatformWarning(),
             SmsSettingsSwitchTile(
               title: 'تفعيل الرسائل لهذه الشبكة',
               value: settings.isEnabled,
@@ -91,7 +90,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
               icon: Icons.router_outlined,
               enabled: settings.isNetworkActive,
               onChanged: settings.isNetworkActive
-                  ? (value) => controller.updateSetting('use_custom_gateway', value)
+                  ? (value) =>
+                        controller.updateSetting('use_custom_gateway', value)
                   : null,
             ),
             if (settings.useCustomGateway) ...[
@@ -157,7 +157,9 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
               AppSpacing.vMd,
               CustomButton.primary(
                 text: 'حفظ إعدادات البوابة',
-                onPressed: settings.isNetworkActive ? controller.saveGateway : null,
+                onPressed: settings.isNetworkActive
+                    ? controller.saveGateway
+                    : null,
                 loading: controller.isSaving.value,
                 width: double.infinity,
               ),
@@ -170,9 +172,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                 ),
                 child: Text(
                   'بوابة النظام العامة هي بوابة الإرسال المحددة لهذه الشبكة.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: context.colors.onSurfaceVariant),
                 ),
               ),
             ],
@@ -189,7 +190,9 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
               controller: controller.phoneController,
               label: 'رقم الهاتف للاختبار',
               keyboardType: TextInputType.phone,
-              inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]'))],
+              inputFormatters: [
+                FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
+              ],
               enabled: settings.platformSmsEnabled && settings.isNetworkActive,
             ),
             AppSpacing.vSm,
@@ -233,9 +236,8 @@ class _PlatformWarning extends StatelessWidget {
         ),
         child: Text(
           'خدمة الرسائل معطّلة على مستوى المنصة؛ لن يتم إرسال الرسائل حالياً.',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: context.colors.onSurface,
-          ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: context.colors.onSurface),
         ),
       ),
     );
