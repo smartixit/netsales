@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:rolling_number/rolling_number.dart';
 import 'package:netsales/widgets/dashboard_metrics/src/models/dashboard_metric_threshold.dart';
 
 import '../enums/dashboard_metric_direction.dart';
@@ -90,9 +91,8 @@ class DashboardMetricContent extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
-                child: Text(
-                  metric.value,
-                  maxLines: 1,
+                child: RollingNumber(
+                  value: metric.value,
                   style: textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                     fontSize: 18,
@@ -201,8 +201,8 @@ class _TrendBadge extends StatelessWidget {
         children: [
           Icon(icon, size: 12, color: color),
           const SizedBox(width: 3),
-          Text(
-            trend.valueLabel,
+          RollingNumber(
+            value: trend.valueLabel,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: color,
                   fontWeight: FontWeight.w700,
@@ -286,8 +286,8 @@ class _TargetProgress extends StatelessWidget {
                     ?.copyWith(color: tokens.mutedForeground),
               ),
             ),
-            Text(
-              '${target.currentLabel} / ${target.targetLabel}',
+            RollingNumber(
+              value: '${target.currentLabel} / ${target.targetLabel}',
               style: Theme.of(context).textTheme.labelMedium,
             ),
           ],
