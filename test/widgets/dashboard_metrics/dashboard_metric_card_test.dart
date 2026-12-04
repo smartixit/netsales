@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:rolling_number/rolling_number.dart';
 import 'package:netsales/widgets/dashboard_metrics/dashboard_metrics.dart';
 
 void main() {
@@ -40,8 +41,17 @@ void main() {
   ) async {
     await tester.pumpWidget(harness(DashboardMetricCard(metric: metric)));
 
-    expect(find.text('1,284'), findsOneWidget);
-    expect(find.text('+12.5%'), findsOneWidget);
+    expect(find.byType(RollingNumber), findsNWidgets(2));
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label ==
+                'Active networks, 1,284, +12.5%, Compared with previous period, '
+                    'Platform reporting, Updated 2 minutes ago, Fresh',
+      ),
+      findsOneWidget,
+    );
     expect(find.text('Compared with previous period'), findsOneWidget);
     expect(find.textContaining('Platform reporting'), findsOneWidget);
   });
@@ -75,7 +85,14 @@ void main() {
 
     await tester.pumpWidget(harness(DashboardMetricCard(metric: targetMetric)));
 
-    expect(find.text('72% / 100%'), findsOneWidget);
+    expect(find.byType(RollingNumber), findsNWidgets(2));
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics && widget.properties.label == '72% / 100%',
+      ),
+      findsOneWidget,
+    );
     expect(find.byType(LinearProgressIndicator), findsOneWidget);
   });
 
@@ -111,6 +128,16 @@ void main() {
     );
 
     expect(find.text('Active networks'), findsOneWidget);
-    expect(find.text('1,284'), findsOneWidget);
+    expect(find.byType(RollingNumber), findsNWidgets(2));
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label ==
+                'Active networks, 1,284, +12.5%, Compared with previous period, '
+                    'Platform reporting, Updated 2 minutes ago, Fresh',
+      ),
+      findsOneWidget,
+    );
   });
 }

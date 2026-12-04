@@ -34,6 +34,7 @@ import 'package:netsales/widgets/feedback/states/custom_not_found_state.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/interactions/custome_theme_switcher.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
+import 'package:rolling_number/rolling_number.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -213,8 +214,15 @@ class MyApp extends StatelessWidget {
                       maxScaleFactor: 1.15,
                     ),
                   ),
-                  child: CustomThemeSwitcher(
-                    child: appChild ?? const SizedBox.shrink(),
+                  child: RollingNumberScope(
+                    config: const RollingNumberConfig(
+                      enabled: true,
+                      duration: Duration(milliseconds: 420),
+                      curve: Curves.easeOutCubic,
+                    ),
+                    child: CustomThemeSwitcher(
+                      child: appChild ?? const SizedBox.shrink(),
+                    ),
                   ),
                 ),
               );

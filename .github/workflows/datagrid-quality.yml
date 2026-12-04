@@ -12,6 +12,7 @@ on:
       - fix/infinityfree-two-step-verification
       - fix/infinityfree-401-two-factor-session-protection
       - fix/date-picker-field-modal
+      - feat/reusable-rolling-number
   pull_request:
     branches:
       - main
@@ -80,6 +81,10 @@ jobs:
           test/requests/local_checkout_calculation_test.dart
           test/requests/procurement_requests_controller_test.dart
           lib/features/requests/presentation/controllers/network_procurement_review_controller.dart
+          lib/main.dart
+          lib/widgets/dashboard_metrics/src/widgets/dashboard_metric_content.dart
+          test/widgets/dashboard_metrics/dashboard_metric_card_test.dart
+          packages/rolling_number
 
       - name: Verify Dart formatting
         if: github.head_ref != 'chore/pub-dependency-maintenance' && github.ref_name != 'chore/pub-dependency-maintenance'
@@ -99,6 +104,9 @@ jobs:
           test/requests/local_checkout_calculation_test.dart
           test/requests/procurement_requests_controller_test.dart
           lib/features/requests/presentation/controllers/network_procurement_review_controller.dart
+          lib/main.dart
+          lib/widgets/dashboard_metrics/src/widgets/dashboard_metric_content.dart
+          test/widgets/dashboard_metrics/dashboard_metric_card_test.dart
 
       - name: Synchronize generated lockfile and formatting
         id: synchronize
@@ -106,6 +114,10 @@ jobs:
         run: |
           if git diff --quiet -- \
             pubspec.lock lib/widgets/data_grid test/widgets/data_grid \
+            packages/rolling_number \
+            lib/main.dart \
+            lib/widgets/dashboard_metrics/src/widgets/dashboard_metric_content.dart \
+            test/widgets/dashboard_metrics/dashboard_metric_card_test.dart \
             lib/widgets/pickers/custom_date_picker_field.dart \
             lib/widgets/pickers/custom_date_picker_modal.dart \
             lib/widgets/sheets/custom_bottom_sheet.dart \
@@ -128,6 +140,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add \
             pubspec.lock lib/widgets/data_grid test/widgets/data_grid \
+            packages/rolling_number \
+            lib/main.dart \
+            lib/widgets/dashboard_metrics/src/widgets/dashboard_metric_content.dart \
+            test/widgets/dashboard_metrics/dashboard_metric_card_test.dart \
             lib/widgets/pickers/custom_date_picker_field.dart \
             lib/widgets/pickers/custom_date_picker_modal.dart \
             lib/widgets/sheets/custom_bottom_sheet.dart \
@@ -154,6 +170,23 @@ jobs:
           gh api --method POST \
             "repos/${GITHUB_REPOSITORY}/actions/workflows/datagrid-quality.yml/dispatches" \
             -f ref="${GITHUB_REF_NAME}"
+
+      - name: Verify rolling-number package formatting
+        run: dart format --output=none --set-exit-if-changed packages/rolling_number
+
+      - name: Run reusable rolling-number package tests
+        run: flutter test packages/rolling_number/test
+
+      - name: Analyze rolling-number package and KPI integration
+        run: >-
+          flutter analyze
+          packages/rolling_number
+          lib/main.dart
+          lib/widgets/dashboard_metrics/src/widgets/dashboard_metric_content.dart
+          test/widgets/dashboard_metrics/dashboard_metric_card_test.dart
+
+      - name: Run dashboard KPI rolling-number widget tests
+        run: flutter test test/widgets/dashboard_metrics/dashboard_metric_card_test.dart
 
       - name: Run InfinityFree and affected procurement controller tests
         run: |
