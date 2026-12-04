@@ -143,7 +143,15 @@ class SmsNetworkSettingsController extends GetxController {
 
   Future<void> testGateway() async {
     final phone = phoneController.text.trim();
-    if (phone.isEmpty || isTesting.value) return;
+    if (phone.isEmpty) {
+      CustomSnackbar.show(
+        title: 'رقم الهاتف مطلوب',
+        message: 'أدخل رقم الهاتف الذي تريد إرسال الرسالة التجريبية إليه.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+    if (isTesting.value) return;
     isTesting.value = true;
     try {
       await testGatewayUseCase(networkId, phone);
