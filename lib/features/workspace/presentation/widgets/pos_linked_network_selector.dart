@@ -131,33 +131,36 @@ class PosLinkedNetworkSelector extends StatelessWidget {
           ? GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () {
-                final options = controller.networkLinks
-                    .where((link) => link.status)
-                    .map(
-                      (link) => CustomContextOption(
-                        id: link.networkPosId,
-                        name: link.displayNetworkName,
-                        detail:
-                            link.network?.networkAddress ??
-                            'شبكة توريد مرتبطة بنقطة البيع',
-                        logoUrl: link.network?.networkProfileLogoUrl,
-                        initial: TextFormatter.avatarInitial(
-                          link.displayNetworkName,
-                          fallback: 'ش',
-                        ),
-                        selected: link.networkPosId == selectedId,
-                        onTap: () =>
-                            controller.selectNetworkLink(link.networkPosId),
-                      ),
-                    )
-                    .toList(growable: false);
                 unawaited(
                   CustomContextPickerSheet.show(
                     title: 'اختيار شبكة التوريد',
                     subtitle: 'اختر الشبكة المرتبطة بنقطة البيع.',
                     leadingIcon: Icons.hub_rounded,
                     accent: colors.primary,
-                    options: options,
+                    optionsBuilder: () => controller.networkLinks
+                        .where((link) => link.status)
+                        .map(
+                          (link) => CustomContextOption(
+                            id: link.networkPosId,
+                            name: link.displayNetworkName,
+                            detail: link.network?.networkAddress ??
+                                'شبكة توريد مرتبطة بنقطة البيع',
+                            logoUrl: link.network?.networkProfileLogoUrl,
+                            initial: TextFormatter.avatarInitial(
+                              link.displayNetworkName,
+                              fallback: 'ش',
+                            ),
+                            selected: link.networkPosId == selectedId,
+                            onTap: () => controller.selectNetworkLink(
+                              link.networkPosId,
+                            ),
+                          ),
+                        )
+                        .toList(growable: false),
+                    onSearchChanged: controller.onNetworkSearchChanged,
+                    hasMore: controller.hasMoreNetworks,
+                    isLoadingMore: controller.isLoadingMoreNetworks,
+                    onLoadMore: controller.loadMoreNetworks,
                   ),
                 );
               },
