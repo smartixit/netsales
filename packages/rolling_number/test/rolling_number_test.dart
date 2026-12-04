@@ -11,13 +11,17 @@ void main() {
     Widget child, {
     RollingNumberConfig config = const RollingNumberConfig(),
     MediaQueryData? mediaQuery,
+    TextDirection textDirection = TextDirection.ltr,
   }) {
     return MaterialApp(
-      home: RollingNumberScope(
-        config: config,
-        child: MediaQuery(
-          data: mediaQuery ?? const MediaQueryData(),
-          child: Scaffold(body: Center(child: child)),
+      home: Directionality(
+        textDirection: textDirection,
+        child: RollingNumberScope(
+          config: config,
+          child: MediaQuery(
+            data: mediaQuery ?? const MediaQueryData(),
+            child: Scaffold(body: Center(child: child)),
+          ),
         ),
       ),
     );
@@ -70,6 +74,48 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(semanticLabel('۱۲٬۳۴۶٫۰۰'), findsOneWidget);
+  });
+
+  testWidgets('keeps numeric separators ordered during RTL updates', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        const RollingNumber(value: '٩٬٩٩٩٫٩٩ ر.ي'),
+        textDirection: TextDirection.rtl,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.pumpWidget(
+      host(
+        const RollingNumber(value: '١٠٬٠٠٠٫٠٠ ر.ي'),
+        textDirection: TextDirection.rtl,
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 210));
+
+    final richText = tester
+        .widgetList<Text>(find.byType(Text))
+        .firstWhere(
+          (widget) =>
+              widget.textSpan
+                  ?.toPlainText(includePlaceholders: true)
+                  .contains(String.fromCharCode(0x066C)) ??
+              false,
+        );
+    final plainText = richText.textSpan!.toPlainText(includePlaceholders: true);
+    final isolateStart = plainText.indexOf(String.fromCharCode(0x2066));
+    final isolateEnd = plainText.indexOf(String.fromCharCode(0x2069));
+    final thousandsSeparator = plainText.indexOf(String.fromCharCode(0x066C));
+    final decimalSeparator = plainText.indexOf(String.fromCharCode(0x066B));
+
+    expect(isolateStart, greaterThanOrEqualTo(0));
+    expect(isolateEnd, greaterThan(isolateStart));
+    expect(thousandsSeparator, greaterThan(isolateStart));
+    expect(decimalSeparator, greaterThan(thousandsSeparator));
+    expect(decimalSeparator, lessThan(isolateEnd));
+    expect(semanticLabel('١٠٬٠٠٠٫٠٠ ر.ي'), findsOneWidget);
   });
 
   testWidgets('can be disabled globally and re-enabled locally', (
