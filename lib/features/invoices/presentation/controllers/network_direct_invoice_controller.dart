@@ -55,7 +55,6 @@ class NetworkDirectInvoiceController extends GetxController {
   final isLoadingMorePosList = false.obs;
   final hasMorePosLinks = false.obs;
   final posLinksCursor = RxnString();
-  final posSearchController = TextEditingController();
   final posSearchQuery = ''.obs;
   int _posListRevision = 0;
   final posErrorMessage = RxnString();
@@ -516,10 +515,6 @@ class NetworkDirectInvoiceController extends GetxController {
   void onInit() {
     super.onInit();
 
-    posSearchController.addListener(() {
-      posSearchQuery.value = posSearchController.text.trim();
-    });
-
     debounce(
       posSearchQuery,
       (_) => loadPosList(preserveSelection: true),
@@ -551,7 +546,6 @@ class NetworkDirectInvoiceController extends GetxController {
   @override
   void onClose() {
     packageSearchController.dispose();
-    posSearchController.dispose();
     paidAmountController.dispose();
     _packageDiscountRevision++;
     isLoadingPackageDiscounts.value = false;
