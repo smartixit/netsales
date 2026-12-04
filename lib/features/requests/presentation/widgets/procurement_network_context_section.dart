@@ -92,6 +92,7 @@ class ProcurementNetworkContextSection
                   onSearchChanged: controller.onNetworkSearchChanged,
                   initialQuery: controller.networkSearchQuery.value,
                   hasMore: controller.hasMoreLinkedNetworks,
+                  isLoading: controller.isLoadingNetworks,
                   isLoadingMore: controller.isLoadingMoreLinkedNetworks,
                   onLoadMore: controller.loadMoreLinkedNetworks,
                   filterLocally: true,
