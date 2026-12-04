@@ -186,4 +186,10 @@ abstract final class AppPermissions {
   static const String settingsView = 'settings.view';
   static const String settingsEdit = 'settings.edit';
   static const String settingsManage = 'settings.manage';
+
+  // إعدادات الرسائل النصية لمزود الشبكة
+  static const String smsSettingsView = 'sms_settings.view';
+  static const String smsSettingsUpdateGlobal = 'sms_settings.update_global';
+  static const String smsSettingsUpdateNetwork = 'sms_settings.update_network';
+  static const String smsSettingsTestNetwork = 'sms_settings.test_network';
 }
