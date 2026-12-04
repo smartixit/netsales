@@ -119,7 +119,8 @@ class DashboardMetricContent extends StatelessWidget {
         ),
 
         // ── Row 3: Description / Context ──
-        if (metric.description != null && metric.description!.trim().isNotEmpty) ...[
+        if (metric.description != null &&
+            metric.description!.trim().isNotEmpty) ...[
           const SizedBox(height: 4),
           Text(
             metric.description!,
@@ -204,22 +205,19 @@ class _TrendBadge extends StatelessWidget {
           RollingNumber(
             value: trend.valueLabel,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: color,
-                  fontWeight: FontWeight.w700,
-                  fontSize: 11,
-                  height: 1.1,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
+              color: color,
+              fontWeight: FontWeight.w700,
+              fontSize: 11,
+              height: 1.1,
+              fontFeatures: const [FontFeature.tabularFigures()],
+            ),
           ),
         ],
       ),
     );
 
     if (trend.comparisonLabel.trim().isNotEmpty) {
-      return Tooltip(
-        message: trend.comparisonLabel,
-        child: badge,
-      );
+      return Tooltip(message: trend.comparisonLabel, child: badge);
     }
     return badge;
   }
@@ -241,10 +239,8 @@ class _TrendLine extends StatelessWidget {
       label,
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
-      style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: tokens.mutedForeground,
-            fontSize: 11,
-          ),
+      style: Theme.of(context).textTheme.bodySmall
+          ?.copyWith(color: tokens.mutedForeground, fontSize: 11),
     );
   }
 }

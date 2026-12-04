@@ -89,8 +89,7 @@ void main() {
     expect(
       find.byWidgetPredicate(
         (widget) =>
-            widget is Semantics &&
-            widget.properties.label == '72% / 100%',
+            widget is Semantics && widget.properties.label == '72% / 100%',
       ),
       findsOneWidget,
     );
