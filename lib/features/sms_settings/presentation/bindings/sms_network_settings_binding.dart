@@ -8,6 +8,7 @@ import 'package:netsales/features/sms_settings/presentation/controllers/sms_netw
 class SmsNetworkSettingsBinding extends Bindings {
   @override
   void dependencies() {
+    SmsSettingsBinding().dependencies();
     registerLazyIfAbsent<GetSmsNetworkSettingsUseCase>(
       () => GetSmsNetworkSettingsUseCase(Get.find()),
       fenix: true,
