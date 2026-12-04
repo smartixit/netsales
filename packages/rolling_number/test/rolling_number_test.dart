@@ -11,13 +11,17 @@ void main() {
     Widget child, {
     RollingNumberConfig config = const RollingNumberConfig(),
     MediaQueryData? mediaQuery,
+    TextDirection textDirection = TextDirection.ltr,
   }) {
     return MaterialApp(
-      home: RollingNumberScope(
-        config: config,
-        child: MediaQuery(
-          data: mediaQuery ?? const MediaQueryData(),
-          child: Scaffold(body: Center(child: child)),
+      home: Directionality(
+        textDirection: textDirection,
+        child: RollingNumberScope(
+          config: config,
+          child: MediaQuery(
+            data: mediaQuery ?? const MediaQueryData(),
+            child: Scaffold(body: Center(child: child)),
+          ),
         ),
       ),
     );
@@ -70,6 +74,37 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(semanticLabel('۱۲٬۳۴۶٫۰۰'), findsOneWidget);
+  });
+
+  testWidgets('keeps numeric separators ordered in RTL text', (tester) async {
+    await tester.pumpWidget(
+      host(
+        const RollingNumber(value: '١٢٬٣٤٥٫٦٧ ر.ي'),
+        textDirection: TextDirection.rtl,
+      ),
+    );
+
+    final richText = tester.widgetList<Text>(find.byType(Text)).firstWhere(
+      (widget) =>
+          widget.textSpan
+              ?.toPlainText(includePlaceholders: true)
+              .contains('\\u066C') ??
+          false,
+    );
+    final plainText = richText.textSpan!.toPlainText(
+      includePlaceholders: true,
+    );
+    final isolateStart = plainText.indexOf('\\u2066');
+    final isolateEnd = plainText.indexOf('\\u2069');
+    final thousandsSeparator = plainText.indexOf('\\u066C');
+    final decimalSeparator = plainText.indexOf('\\u066B');
+
+    expect(isolateStart, greaterThanOrEqualTo(0));
+    expect(isolateEnd, greaterThan(isolateStart));
+    expect(thousandsSeparator, greaterThan(isolateStart));
+    expect(decimalSeparator, greaterThan(thousandsSeparator));
+    expect(decimalSeparator, lessThan(isolateEnd));
+    expect(semanticLabel('١٢٬٣٤٥٫٦٧ ر.ي'), findsOneWidget);
   });
 
   testWidgets('can be disabled globally and re-enabled locally', (
