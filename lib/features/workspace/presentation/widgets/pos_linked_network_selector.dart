@@ -142,7 +142,7 @@ class PosLinkedNetworkSelector extends StatelessWidget {
                     subtitle: 'اختر الشبكة المرتبطة بنقطة البيع.',
                     leadingIcon: Icons.hub_rounded,
                     accent: colors.primary,
-                    optionsBuilder: () => controller.networkLinks
+                    optionsBuilder: () => controller.networkPickerResults
                         .where((link) => link.status)
                         .map(
                           (link) => CustomContextOption(
