@@ -237,9 +237,8 @@ class _NetworkInactiveWarning extends StatelessWidget {
         ),
         child: Text(
           'هذه الشبكة غير نشطة حالياً؛ إعداداتها متاحة للعرض فقط.',
-          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-            color: context.colors.onSurfaceVariant,
-          ),
+          style: Theme.of(context).textTheme.bodySmall
+              ?.copyWith(color: context.colors.onSurfaceVariant),
         ),
       ),
     );
