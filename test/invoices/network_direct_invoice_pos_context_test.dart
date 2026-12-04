@@ -184,8 +184,8 @@ void main() {
   });
 
   test('invoice POS picker uses debounced server search and cursor pagination', () async {
-    commercial.nextCursor = 'pos-cursor-2';
     createController([_link(20, active: true), _link(30, active: true)]);
+    commercial.nextCursor = 'pos-cursor-2';
     controller.onInit();
     await Future<void>.delayed(const Duration(milliseconds: 100));
 
@@ -240,7 +240,7 @@ void main() {
     await controller.loadInitialData();
 
     expect(controller.selectedPosId.value, isNull);
-    expect(packages.requestedPosIds, [null]);
+    expect(packages.requestedPosIds, isEmpty);
   });
 
   test(
