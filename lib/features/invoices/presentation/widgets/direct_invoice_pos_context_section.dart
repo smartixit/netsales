@@ -61,11 +61,28 @@ class DirectInvoicePosContextSection
                   subtitle: 'ابحث واختر نقطة البيع المرتبطة بالشبكة.',
                   leadingIcon: Icons.storefront_rounded,
                   accent: colors.secondary,
-                  optionsBuilder: () => options,
-                  onSearchChanged: (_) {},
-                  hasMore: false.obs,
-                  isLoadingMore: false.obs,
-                  onLoadMore: () {},
+                  optionsBuilder: () => controller.posLinks
+                      .where((link) => link.isActive)
+                      .map(
+                        (link) => CustomContextOption(
+                          id: link.posId,
+                          name: link.displayPosName,
+                          detail: link.pos?.posAddress ?? 'نقطة بيع معتمدة',
+                          logoUrl: link.pos?.posProfileLogoUrl,
+                          initial: TextFormatter.avatarInitial(
+                            link.displayPosName,
+                            fallback: 'ن',
+                          ),
+                          selected: link.posId ==
+                              controller.selectedPosId.value,
+                          onTap: () => controller.selectPos(link.posId),
+                        ),
+                      )
+                      .toList(growable: false),
+                  onSearchChanged: controller.onPosSearchChanged,
+                  hasMore: controller.hasMorePosLinks,
+                  isLoadingMore: controller.isLoadingMorePosList,
+                  onLoadMore: controller.loadMorePosLinks,
                   filterLocally: true,
                 )
             : controller.togglePosContextExpansion,
