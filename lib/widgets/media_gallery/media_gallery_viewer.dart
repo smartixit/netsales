@@ -8,7 +8,6 @@ import 'package:netsales/core/models/app_picked_file_model.dart';
 import 'package:netsales/core/services/app_cache_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
 import 'package:netsales/core/services/document_engine_image_pdf_service.dart';
-import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/models/media_gallery_item_model.dart';
 import 'package:netsales/widgets/media_gallery/widgets/media_gallery_filmstrip.dart';
 import 'package:netsales/widgets/media_gallery/widgets/media_gallery_header_overlay.dart';
@@ -261,12 +260,11 @@ class _MediaGalleryViewerState extends State<MediaGalleryViewer> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final currentItem = widget.items[_currentIndex];
     final opacity = (1.0 - (_dragOffset.abs() / 320)).clamp(0.2, 1.0);
 
     return Scaffold(
-      backgroundColor: colors.scrim.withValues(alpha: opacity * 0.95),
+      backgroundColor: Colors.black.withValues(alpha: opacity * 0.96),
       body: GestureDetector(
         onVerticalDragUpdate: _onVerticalDragUpdate,
         onVerticalDragEnd: _onVerticalDragEnd,

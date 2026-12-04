@@ -5,6 +5,7 @@ import 'package:netsales/features/expenses/data/models/expense_model.dart';
 import 'package:netsales/features/expenses/data/models/expense_summary_model.dart';
 import 'package:netsales/features/expenses/data/models/new_expense_item_input_model.dart';
 import 'package:netsales/features/expenses/domain/entities/expense_attachment_entity.dart';
+import 'package:netsales/core/models/media_gallery_item_model.dart';
 import 'package:netsales/features/expenses/domain/entities/new_expense_item_input_entity.dart';
 
 void main() {
@@ -137,6 +138,26 @@ void main() {
       expect(imageAttachment.isImage, isTrue);
       expect(imageAttachment.isPdf, isFalse);
       expect(imageAttachment.formattedSize, '50.0 KB');
+    });
+
+    test('MediaGalleryItemModel honors an explicit MIME-derived type for signed URLs', () {
+      const image = MediaGalleryItemModel(
+        url: 'https://example.com/private/media?signature=abc',
+        title: 'receipt',
+        type: MediaGalleryType.image,
+        metadata: {'mimeType': 'image/jpeg'},
+      );
+      const pdf = MediaGalleryItemModel(
+        url: 'https://example.com/private/document?signature=xyz',
+        title: 'receipt',
+        type: MediaGalleryType.pdf,
+        metadata: {'mimeType': 'application/pdf'},
+      );
+
+      expect(image.isImage, isTrue);
+      expect(image.isPdf, isFalse);
+      expect(pdf.isPdf, isTrue);
+      expect(pdf.isImage, isFalse);
     });
 
     test('ExpenseSummaryModel.fromJson parses statistics accurately', () {

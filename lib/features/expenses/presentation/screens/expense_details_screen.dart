@@ -12,11 +12,10 @@ import 'package:netsales/features/expenses/domain/entities/expense_entity.dart';
 import 'package:netsales/features/expenses/presentation/controllers/expense_details_controller.dart';
 import 'package:netsales/features/expenses/presentation/widgets/expense_attachment_tile.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
-import 'package:netsales/widgets/cards/custom_card_accordion.dart';
-import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
 import 'package:netsales/widgets/cards/custom_metric_card_data.dart';
 import 'package:netsales/widgets/containers/custom_section_container.dart';
 import 'package:netsales/widgets/document_details/custom_document_action_bar.dart';
+import 'package:netsales/widgets/document_details/custom_document_audit_section.dart';
 import 'package:netsales/widgets/document_details/custom_document_details_hero.dart';
 import 'package:netsales/widgets/document_details/custom_document_item_card.dart';
 import 'package:netsales/widgets/document_details/custom_document_metrics_strip.dart';
@@ -32,7 +31,7 @@ import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 /// - [CustomDocumentMetricsStrip] للمؤشرات المالية مع تفعيل التفقيط [amountForWords].
 /// - [CustomDocumentPartiesCard] لبيانات الصرف والاعتماد.
 /// - [CustomSectionContainer] لبنود المصروف والمستندات والمرفقات.
-/// - [CustomCardAccordion] لسجل التواريخ والتدقيق القابل للطي بأسلوب قيد.
+/// - [CustomDocumentAuditSection] لسجل التواريخ بأسلوب تفاصيل Qayd.
 /// - [CustomDocumentActionBar] للإجراءات السفلية السريعة.
 class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
   const ExpenseDetailsScreen({super.key});
@@ -273,32 +272,52 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                           color: colors.onSurfaceVariant,
                         ),
                       ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          for (
-                            int j = 0;
-                            j < expense.attachments.length;
-                            j++
-                          ) ...[
-                            if (j > 0) AppSpacing.vSm,
-                            ExpenseAttachmentTile(
-                              attachment: expense.attachments[j],
-                              onTap: () => controller.openAttachment(context, j),
-                            ),
-                          ],
-                        ],
+                      child: SizedBox(
+                        height: 72.w,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: expense.attachments.length,
+                          separatorBuilder: (_, __) => AppSpacing.hSm,
+                          itemBuilder: (context, index) => ExpenseAttachmentTile(
+                            attachment: expense.attachments[index],
+                            onTap: () => controller.openAttachment(context, index),
+                          ),
+                        ),
                       ),
                     ),
                   ],
 
-                  // 6. سجل التواريخ والتدقيق القابل للطي بأسلوب قيد
-                  AppSpacing.vLg,
-                  _ExpenseAuditAccordion(
-                    expense: expense,
-                    isExpanded: controller.isAuditExpanded.value,
-                    onToggle: controller.toggleAuditExpanded,
-                  ),
+                  if (expense.expenseDate != null ||
+                      expense.createdAt != null ||
+                      expense.updatedAt != null) ...[
+                    // 6. سجل التواريخ والتدقيق الموحد للمستندات
+                    AppSpacing.vLg,
+                    CustomDocumentAuditSection(
+                      entries: [
+                        if (expense.expenseDate != null)
+                          CustomDocumentAuditEntry(
+                            label: 'تاريخ استحقاق المصروف',
+                            value: expense.formattedExpenseDate,
+                            icon: Icons.event_available_rounded,
+                          ),
+                        if (expense.createdAt != null)
+                          CustomDocumentAuditEntry(
+                            label: 'تاريخ الإنشاء في النظام',
+                            value: DateFormatter.dateTime(expense.createdAt!),
+                            icon: Icons.calendar_today_outlined,
+                          ),
+                        if (expense.updatedAt != null)
+                          CustomDocumentAuditEntry(
+                            label: 'آخر تحديث',
+                            value: DateFormatter.dateTime(expense.updatedAt!),
+                            icon: Icons.update_rounded,
+                          ),
+                      ],
+                      isExpanded: controller.isAuditExpanded.value,
+                      onToggle: controller.toggleAuditExpanded,
+                    ),
+                  ],
 
                   AppSpacing.vGiant,
                 ],
@@ -308,106 +327,5 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
         ),
       );
     });
-  }
-}
-
-/// قسم سجل التواريخ والتدقيق القابل للطي في تفاصيل المصروف
-class _ExpenseAuditAccordion extends StatelessWidget {
-  const _ExpenseAuditAccordion({
-    required this.expense,
-    required this.isExpanded,
-    required this.onToggle,
-  });
-
-  final ExpenseEntity expense;
-  final bool isExpanded;
-  final VoidCallback onToggle;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return CustomCardAccordion(
-      title: 'سجل التواريخ والتدقيق',
-      icon: Icons.history_rounded,
-      isExpanded: isExpanded,
-      onToggle: onToggle,
-      expandLabel: 'عرض السجل',
-      collapseLabel: 'إخفاء السجل',
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CustomInfoListTile(
-            leading: Icon(
-              Icons.event_available_rounded,
-              size: 18.r,
-              color: colors.primary,
-            ),
-            title: Text(
-              'تاريخ استحقاق المصروف',
-              style: AppTypography.bodySmall.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
-            ),
-            subtitle: Text(
-              expense.formattedExpenseDate,
-              style: AppTypography.titleSmall.copyWith(
-                fontWeight: FontWeight.w700,
-              ),
-            ),
-          ),
-          if (expense.createdAt != null) ...[
-            Divider(
-              height: AppSpacing.md,
-              color: colors.outlineVariant.withValues(alpha: 0.35),
-            ),
-            CustomInfoListTile(
-              leading: Icon(
-                Icons.calendar_today_outlined,
-                size: 18.r,
-                color: colors.primary,
-              ),
-              title: Text(
-                'تاريخ الإنشاء في النظام',
-                style: AppTypography.bodySmall.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              subtitle: Text(
-                DateFormatter.dateTime(expense.createdAt!),
-                style: AppTypography.titleSmall.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-          if (expense.updatedAt != null) ...[
-            Divider(
-              height: AppSpacing.md,
-              color: colors.outlineVariant.withValues(alpha: 0.35),
-            ),
-            CustomInfoListTile(
-              leading: Icon(
-                Icons.update_rounded,
-                size: 18.r,
-                color: colors.primary,
-              ),
-              title: Text(
-                'آخر تحديث',
-                style: AppTypography.bodySmall.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              subtitle: Text(
-                DateFormatter.dateTime(expense.updatedAt!),
-                style: AppTypography.titleSmall.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
   }
 }

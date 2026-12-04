@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
-import 'package:netsales/core/themes/app_gradients.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/core/models/media_gallery_item_model.dart';
@@ -52,7 +51,14 @@ class MediaGalleryHeaderOverlay extends StatelessWidget {
         right: AppSpacing.md,
       ),
       decoration: BoxDecoration(
-        gradient: AppGradients.scrimOverlay(context, fromTop: true),
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            Colors.black.withValues(alpha: 0.82),
+            Colors.black.withValues(alpha: 0.0),
+          ],
+        ),
       ),
       child: Row(
         children: [

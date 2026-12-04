@@ -104,31 +104,68 @@ class ExpenseDetailsController extends GetxController {
     }
   }
 
-  /// بناء عناصر المعرض الموحد [MediaGalleryItemModel] من مرفقات المصروف
+  /// بناء عناصر المعرض مع تمرير نوع الملف من MIME واسم الملف لا من امتداد الرابط فقط.
   List<MediaGalleryItemModel> buildMediaGalleryItems() {
     final exp = expense.value;
     if (exp == null || exp.attachments.isEmpty) return [];
 
-    return exp.attachments.map((att) {
+    return exp.attachments.map((attachment) {
+      final mime = attachment.attachmentMime.toLowerCase();
+      final name = attachment.attachmentName.toLowerCase();
+      final type = mime.startsWith('image/') ||
+              attachment.isImage ||
+              _hasAnyExtension(name, const ['.jpg', '.jpeg', '.png', '.webp', '.gif', '.bmp', '.svg'])
+          ? MediaGalleryType.image
+          : (mime.contains('pdf') || attachment.isPdf || name.endsWith('.pdf')
+              ? MediaGalleryType.pdf
+              : (mime.contains('spreadsheet') ||
+                      mime.contains('excel') ||
+                      _hasAnyExtension(name, const ['.xlsx', '.xls', '.csv'])
+                  ? MediaGalleryType.spreadsheet
+                  : MediaGalleryType.document));
+
       return MediaGalleryItemModel(
-        url: att.fileUrl ?? '',
-        title: att.attachmentName,
-        subtitle: att.formattedSize,
-        heroTag: 'expense_att_${att.attachmentId}',
+        url: attachment.fileUrl?.trim() ?? '',
+        title: attachment.attachmentName,
+        subtitle: attachment.formattedSize,
+        heroTag: 'expense_att_${attachment.attachmentId}',
+        type: type,
+        metadata: {
+          'mimeType': attachment.attachmentMime,
+          'fileName': attachment.attachmentName,
+          'sizeBytes': attachment.attachmentSize,
+        },
       );
-    }).toList();
+    }).toList(growable: false);
   }
 
-  /// فتح المرفق في المعرض التفاعلي الموحد عبر [MediaGalleryViewer]
+  bool _hasAnyExtension(String value, List<String> extensions) =>
+      extensions.any(value.endsWith);
+
+  /// الصور تفتح معرض الصور فقط، بينما المستندات تفتح منفردة في عارضها المخصص.
   void openAttachment(BuildContext context, int index) {
-    final items = buildMediaGalleryItems();
-    if (items.isEmpty) return;
+    final allItems = buildMediaGalleryItems();
+    if (index < 0 || index >= allItems.length) return;
+
+    final selected = allItems[index];
+    if (selected.url.trim().isEmpty) return;
+
+    if (!selected.isImage) {
+      MediaGalleryViewer.showSingle(context, selected);
+      return;
+    }
+
+    final imageItems = allItems
+        .where((item) => item.isImage && item.url.trim().isNotEmpty)
+        .toList(growable: false);
+    final galleryIndex = imageItems.indexWhere((item) => item.url == selected.url);
+    if (imageItems.isEmpty || galleryIndex < 0) return;
 
     MediaGalleryViewer.show(
       context,
-      items: items,
-      initialIndex: index,
-      defaultTitle: 'مرفقات سند المصروف',
+      items: imageItems,
+      initialIndex: galleryIndex,
+      defaultTitle: 'صور مرفقات سند المصروف',
     );
   }
 
