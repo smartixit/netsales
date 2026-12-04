@@ -68,7 +68,7 @@ class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
     int networkId,
     Map<String, dynamic> changes,
   ) async {
-    final response = await _api.put<SmsNetworkSettingsEntity>(
+    final response = await ApiService.instance.put<SmsNetworkSettingsEntity>(
       ApiConstants.smsSettingsUpdateNetwork(networkId),
       data: changes,
       fromJson: (json) => SmsNetworkSettingsEntity.fromJson(
