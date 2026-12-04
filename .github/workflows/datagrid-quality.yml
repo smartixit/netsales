@@ -163,6 +163,9 @@ jobs:
           flutter test test/requests/procurement_requests_controller_test.dart
           flutter test test/catalog/package_catalog_controller_test.dart
 
+      - name: Run reusable rolling-number package tests
+        run: flutter test packages/rolling_number/test
+
       - name: Run Document Engine PDF and IBM Arabic font tests
         run: flutter test packages/document_engine/test/rendering/pdf_document_renderer_test.dart
 
