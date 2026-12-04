@@ -8,7 +8,6 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
-import 'package:rolling_number/rolling_number.dart';
 import 'package:netsales/core/bindings/initial_binding.dart';
 import 'package:netsales/core/constants/app_constants.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
@@ -35,6 +34,7 @@ import 'package:netsales/widgets/feedback/states/custom_not_found_state.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/interactions/custome_theme_switcher.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
+import 'package:rolling_number/rolling_number.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -215,15 +215,15 @@ class MyApp extends StatelessWidget {
                     ),
                   ),
                   child: RollingNumberScope(
-                config: const RollingNumberConfig(
-                  enabled: true,
-                  duration: Duration(milliseconds: 420),
-                  curve: Curves.easeOutCubic,
-                ),
-                child: CustomThemeSwitcher(
-                  child: appChild ?? const SizedBox.shrink(),
-                ),
-              ),
+                    config: const RollingNumberConfig(
+                      enabled: true,
+                      duration: Duration(milliseconds: 420),
+                      curve: Curves.easeOutCubic,
+                    ),
+                    child: CustomThemeSwitcher(
+                      child: appChild ?? const SizedBox.shrink(),
+                    ),
+                  ),
                 ),
               );
             },
