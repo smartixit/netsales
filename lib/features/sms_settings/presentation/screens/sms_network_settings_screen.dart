@@ -40,6 +40,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
             AppSpacing.xxl,
           ),
           children: [
+            if (!settings.isNetworkActive) _NetworkInactiveWarning(),
             if (!settings.platformSmsEnabled) _PlatformWarning(),
             SmsSettingsSwitchTile(
               title: 'تفعيل الرسائل لهذه الشبكة',
@@ -221,6 +222,28 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
     'notify_daily_summary': 'الملخص اليومي',
     'notify_monthly_summary': 'الملخص الشهري',
   };
+}
+
+class _NetworkInactiveWarning extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.md),
+      child: Container(
+        padding: EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: context.colors.surfaceContainerHigh,
+          borderRadius: BorderRadius.circular(14),
+        ),
+        child: Text(
+          'هذه الشبكة غير نشطة حالياً؛ إعداداتها متاحة للعرض فقط.',
+          style: Theme.of(context).textTheme.bodySmall?.copyWith(
+            color: context.colors.onSurfaceVariant,
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 class _PlatformWarning extends StatelessWidget {
