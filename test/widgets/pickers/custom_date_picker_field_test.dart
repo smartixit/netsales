@@ -51,6 +51,22 @@ void main() {
       expect(find.text('هذا الحقل مطلوب'), findsOneWidget);
     });
 
+    testWidgets('shows a single Qayd-style dropdown affordance', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          CustomDatePickerField.single(
+            label: 'تاريخ المصروف',
+            hint: 'حدد اليوم الذي وقع فيه المصروف',
+          ),
+        ),
+      );
+
+      expect(find.byIcon(Icons.keyboard_arrow_down_rounded), findsOneWidget);
+      expect(find.byIcon(Icons.arrow_drop_down_rounded), findsNothing);
+    });
+
     testWidgets('synchronizes an externally updated controlled value', (
       tester,
     ) async {

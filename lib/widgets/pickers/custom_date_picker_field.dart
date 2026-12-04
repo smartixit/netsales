@@ -9,8 +9,6 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/services/date_picker_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
-import 'package:netsales/widgets/buttons/custom_button.dart';
-import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
 
 /// حقل منتقي التاريخ الموحد، مع دعم Form والقيم المتحكم بها وغير المتحكم بها.
 ///
@@ -427,15 +425,17 @@ Widget _buildCustomDatePickerField(FormFieldState<List<DateTime?>> fieldState) {
         actions.add(SizedBox(width: AppSpacing.xxs));
       }
       actions.add(
-        CustomButton.icon(
-          icon: Icons.close_rounded,
-          tooltip: 'مسح التاريخ المحدد',
-          iconSize: 18.r,
-          dimension: 44.r,
-          foregroundColor: colors.onSurfaceVariant,
-          backgroundColor: Colors.transparent,
-          enableFeedback: false,
-          onPressed: clearValue,
+        InkWell(
+          onTap: clearValue,
+          borderRadius: AppRadius.fullRadius,
+          child: Padding(
+            padding: EdgeInsets.all(4.r),
+            child: Icon(
+              Icons.close_rounded,
+              size: 18.r,
+              color: colors.onSurfaceVariant,
+            ),
+          ),
         ),
       );
     }
@@ -443,7 +443,7 @@ Widget _buildCustomDatePickerField(FormFieldState<List<DateTime?>> fieldState) {
     if (actions.isEmpty && canInteract) {
       actions.add(
         Icon(
-          Icons.keyboard_arrow_down_rounded,
+          Icons.arrow_drop_down_rounded,
           size: 22.r,
           color: colors.onSurfaceVariant,
         ),
@@ -524,19 +524,19 @@ Widget _buildCustomDatePickerField(FormFieldState<List<DateTime?>> fieldState) {
                 overflow: TextOverflow.ellipsis,
               ),
               AppSpacing.vXs,
-              CustomInteractiveBounce(
-                onTap: canInteract ? handleTap : null,
-                enableHaptic: false,
-                child: Material(
-                  color: field.enabled
-                      ? colors.surfaceContainer.withValues(alpha: 0.45)
-                      : colors.surfaceContainer.withValues(alpha: 0.2),
+              Material(
+                color: field.enabled
+                    ? colors.surfaceContainerHighest.withValues(alpha: 0.45)
+                    : colors.surfaceContainerHighest.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(AppRadius.input),
+                child: InkWell(
+                  onTap: canInteract ? handleTap : null,
                   borderRadius: BorderRadius.circular(AppRadius.input),
                   child: Container(
-                    constraints: BoxConstraints(minHeight: 56.h),
+                    height: 60.h,
                     padding: EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
-                      // vertical: AppSpacing.sm + AppSpacing.xs,
+                      vertical: 12.h,
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppRadius.input),
@@ -589,14 +589,6 @@ Widget _buildCustomDatePickerField(FormFieldState<List<DateTime?>> fieldState) {
                           ),
                         ),
                         buildSuffix(),
-                        if (!hasValue &&
-                            field.suffixIcon == null &&
-                            canInteract)
-                          Icon(
-                            Icons.arrow_drop_down_rounded,
-                            size: 22.sp,
-                            color: colors.onSurfaceVariant,
-                          ),
                       ],
                     ),
                   ),

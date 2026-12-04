@@ -63,15 +63,16 @@ class ExpenseCard extends StatelessWidget {
           .map(
             (item) => ExecutiveCardItemData(
               title: item.itemStatement,
-              subtitle: 'بند صرف تشغيلي',
               totalAmount: item.itemAmount,
             ),
           )
           .toList(),
       itemsHeaderTitle: 'بنود المصروف (${expense.items.length})',
-      visibleItemNames: expense.items
-          .map((item) => item.itemStatement)
-          .toList(),
+      visibleItemNames: [
+        ...expense.items.take(3).map((item) => item.itemStatement),
+        if (expense.items.length > 3)
+          'و ${expense.items.length - 3} بنود أخرى',
+      ],
       metrics: [
         ExecutiveCardMetricData(
           label: 'إجمالي المصروف',
