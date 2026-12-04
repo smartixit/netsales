@@ -112,13 +112,13 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                 keyboardType: TextInputType.url,
                 isRequired: false,
                 enabled: settings.isNetworkActive,
-                enabled: settings.isNetworkActive,
               ),
               AppSpacing.vSm,
               CustomTextField(
                 controller: controller.usernameController,
                 label: 'اسم المستخدم',
                 isRequired: false,
+                enabled: settings.isNetworkActive,
               ),
               AppSpacing.vSm,
               CustomTextField(
@@ -149,6 +149,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                 controller: controller.deviceIdController,
                 label: 'معرّف الجهاز',
                 isRequired: false,
+                enabled: settings.isNetworkActive,
               ),
               AppSpacing.vMd,
               CustomButton.primary(
@@ -186,6 +187,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
               label: 'رقم الهاتف للاختبار',
               keyboardType: TextInputType.phone,
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]'))],
+              enabled: settings.platformSmsEnabled && settings.isNetworkActive,
             ),
             AppSpacing.vSm,
             CustomButton.secondary(
