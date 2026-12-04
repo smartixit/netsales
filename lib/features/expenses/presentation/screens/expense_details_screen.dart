@@ -31,7 +31,7 @@ import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 /// - [CustomDocumentMetricsStrip] للمؤشرات المالية مع تفعيل التفقيط [amountForWords].
 /// - [CustomDocumentPartiesCard] لبيانات الصرف والاعتماد.
 /// - [CustomSectionContainer] لبنود المصروف والمستندات والمرفقات.
-/// - [CustomCardAccordion] لسجل التواريخ والتدقيق القابل للطي بأسلوب قيد.
+/// - [CustomDocumentAuditSection] لسجل التواريخ بأسلوب تفاصيل Qayd.
 /// - [CustomDocumentActionBar] للإجراءات السفلية السريعة.
 class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
   const ExpenseDetailsScreen({super.key});
@@ -295,8 +295,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                     AppSpacing.vLg,
                     CustomDocumentAuditSection(
                       entries: [
-                        if (expense.expenseDate != null ||
-                            expense.createdAt != null)
+                        if (expense.expenseDate != null)
                           CustomDocumentAuditEntry(
                             label: 'تاريخ استحقاق المصروف',
                             value: expense.formattedExpenseDate,

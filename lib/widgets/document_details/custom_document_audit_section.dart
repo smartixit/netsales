@@ -1,12 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/themes/app_elevation.dart';
+import 'package:netsales/core/themes/app_motion.dart';
 import 'package:netsales/core/themes/app_colors.dart';
-import 'package:netsales/core/themes/app_typography.dart';
-import 'package:netsales/widgets/cards/custom_card_accordion.dart';
-import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
 
-/// Reusable audit/date section for document detail screens.
+/// Reusable date/audit section matching Qayd's detail-information presentation.
+///
+/// Expansion remains controlled by the owning GetX controller; this widget
+/// intentionally has no local mutable state.
 class CustomDocumentAuditSection extends StatelessWidget {
   const CustomDocumentAuditSection({
     super.key,
@@ -32,46 +35,112 @@ class CustomDocumentAuditSection extends StatelessWidget {
     }
 
     final colors = context.colors;
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final radius = BorderRadius.circular(AppRadius.lg);
 
-    return CustomCardAccordion(
-      title: title,
-      icon: Icons.history_rounded,
-      isExpanded: isExpanded,
-      onToggle: onToggle,
-      expandLabel: expandLabel,
-      collapseLabel: collapseLabel,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          for (var index = 0; index < entries.length; index++) ...[
-            if (index > 0)
-              Divider(
-                height: AppSpacing.md,
-                color: colors.outlineVariant.withValues(alpha: 0.35),
-              ),
-            CustomInfoListTile(
-              minHeight: 58.h,
-              leading: Icon(
-                entries[index].icon,
-                size: 18.r,
-                color: colors.primary,
-              ),
-              title: Text(
-                entries[index].label,
-                style: AppTypography.bodySmall.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-              subtitle: Text(
-                entries[index].value,
-                style: AppTypography.titleSmall.copyWith(
-                  color: colors.onSurface,
-                  fontWeight: FontWeight.w700,
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: isDark ? colors.surfaceContainerLow : colors.surface,
+        borderRadius: radius,
+        border: Border.all(
+          color: colors.outlineVariant.withValues(alpha: 0.35),
+          width: 0.8,
+        ),
+        boxShadow: AppElevation.level1(context),
+      ),
+      child: ClipRRect(
+        borderRadius: radius,
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Material(
+              color: Colors.transparent,
+              child: InkWell(
+                onTap: onToggle,
+                child: Padding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.lg,
+                    vertical: AppSpacing.md,
+                  ),
+                  child: Semantics(
+                    button: true,
+                    hint: isExpanded ? collapseLabel : expandLabel,
+                    child: Row(
+                      children: [
+                        Container(
+                          padding: EdgeInsets.all(6.r),
+                          decoration: BoxDecoration(
+                            color: colors.primary.withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(AppRadius.sm),
+                          ),
+                          child: Icon(
+                            Icons.history_rounded,
+                            size: 16.sp,
+                            color: colors.primary,
+                          ),
+                        ),
+                        AppSpacing.hMd,
+                        Expanded(
+                          child: Text(
+                            title,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(fontWeight: FontWeight.w700),
+                          ),
+                        ),
+                        AnimatedRotation(
+                          turns: isExpanded ? 0.5 : 0,
+                          duration: AppMotion.duration(
+                            context,
+                            AppMotion.normal,
+                          ),
+                          curve: AppMotion.standard,
+                          child: Icon(
+                            Icons.keyboard_arrow_down_rounded,
+                            size: 20.sp,
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: colors.outlineVariant.withValues(alpha: 0.25),
+            ),
+            AnimatedSize(
+              alignment: Alignment.topCenter,
+              duration: AppMotion.duration(context, AppMotion.normal),
+              curve: AppMotion.standard,
+              child: isExpanded
+                  ? Padding(
+                      padding: EdgeInsets.all(AppSpacing.lg),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          for (var index = 0; index < entries.length; index++)
+                            if (index == 0)
+                              _CustomDocumentAuditRow(entry: entries[index])
+                            else ...[
+                              Divider(
+                                height: 14.h,
+                                thickness: 0.8,
+                                color: colors.outlineVariant.withValues(
+                                  alpha: 0.22,
+                                ),
+                              ),
+                              _CustomDocumentAuditRow(entry: entries[index]),
+                            ],
+                        ],
+                      ),
+                    )
+                  : const SizedBox.shrink(),
+            ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -88,4 +157,50 @@ class CustomDocumentAuditEntry {
   final String label;
   final String value;
   final IconData icon;
+}
+
+class _CustomDocumentAuditRow extends StatelessWidget {
+  const _CustomDocumentAuditRow({required this.entry});
+
+  final CustomDocumentAuditEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final textTheme = Theme.of(context).textTheme;
+
+    return Padding(
+      padding: EdgeInsets.symmetric(vertical: 6.h),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(
+            entry.icon,
+            size: 16.sp,
+            color: colors.onSurfaceVariant.withValues(alpha: 0.8),
+          ),
+          AppSpacing.hMd,
+          Expanded(
+            child: Text(
+              entry.label,
+              style: textTheme.bodyMedium?.copyWith(
+                color: colors.onSurfaceVariant,
+              ),
+            ),
+          ),
+          AppSpacing.hMd,
+          Flexible(
+            child: Text(
+              entry.value,
+              textAlign: TextAlign.end,
+              style: textTheme.bodyMedium?.copyWith(
+                color: colors.onSurface,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }
