@@ -243,6 +243,8 @@ class MockCommercialRepository implements CommercialRepository {
   final List<PosEntity> posList;
   final List<NetworkPosLinkEntity> links;
   final List<NetworkEntity> networks;
+  final networkListRequests = <({String? search, String? cursor, int? perPage})>[];
+  String? nextNetworkCursor;
 
   MockCommercialRepository({
     this.posList = const [],
@@ -264,7 +266,15 @@ class MockCommercialRepository implements CommercialRepository {
     String? cursor,
     int? perPage,
   }) async {
-    return PaginatedList<NetworkPosLinkEntity>(items: links);
+    networkListRequests.add((
+      search: search,
+      cursor: cursor,
+      perPage: perPage,
+    ));
+    return PaginatedList<NetworkPosLinkEntity>(
+      items: links,
+      nextCursor: cursor == null ? nextNetworkCursor : null,
+    );
   }
 
   @override
@@ -481,6 +491,30 @@ void main() {
         expect(controller.selectedPackage.value, isNull);
         expect(controller.requestedVoucherCount, 0);
         expect(controller.procurementCart, isEmpty);
+      },
+    );
+
+    test(
+      'supplier network picker uses debounced server search and cursor pagination',
+      () async {
+        mockCommercialRepo.nextNetworkCursor = 'network-cursor-2';
+
+        await controller.loadLinkedNetworks(20);
+        expect(controller.hasMoreLinkedNetworks.value, isTrue);
+        expect(mockCommercialRepo.networkListRequests.last.cursor, isNull);
+
+        controller.onNetworkSearchChanged('شبكة صنعاء');
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+
+        expect(mockCommercialRepo.networkListRequests.last.search, 'شبكة صنعاء');
+        expect(controller.selectedNetworkId.value, 10);
+        expect(controller.hasMoreLinkedNetworks.value, isTrue);
+
+        await controller.loadMoreLinkedNetworks();
+
+        expect(mockCommercialRepo.networkListRequests.last.cursor, 'network-cursor-2');
+        expect(mockCommercialRepo.networkListRequests.last.perPage, 20);
+        expect(controller.selectedNetworkId.value, 10);
       },
     );
 
