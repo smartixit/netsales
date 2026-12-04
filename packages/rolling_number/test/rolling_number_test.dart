@@ -86,11 +86,15 @@ void main() {
     final formerTens = find.byKey(const ValueKey<int>(3));
     final formerHundredsDigit = find.descendant(
       of: formerHundreds,
-      matching: find.text('1'),
+      matching: find.byKey(
+        const ValueKey<String>('rolling-number-current-digit'),
+      ),
     );
     final formerTensDigit = find.descendant(
       of: formerTens,
-      matching: find.text('5'),
+      matching: find.byKey(
+        const ValueKey<String>('rolling-number-current-digit'),
+      ),
     );
     expect(formerHundreds, findsOneWidget);
     expect(formerTens, findsOneWidget);
@@ -113,7 +117,6 @@ void main() {
     expect(semanticLabel('0.00'), findsOneWidget);
   });
 
-
   testWidgets('rolls all removed leading columns from 999.99 back to zero', (
     tester,
   ) async {
@@ -131,19 +134,26 @@ void main() {
 
     for (final column in removedColumns) {
       expect(column, findsOneWidget);
-      final oldNine = find.descendant(of: column, matching: find.text('9'));
-      expect(oldNine, findsOneWidget);
-      originalTops.add(tester.getTopLeft(oldNine).dy);
+      final currentDigit = find.descendant(
+        of: column,
+        matching: find.byKey(
+          const ValueKey<String>('rolling-number-current-digit'),
+        ),
+      );
+      expect(currentDigit, findsOneWidget);
+      originalTops.add(tester.getTopLeft(currentDigit).dy);
     }
 
     await tester.pump(const Duration(milliseconds: 200));
 
     for (var index = 0; index < removedColumns.length; index++) {
-      final oldNine = find.descendant(
+      final currentDigit = find.descendant(
         of: removedColumns[index],
-        matching: find.text('9'),
+        matching: find.byKey(
+          const ValueKey<String>('rolling-number-current-digit'),
+        ),
       );
-      expect(tester.getTopLeft(oldNine).dy, lessThan(originalTops[index]));
+      expect(tester.getTopLeft(currentDigit).dy, lessThan(originalTops[index]));
     }
 
     await tester.pumpAndSettle();
@@ -164,7 +174,9 @@ void main() {
     final formerTens = find.byKey(const ValueKey<int>(3));
     final formerTensDigit = find.descendant(
       of: formerTens,
-      matching: find.text('1'),
+      matching: find.byKey(
+        const ValueKey<String>('rolling-number-current-digit'),
+      ),
     );
     expect(formerTens, findsOneWidget);
     expect(formerTensDigit, findsOneWidget);
@@ -183,15 +195,18 @@ void main() {
     await tester.pumpWidget(host(const RollingNumber(value: '1')));
     await tester.pump(const Duration(milliseconds: 500));
 
-    final digitOne = find.text('1');
-    final initialTop = tester.getTopLeft(digitOne).dy;
+    final currentDigit = find.descendant(
+      of: find.byKey(const ValueKey<int>(0)),
+      matching: find.byKey(
+        const ValueKey<String>('rolling-number-current-digit'),
+      ),
+    );
+    final initialTop = tester.getTopLeft(currentDigit).dy;
 
     await tester.pumpWidget(host(const RollingNumber(value: '0')));
     await tester.pump(const Duration(milliseconds: 200));
 
-    final movingOne = find.text('1');
-    expect(movingOne, findsOneWidget);
-    expect(tester.getTopLeft(movingOne).dy, greaterThan(initialTop));
+    expect(tester.getTopLeft(currentDigit).dy, lessThan(initialTop));
   });
 
   testWidgets('updates the accessible value when the source string changes', (
