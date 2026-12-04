@@ -280,10 +280,12 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                           physics: const BouncingScrollPhysics(),
                           itemCount: expense.attachments.length,
                           separatorBuilder: (_, _) => AppSpacing.hSm,
-                          itemBuilder: (context, index) => ExpenseAttachmentTile(
-                            attachment: expense.attachments[index],
-                            onTap: () => controller.openAttachment(context, index),
-                          ),
+                          itemBuilder: (context, index) =>
+                              ExpenseAttachmentTile(
+                                attachment: expense.attachments[index],
+                                onTap: () =>
+                                    controller.openAttachment(context, index),
+                              ),
                         ),
                       ),
                     ),
@@ -302,12 +304,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                             value: expense.formattedExpenseDate,
                             icon: Icons.event_available_rounded,
                           ),
-                        if (expense.createdAt != null)
-                          CustomDocumentAuditEntry(
-                            label: 'تاريخ الإنشاء في النظام',
-                            value: DateFormatter.dateTime(expense.createdAt!),
-                            icon: Icons.calendar_today_outlined,
-                          ),
+
                         if (expense.updatedAt != null)
                           CustomDocumentAuditEntry(
                             label: 'آخر تحديث',

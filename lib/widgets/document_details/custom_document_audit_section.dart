@@ -192,7 +192,7 @@ class _CustomDocumentAuditRow extends StatelessWidget {
           Flexible(
             child: Text(
               entry.value,
-              textAlign: TextAlign.end,
+              textAlign: TextAlign.start,
               style: textTheme.bodyMedium?.copyWith(
                 color: colors.onSurface,
                 fontWeight: FontWeight.w600,

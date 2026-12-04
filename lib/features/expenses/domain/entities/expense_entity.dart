@@ -72,7 +72,7 @@ class ExpenseEntity {
   /// التاريخ المنسق للعرض
   String get formattedExpenseDate {
     final d = expenseDate ?? createdAt;
-    return d != null ? DateFormatter.date(d) : 'التاريخ غير متاح';
+    return d != null ? DateFormatter.dateTime(d) : 'التاريخ غير متاح';
   }
 
   /// التاريخ والوقت المنسق للعرض
