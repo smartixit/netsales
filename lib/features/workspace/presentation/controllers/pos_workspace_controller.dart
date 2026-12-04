@@ -72,6 +72,8 @@ class PosWorkspaceController extends GetxController {
   final Rxn<PosEntity> activePos = Rxn<PosEntity>();
   final RxList<NetworkPosLinkEntity> networkLinks =
       <NetworkPosLinkEntity>[].obs;
+  final RxList<NetworkPosLinkEntity> networkPickerResults =
+      <NetworkPosLinkEntity>[].obs;
   final Rxn<NetworkPosLinkEntity> selectedNetworkLink =
       Rxn<NetworkPosLinkEntity>();
   final Rxn<PosWalletEntity> activeWallet = Rxn<PosWalletEntity>();
@@ -334,7 +336,9 @@ class PosWorkspaceController extends GetxController {
       isLoadingMoreNetworks.value = false;
       networksError.value = null;
       networkLinks.clear();
+      networkPickerResults.clear();
       if (preserveSelection && previouslySelectedLink != null) {
+        networkLinks.add(previouslySelectedLink);
         selectedNetworkLink.value = previouslySelectedLink;
       } else {
         selectedNetworkLink.value = null;
@@ -360,6 +364,21 @@ class PosWorkspaceController extends GetxController {
           activePos.value?.posId != posId ||
           isClosed) {
         return;
+      }
+
+      if (refresh) {
+        networkPickerResults.assignAll(
+          result.items.where((link) => link.status),
+        );
+      } else {
+        final knownPickerIds = networkPickerResults
+            .map((link) => link.networkPosId)
+            .toSet();
+        for (final link in result.items.where((item) => item.status)) {
+          if (knownPickerIds.add(link.networkPosId)) {
+            networkPickerResults.add(link);
+          }
+        }
       }
 
       // A POS may have distinct relationship records for the same network.
@@ -631,6 +650,7 @@ class PosWorkspaceController extends GetxController {
   void _clearNetworkContext() {
     ++_networkGeneration;
     networkLinks.clear();
+    networkPickerResults.clear();
     selectedNetworkLink.value = null;
     networkCursor.value = null;
     if (networkSearchQuery.value.isNotEmpty) {
