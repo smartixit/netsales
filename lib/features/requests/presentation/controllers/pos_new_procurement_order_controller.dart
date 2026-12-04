@@ -108,7 +108,6 @@ class PosNewProcurementOrderController extends GetxController {
   final networkSearchController = TextEditingController();
   final networkSearchQuery = ''.obs;
   int _linkedNetworksRevision = 0;
-  bool _suppressNetworkSearchListener = false;
 
   /// الشبكة المورّدة النشطة المحددة حالياً
   NetworkPosLinkEntity? get activeNetworkLink => linkedNetworks
@@ -373,11 +372,6 @@ class PosNewProcurementOrderController extends GetxController {
   void onInit() {
     super.onInit();
 
-    networkSearchController.addListener(() {
-      if (!_suppressNetworkSearchListener) {
-        networkSearchQuery.value = networkSearchController.text.trim();
-      }
-    });
     packageSearchController.addListener(() {
       if (!_suppressPackageSearchListener) {
         packageSearchQuery.value = packageSearchController.text.trim();
@@ -412,7 +406,6 @@ class PosNewProcurementOrderController extends GetxController {
   @override
   void onClose() {
     packageSearchController.dispose();
-    networkSearchController.dispose();
     quantityController.dispose();
     notesController.dispose();
     for (final controller in _packageQuantityControllers.values) {
@@ -491,10 +484,7 @@ class PosNewProcurementOrderController extends GetxController {
     if (!isAuthorized) return;
 
     selectedPosId.value = posId;
-    _suppressNetworkSearchListener = true;
-    networkSearchController.clear();
     networkSearchQuery.value = '';
-    _suppressNetworkSearchListener = false;
     linkedNetworksCursor.value = null;
     hasMoreLinkedNetworks.value = false;
     expandedProcurementContext.value = '';
