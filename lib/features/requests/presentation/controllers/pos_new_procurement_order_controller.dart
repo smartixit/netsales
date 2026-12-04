@@ -591,6 +591,8 @@ class PosNewProcurementOrderController extends GetxController {
     if (!isAuthorized) return;
 
     _myPosRevision++;
+    isLoadingMyPos.value = false;
+    isLoadingMoreMyPos.value = false;
     selectedPosId.value = posId;
     if (posSearchQuery.value.isNotEmpty) {
       _skipNextPosSearch = true;
@@ -1069,6 +1071,8 @@ class PosNewProcurementOrderController extends GetxController {
   void onNetworkSelected(int networkId) {
     if (isEditing.value) return;
     _linkedNetworksRevision++;
+    isLoadingNetworks.value = false;
+    isLoadingMoreLinkedNetworks.value = false;
     expandedProcurementContext.value = '';
     _setSelectedNetworkId(networkId);
     clearProcurementCart();
