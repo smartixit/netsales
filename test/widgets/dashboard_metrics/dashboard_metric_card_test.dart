@@ -129,6 +129,16 @@ void main() {
     );
 
     expect(find.text('Active networks'), findsOneWidget);
-    expect(find.bySemanticsLabel('1,284'), findsOneWidget);
+    expect(find.byType(RollingNumber), findsNWidgets(2));
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label ==
+                'Active networks, 1,284, +12.5%, Compared with previous period, '
+                    'Platform reporting, Updated 2 minutes ago, Fresh',
+      ),
+      findsOneWidget,
+    );
   });
 }
