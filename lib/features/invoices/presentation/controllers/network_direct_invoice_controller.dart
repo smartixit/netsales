@@ -104,7 +104,8 @@ class NetworkDirectInvoiceController extends GetxController {
 
   void _reconcilePosSelection() {
     final currentPosId = selectedPosId.value;
-    final hasCurrentSelection = currentPosId != null &&
+    final hasCurrentSelection =
+        currentPosId != null &&
         posLinks.any((link) => link.posId == currentPosId && link.isActive);
 
     if (hasCurrentSelection) return;
@@ -141,7 +142,6 @@ class NetworkDirectInvoiceController extends GetxController {
   final isLoadingPackageDiscounts = false.obs;
   final packageDiscountError = RxnString();
   int _packageDiscountRevision = 0;
-  int _lifecycleRevision = 0;
   int _packageRevision = 0;
   bool _suppressPackageSearchListener = false;
   bool _hasCatalogPackages = false;
@@ -511,7 +511,8 @@ class NetworkDirectInvoiceController extends GetxController {
 
   void _refreshPackageSearchResults() {
     final netId = activeNetworkId;
-    if (netId != null && effectivePosId != null &&
+    if (netId != null &&
+        effectivePosId != null &&
         (_hasCatalogPackages || availablePackages.isNotEmpty)) {
       _fetchPackages(reset: true);
     }
@@ -560,7 +561,6 @@ class NetworkDirectInvoiceController extends GetxController {
     for (final controller in _packageQuantityControllers.values) {
       controller.dispose();
     }
-    _lifecycleRevision++;
     _packageRevision++;
     isLoadingPackages.value = false;
     isLoadingMorePackages.value = false;
@@ -760,9 +760,7 @@ class NetworkDirectInvoiceController extends GetxController {
         perPage: 20,
       );
 
-      if (revision != _packageRevision ||
-          isClosed ||
-          posId != effectivePosId) {
+      if (revision != _packageRevision || isClosed || posId != effectivePosId) {
         return;
       }
 
