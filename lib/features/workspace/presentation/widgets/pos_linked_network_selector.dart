@@ -127,7 +127,10 @@ class PosLinkedNetworkSelector extends StatelessWidget {
       );
 
       final usePickerSheet =
-          activeLinks.length > 5 || controller.hasMoreNetworks.value;
+          CustomContextPickerSheet.shouldUsePicker(
+        optionCount: activeLinks.length,
+        hasMore: controller.hasMoreNetworks.value,
+      );
       final selector = usePickerSheet
           ? GestureDetector(
               behavior: HitTestBehavior.opaque,
