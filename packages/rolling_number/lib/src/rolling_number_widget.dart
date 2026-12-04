@@ -386,7 +386,7 @@ class _RollingDigit extends StatefulWidget {
 class _RollingDigitState extends State<_RollingDigit>
     with SingleTickerProviderStateMixin {
   late final AnimationController _controller;
-  late Animation<double> _animation;
+  late CurvedAnimation _animation;
   late _CircularDigitTween _positionTween;
 
   @override
@@ -417,6 +417,7 @@ class _RollingDigitState extends State<_RollingDigit>
     _controller.duration = widget.duration;
 
     if (oldWidget.curve != widget.curve) {
+      _animation.dispose();
       _animation = CurvedAnimation(
         parent: _controller,
         curve: widget.curve,
@@ -437,6 +438,7 @@ class _RollingDigitState extends State<_RollingDigit>
 
   @override
   void dispose() {
+    _animation.dispose();
     _controller.dispose();
     super.dispose();
   }
