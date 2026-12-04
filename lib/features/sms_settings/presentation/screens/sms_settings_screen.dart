@@ -7,6 +7,7 @@ import 'package:netsales/features/sms_settings/presentation/widgets/sms_network_
 import 'package:netsales/features/sms_settings/presentation/widgets/sms_settings_switch_tile.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
+import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 
 class SmsSettingsScreen extends GetView<SmsSettingsController> {
   const SmsSettingsScreen({super.key});
@@ -27,20 +28,15 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
           );
         }
 
-        return RefreshIndicator(
+        return CustomRefreshablePage.slivers(
           onRefresh: controller.loadOverview,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: EdgeInsetsDirectional.fromSTEB(
-              AppSpacing.screenPadding,
-              AppSpacing.md,
-              AppSpacing.screenPadding,
-              AppSpacing.xxl,
+          slivers: [
+            SliverToBoxAdapter(
+              child: _PlatformSmsStatus(enabled: overview.platformSmsEnabled),
             ),
-            children: [
-              _PlatformSmsStatus(enabled: overview.platformSmsEnabled),
-              AppSpacing.vMd,
-              SmsSettingsSwitchTile(
+            SliverToBoxAdapter(child: AppSpacing.vMd),
+            SliverToBoxAdapter(
+              child: SmsSettingsSwitchTile(
                 title: 'تفعيل الرسائل لجميع شبكاتك',
                 subtitle: 'تغيير حالة الإرسال لكل شبكاتك دفعة واحدة',
                 icon: Icons.sms_outlined,
@@ -50,24 +46,31 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                     overview.networks.isNotEmpty,
                 onChanged: controller.toggleProviderGlobal,
               ),
-              AppSpacing.vXl,
-              Text(
+            ),
+            SliverToBoxAdapter(child: AppSpacing.vXl),
+            SliverToBoxAdapter(
+              child: Text(
                 'الشبكات',
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   color: context.colors.onSurface,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              AppSpacing.vSm,
-              if (overview.networks.isEmpty)
-                const CustomStateView.empty(
+            ),
+            SliverToBoxAdapter(child: AppSpacing.vSm),
+            if (overview.networks.isEmpty)
+              const SliverToBoxAdapter(
+                child: CustomStateView.empty(
                   title: 'لا توجد شبكات',
                   subtitle: 'لا توجد شبكات مملوكة لحسابك حالياً.',
                   icon: Icons.cell_tower_rounded,
-                )
-              else
-                ...overview.networks.map(
-                  (network) => Padding(
+                ),
+              )
+            else
+              SliverList(
+                delegate: SliverChildBuilderDelegate((context, index) {
+                  final network = overview.networks[index];
+                  return Padding(
                     padding: EdgeInsets.only(bottom: AppSpacing.sm),
                     child: SmsNetworkTile(
                       network: network,
@@ -79,10 +82,10 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                       onChanged: (value) =>
                           controller.toggleNetwork(network.networkId, value),
                     ),
-                  ),
-                ),
-            ],
-          ),
+                  );
+                }, childCount: overview.networks.length),
+              ),
+          ],
         );
       }),
     );
