@@ -158,10 +158,10 @@ class _RollingNumberState extends State<RollingNumber> {
       return WidgetSpan(
         alignment: PlaceholderAlignment.middle,
         child: SizedBox(
-          key: ValueKey<int>(position),
           width: metrics.width,
           height: metrics.height,
           child: _RollingDigit(
+            key: ValueKey<int>(position),
             digit: digit.value,
             initialDigit: initialDigit,
             zeroCodePoint: digit.zeroCodePoint,
@@ -357,8 +357,9 @@ class _RollingNumberState extends State<RollingNumber> {
   }
 }
 
-class _RollingDigit extends StatelessWidget {
+class _RollingDigit extends StatefulWidget {
   const _RollingDigit({
+    super.key,
     required this.digit,
     required this.initialDigit,
     required this.zeroCodePoint,
@@ -379,16 +380,76 @@ class _RollingDigit extends StatelessWidget {
   final Curve curve;
 
   @override
-  Widget build(BuildContext context) {
-    final targetPosition = 10.0 + digit;
-    final initialPosition = 10.0 + initialDigit;
+  State<_RollingDigit> createState() => _RollingDigitState();
+}
 
+class _RollingDigitState extends State<_RollingDigit>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+  late CurvedAnimation _animation;
+  late _CircularDigitTween _positionTween;
+
+  @override
+  void initState() {
+    super.initState();
+    _positionTween = _CircularDigitTween(
+      begin: 10.0 + widget.initialDigit,
+      end: 10.0 + widget.digit,
+    );
+    _controller = AnimationController(
+      vsync: this,
+      duration: widget.duration,
+    );
+    _animation = CurvedAnimation(
+      parent: _controller,
+      curve: widget.curve,
+    );
+    if (widget.initialDigit != widget.digit) {
+      _controller.forward();
+    } else {
+      _controller.value = 1;
+    }
+  }
+
+  @override
+  void didUpdateWidget(covariant _RollingDigit oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _controller.duration = widget.duration;
+
+    if (oldWidget.curve != widget.curve) {
+      _animation.dispose();
+      _animation = CurvedAnimation(
+        parent: _controller,
+        curve: widget.curve,
+      );
+    }
+
+    if (oldWidget.digit != widget.digit) {
+      final currentPosition = _positionTween.lerp(_animation.value);
+      _positionTween = _CircularDigitTween(
+        begin: currentPosition,
+        end: 10.0 + widget.digit,
+      );
+      _controller
+        ..stop()
+        ..forward(from: 0);
+    }
+  }
+
+  @override
+  void dispose() {
+    _animation.dispose();
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
     return ClipRect(
-      child: TweenAnimationBuilder<double>(
-        tween: _CircularDigitTween(begin: initialPosition, end: targetPosition),
-        duration: duration,
-        curve: curve,
-        builder: (context, position, child) {
+      child: AnimatedBuilder(
+        animation: _animation,
+        builder: (context, child) {
+          final position = _positionTween.lerp(_animation.value);
           final basePosition = position.floor();
           final progress = position - basePosition;
 
@@ -401,22 +462,22 @@ class _RollingDigit extends StatelessWidget {
                 relativePosition++
               )
                 Positioned(
-                  top: (relativePosition - progress) * height,
+                  top: (relativePosition - progress) * widget.height,
                   left: 0,
                   right: 0,
-                  height: height,
+                  height: widget.height,
                   child: Center(
                     child: SizedBox(
-                      width: width,
+                      width: widget.width,
                       child: Text(
                         String.fromCharCode(
-                          zeroCodePoint +
+                          widget.zeroCodePoint +
                               _positiveModulo(
                                 basePosition + relativePosition,
                                 10,
                               ),
                         ),
-                        style: style,
+                        style: widget.style,
                         maxLines: 1,
                         textAlign: TextAlign.center,
                         softWrap: false,
