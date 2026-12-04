@@ -62,7 +62,10 @@ class ProcurementNetworkContextSection
         emptyMessage: links.isEmpty
             ? 'لا توجد شبكات مورّدة نشطة مرتبطة بنقطة البيع حالياً.'
             : null,
-        onToggle: options.length > 5
+        onToggle: CustomContextPickerSheet.shouldUsePicker(
+              optionCount: options.length,
+              hasMore: controller.hasMoreLinkedNetworks.value,
+            )
             ? () => CustomContextPickerSheet.show(
                   title: 'اختيار الشبكة المورّدة',
                   subtitle: 'ابحث بين الشبكات المرتبطة بنقطة البيع.',
