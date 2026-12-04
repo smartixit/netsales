@@ -23,6 +23,8 @@ class _PackageRepository implements PackageCatalogRepository {
   final effectiveDiscounts = <EffectivePackageDiscountEntity>[];
   final effectivePosIds = <int>[];
   int effectiveDiscountCalls = 0;
+  int getPackagesCalls = 0;
+  final searches = <String?>[];
 
   @override
   Future<PaginatedList<PackageEntity>> getPackages({
@@ -34,7 +36,9 @@ class _PackageRepository implements PackageCatalogRepository {
     int? perPage,
     List<int>? packageIds,
   }) async {
+    getPackagesCalls++;
     requestedPosIds.add(posId);
+    searches.add(search);
     return const PaginatedList<PackageEntity>(items: []);
   }
 
@@ -154,6 +158,20 @@ void main() {
     await controller.loadMorePackages();
 
     expect(packages.requestedPosIds, isEmpty);
+  });
+
+  test('does not issue package searches when the initial catalogue is empty', () async {
+    createController([_link(20, active: true)]);
+
+    await controller.loadInitialData();
+    final initialCalls = packages.getPackagesCalls;
+
+    controller.onPackageSearchChanged('محاولة بحث');
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+
+    expect(packages.getPackagesCalls, initialCalls);
+    expect(packages.searches, [null]);
+    expect(controller.availablePackages, isEmpty);
   });
 
   test('does not load packages when fetching linked POS list fails', () async {
