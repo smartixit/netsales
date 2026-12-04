@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_settings_overview_entity.dart';
+import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 import 'package:netsales/features/sms_settings/domain/usecases/get_sms_settings_overview_use_case.dart';
 import 'package:netsales/features/sms_settings/domain/usecases/update_sms_network_settings_use_case.dart';
 import 'package:netsales/features/sms_settings/domain/usecases/update_sms_provider_global_use_case.dart';
@@ -62,9 +63,10 @@ class SmsSettingsController extends GetxController {
       await updateProviderGlobalUseCase(enabled);
       await loadOverview();
     } catch (error) {
-      Get.snackbar(
-        'تعذر تحديث الإعدادات',
-        AppException.sanitizeMessage(error),
+      CustomSnackbar.show(
+        title: 'تعذر تحديث الإعدادات',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
       );
     } finally {
       isUpdatingGlobal.value = false;
@@ -78,9 +80,10 @@ class SmsSettingsController extends GetxController {
       await updateNetworkSettingsUseCase(networkId, {'is_enabled': enabled});
       await loadOverview();
     } catch (error) {
-      Get.snackbar(
-        'تعذر تحديث الشبكة',
-        AppException.sanitizeMessage(error),
+      CustomSnackbar.show(
+        title: 'تعذر تحديث الشبكة',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
       );
     } finally {
       updatingNetworkIds.remove(networkId);
