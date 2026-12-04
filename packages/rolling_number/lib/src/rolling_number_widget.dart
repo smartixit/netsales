@@ -71,7 +71,7 @@ class _RollingNumberState extends State<RollingNumber> {
     final nextDigitCount = _countDigits(widget.value);
 
     _previousVisibleDigitCount = previousVisibleCount;
-    _retainedLeadingDigits = math.max(0, previousVisibleCount - nextDigitCount);
+    _retainedLeadingDigits = math.max(0, previousVisibleCount - nextDigitCount).toInt();
     _visibleDigitCount = nextDigitCount + _retainedLeadingDigits;
 
     final generation = ++_transitionGeneration;
