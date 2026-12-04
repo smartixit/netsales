@@ -187,7 +187,9 @@ class PosWorkspaceController extends GetxController {
       networkSearchQuery,
       (_) {
         final posId = activePos.value?.posId;
-        if (posId != null) unawaited(loadNetworks(posId));
+        if (posId != null) {
+          unawaited(loadNetworks(posId, preserveSelection: true));
+        }
       },
       time: const Duration(milliseconds: 350),
     );
@@ -305,7 +307,11 @@ class PosWorkspaceController extends GetxController {
     if (selected != null) await selectPos(selected);
   }
 
-  Future<void> loadNetworks(int posId, {bool refresh = true}) async {
+  Future<void> loadNetworks(
+    int posId, {
+    bool refresh = true,
+    bool preserveSelection = false,
+  }) async {
     if (activePos.value?.posId != posId) return;
     if (!refresh &&
         (!hasMoreNetworks.value ||
@@ -315,15 +321,23 @@ class PosWorkspaceController extends GetxController {
     }
 
     final generation = ++_networkGeneration;
+    final previouslySelectedLink = preserveSelection
+        ? selectedNetworkLink.value
+        : null;
     if (refresh) {
       isLoadingNetworks.value = true;
       isLoadingMoreNetworks.value = false;
       networksError.value = null;
       networkLinks.clear();
-      selectedNetworkLink.value = null;
+      if (preserveSelection && previouslySelectedLink != null) {
+        networkLinks.add(previouslySelectedLink);
+        selectedNetworkLink.value = previouslySelectedLink;
+      } else {
+        selectedNetworkLink.value = null;
+        _clearScopedData();
+      }
       networkCursor.value = null;
       hasMoreNetworks.value = false;
-      _clearScopedData();
     } else {
       isLoadingMoreNetworks.value = true;
     }
@@ -566,7 +580,9 @@ class PosWorkspaceController extends GetxController {
 
   Future<void> loadMoreNetworks() async {
     final posId = activePos.value?.posId;
-    if (posId != null) await loadNetworks(posId, refresh: false);
+    if (posId != null) {
+      await loadNetworks(posId, refresh: false, preserveSelection: true);
+    }
   }
 
   Future<void> retryScopedData() async {
