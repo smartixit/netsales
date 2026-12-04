@@ -66,6 +66,7 @@ class ProcurementNetworkContextSection
         onToggle: CustomContextPickerSheet.shouldUsePicker(
               optionCount: options.length,
               hasMore: controller.hasMoreLinkedNetworks.value,
+              forcePicker: controller.networkSearchQuery.value.isNotEmpty,
             )
             ? () => CustomContextPickerSheet.show(
                   title: 'اختيار الشبكة المورّدة',
