@@ -93,6 +93,7 @@ class PosWorkspaceController extends GetxController {
   final RxnString networkCursor = RxnString();
   final RxBool hasMoreNetworks = false.obs;
   final RxString networkSearchQuery = ''.obs;
+  bool _skipNextNetworkSearch = false;
 
   int _posGeneration = 0;
   int _networkGeneration = 0;
@@ -186,6 +187,10 @@ class PosWorkspaceController extends GetxController {
     debounce(
       networkSearchQuery,
       (_) {
+        if (_skipNextNetworkSearch) {
+          _skipNextNetworkSearch = false;
+          return;
+        }
         final posId = activePos.value?.posId;
         if (posId != null) {
           unawaited(loadNetworks(posId, preserveSelection: true));
@@ -628,7 +633,10 @@ class PosWorkspaceController extends GetxController {
     networkLinks.clear();
     selectedNetworkLink.value = null;
     networkCursor.value = null;
-    networkSearchQuery.value = '';
+    if (networkSearchQuery.value.isNotEmpty) {
+      _skipNextNetworkSearch = true;
+      networkSearchQuery.value = '';
+    }
     hasMoreNetworks.value = false;
     isLoadingNetworks.value = false;
     isLoadingMoreNetworks.value = false;
