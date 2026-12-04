@@ -116,6 +116,8 @@ class PosNewProcurementOrderController extends GetxController {
   final networkSearchController = TextEditingController();
   final networkSearchQuery = ''.obs;
   int _linkedNetworksRevision = 0;
+  bool _skipNextNetworkSearch = false;
+  bool _skipNextPosSearch = false;
 
   /// الشبكة المورّدة النشطة المحددة حالياً
   NetworkPosLinkEntity? get activeNetworkLink => linkedNetworks
@@ -391,12 +393,22 @@ class PosNewProcurementOrderController extends GetxController {
 
     debounce(
       posSearchQuery,
-      (_) => loadMyPos(preserveSelection: true),
+      (_) {
+        if (_skipNextPosSearch) {
+          _skipNextPosSearch = false;
+          return;
+        }
+        loadMyPos(preserveSelection: true);
+      },
       time: const Duration(milliseconds: 350),
     );
     debounce(
       networkSearchQuery,
       (_) {
+        if (_skipNextNetworkSearch) {
+          _skipNextNetworkSearch = false;
+          return;
+        }
         final posId = selectedPosId.value;
         if (posId != null && !isEditing.value) {
           loadLinkedNetworks(posId, preserveSelection: true);
@@ -571,10 +583,16 @@ class PosNewProcurementOrderController extends GetxController {
     if (!isAuthorized) return;
 
     selectedPosId.value = posId;
-    posSearchQuery.value = '';
+    if (posSearchQuery.value.isNotEmpty) {
+      _skipNextPosSearch = true;
+      posSearchQuery.value = '';
+    }
     myPosCursor.value = null;
     hasMoreMyPos.value = false;
-    networkSearchQuery.value = '';
+    if (networkSearchQuery.value.isNotEmpty) {
+      _skipNextNetworkSearch = true;
+      networkSearchQuery.value = '';
+    }
     linkedNetworksCursor.value = null;
     hasMoreLinkedNetworks.value = false;
     expandedProcurementContext.value = '';
