@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/models/media_gallery_item_model.dart';
 import 'package:netsales/core/services/file_picker_service.dart';
 import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
-import 'package:netsales/core/models/media_gallery_item_model.dart';
 import 'package:netsales/features/expenses/presentation/controllers/network_expense_form_controller.dart';
 import 'package:netsales/features/expenses/presentation/widgets/expense_form_items_section.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
@@ -97,7 +97,7 @@ class NetworkExpenseFormScreen extends GetView<NetworkExpenseFormController> {
                         // 2. تاريخ المصروف (يوم التقويم فقط)
                         CustomSectionContainer(
                           icon: Icons.calendar_today_rounded,
-                          title: 'تاريخ المصروف',
+                          title: 'بيانات التاريخ',
                           child: CustomDatePickerField.single(
                             label: 'تاريخ المصروف',
                             hint: 'حدد اليوم الذي وقع فيه المصروف',
