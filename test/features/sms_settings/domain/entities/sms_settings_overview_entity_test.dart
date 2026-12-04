@@ -35,7 +35,7 @@ void main() {
       final result = SmsSettingsOverviewEntity.fromJson({
         'platform': {'sms_enabled': false},
         'provider': {'enabled': false},
-        'networks': [],
+        'networks': <Map<String, dynamic>>[],
       });
 
       expect(result.platformSmsEnabled, isFalse);
