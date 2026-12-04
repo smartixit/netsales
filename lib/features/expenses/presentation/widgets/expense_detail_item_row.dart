@@ -61,7 +61,7 @@ class ExpenseDetailItemRow extends StatelessWidget {
           ),
           AppSpacing.hMd,
           ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 84),
+            constraints: BoxConstraints(minWidth: 84.w),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               mainAxisSize: MainAxisSize.min,
