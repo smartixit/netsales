@@ -138,6 +138,10 @@ class NetworkDirectInvoiceController extends GetxController {
   bool _suppressPackageSearchListener = false;
   bool _hasCatalogPackages = false;
 
+  /// True once the unfiltered catalogue has confirmed at least one package.
+  /// Search visibility must not depend on the current filtered result set.
+  bool get hasCatalogPackages => _hasCatalogPackages;
+
   void _setSelectedPackage(PackageEntity? value) {
     selectedPackage.value = value;
     selectedPackageId.value = value?.packageId;
