@@ -5,6 +5,7 @@ import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/features/commercial/data/models/network_pos_link_challenge_model.dart';
 import 'package:netsales/features/commercial/data/models/network_pos_link_preview_model.dart';
 import 'package:netsales/features/commercial/presentation/widgets/sheets/network_pos_link_confirm_sheet.dart';
+import 'package:netsales/widgets/document_details/custom_document_parties_card.dart';
 
 void main() {
   group('Network–POS QR Linking & Challenge Tests', () {
@@ -48,6 +49,14 @@ void main() {
       final json = {
         'challenge_uuid': 'test-challenge-uuid',
         'is_targeted': false,
+        'pos': {
+          'pos_id': 12,
+          'owner_id': 2,
+          'pos_uuid': 'POS-TEST-12',
+          'pos_name': 'نقطة الأمل',
+          'pos_phone_number': '771111111',
+          'pos_address': 'شارع التحرير',
+        },
         'network': {
           'network_id': 10,
           'owner_id': 1,
@@ -95,7 +104,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      expect(find.byType(CustomDocumentPartiesCard), findsOneWidget);
       expect(find.text('شبكة النجوم'), findsOneWidget);
+      expect(find.text('نقطة الأمل'), findsOneWidget);
       expect(find.text('تأكيد وإتمام الارتباط'), findsOneWidget);
     });
 
@@ -134,7 +145,9 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(tester.takeException(), isNull, reason: 'width: $width');
+        expect(find.byType(CustomDocumentPartiesCard), findsOneWidget);
         expect(find.text('شبكة النجوم'), findsOneWidget);
+        expect(find.text('نقطة الأمل'), findsOneWidget);
         expect(find.text('المعرف المرجعي'), findsOneWidget);
         expect(find.text('هاتف الدعم'), findsOneWidget);
         expect(find.text('الموقع الجغرافي'), findsOneWidget);
