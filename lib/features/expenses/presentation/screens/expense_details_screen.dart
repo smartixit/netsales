@@ -11,13 +11,13 @@ import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/expenses/domain/entities/expense_entity.dart';
 import 'package:netsales/features/expenses/presentation/controllers/expense_details_controller.dart';
 import 'package:netsales/features/expenses/presentation/widgets/expense_attachment_tile.dart';
+import 'package:netsales/features/expenses/presentation/widgets/expense_detail_item_row.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_metric_card_data.dart';
 import 'package:netsales/widgets/containers/custom_section_container.dart';
 import 'package:netsales/widgets/document_details/custom_document_action_bar.dart';
 import 'package:netsales/widgets/document_details/custom_document_audit_section.dart';
 import 'package:netsales/widgets/document_details/custom_document_details_hero.dart';
-import 'package:netsales/widgets/document_details/custom_document_item_card.dart';
 import 'package:netsales/widgets/document_details/custom_document_metrics_strip.dart';
 import 'package:netsales/widgets/document_details/custom_document_parties_card.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
@@ -244,15 +244,17 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         for (int i = 0; i < expense.items.length; i++) ...[
-                          if (i > 0) AppSpacing.vSm,
-                          CustomDocumentItemCard(
-                            index: i,
-                            title: expense.items[i].itemStatement,
-                            subtitle: 'بند صرف تشغيلي',
-                            totalAmountFormatted: AmountFormatter.formatValue(
-                              expense.items[i].itemAmount,
+                          if (i > 0)
+                            Divider(
+                              height: 1,
+                              thickness: 0.8,
+                              color: colors.outlineVariant.withValues(
+                                alpha: 0.35,
+                              ),
                             ),
-                            totalAmountSubtitle: 'المبلغ المخصوم',
+                          ExpenseDetailItemRow(
+                            index: i,
+                            item: expense.items[i],
                           ),
                         ],
                       ],
@@ -297,7 +299,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                       entries: [
                         if (expense.expenseDate != null)
                           CustomDocumentAuditEntry(
-                            label: 'تاريخ استحقاق المصروف',
+                            label: 'تاريخ المصروف',
                             value: expense.formattedExpenseDate,
                             icon: Icons.event_available_rounded,
                           ),
