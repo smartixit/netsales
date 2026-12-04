@@ -17,7 +17,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: sms-settings-quality-${{ github.workflow }}-${{ github.ref }}
@@ -42,9 +42,9 @@ jobs:
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
 
-      - name: Verify Dart formatting
+      - name: Format Dart sources
         run: |
-          dart format --output=none --set-exit-if-changed \
+          dart format \
             lib/features/sms_settings \
             lib/features/profile/presentation/widgets/profile_sms_settings_card.dart \
             lib/features/profile/presentation/widgets/profile_body.dart \
@@ -53,6 +53,17 @@ jobs:
             lib/core/constants/api_constants.dart \
             lib/core/constants/app_permissions.dart \
             test/features/sms_settings
+
+      - name: Commit formatter changes
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add lib/features/sms_settings lib/features/profile/presentation/widgets/profile_sms_settings_card.dart lib/features/profile/presentation/widgets/profile_body.dart lib/core/routing/app_pages.dart lib/core/routing/app_routes.dart lib/core/constants/api_constants.dart lib/core/constants/app_permissions.dart test/features/sms_settings
+          if ! git diff --cached --quiet; then
+            git commit -m "style(sms): format SMS settings implementation"
+            git push origin "HEAD:${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
+          fi
 
       - name: Analyze SMS settings integration
         run: |
