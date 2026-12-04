@@ -22,8 +22,9 @@ class CustomContextPickerSheet {
   static bool shouldUsePicker({
     required int optionCount,
     bool hasMore = false,
+    bool forcePicker = false,
   }) {
-    return optionCount > inlineOptionLimit || hasMore;
+    return optionCount > inlineOptionLimit || hasMore || forcePicker;
   }
 
   static Future<void> show({
