@@ -136,6 +136,11 @@ class PosNewProcurementOrderController extends GetxController {
   int _lifecycleRevision = 0;
   int _packageRevision = 0;
   bool _suppressPackageSearchListener = false;
+  bool _hasCatalogPackages = false;
+
+  /// True once the unfiltered catalogue has confirmed at least one package.
+  /// Search visibility must not depend on the current filtered result set.
+  bool get hasCatalogPackages => _hasCatalogPackages;
 
   final effectiveDiscountsByPackageId =
       <int, EffectivePackageDiscountEntity>{}.obs;
@@ -442,6 +447,7 @@ class PosNewProcurementOrderController extends GetxController {
         _setSelectedPackage(null);
         linkedNetworks.clear();
         availablePackages.clear();
+        _hasCatalogPackages = false;
       }
     } catch (_) {
       // Non-fatal; the context selector will present its empty state.
@@ -472,6 +478,7 @@ class PosNewProcurementOrderController extends GetxController {
     packageDiscountError.value = null;
     linkedNetworks.clear();
     availablePackages.clear();
+    _hasCatalogPackages = false;
 
     await loadLinkedNetworks(posId);
   }
@@ -485,6 +492,7 @@ class PosNewProcurementOrderController extends GetxController {
     _setSelectedPackage(null);
     linkedNetworks.clear();
     availablePackages.clear();
+    _hasCatalogPackages = false;
     isLoadingNetworks.value = true;
     isLoadingPackages.value = true;
 
@@ -771,6 +779,9 @@ class PosNewProcurementOrderController extends GetxController {
 
       if (reset) {
         availablePackages.assignAll(paginated.items);
+        if (packageSearchQuery.value.isEmpty) {
+          _hasCatalogPackages = paginated.items.isNotEmpty;
+        }
         packageNextCursor.value = paginated.nextCursor;
         // Cart quantities are independent from catalogue pagination and search.
         // Loading a catalogue page must never create or replace an order line.
@@ -821,7 +832,8 @@ class PosNewProcurementOrderController extends GetxController {
   /// is an explicit action and must not be triggered by typing.
   void _refreshPackageSearchResults() {
     final networkId = selectedNetworkId.value;
-    if (networkId != null) {
+    if (networkId != null &&
+        (_hasCatalogPackages || availablePackages.isNotEmpty)) {
       _fetchNetworkPackages(networkId, reset: true);
     }
   }
@@ -840,6 +852,7 @@ class PosNewProcurementOrderController extends GetxController {
     clearProcurementCart();
     _setSelectedPackage(null);
     availablePackages.clear();
+    _hasCatalogPackages = false;
     clearVoucherQuantity();
     loadNetworkPackages(networkId);
   }

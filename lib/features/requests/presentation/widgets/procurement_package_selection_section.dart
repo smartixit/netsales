@@ -38,15 +38,16 @@ class ProcurementPackageSelectionSection
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomSearchFilterBar<void>(
-                searchController: controller.packageSearchController,
-                searchQuery: controller.packageSearchQuery.value,
-                searchHint: 'اكتب اسم الباقة للبحث...',
-                onClearSearch: controller.clearPackageSearch,
-                resultsCount: controller.availablePackages.length,
-                recordLabel: 'باقة محمّلة',
-                isLoadingResults: controller.isLoadingPackages.value,
-              ),
+              if (controller.hasCatalogPackages)
+                CustomSearchFilterBar<void>(
+                  searchController: controller.packageSearchController,
+                  searchQuery: controller.packageSearchQuery.value,
+                  searchHint: 'اكتب اسم الباقة للبحث...',
+                  onClearSearch: controller.clearPackageSearch,
+                  resultsCount: controller.availablePackages.length,
+                  recordLabel: 'باقة محمّلة',
+                  isLoadingResults: controller.isLoadingPackages.value,
+                ),
               AppSpacing.vSm,
               if (controller.isLoadingPackages.value)
                 const CustomStateView.loading(

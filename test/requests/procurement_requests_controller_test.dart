@@ -274,6 +274,7 @@ class MockCommercialRepository implements CommercialRepository {
 class MockPackageCatalogRepository implements PackageCatalogRepository {
   final List<PackageEntity> packages;
   String? lastSearch;
+  int getPackagesCalls = 0;
 
   MockPackageCatalogRepository(this.packages);
 
@@ -287,6 +288,7 @@ class MockPackageCatalogRepository implements PackageCatalogRepository {
     int? perPage,
     List<int>? packageIds,
   }) async {
+    getPackagesCalls++;
     lastSearch = search;
     final scopedPackages = packageIds == null
         ? packages
@@ -479,6 +481,22 @@ void main() {
         expect(controller.selectedPackage.value, isNull);
         expect(controller.requestedVoucherCount, 0);
         expect(controller.procurementCart, isEmpty);
+      },
+    );
+
+    test(
+      'does not issue package searches when the initial catalogue is empty',
+      () async {
+        mockPackageRepo.packages.clear();
+        await controller.loadLinkedNetworks(20);
+        final initialCalls = mockPackageRepo.getPackagesCalls;
+
+        controller.onPackageSearchChanged('محاولة بحث');
+        await Future<void>.delayed(const Duration(milliseconds: 500));
+
+        expect(mockPackageRepo.getPackagesCalls, initialCalls);
+        expect(mockPackageRepo.lastSearch, isNull);
+        expect(controller.availablePackages, isEmpty);
       },
     );
 

@@ -23,6 +23,8 @@ class _PackageRepository implements PackageCatalogRepository {
   final effectiveDiscounts = <EffectivePackageDiscountEntity>[];
   final effectivePosIds = <int>[];
   int effectiveDiscountCalls = 0;
+  int getPackagesCalls = 0;
+  final searches = <String?>[];
 
   @override
   Future<PaginatedList<PackageEntity>> getPackages({
@@ -34,7 +36,9 @@ class _PackageRepository implements PackageCatalogRepository {
     int? perPage,
     List<int>? packageIds,
   }) async {
+    getPackagesCalls++;
     requestedPosIds.add(posId);
+    searches.add(search);
     return const PaginatedList<PackageEntity>(items: []);
   }
 
@@ -54,9 +58,10 @@ class _PackageRepository implements PackageCatalogRepository {
 }
 
 class _CommercialRepository implements CommercialRepository {
-  _CommercialRepository(this.links);
+  _CommercialRepository(this.links, {this.shouldFail = false});
 
   final List<NetworkPosLinkEntity> links;
+  final bool shouldFail;
 
   @override
   Future<PaginatedList<NetworkPosLinkEntity>> getNetworkPosList({
@@ -66,6 +71,7 @@ class _CommercialRepository implements CommercialRepository {
     String? cursor,
     int? perPage,
   }) async {
+    if (shouldFail) throw StateError('POS list unavailable');
     return PaginatedList<NetworkPosLinkEntity>(items: links);
   }
 
@@ -116,8 +122,9 @@ void main() {
   });
 
   NetworkDirectInvoiceController createController(
-    List<NetworkPosLinkEntity> links,
-  ) {
+    List<NetworkPosLinkEntity> links, {
+    bool posListShouldFail = false,
+  }) {
     controller = NetworkDirectInvoiceController(
       createDirectSaleInvoiceUseCase: CreateDirectSaleInvoiceUseCase(
         _InvoiceRepository(),
@@ -126,13 +133,13 @@ void main() {
       getEffectivePackageDiscountsForPosUseCase:
           GetEffectivePackageDiscountsForPosUseCase(packages),
       getNetworkPosListUseCase: GetNetworkPosListUseCase(
-        _CommercialRepository(links),
+        _CommercialRepository(links, shouldFail: posListShouldFail),
       ),
     );
     return controller;
   }
 
-  test('clears a stale POS and loads network-default package pricing when no POS remains linked', () async {
+  test('does not load or expose packages when no POS is linked', () async {
     createController(const []);
     controller.selectedPosId.value = 99;
 
@@ -141,8 +148,43 @@ void main() {
     expect(controller.posLinks, isEmpty);
     expect(controller.selectedPosId.value, isNull);
     expect(controller.effectivePosId, isNull);
-    expect(packages.requestedPosIds, [null]);
+    expect(packages.requestedPosIds, isEmpty);
+    expect(packages.effectiveDiscountCalls, 0);
+    expect(controller.availablePackages, isEmpty);
+    expect(controller.directInvoiceCart, isEmpty);
     expect(controller.canSubmitInvoice, isFalse);
+
+    await controller.loadPackages();
+    await controller.loadMorePackages();
+
+    expect(packages.requestedPosIds, isEmpty);
+  });
+
+  test('does not issue package searches when the initial catalogue is empty', () async {
+    createController([_link(20, active: true)]);
+
+    await controller.loadInitialData();
+    final initialCalls = packages.getPackagesCalls;
+
+    controller.onPackageSearchChanged('محاولة بحث');
+    await Future<void>.delayed(const Duration(milliseconds: 500));
+
+    expect(packages.getPackagesCalls, initialCalls);
+    expect(packages.searches, [null]);
+    expect(controller.availablePackages, isEmpty);
+  });
+
+  test('does not load packages when fetching linked POS list fails', () async {
+    createController(const [], posListShouldFail: true);
+
+    await controller.loadInitialData();
+
+    expect(controller.posLinks, isEmpty);
+    expect(controller.effectivePosId, isNull);
+    expect(controller.posErrorMessage.value, isNotNull);
+    expect(packages.requestedPosIds, isEmpty);
+    expect(packages.effectiveDiscountCalls, 0);
+    expect(controller.availablePackages, isEmpty);
   });
 
   test('replaces a stale POS selection with a currently active linked POS', () async {

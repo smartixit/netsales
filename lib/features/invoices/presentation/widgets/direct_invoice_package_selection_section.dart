@@ -23,18 +23,54 @@ class DirectInvoicePackageSelectionSection
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Obx(() {
+          if (controller.isLoadingPosList.value) {
+            return const CustomStateView.loading(
+              presentation: CustomStatePresentation.skeletonOnly,
+              skeleton: CustomStateSkeleton(
+                layout: CustomStateSkeletonLayout.list,
+                itemCount: 1,
+                cardHeight: 112,
+              ),
+            );
+          }
+
+          if (controller.posErrorMessage.value != null) {
+            return SizedBox(
+              width: double.infinity,
+              child: CustomErrorState(
+                title: 'تعذر التحقق من نقاط البيع المرتبطة',
+                subtitle: controller.posErrorMessage.value!,
+                onRetry: controller.loadPosList,
+              ),
+            );
+          }
+
+          if (controller.posLinks.isEmpty ||
+              controller.effectivePosId == null) {
+            return const SizedBox(
+              width: double.infinity,
+              child: CustomEmptyState.compact(
+                title: 'لا توجد نقاط بيع مرتبطة',
+                subtitle:
+                    'يجب ربط نقطة بيع نشطة بالشبكة قبل إنشاء فاتورة مبيعات مباشرة.',
+                icon: Icons.storefront_outlined,
+              ),
+            );
+          }
+
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              CustomSearchFilterBar<void>(
-                searchController: controller.packageSearchController,
-                searchQuery: controller.packageSearchQuery.value,
-                searchHint: 'اكتب اسم الباقة للبحث...',
-                onClearSearch: controller.clearPackageSearch,
-                resultsCount: controller.availablePackages.length,
-                recordLabel: 'باقة محمّلة',
-                isLoadingResults: controller.isLoadingPackages.value,
-              ),
+              if (controller.hasCatalogPackages)
+                CustomSearchFilterBar<void>(
+                  searchController: controller.packageSearchController,
+                  searchQuery: controller.packageSearchQuery.value,
+                  searchHint: 'اكتب اسم الباقة للبحث...',
+                  onClearSearch: controller.clearPackageSearch,
+                  resultsCount: controller.availablePackages.length,
+                  recordLabel: 'باقة محمّلة',
+                  isLoadingResults: controller.isLoadingPackages.value,
+                ),
               AppSpacing.vSm,
               if (controller.isLoadingPackages.value)
                 const CustomStateView.loading(
