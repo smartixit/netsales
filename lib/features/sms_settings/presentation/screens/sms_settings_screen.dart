@@ -119,7 +119,7 @@ class _PlatformSmsStatus extends StatelessWidget {
           AppSpacing.hSm,
           Expanded(
             child: Text(
-              enabled ? 'خدمة الرسائل متاحة من المنصة.' : 'خدمة الرسائل معطّلة من المنصة. لن يتم الإرسال حتى يعاد تفعيلها.',
+              enabled ? 'إرسال الرسائل مفعّل من المنصة.' : 'إرسال الرسائل موقوف من المنصة.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: colors.onSurface,
                 fontWeight: FontWeight.w600,
