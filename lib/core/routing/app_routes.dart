@@ -93,6 +93,8 @@ abstract final class AppRoutes {
   // ----------------------------------------------------------------------------
   static const String notifications = '/notifications';
   static const String smsSettings = '/sms-settings';
+  static const String smsSettingsNetworkRoute = '/sms-settings/networks/:id';
+  static String smsSettingsNetwork(int id) => '/sms-settings/networks/$id';
 
   // ----------------------------------------------------------------------------
   // مسارات الأمان الموحدة لكافة البيئات (Security Routes)
