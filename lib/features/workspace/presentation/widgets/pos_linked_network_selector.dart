@@ -160,6 +160,7 @@ class PosLinkedNetworkSelector extends StatelessWidget {
                     onSearchChanged: controller.onNetworkSearchChanged,
                     initialQuery: controller.networkSearchQuery.value,
                     hasMore: controller.hasMoreNetworks,
+                    isLoading: controller.isLoadingNetworks,
                     isLoadingMore: controller.isLoadingMoreNetworks,
                     onLoadMore: controller.loadMoreNetworks,
                     filterLocally: true,
