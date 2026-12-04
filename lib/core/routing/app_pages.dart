@@ -75,6 +75,10 @@ import 'package:netsales/features/expenses/presentation/screens/expenses_screen.
 import 'package:netsales/features/expenses/presentation/screens/network_expense_form_screen.dart';
 import 'package:netsales/features/notifications/presentation/bindings/notification_binding.dart';
 import 'package:netsales/features/notifications/presentation/screens/notification_center_screen.dart';
+import 'package:netsales/features/sms_settings/presentation/bindings/sms_settings_binding.dart';
+import 'package:netsales/features/sms_settings/presentation/bindings/sms_network_settings_binding.dart';
+import 'package:netsales/features/sms_settings/presentation/screens/sms_settings_screen.dart';
+import 'package:netsales/features/sms_settings/presentation/screens/sms_network_settings_screen.dart';
 import 'package:netsales/features/onboarding/presentation/bindings/onboarding_binding.dart';
 import 'package:netsales/features/onboarding/presentation/bindings/welcome_binding.dart';
 import 'package:netsales/features/onboarding/presentation/screens/onboarding_screen.dart';
@@ -272,8 +276,29 @@ abstract final class AppPages {
 
     GetPage(
       name: AppRoutes.smsSettings,
-      page: () => const Placeholder(),
-      // binding:
+      page: () => const SmsSettingsScreen(),
+      binding: SmsSettingsBinding(),
+      middlewares: [
+        AuthGuard(),
+        PermissionGuardMiddleware(
+          requiredPermission: AppPermissions.smsSettingsView,
+          requiredRole: AppRoles.networkOwner,
+        ),
+        WorkspaceGuard(targetWorkspace: AppWorkspace.network),
+      ],
+    ),
+    GetPage(
+      name: AppRoutes.smsSettingsNetworkRoute,
+      page: () => const SmsNetworkSettingsScreen(),
+      binding: SmsNetworkSettingsBinding(),
+      middlewares: [
+        AuthGuard(),
+        PermissionGuardMiddleware(
+          requiredPermission: AppPermissions.smsSettingsView,
+          requiredRole: AppRoles.networkOwner,
+        ),
+        WorkspaceGuard(targetWorkspace: AppWorkspace.network),
+      ],
     ),
 
     // ========================================================================

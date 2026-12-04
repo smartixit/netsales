@@ -440,6 +440,8 @@ abstract final class ApiConstants {
   static const String smsSettingsOverview = '/sms-settings';
   static String smsSettingsNetwork(int id) => '/sms-settings/networks/$id';
   static const String smsSettingsUpdateGlobal = '/sms-settings/global';
+  static String smsSettingsUpdateNetwork(int id) =>
+      '/sms-settings/networks/$id';
   static String smsSettingsTest(int id) => '/sms-settings/networks/$id/test';
 
   // ==========================================================================
