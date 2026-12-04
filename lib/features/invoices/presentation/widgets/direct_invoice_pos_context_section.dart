@@ -61,7 +61,7 @@ class DirectInvoicePosContextSection
                   subtitle: 'ابحث واختر نقطة البيع المرتبطة بالشبكة.',
                   leadingIcon: Icons.storefront_rounded,
                   accent: colors.secondary,
-                  optionsBuilder: () => controller.posLinks
+                  optionsBuilder: () => controller.posPickerLinks
                       .where((link) => link.isActive)
                       .map(
                         (link) => CustomContextOption(
@@ -85,7 +85,7 @@ class DirectInvoicePosContextSection
                   isLoading: controller.isLoadingPosList,
                   isLoadingMore: controller.isLoadingMorePosList,
                   onLoadMore: controller.loadMorePosLinks,
-                  filterLocally: true,
+                  filterLocally: false,
                   errorMessageBuilder: () => controller.posErrorMessage.value,
                   onRetry: () => controller.loadPosList(preserveSelection: true),
                 )
