@@ -117,53 +117,57 @@ void main() {
     expect(semanticLabel('0.00'), findsOneWidget);
   });
 
-  testWidgets('rolls five removed leading columns from 999999.99 back to zero', (
-    tester,
-  ) async {
-    await tester.pumpWidget(host(const RollingNumber(value: '999999.99')));
-    await tester.pump(const Duration(milliseconds: 500));
+  testWidgets(
+    'rolls five removed leading columns from 999999.99 back to zero',
+    (tester) async {
+      await tester.pumpWidget(host(const RollingNumber(value: '999999.99')));
+      await tester.pump(const Duration(milliseconds: 500));
 
-    await tester.pumpWidget(host(const RollingNumber(value: '0.00')));
+      await tester.pumpWidget(host(const RollingNumber(value: '0.00')));
 
-    final removedColumns = <Finder>[
-      find.byKey(const ValueKey<int>(7)),
-      find.byKey(const ValueKey<int>(6)),
-      find.byKey(const ValueKey<int>(5)),
-      find.byKey(const ValueKey<int>(4)),
-      find.byKey(const ValueKey<int>(3)),
-    ];
-    final originalTops = <double>[];
+      final removedColumns = <Finder>[
+        find.byKey(const ValueKey<int>(7)),
+        find.byKey(const ValueKey<int>(6)),
+        find.byKey(const ValueKey<int>(5)),
+        find.byKey(const ValueKey<int>(4)),
+        find.byKey(const ValueKey<int>(3)),
+      ];
+      final originalTops = <double>[];
 
-    for (final column in removedColumns) {
-      expect(column, findsOneWidget);
-      final currentDigit = find.descendant(
-        of: column,
-        matching: find.byKey(
-          const ValueKey<String>('rolling-number-current-digit'),
-        ),
-      );
-      expect(currentDigit, findsOneWidget);
-      originalTops.add(tester.getTopLeft(currentDigit).dy);
-    }
+      for (final column in removedColumns) {
+        expect(column, findsOneWidget);
+        final currentDigit = find.descendant(
+          of: column,
+          matching: find.byKey(
+            const ValueKey<String>('rolling-number-current-digit'),
+          ),
+        );
+        expect(currentDigit, findsOneWidget);
+        originalTops.add(tester.getTopLeft(currentDigit).dy);
+      }
 
-    await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump(const Duration(milliseconds: 200));
 
-    for (var index = 0; index < removedColumns.length; index++) {
-      final currentDigit = find.descendant(
-        of: removedColumns[index],
-        matching: find.byKey(
-          const ValueKey<String>('rolling-number-current-digit'),
-        ),
-      );
-      expect(tester.getTopLeft(currentDigit).dy, lessThan(originalTops[index]));
-    }
+      for (var index = 0; index < removedColumns.length; index++) {
+        final currentDigit = find.descendant(
+          of: removedColumns[index],
+          matching: find.byKey(
+            const ValueKey<String>('rolling-number-current-digit'),
+          ),
+        );
+        expect(
+          tester.getTopLeft(currentDigit).dy,
+          lessThan(originalTops[index]),
+        );
+      }
 
-    await tester.pumpAndSettle();
-    for (final column in removedColumns) {
-      expect(column, findsNothing);
-    }
-    expect(semanticLabel('0.00'), findsOneWidget);
-  });
+      await tester.pumpAndSettle();
+      for (final column in removedColumns) {
+        expect(column, findsNothing);
+      }
+      expect(semanticLabel('0.00'), findsOneWidget);
+    },
+  );
 
   testWidgets('rolls a removed leading column from 10.00 back to zero', (
     tester,
