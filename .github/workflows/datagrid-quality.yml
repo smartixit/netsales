@@ -163,6 +163,9 @@ jobs:
           flutter test test/requests/procurement_requests_controller_test.dart
           flutter test test/catalog/package_catalog_controller_test.dart
 
+      - name: Verify rolling-number package formatting
+        run: dart format --output=none --set-exit-if-changed packages/rolling_number
+
       - name: Run reusable rolling-number package tests
         run: flutter test packages/rolling_number/test
 
