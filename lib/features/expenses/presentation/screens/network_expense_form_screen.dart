@@ -125,7 +125,7 @@ class NetworkExpenseFormScreen extends GetView<NetworkExpenseFormController> {
                           child: CustomFilePicker(
                             maxFiles: 3,
                             preset: FileTypePreset.anySafe,
-                            displayMode: FilePickerDisplayMode.button,
+                            displayMode: FilePickerDisplayMode.dropzone,
                             label: 'الملفات المختارة',
                             hint: 'التقط صورة للإيصال أو اختر صوراً ومستندات (حتى 3 ملفات).',
                             existingFiles: controller.existingAttachmentItems,
