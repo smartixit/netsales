@@ -44,15 +44,11 @@ void main() {
     expect(find.byType(RollingNumber), findsNWidgets(2));
     expect(
       find.byWidgetPredicate(
-        (widget) => widget is Semantics &&
-            (widget.properties.label ?? '').contains('1,284'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.byWidgetPredicate(
-        (widget) => widget is Semantics &&
-            (widget.properties.label ?? '').contains('+12.5%'),
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label ==
+                'Active networks, 1,284, +12.5%, Compared with previous period, '
+                    'Platform reporting, Updated 2 minutes ago, Fresh',
       ),
       findsOneWidget,
     );
@@ -92,8 +88,9 @@ void main() {
     expect(find.byType(RollingNumber), findsNWidgets(2));
     expect(
       find.byWidgetPredicate(
-        (widget) => widget is Semantics &&
-            (widget.properties.label ?? '').contains('72% / 100%'),
+        (widget) =>
+            widget is Semantics &&
+            widget.properties.label == '72% / 100%',
       ),
       findsOneWidget,
     );
