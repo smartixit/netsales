@@ -93,6 +93,7 @@ class ProcurementNetworkContextSection
                   hasMore: controller.hasMoreLinkedNetworks,
                   isLoadingMore: controller.isLoadingMoreLinkedNetworks,
                   onLoadMore: controller.loadMoreLinkedNetworks,
+                  filterLocally: true,
                 )
             : controller.toggleNetworkContextExpansion,
         options: options,
