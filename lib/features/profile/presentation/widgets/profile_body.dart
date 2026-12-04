@@ -7,6 +7,7 @@ import 'package:netsales/features/profile/presentation/widgets/profile_appearanc
 import 'package:netsales/features/profile/presentation/widgets/profile_identity_card.dart';
 import 'package:netsales/features/profile/presentation/widgets/profile_logout_tile.dart';
 import 'package:netsales/features/profile/presentation/widgets/profile_security_card.dart';
+import 'package:netsales/features/profile/presentation/widgets/profile_sms_settings_card.dart';
 
 /// جسم صفحة الملف الشخصي — يُركّب البطاقات المعيارية دون أي منطق.
 class ProfileBody extends GetView<ProfileController> {
@@ -19,6 +20,7 @@ class ProfileBody extends GetView<ProfileController> {
         const ProfileIdentityCard(),
         AppSpacing.vLg,
         const ProfileSecurityCard(),
+        const ProfileSmsSettingsCard(),
         AppSpacing.vLg,
         const ProfileAppCard(),
         AppSpacing.vLg,
