@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rolling_number/rolling_number.dart';
 
+Finder semanticLabel(String label) => find.byWidgetPredicate(
+  (widget) => widget is Semantics && widget.properties.label == label,
+);
+
 void main() {
   Widget host(
     Widget child, {
@@ -27,7 +31,7 @@ void main() {
     );
 
     expect(find.byType(RollingNumber), findsOneWidget);
-    expect(find.bySemanticsLabel('12,450.75 ر.ي'), findsOneWidget);
+    expect(semanticLabel('12,450.75 ر.ي'), findsOneWidget);
     expect(find.text('1'), findsWidgets);
   });
 
@@ -41,7 +45,7 @@ void main() {
       host(const RollingNumber(value: '10,000')),
     );
 
-    expect(find.bySemanticsLabel('10,000'), findsOneWidget);
+    expect(semanticLabel('10,000'), findsOneWidget);
     await tester.pumpAndSettle();
     expect(find.bySemanticsLabel('10,000'), findsOneWidget);
   });
@@ -53,14 +57,14 @@ void main() {
       host(const RollingNumber(value: '١٢٬٣٤٥٫٦٧')),
     );
 
-    expect(find.bySemanticsLabel('١٢٬٣٤٥٫٦٧'), findsOneWidget);
+    expect(semanticLabel('١٢٬٣٤٥٫٦٧'), findsOneWidget);
 
     await tester.pumpWidget(
       host(const RollingNumber(value: '۱۲٬۳۴۶٫۰۰')),
     );
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('۱۲٬۳۴۶٫۰۰'), findsOneWidget);
+    expect(semanticLabel('۱۲٬۳۴۶٫۰۰'), findsOneWidget);
   });
 
   testWidgets('can be disabled globally and re-enabled locally', (
@@ -142,6 +146,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.bySemanticsLabel('9,875'), findsOneWidget);
+    expect(semanticLabel('9,875'), findsOneWidget);
   });
 }
