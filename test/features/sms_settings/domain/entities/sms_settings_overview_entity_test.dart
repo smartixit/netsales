@@ -27,7 +27,7 @@ void main() {
         expect(result.networks.single.networkId, 12);
         expect(result.networks.single.name, 'شبكة الاختبار');
         expect(result.networks.single.isEnabled, isFalse);
-      expect(result.networks.single.hasEnabledTypes, isFalse);
+        expect(result.networks.single.hasEnabledTypes, isFalse);
         expect(result.networks.single.useCustomGateway, isTrue);
       },
     );
