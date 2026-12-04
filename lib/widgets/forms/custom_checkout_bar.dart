@@ -277,8 +277,8 @@ class _CheckoutCountsRow extends StatelessWidget {
         if (unitCount != null) ...[
           Icon(Icons.layers_rounded, size: 16.r, color: colors.primary),
           AppSpacing.hXs,
-          Text(
-            '$unitCount $unitCountLabel',
+          RollingNumber(
+            value: '$unitCount $unitCountLabel',
             style: AppTypography.labelMedium.copyWith(
               color: colors.onSurface,
               fontWeight: FontWeight.w800,
@@ -287,8 +287,8 @@ class _CheckoutCountsRow extends StatelessWidget {
         ],
         const Spacer(),
         if (itemCount != null)
-          Text(
-            '$itemCount $itemCountLabel',
+          RollingNumber(
+            value: '$itemCount $itemCountLabel',
             style: AppTypography.labelSmall.copyWith(
               color: colors.onSurfaceVariant,
             ),
@@ -341,7 +341,9 @@ class _CheckoutActionsSection extends StatelessWidget {
     final primaryButton = CustomButton(
       text: actionLabel,
       icon: actionIcon,
-      width: (isCompact || !hasLeading) ? double.infinity : (actionWidth ?? 190),
+      width: (isCompact || !hasLeading)
+          ? double.infinity
+          : (actionWidth ?? 190),
       loading: isLoading,
       enabled: isActionEnabled,
       onPressed: isActionEnabled ? onAction : null,
@@ -382,11 +384,7 @@ class _CheckoutActionsSection extends StatelessWidget {
 
     return Row(
       mainAxisSize: MainAxisSize.min,
-      children: [
-        secondaryButton,
-        AppSpacing.hSm,
-        primaryButton,
-      ],
+      children: [secondaryButton, AppSpacing.hSm, primaryButton],
     );
   }
 }
@@ -436,7 +434,7 @@ class _CheckoutMetricItem extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 RollingNumber(
-                  value:metric.value,
+                  value: metric.value,
                   style: AppTypography.labelMedium.copyWith(
                     color: textColor,
                     fontWeight: FontWeight.w900,
