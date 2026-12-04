@@ -490,6 +490,12 @@ class PosNewProcurementOrderController extends GetxController {
     if (!isAuthorized) return;
 
     selectedPosId.value = posId;
+    _suppressNetworkSearchListener = true;
+    networkSearchController.clear();
+    networkSearchQuery.value = '';
+    _suppressNetworkSearchListener = false;
+    linkedNetworksCursor.value = null;
+    hasMoreLinkedNetworks.value = false;
     expandedProcurementContext.value = '';
     await WorkspaceService.to.saveActivePosId(posId);
 
@@ -515,7 +521,6 @@ class PosNewProcurementOrderController extends GetxController {
   }) async {
     final useCase = getPosNetworksListUseCase;
     if (useCase == null) return;
-    if (isEditing.value) return;
     if (loadMore &&
         (!hasMoreLinkedNetworks.value ||
             isLoadingNetworks.value ||
@@ -583,9 +588,7 @@ class PosNewProcurementOrderController extends GetxController {
               ? linkedNetworks.firstWhereOrNull(
                   (link) => link.networkId == selectedId,
                 )
-              : (loadMore || hasMoreLinkedNetworks.value
-                    ? null
-                    : linkedNetworks.firstOrNull));
+              : linkedNetworks.firstOrNull);
 
       if (selectedLink != null &&
           (selectedNetworkId.value != selectedLink.networkId ||
