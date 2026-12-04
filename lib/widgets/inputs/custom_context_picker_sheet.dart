@@ -25,6 +25,7 @@ class CustomContextPickerSheet {
     required RxBool hasMore,
     required RxBool isLoadingMore,
     required VoidCallback onLoadMore,
+    bool filterLocally = false,
   }) async {
     final controller = _CustomContextPickerController(onSearchChanged);
     try {
@@ -41,6 +42,7 @@ class CustomContextPickerSheet {
           hasMore: hasMore,
           isLoadingMore: isLoadingMore,
           onLoadMore: onLoadMore,
+          filterLocally: filterLocally,
         ),
       );
       selected?.onTap();
@@ -78,6 +80,7 @@ class _CustomContextPickerBody extends StatelessWidget {
     required this.hasMore,
     required this.isLoadingMore,
     required this.onLoadMore,
+    required this.filterLocally,
   });
 
   final _CustomContextPickerController controller;
@@ -86,6 +89,7 @@ class _CustomContextPickerBody extends StatelessWidget {
   final RxBool hasMore;
   final RxBool isLoadingMore;
   final VoidCallback onLoadMore;
+  final bool filterLocally;
 
   bool _handleScroll(ScrollNotification notification) {
     if (notification.metrics.extentAfter < 220 &&
@@ -116,7 +120,13 @@ class _CustomContextPickerBody extends StatelessWidget {
           AppSpacing.vSm,
           Expanded(
             child: Obx(() {
-              final options = optionsBuilder();
+              final sourceOptions = optionsBuilder();
+              final normalizedQuery = controller.query.value.trim().toLowerCase();
+              final options = filterLocally && normalizedQuery.isNotEmpty
+                  ? sourceOptions.where((option) =>
+                      option.name.toLowerCase().contains(normalizedQuery) ||
+                      option.detail.toLowerCase().contains(normalizedQuery)).toList(growable: false)
+                  : sourceOptions;
               if (options.isEmpty) {
                 return const CustomEmptyState(
                   icon: Icons.search_off_rounded,
@@ -153,7 +163,10 @@ class _CustomContextPickerBody extends StatelessWidget {
             }),
           ),
           Obx(() {
-            final count = optionsBuilder().length;
+            final sourceCount = optionsBuilder().length;
+            final count = filterLocally && controller.query.value.trim().isNotEmpty
+                ? sourceCount
+                : sourceCount;
             final loading = isLoadingMore.value;
             final more = hasMore.value;
             return Padding(
