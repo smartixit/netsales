@@ -98,9 +98,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                   settings.useCustomGateway
                       ? 'بوابة الشبكة الخاصة معتمدة من مسؤول المنصة. يمكنك إدارة بيانات اعتمادها دون تغيير نوع البوابة.'
                       : 'مسؤول المنصة حدّد بوابة النظام العامة لهذه الشبكة. لا يمكن تغيير اختيار البوابة من حساب الشبكة.',
-                  style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodyMedium
+                      ?.copyWith(color: context.colors.onSurfaceVariant),
                 ),
               ),
               if (settings.useCustomGateway) ...[
