@@ -2,6 +2,7 @@ class SmsNetworkSettingsEntity {
   const SmsNetworkSettingsEntity({
     required this.networkId,
     required this.networkName,
+    required this.isNetworkActive,
     required this.platformSmsEnabled,
     required this.effectiveEnabled,
     required this.isEnabled,
@@ -13,6 +14,7 @@ class SmsNetworkSettingsEntity {
 
   final int networkId;
   final String networkName;
+  final bool isNetworkActive;
   final bool platformSmsEnabled;
   final bool effectiveEnabled;
   final bool isEnabled;
@@ -43,6 +45,7 @@ class SmsNetworkSettingsEntity {
     return SmsNetworkSettingsEntity(
       networkId: (json['network_id'] as num?)?.toInt() ?? 0,
       networkName: json['name']?.toString() ?? '',
+      isNetworkActive: json['status']?.toString().toUpperCase() == 'ACTIVE',
       platformSmsEnabled: json['platform_sms_enabled'] == true,
       effectiveEnabled: json['effective_enabled'] == true,
       isEnabled: json['is_enabled'] == true,
