@@ -402,20 +402,16 @@ class PosNewProcurementOrderController extends GetxController {
       (_) => loadMyPos(preserveSelection: true),
       time: const Duration(milliseconds: 350),
     );
-    _networkSearchWorker = debounce(
-      networkSearchQuery,
-      (_) {
-        if (_skipNextNetworkSearch) {
-          _skipNextNetworkSearch = false;
-          return;
-        }
-        final posId = selectedPosId.value;
-        if (posId != null && !isEditing.value) {
-          loadLinkedNetworks(posId, preserveSelection: true);
-        }
-      },
-      time: const Duration(milliseconds: 350),
-    );
+    _networkSearchWorker = debounce(networkSearchQuery, (_) {
+      if (_skipNextNetworkSearch) {
+        _skipNextNetworkSearch = false;
+        return;
+      }
+      final posId = selectedPosId.value;
+      if (posId != null && !isEditing.value) {
+        loadLinkedNetworks(posId, preserveSelection: true);
+      }
+    }, time: const Duration(milliseconds: 350));
     _packageSearchWorker = debounce(
       packageSearchQuery,
       (_) => _refreshPackageSearchResults(),
@@ -478,8 +474,10 @@ class PosNewProcurementOrderController extends GetxController {
 
     final revision = ++_myPosRevision;
     final previousSelection = activePos;
-    final requestedPosId =
-        preferredPosId ?? selectedPosId.value ?? WorkspaceService.to.savedActivePosId;
+    final savedPosId = Get.isRegistered<WorkspaceService>()
+        ? WorkspaceService.to.savedActivePosId
+        : null;
+    final requestedPosId = preferredPosId ?? selectedPosId.value ?? savedPosId;
     if (!loadMore) posPickerErrorMessage.value = null;
     if (loadMore) {
       isLoadingMoreMyPos.value = true;
@@ -510,8 +508,9 @@ class PosNewProcurementOrderController extends GetxController {
         }
       } else {
         final knownPosIds = myPosList.map((pos) => pos.posId).toSet();
-        final knownPickerPosIds =
-            myPosPickerResults.map((pos) => pos.posId).toSet();
+        final knownPickerPosIds = myPosPickerResults
+            .map((pos) => pos.posId)
+            .toSet();
         for (final pos in paginated.items) {
           if (knownPosIds.add(pos.posId)) myPosList.add(pos);
           if (knownPickerPosIds.add(pos.posId)) myPosPickerResults.add(pos);
@@ -522,9 +521,7 @@ class PosNewProcurementOrderController extends GetxController {
 
       PosEntity? selectedPosition = requestedPosId == null
           ? null
-          : myPosList.firstWhereOrNull(
-              (pos) => pos.posId == requestedPosId,
-            );
+          : myPosList.firstWhereOrNull((pos) => pos.posId == requestedPosId);
       if (selectedPosition == null &&
           requestedPosId != null &&
           getPosDetailsUseCase != null) {
@@ -687,8 +684,9 @@ class PosNewProcurementOrderController extends GetxController {
           linkedNetworks.add(previouslySelectedLink);
         }
       } else {
-        final knownPickerIds =
-            linkedNetworkPickerResults.map((link) => link.networkPosId).toSet();
+        final knownPickerIds = linkedNetworkPickerResults
+            .map((link) => link.networkPosId)
+            .toSet();
         for (final link in paginated.items) {
           if (knownPickerIds.add(link.networkPosId)) {
             linkedNetworkPickerResults.add(link);
@@ -709,14 +707,16 @@ class PosNewProcurementOrderController extends GetxController {
       hasMoreLinkedNetworks.value = paginated.hasMore;
 
       final selectedId = selectedNetworkId.value;
-      final selectedStillPresent = selectedId != null &&
+      final selectedStillPresent =
+          selectedId != null &&
           linkedNetworks.any((link) => link.networkId == selectedId);
       final preferredLink = preferredNetworkId == null
           ? null
           : linkedNetworks.firstWhereOrNull(
               (link) => link.networkId == preferredNetworkId,
             );
-      final selectedLink = preferredLink ??
+      final selectedLink =
+          preferredLink ??
           (selectedStillPresent
               ? linkedNetworks.firstWhereOrNull(
                   (link) => link.networkId == selectedId,
