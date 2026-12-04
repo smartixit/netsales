@@ -12,6 +12,7 @@ on:
       - fix/infinityfree-two-step-verification
       - fix/infinityfree-401-two-factor-session-protection
       - fix/date-picker-field-modal
+      - feat/scalable-context-selection
   pull_request:
     branches:
       - main
