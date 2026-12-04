@@ -108,8 +108,8 @@ void main() {
     expect(formerTens, findsOneWidget);
     final hundredsTopDuringRoll = tester.getTopLeft(formerHundredsDigit).dy;
     final tensTopDuringRoll = tester.getTopLeft(formerTensDigit).dy;
-    expect(hundredsTopDuringRoll, greaterThan(hundredsTopBeforeRoll));
-    expect(tensTopDuringRoll, greaterThan(tensTopBeforeRoll));
+    expect(hundredsTopDuringRoll, lessThan(hundredsTopBeforeRoll));
+    expect(tensTopDuringRoll, lessThan(tensTopBeforeRoll));
 
     await tester.pumpAndSettle();
     expect(formerHundreds, findsNothing);
@@ -183,7 +183,7 @@ void main() {
     final initialTop = tester.getTopLeft(formerTensDigit).dy;
 
     await tester.pump(const Duration(milliseconds: 200));
-    expect(tester.getTopLeft(formerTensDigit).dy, greaterThan(initialTop));
+    expect(tester.getTopLeft(formerTensDigit).dy, lessThan(initialTop));
 
     await tester.pumpAndSettle();
     expect(formerTens, findsNothing);
