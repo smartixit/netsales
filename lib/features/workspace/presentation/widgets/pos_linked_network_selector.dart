@@ -74,10 +74,13 @@ class PosLinkedNetworkSelector extends StatelessWidget {
       }
 
       final selectedId = controller.selectedNetworkPosId;
-      final selected = controller.selectedNetworkLink.value ??
-          activeLinks.firstWhereOrNull(
-            (link) => link.networkPosId == selectedId,
-          );
+      final selectedOption = activeLinks.firstWhereOrNull(
+        (link) => link.networkPosId == selectedId,
+      );
+      final selectedName =
+          controller.selectedNetworkLink.value?.displayNetworkName ??
+          selectedOption?.displayName ??
+          'اختر شبكة التوريد';
       final trigger = Container(
         constraints: BoxConstraints(minHeight: 48.h),
         padding: EdgeInsets.symmetric(
@@ -108,7 +111,7 @@ class PosLinkedNetworkSelector extends StatelessWidget {
             AppSpacing.hSm,
             Expanded(
               child: Text(
-                selected?.displayName ?? 'اختر شبكة التوريد',
+                selectedName,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: AppTypography.bodyMedium.copyWith(
