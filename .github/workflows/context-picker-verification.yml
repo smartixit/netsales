@@ -6,7 +6,7 @@ on:
       - feat/scalable-context-selection
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   verify:
