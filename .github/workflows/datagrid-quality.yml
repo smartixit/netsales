@@ -104,6 +104,9 @@ jobs:
           test/requests/local_checkout_calculation_test.dart
           test/requests/procurement_requests_controller_test.dart
           lib/features/requests/presentation/controllers/network_procurement_review_controller.dart
+          lib/main.dart
+          lib/widgets/dashboard_metrics/src/widgets/dashboard_metric_content.dart
+          test/widgets/dashboard_metrics/dashboard_metric_card_test.dart
 
       - name: Synchronize generated lockfile and formatting
         id: synchronize
