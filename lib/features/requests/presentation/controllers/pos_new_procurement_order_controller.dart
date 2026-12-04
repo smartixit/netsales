@@ -110,6 +110,7 @@ class PosNewProcurementOrderController extends GetxController {
       myPosList.firstWhereOrNull((p) => p.posId == selectedPosId.value);
 
   final linkedNetworks = <NetworkPosLinkEntity>[].obs;
+  final linkedNetworkPickerResults = <NetworkPosLinkEntity>[].obs;
   final selectedNetworkId = RxnInt();
   final isLoadingNetworks = false.obs;
   final isLoadingMoreLinkedNetworks = false.obs;
@@ -600,6 +601,7 @@ class PosNewProcurementOrderController extends GetxController {
     }
     linkedNetworksCursor.value = null;
     hasMoreLinkedNetworks.value = false;
+    linkedNetworkPickerResults.clear();
     expandedProcurementContext.value = '';
     await WorkspaceService.to.saveActivePosId(posId);
 
@@ -651,6 +653,7 @@ class PosNewProcurementOrderController extends GetxController {
       }
       linkedNetworksCursor.value = null;
       hasMoreLinkedNetworks.value = false;
+      linkedNetworkPickerResults.clear();
     }
 
     try {
@@ -668,9 +671,18 @@ class PosNewProcurementOrderController extends GetxController {
       }
 
       if (!loadMore) {
+        linkedNetworkPickerResults.assignAll(paginated.items);
         linkedNetworks.clear();
         if (preserveSelection && previouslySelectedLink != null) {
           linkedNetworks.add(previouslySelectedLink);
+        }
+      } else {
+        final knownPickerIds =
+            linkedNetworkPickerResults.map((link) => link.networkPosId).toSet();
+        for (final link in paginated.items) {
+          if (knownPickerIds.add(link.networkPosId)) {
+            linkedNetworkPickerResults.add(link);
+          }
         }
       }
       for (final link in paginated.items) {
@@ -710,6 +722,7 @@ class PosNewProcurementOrderController extends GetxController {
     } catch (error) {
       if (revision != _linkedNetworksRevision || isClosed) return;
       networkPickerErrorMessage.value = AppException.sanitizeMessage(error);
+      if (!loadMore) linkedNetworkPickerResults.clear();
       if (!loadMore && !preserveSelection) {
         linkedNetworks.clear();
         linkedNetworksCursor.value = null;
