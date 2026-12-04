@@ -66,12 +66,28 @@ class ProcurementPosContextSection
                   subtitle: 'ابحث بين نقاط البيع المصرح بها لحسابك.',
                   leadingIcon: Icons.storefront_rounded,
                   accent: colors.secondary,
-                  optionsBuilder: () => options,
-                  onSearchChanged: (_) {},
-                  hasMore: false.obs,
-                  isLoading: false.obs,
-                  isLoadingMore: false.obs,
-                  onLoadMore: () {},
+                  optionsBuilder: () => controller.myPosList
+                      .map(
+                        (pos) => CustomContextOption(
+                          id: pos.posId,
+                          name: pos.posName,
+                          detail: pos.posAddress ?? 'نقطة بيع معتمدة',
+                          logoUrl: pos.posProfileLogoUrl,
+                          initial: TextFormatter.avatarInitial(
+                            pos.posName,
+                            fallback: 'ن',
+                          ),
+                          selected: pos.posId == controller.selectedPosId.value,
+                          onTap: () => controller.onPosSelected(pos.posId),
+                        ),
+                      )
+                      .toList(growable: false),
+                  onSearchChanged: controller.onPosSearchChanged,
+                  initialQuery: controller.posSearchQuery.value,
+                  hasMore: controller.hasMoreMyPos,
+                  isLoading: controller.isLoadingMyPos,
+                  isLoadingMore: controller.isLoadingMoreMyPos,
+                  onLoadMore: controller.loadMoreMyPos,
                   filterLocally: true,
                 )
             : controller.togglePosContextExpansion,
