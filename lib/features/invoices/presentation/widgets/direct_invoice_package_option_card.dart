@@ -51,10 +51,10 @@ class DirectInvoicePackageOptionCard extends StatelessWidget {
       customDiscount?.effectiveCreditPrice ?? package.effectiveCreditPrice;
 
   double get _cashDiscount =>
-      customDiscount?.discountCash ?? package.cashDiscountAmount;
+      customDiscount?.discountCash ?? package.packageDefaultCashDiscount;
 
   double get _creditDiscount =>
-      customDiscount?.discountCredit ?? package.creditDiscountAmount;
+      customDiscount?.discountCredit ?? package.packageDefaultCreditDiscount;
 
   String? get _formattedLineTotal {
     if (estimatedLineTotal != null) {
@@ -95,9 +95,11 @@ class DirectInvoicePackageOptionCard extends StatelessWidget {
         : colors.primary;
 
     final activeDiscount = isCashSale ? _cashDiscount : _creditDiscount;
+    final isCustomDiscount =
+        customDiscount?.isCustom ?? package.procurementIsCustomDiscount;
     final resolvedTag =
         customHeaderTag ??
-        (package.procurementIsCustomDiscount
+        (isCustomDiscount
             ? 'خصم خاص'
             : activeDiscount > 0
             ? 'خصم افتراضي'
@@ -131,6 +133,7 @@ class DirectInvoicePackageOptionCard extends StatelessWidget {
       cashDiscount: _cashDiscount,
       creditDiscount: _creditDiscount,
       isCashSale: isCashSale,
+      isCustomDiscount: isCustomDiscount,
       quantity: quantity,
       quantityController: quantityController,
       onQuantityChanged: onSetQuantity,

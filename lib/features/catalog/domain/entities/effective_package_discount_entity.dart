@@ -7,10 +7,10 @@ class EffectivePackageDiscountEntity {
   /// Indicates whether the custom discount is active at the current server time.
   final bool isEffectiveNow;
 
-  /// نسبة الخصم النقدي %
+  /// Discount rate in percent (for example, 15 means 15%).
   final double discountCash;
 
-  /// نسبة الخصم الآجل %
+  /// Credit-sale discount rate in percent (for example, 8 means 8%).
   final double discountCredit;
 
   /// هل هذا الخصم مخصص واستثنائي لنقطة البيع (true) أم هو الخصم العام الافتراضي للباقة (false)؟
@@ -25,10 +25,10 @@ class EffectivePackageDiscountEntity {
   /// السعر الفعلي الآجل المعتمد بعد الخصم
   final double effectiveCreditPrice;
 
-  /// مقدار الوفر النقدي لكل كرت
+  /// Server-calculated cash discount amount per voucher, in currency units.
   final double cashSavings;
 
-  /// مقدار الوفر الآجل لكل كرت
+  /// Server-calculated credit discount amount per voucher, in currency units.
   final double creditSavings;
 
   const EffectivePackageDiscountEntity({

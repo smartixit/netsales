@@ -127,9 +127,9 @@ class ProcurementPackageSelectionSection
                                       );
                                   final customDiscount = controller
                                       .discountForPackage(package.packageId);
-                                  final isDiscountLoading = controller
-                                      .isLoadingPackageDiscounts
-                                      .value;
+                                  final isDiscountLoading =
+                                      controller.isLoadingPackageDiscounts.value ||
+                                      controller.packageDiscountError.value != null;
                                   final isCashSale =
                                       controller.selectedSaleType.value ==
                                       SaleType.cash;
