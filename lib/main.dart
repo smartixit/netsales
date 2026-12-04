@@ -189,7 +189,7 @@ class MyApp extends StatelessWidget {
               name: AppRoutes.notFound,
               page: () => const CustomNotFoundState(),
             ),
-            defaultTransition: Transition.fadeIn,
+            defaultTransition: Transition.leftToRight,
             transitionDuration: AppMotion.normal,
             locale: const Locale('ar'),
             supportedLocales: const [Locale('en'), Locale('ar')],

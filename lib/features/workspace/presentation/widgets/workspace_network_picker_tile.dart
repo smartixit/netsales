@@ -5,6 +5,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/workspace/presentation/models/workspace_network_picker_item_view_model.dart';
+import 'package:netsales/widgets/images/custom_avatar_badge.dart';
 import 'package:netsales/widgets/images/custom_cached_image.dart';
 import 'package:netsales/widgets/indicators/custom_pulsing_indicator.dart';
 import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
@@ -60,34 +61,10 @@ class WorkspaceNetworkPickerTile extends StatelessWidget {
           child: Row(
             children: [
               // لوجو أو أيقونة الشبكة
-              Container(
-                width: 44.r,
-                height: 44.r,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                  gradient: LinearGradient(
-                    colors: [colors.primary, colors.secondary],
-                    begin: Alignment.topRight,
-                    end: Alignment.bottomLeft,
-                  ),
-                ),
-                padding: const EdgeInsets.all(1.5),
-                child: Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(AppRadius.md - 1),
-                    color: isDark ? const Color(0xFF0E1522) : colors.surface,
-                  ),
-                  alignment: Alignment.center,
-                  child: item.logoUrl != null && item.logoUrl!.isNotEmpty
-                      ? CustomCachedImage.avatar(url: item.logoUrl)
-                      : Text(
-                          initials,
-                          style: AppTypography.titleSmall.copyWith(
-                            color: colors.primary,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                ),
+              CustomAvatarBadge(
+                imageUrl: item.logoUrl,
+                initials: initials,
+                customDimension: 42,
               ),
               SizedBox(width: AppSpacing.md),
 

@@ -851,28 +851,7 @@ class _PriceOptionCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                AppSpacing.hXxs,
-                SizedBox(
-                  width: 37.r,
-                  height: 16.r,
-                  child: Center(
-                    child: selected
-                        ? AnimatedOpacity(
-                            duration: const Duration(milliseconds: 160),
-                            opacity: 1,
-                            child: Text(
-                              'المحدد',
-                              maxLines: 1,
-                              style: AppTypography.labelSmall.copyWith(
-                                color: colors.primary,
-                                fontWeight: FontWeight.w800,
-                                fontSize: 9.r,
-                              ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ),
+
                 AppSpacing.hXxs,
                 SizedBox.square(
                   dimension: 19.r,

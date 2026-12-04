@@ -37,9 +37,7 @@ class NetworkDirectInvoiceScreen
       final count = controller.checkoutTotalVouchers;
 
       return CustomAppScaffold(
-        centerTitle: true,
         appBarTitle: 'إصدار فاتورة مبيعات مباشرة',
-        showBackButton: true,
         bottomNavigationBar: CustomCheckoutBar(
           metrics: [
             CheckoutMetricData(
