@@ -17,6 +17,15 @@ import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 class CustomContextPickerSheet {
   const CustomContextPickerSheet._();
 
+  static const int inlineOptionLimit = 5;
+
+  static bool shouldUsePicker({
+    required int optionCount,
+    bool hasMore = false,
+  }) {
+    return optionCount > inlineOptionLimit || hasMore;
+  }
+
   static Future<void> show({
     required String title,
     required String subtitle,
