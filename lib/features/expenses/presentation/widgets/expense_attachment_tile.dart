@@ -50,7 +50,7 @@ class ExpenseAttachmentTile extends StatelessWidget {
           width: 72.w,
           height: 72.w,
           decoration: BoxDecoration(
-            color: colors.surfaceContainerHigh,
+            color: colors.surfaceContainer,
             borderRadius: BorderRadius.circular(AppRadius.md),
             border: Border.all(
               color: colors.outlineVariant.withValues(alpha: 0.4),
@@ -125,7 +125,7 @@ class _AttachmentDocumentThumbnail extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     return ColoredBox(
-      color: colors.surfaceContainerHigh,
+      color: colors.surfaceContainer,
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
         child: Column(

@@ -32,7 +32,7 @@ class ExpenseDetailItemRow extends StatelessWidget {
             height: 32.r,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: colors.surfaceContainerHigh,
+              color: colors.surfaceContainer,
               borderRadius: BorderRadius.circular(AppRadius.sm),
               border: Border.all(
                 color: colors.outlineVariant.withValues(alpha: 0.45),
