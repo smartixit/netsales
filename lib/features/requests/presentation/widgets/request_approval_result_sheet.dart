@@ -253,7 +253,6 @@ class RequestApprovalResultSheet extends StatelessWidget {
         AppSpacing.vMd,
         CustomDocumentPartiesCard(
           title: 'أطراف المعاملة التجارية',
-          badgeText: saleType.label,
           firstParty: DocumentPartyData(
             roleLabel: 'الشبكة المورّدة',
             name: networkName,
