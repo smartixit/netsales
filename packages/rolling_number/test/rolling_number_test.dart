@@ -84,16 +84,16 @@ void main() {
       ),
     );
 
-    final richText = tester.widgetList<Text>(find.byType(Text)).firstWhere(
-      (widget) =>
-          widget.textSpan
-              ?.toPlainText(includePlaceholders: true)
-              .contains(String.fromCharCode(0x066C)) ??
-          false,
-    );
-    final plainText = richText.textSpan!.toPlainText(
-      includePlaceholders: true,
-    );
+    final richText = tester
+        .widgetList<Text>(find.byType(Text))
+        .firstWhere(
+          (widget) =>
+              widget.textSpan
+                  ?.toPlainText(includePlaceholders: true)
+                  .contains(String.fromCharCode(0x066C)) ??
+              false,
+        );
+    final plainText = richText.textSpan!.toPlainText(includePlaceholders: true);
     final isolateStart = plainText.indexOf(String.fromCharCode(0x2066));
     final isolateEnd = plainText.indexOf(String.fromCharCode(0x2069));
     final thousandsSeparator = plainText.indexOf(String.fromCharCode(0x066C));
