@@ -27,7 +27,9 @@ import 'shaped_pdf_paragraph.dart';
 import 'shaped_pdf_text_line.dart';
 
 final Expando<Map<DocumentFontRole, pw.Font>> _brandingFontFaces =
-    Expando<Map<DocumentFontRole, pw.Font>>('document-engine-branding-font-faces');
+    Expando<Map<DocumentFontRole, pw.Font>>(
+      'document-engine-branding-font-faces',
+    );
 
 /// PDF backend for bounded, non-official client-side documents.
 ///
@@ -261,8 +263,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     if (!template.capabilities.supportsAll(requiredCapabilities)) {
       return const DocumentRenderFailure(
         code: DocumentRenderFailureCode.unsupportedCapability,
-        message:
-            'The selected template does not declare all requested capabilities.',
+        message: 'The selected template does not declare all requested capabilities.',
       );
     }
 
@@ -284,9 +285,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     DocumentSnapshot snapshot,
     DocumentRenderOptions options,
   ) {
-    final rtlPattern = RegExp(
-      r'[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]',
-    );
+    final rtlPattern = RegExp(r'[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]');
     final branding = options.branding;
     final optionTexts = <String?>[
       options.headerText,
@@ -403,12 +402,18 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           )) {
             return true;
           }
-        } else if (node case DocumentStatusBanner(:final label, :final detail)) {
+        } else if (node case DocumentStatusBanner(
+          :final label,
+          :final detail,
+        )) {
           if (rtlPattern.hasMatch(label) ||
               (detail != null && rtlPattern.hasMatch(detail))) {
             return true;
           }
-        } else if (node case DocumentFinancialSummary(:final title, :final lines)) {
+        } else if (node case DocumentFinancialSummary(
+          :final title,
+          :final lines,
+        )) {
           if ((title != null && rtlPattern.hasMatch(title)) ||
               lines.any(
                 (line) =>
@@ -566,11 +571,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       }
       for (final node in section.nodes) {
         switch (node) {
-          case DocumentParagraph(
-            :final text,
-            :final direction,
-            :final weight,
-          ):
+          case DocumentParagraph(:final text, :final direction, :final weight):
             widgets.add(
               _paragraph(
                 text,
@@ -648,10 +649,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     return widgets;
   }
 
-  pw.Widget _infoGridWidget(
-    DocumentInfoGrid node,
-    DocumentBranding? branding,
-  ) {
+  pw.Widget _infoGridWidget(DocumentInfoGrid node, DocumentBranding? branding) {
     final surface = _pdfColor(branding?.surfaceColor ?? 'F8FAFC');
     final textColor = _pdfColor(branding?.textColor ?? '172033');
     final muted = _pdfColor(branding?.mutedTextColor ?? '64748B');
@@ -783,8 +781,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       final isTotal = line.emphasis == DocumentFinancialEmphasis.total;
       final isOutstanding =
           line.emphasis == DocumentFinancialEmphasis.outstanding;
-      final isSecondary =
-          line.emphasis == DocumentFinancialEmphasis.secondary;
+      final isSecondary = line.emphasis == DocumentFinancialEmphasis.secondary;
       rows.add(
         pw.Container(
           width: double.infinity,
@@ -896,10 +893,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     );
   }
 
-  pw.Widget _calloutWidget(
-    DocumentCallout node,
-    DocumentBranding? branding,
-  ) {
+  pw.Widget _calloutWidget(DocumentCallout node, DocumentBranding? branding) {
     final (toneColor, toneSurface) = _toneColors(node.tone, branding);
     final textColor = _pdfColor(branding?.textColor ?? '172033');
     final muted = _pdfColor(branding?.mutedTextColor ?? '64748B');
@@ -923,10 +917,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             fontWeight: DocumentFontWeight.semiBold,
           ),
           pw.SizedBox(height: 4),
-          _text(
-            node.body,
-            style: pw.TextStyle(color: muted, fontSize: 8.5),
-          ),
+          _text(node.body, style: pw.TextStyle(color: muted, fontSize: 8.5)),
         ],
       ),
     );
@@ -936,10 +927,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     DocumentStatusTone tone,
     DocumentBranding? branding,
   ) => switch (tone) {
-    DocumentStatusTone.neutral => (
-      _pdfColor('64748B'),
-      _pdfColor('F1F5F9'),
-    ),
+    DocumentStatusTone.neutral => (_pdfColor('64748B'), _pdfColor('F1F5F9')),
     DocumentStatusTone.info => (
       _pdfColor(branding?.accentColor ?? '2563EB'),
       _pdfColor('EFF6FF'),
@@ -948,14 +936,8 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       _pdfColor(branding?.primaryColor ?? '0D7A5F'),
       _pdfColor('ECFDF5'),
     ),
-    DocumentStatusTone.warning => (
-      _pdfColor('B45309'),
-      _pdfColor('FFFBEB'),
-    ),
-    DocumentStatusTone.danger => (
-      _pdfColor('B91C1C'),
-      _pdfColor('FEF2F2'),
-    ),
+    DocumentStatusTone.warning => (_pdfColor('B45309'), _pdfColor('FFFBEB')),
+    DocumentStatusTone.danger => (_pdfColor('B91C1C'), _pdfColor('FEF2F2')),
   };
 
   pw.Widget _dividerWidget(DocumentDivider node) => pw.Container(
@@ -1082,32 +1064,26 @@ final class PdfDocumentRenderer implements DocumentRenderer {
 
     final baseFont = provider != null
         ? pdfFontFace(provider, DocumentFontWeight.regular)
-        : _brandingFont(
-            branding,
-            const [
-              DocumentFontRole.body,
-              DocumentFontRole.medium,
-              DocumentFontRole.semiBold,
-              DocumentFontRole.heading,
-              DocumentFontRole.display,
-              DocumentFontRole.numeric,
-              DocumentFontRole.bold,
-            ],
-          );
+        : _brandingFont(branding, const [
+            DocumentFontRole.body,
+            DocumentFontRole.medium,
+            DocumentFontRole.semiBold,
+            DocumentFontRole.heading,
+            DocumentFontRole.display,
+            DocumentFontRole.numeric,
+            DocumentFontRole.bold,
+          ]);
     final boldFont = provider != null
         ? pdfFontFace(provider, DocumentFontWeight.bold)
-        : _brandingFont(
-            branding,
-            const [
-              DocumentFontRole.bold,
-              DocumentFontRole.heading,
-              DocumentFontRole.display,
-              DocumentFontRole.semiBold,
-              DocumentFontRole.medium,
-              DocumentFontRole.body,
-              DocumentFontRole.numeric,
-            ],
-          );
+        : _brandingFont(branding, const [
+            DocumentFontRole.bold,
+            DocumentFontRole.heading,
+            DocumentFontRole.display,
+            DocumentFontRole.semiBold,
+            DocumentFontRole.medium,
+            DocumentFontRole.body,
+            DocumentFontRole.numeric,
+          ]);
     if (baseFont == null && boldFont == null) return null;
 
     return pw.ThemeData.withFont(
@@ -1139,9 +1115,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         DocumentFontRole.extraLight,
         DocumentFontRole.body,
       ],
-      DocumentFontWeight.regular => const [
-        DocumentFontRole.body,
-      ],
+      DocumentFontWeight.regular => const [DocumentFontRole.body],
       DocumentFontWeight.medium => const [
         DocumentFontRole.medium,
         DocumentFontRole.semiBold,
@@ -1186,354 +1160,6 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     return null;
   }
 
-  pw.Widget _coverWidget(DocumentRenderOptions options) {
-    final entries = options.coverMetadata.entries.toList();
-    final primary = _pdfColor(options.branding?.primaryColor ?? '1D4ED8');
-    final secondary = _pdfColor(options.branding?.secondaryColor ?? '0D9488');
-    final surface = _pdfColor(options.branding?.surfaceColor ?? 'F8FAFC');
-    final textColor = _pdfColor(options.branding?.textColor ?? '0F172A');
-    final muted = _pdfColor(options.branding?.mutedTextColor ?? '64748B');
-
-    return pw.Column(
-      crossAxisAlignment: pw.CrossAxisAlignment.stretch,
-      children: [
-        pw.Row(
-          children: [
-            pw.Expanded(
-              flex: 3,
-              child: pw.Container(height: 6, color: primary),
-            ),
-            pw.Expanded(
-              flex: 1,
-              child: pw.Container(height: 6, color: secondary),
-            ),
-          ],
-        ),
-        pw.SizedBox(height: 36),
-        pw.Row(
-          crossAxisAlignment: pw.CrossAxisAlignment.center,
-          children: [
-            if (options.branding?.logoBytes case final logo?)
-              pw.Container(
-                width: 56,
-                height: 56,
-                margin: const pw.EdgeInsets.only(left: 12, right: 12),
-                padding: const pw.EdgeInsets.all(6),
-                decoration: pw.BoxDecoration(
-                  color: surface,
-                  border: pw.Border.all(color: primary, width: 0.8),
-                  borderRadius: const pw.BorderRadius.all(
-                    pw.Radius.circular(8),
-                  ),
-                ),
-                child: pw.Image(pw.MemoryImage(logo), fit: pw.BoxFit.contain),
-              ),
-            if (options.branding case final branding?)
-              pw.Expanded(
-                child: pw.Column(
-                  crossAxisAlignment: pw.CrossAxisAlignment.start,
-                  children: [
-                    _text(
-                      branding.organizationName,
-                      style: pw.TextStyle(
-                        fontSize: 15,
-                        fontWeight: pw.FontWeight.bold,
-                        color: textColor,
-                      ),
-                    ),
-                    if (branding.tagline != null &&
-                        branding.tagline!.trim().isNotEmpty)
-                      pw.Padding(
-                        padding: const pw.EdgeInsets.only(top: 3),
-                        child: _text(
-                          branding.tagline!,
-                          style: pw.TextStyle(fontSize: 9.5, color: muted),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
-          ],
-        ),
-        pw.Spacer(),
-        pw.Container(
-          padding: const pw.EdgeInsets.symmetric(horizontal: 18, vertical: 20),
-          decoration: pw.BoxDecoration(
-            color: surface,
-            border: pw.Border(
-              right: pw.BorderSide(color: primary, width: 4),
-              left: pw.BorderSide(color: secondary, width: 1),
-              top: const pw.BorderSide(color: PdfColors.grey300, width: 0.6),
-              bottom: const pw.BorderSide(color: PdfColors.grey300, width: 0.6),
-            ),
-          ),
-          child: pw.Column(
-            crossAxisAlignment: pw.CrossAxisAlignment.start,
-            children: [
-              _text(
-                options.coverTitle!,
-                style: pw.TextStyle(
-                  fontSize: 28,
-                  fontWeight: pw.FontWeight.bold,
-                  color: primary,
-                ),
-              ),
-              if (options.coverSubtitle case final subtitle?)
-                pw.Padding(
-                  padding: const pw.EdgeInsets.only(top: 10),
-                  child: _text(
-                    subtitle,
-                    style: pw.TextStyle(
-                      fontSize: 14,
-                      fontWeight: pw.FontWeight.bold,
-                      color: textColor,
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        if (entries.isNotEmpty)
-          pw.Container(
-            margin: const pw.EdgeInsets.only(top: 28),
-            padding: const pw.EdgeInsets.all(16),
-            decoration: pw.BoxDecoration(
-              color: PdfColors.white,
-              border: pw.Border.all(color: PdfColors.grey300, width: 0.8),
-              borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
-            ),
-            child: pw.Column(
-              crossAxisAlignment: pw.CrossAxisAlignment.start,
-              children: entries
-                  .map(
-                    (entry) => pw.Padding(
-                      padding: const pw.EdgeInsets.only(bottom: 8),
-                      child: pw.Row(
-                        children: [
-                          pw.SizedBox(
-                            width: 120,
-                            child: _text(
-                              entry.key,
-                              style: pw.TextStyle(
-                                fontSize: 9.5,
-                                color: muted,
-                              ),
-                            ),
-                          ),
-                          pw.Expanded(
-                            child: _text(
-                              entry.value,
-                              style: pw.TextStyle(
-                                fontSize: 10.5,
-                                fontWeight: pw.FontWeight.bold,
-                                color: textColor,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  )
-                  .toList(),
-            ),
-          ),
-        pw.Spacer(),
-        pw.Container(
-          padding: const pw.EdgeInsets.only(top: 10),
-          decoration: pw.BoxDecoration(
-            border: pw.Border(
-              top: pw.BorderSide(color: primary, width: 1),
-            ),
-          ),
-          child: pw.Row(
-            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-            children: [
-              _text(
-                options.branding?.organizationName ?? 'NetSales',
-                style: pw.TextStyle(fontSize: 8.5, color: muted),
-              ),
-              _text(
-                options.generatedAt.toIso8601String().replaceFirst('T', ' ').substring(0, 19),
-                style: pw.TextStyle(fontSize: 8.5, color: muted),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-
-  /// Watermarks belong to the page decoration layer, not the MultiPage
-  /// flow. A page-sized Watermark in the flow has unbounded height and makes
-  /// the PDF paginator fail before the actual report content is laid out.
-  pw.Widget _watermarkBackground(
-    DocumentWatermark watermark,
-    DocumentPageProfile profile,
-  ) {
-    final image = pw.Image(
-      pw.MemoryImage(watermark.imageBytes),
-      width: profile.widthPoints * watermark.widthFactor,
-      height: profile.heightPoints * watermark.heightFactor,
-      fit: pw.BoxFit.contain,
-    );
-    return pw.Center(
-      child: pw.Opacity(
-        opacity: watermark.opacity,
-        child: watermark.angleRadians == 0
-            ? image
-            : pw.Transform.rotate(angle: watermark.angleRadians, child: image),
-      ),
-    );
-  }
-
-  pw.Widget _runningHeader(String text, DocumentBranding? branding) {
-    final primary = _pdfColor(branding?.primaryColor ?? '1D4ED8');
-    final secondary = _pdfColor(branding?.secondaryColor ?? '0D9488');
-    final muted = _pdfColor(branding?.mutedTextColor ?? '475569');
-
-    return pw.Container(
-      margin: const pw.EdgeInsets.only(bottom: 10),
-      padding: const pw.EdgeInsets.only(bottom: 8),
-      decoration: pw.BoxDecoration(
-        border: pw.Border(
-          bottom: pw.BorderSide(color: primary, width: 1.2),
-        ),
-      ),
-      child: pw.Row(
-        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-        children: [
-          pw.Expanded(
-            child: _text(
-              text,
-              style: pw.TextStyle(
-                fontSize: 9.5,
-                fontWeight: pw.FontWeight.bold,
-                color: primary,
-              ),
-            ),
-          ),
-          if (branding?.tagline != null && branding!.tagline!.trim().isNotEmpty)
-            pw.Container(
-              padding: const pw.EdgeInsets.symmetric(
-                horizontal: 8,
-                vertical: 2,
-              ),
-              decoration: pw.BoxDecoration(
-                color: _pdfColor(branding.surfaceColor),
-                border: pw.Border.all(color: secondary, width: 0.6),
-                borderRadius: const pw.BorderRadius.all(
-                  pw.Radius.circular(4),
-                ),
-              ),
-              child: _text(
-                branding.tagline!,
-                style: pw.TextStyle(fontSize: 7.5, color: muted),
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
-  pw.Widget _runningFooter(
-    String? text,
-    String? pageNumber,
-    DocumentBranding? branding,
-  ) {
-    final primary = _pdfColor(branding?.primaryColor ?? '1D4ED8');
-    final surface = _pdfColor(branding?.surfaceColor ?? 'F1F5F9');
-    final muted = _pdfColor(branding?.mutedTextColor ?? '64748B');
-
-    final parts = <pw.Widget>[
-      if (text != null)
-        pw.Expanded(
-          child: _text(
-            text,
-            style: pw.TextStyle(fontSize: 8, color: muted),
-          ),
-        ),
-      if (pageNumber != null)
-        pw.Container(
-          padding: const pw.EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-          decoration: pw.BoxDecoration(
-            color: surface,
-            border: pw.Border.all(color: primary, width: 0.6),
-            borderRadius: const pw.BorderRadius.all(pw.Radius.circular(10)),
-          ),
-          child: _text(
-            pageNumber,
-            style: pw.TextStyle(
-              fontSize: 8,
-              fontWeight: pw.FontWeight.bold,
-              color: primary,
-            ),
-          ),
-        ),
-    ];
-    return pw.Container(
-      margin: const pw.EdgeInsets.only(top: 10),
-      padding: const pw.EdgeInsets.only(top: 8),
-      decoration: pw.BoxDecoration(
-        border: pw.Border(
-          top: pw.BorderSide(color: primary, width: 0.8),
-        ),
-      ),
-      child: pw.Row(
-        mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-        children: parts,
-      ),
-    );
-  }
-
-  pw.Widget _metricWidget(
-    String label,
-    DocumentValue value,
-    String? caption,
-    DocumentBranding? branding,
-  ) {
-    final surface = _pdfColor(branding?.surfaceColor ?? 'F1F5F9');
-    final primary = _pdfColor(branding?.primaryColor ?? 'CBD5E1');
-    final text = _pdfColor(branding?.textColor ?? '172033');
-    final muted = _pdfColor(branding?.mutedTextColor ?? '64748B');
-    return pw.Container(
-      margin: const pw.EdgeInsets.symmetric(vertical: 5),
-      padding: const pw.EdgeInsets.all(10),
-      decoration: pw.BoxDecoration(
-        color: surface,
-        border: pw.Border.all(color: primary, width: 0.6),
-        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
-      ),
-      child: pw.Column(
-        crossAxisAlignment: pw.CrossAxisAlignment.start,
-        children: [
-          _text(
-            label,
-            style: pw.TextStyle(fontSize: 9, color: muted),
-            fontWeight: DocumentFontWeight.medium,
-          ),
-          pw.SizedBox(height: 4),
-          _text(
-            _valueText(value),
-            style: pw.TextStyle(
-              fontSize: 16,
-              fontWeight: pw.FontWeight.bold,
-              color: text,
-            ),
-          ),
-          if (caption != null)
-            pw.Padding(
-              padding: const pw.EdgeInsets.only(top: 3),
-              child: _text(
-                caption,
-                style: pw.TextStyle(fontSize: 8, color: muted),
-                fontWeight: DocumentFontWeight.extraLight,
-              ),
-            ),
-        ],
-      ),
-    );
-  }
-
   pw.Widget _metricGridWidget(
     List<DocumentMetric> metrics,
     int columns,
@@ -1572,94 +1198,6 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       );
     }
     return pw.Column(children: rows);
-  }
-
-  pw.Widget _tableWidget(
-    List<DocumentTableColumn> columns,
-    List<DocumentTableRow> rows,
-    DocumentTableStyle style,
-  ) {
-    final tableRows = <pw.TableRow>[
-      pw.TableRow(
-        repeat: true,
-        decoration: pw.BoxDecoration(color: _pdfColor(style.headerColor)),
-        children: columns
-            .map(
-              (column) => _tableCell(
-                column.label,
-                column.alignment,
-                true,
-                style.compact,
-              ),
-            )
-            .toList(),
-      ),
-      ...rows.indexed.map(
-        (entry) => pw.TableRow(
-          decoration: style.stripedRows && entry.$1.isOdd
-              ? pw.BoxDecoration(color: _pdfColor(style.alternateRowColor))
-              : null,
-          children: [
-            for (var index = 0; index < entry.$2.cells.length; index++)
-              _tableCell(
-                _valueText(entry.$2.cells[index].value),
-                columns[index].alignment,
-                false,
-                style.compact,
-                entry.$2.cells[index].direction ?? DocumentTextDirection.auto,
-              ),
-          ],
-        ),
-      ),
-    ];
-    final weights = style.columnWeights;
-    return pw.Table(
-      border: style.showBorders
-          ? pw.TableBorder.all(color: PdfColors.grey400, width: 0.45)
-          : pw.TableBorder(
-              horizontalInside: const pw.BorderSide(
-                color: PdfColors.grey300,
-                width: 0.35,
-              ),
-            ),
-      columnWidths: weights == null
-          ? null
-          : {
-              for (var index = 0; index < weights.length; index++)
-                index: pw.FlexColumnWidth(weights[index]),
-            },
-      children: tableRows,
-    );
-  }
-
-  pw.Widget _tableCell(
-    String text,
-    DocumentCellAlignment alignment,
-    bool isHeader,
-    bool compact, [
-    DocumentTextDirection direction = DocumentTextDirection.auto,
-  ]) {
-    final textAlign = switch (alignment) {
-      DocumentCellAlignment.leading => pw.TextAlign.left,
-      DocumentCellAlignment.center => pw.TextAlign.center,
-      DocumentCellAlignment.trailing ||
-      DocumentCellAlignment.decimal => pw.TextAlign.right,
-    };
-    return pw.Padding(
-      padding: pw.EdgeInsets.all(compact ? 3 : 6),
-      child: _text(
-        text,
-        textAlign: textAlign,
-        direction: direction,
-        style: pw.TextStyle(
-          fontSize: isHeader ? 9 : 8,
-          fontWeight: isHeader ? pw.FontWeight.bold : pw.FontWeight.normal,
-        ),
-        fontWeight: isHeader
-            ? DocumentFontWeight.semiBold
-            : DocumentFontWeight.regular,
-      ),
-    );
   }
 
   List<pw.Widget> _chartWidgets(DocumentChart chart) {
@@ -1937,7 +1475,6 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     );
   }
 
-
   DocumentFontWeight _pdfFontWeight(DocumentTextWeight weight) =>
       switch (weight) {
         DocumentTextWeight.thin => DocumentFontWeight.thin,
@@ -1965,7 +1502,8 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     DocumentBranding? branding,
   }) {
     final provider = textShapingProvider;
-    final resolvedFontWeight = fontWeight ??
+    final resolvedFontWeight =
+        fontWeight ??
         (style?.fontWeight == pw.FontWeight.bold
             ? DocumentFontWeight.bold
             : DocumentFontWeight.regular);
@@ -1978,9 +1516,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           };
     final containsRtl =
         requestedDirection == DocumentTextDirection.rightToLeft ||
-        RegExp(
-          r'[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]',
-        ).hasMatch(text);
+        RegExp(r'[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]').hasMatch(text);
     if (provider == null || !containsRtl) {
       final selectedFont = provider == null
           ? _brandingPdfFont(branding, resolvedFontWeight)
@@ -2011,14 +1547,18 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           text,
           requested: requestedDirection,
         );
-        final intrinsicWidth = provider.shapeLine(
-              text,
-              direction: resolvedDirection,
-              fontWeight: resolvedFontWeight,
-            ).advance *
+        final intrinsicWidth =
+            provider
+                .shapeLine(
+                  text,
+                  direction: resolvedDirection,
+                  fontWeight: resolvedFontWeight,
+                )
+                .advance *
             fontSize /
             provider.fontFor(resolvedFontWeight).unitsPerEm;
-        final width = availableWidth != null &&
+        final width =
+            availableWidth != null &&
                 availableWidth.isFinite &&
                 availableWidth > 0
             ? availableWidth
