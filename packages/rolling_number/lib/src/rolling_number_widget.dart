@@ -396,14 +396,8 @@ class _RollingDigitState extends State<_RollingDigit>
       begin: 10.0 + widget.initialDigit,
       end: 10.0 + widget.digit,
     );
-    _controller = AnimationController(
-      vsync: this,
-      duration: widget.duration,
-    );
-    _animation = CurvedAnimation(
-      parent: _controller,
-      curve: widget.curve,
-    );
+    _controller = AnimationController(vsync: this, duration: widget.duration);
+    _animation = CurvedAnimation(parent: _controller, curve: widget.curve);
     if (widget.initialDigit != widget.digit) {
       _controller.forward();
     } else {
@@ -418,10 +412,7 @@ class _RollingDigitState extends State<_RollingDigit>
 
     if (oldWidget.curve != widget.curve) {
       _animation.dispose();
-      _animation = CurvedAnimation(
-        parent: _controller,
-        curve: widget.curve,
-      );
+      _animation = CurvedAnimation(parent: _controller, curve: widget.curve);
     }
 
     if (oldWidget.digit != widget.digit) {
