@@ -260,12 +260,16 @@ class CustomAppScaffold extends StatelessWidget {
 
     final builtAppBar = _buildAppBar(context);
 
-    // عندما يكون الهيدر التلقائي شفافاً أو نستخدم التدرج الشبكي، يمتد المحتوى تلقائياً خلف الـ AppBar لمنع القص الحاد
+    // يبقى جسم الصفحة خلف شريط العنوان الشفاف حتى يتمكن BackdropFilter
+    // من التقاط المحتوى وتمويهه، بصرف النظر عن طريقة رسم الخلفية أو حواشي المحتوى.
+    // الشريط المخصص بالكامل يظل تحت تحكم المستهلك، ويمكن تجاوز السلوك صراحةً
+    // عبر extendBodyBehindAppBar.
+    final hasTransparentGeneratedAppBar =
+        appBar == null &&
+        builtAppBar != null &&
+        (appBarBg == null || appBarBg == Colors.transparent);
     final effectiveExtend =
-        extendBodyBehindAppBar ??
-        (appBar == null &&
-            effectiveGradient != null &&
-            (appBarBg == null || appBarBg == Colors.transparent));
+        extendBodyBehindAppBar ?? hasTransparentGeneratedAppBar;
 
     Widget content = body;
 
