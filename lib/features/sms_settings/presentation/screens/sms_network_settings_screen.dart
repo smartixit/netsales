@@ -40,6 +40,14 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
             AppSpacing.xxl,
           ),
           children: [
+            Text(
+              settings.networkName,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                color: context.colors.onSurface,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            AppSpacing.vMd,
             if (!settings.isNetworkActive) _NetworkInactiveWarning(),
             if (!settings.platformSmsEnabled) _PlatformWarning(),
             SmsSettingsSwitchTile(
