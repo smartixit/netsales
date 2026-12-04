@@ -90,6 +90,7 @@ class ProcurementNetworkContextSection
                       )
                       .toList(growable: false),
                   onSearchChanged: controller.onNetworkSearchChanged,
+                  initialQuery: controller.networkSearchQuery.value,
                   hasMore: controller.hasMoreLinkedNetworks,
                   isLoadingMore: controller.isLoadingMoreLinkedNetworks,
                   onLoadMore: controller.loadMoreLinkedNetworks,
