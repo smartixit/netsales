@@ -86,6 +86,8 @@ class DirectInvoicePosContextSection
                   isLoadingMore: controller.isLoadingMorePosList,
                   onLoadMore: controller.loadMorePosLinks,
                   filterLocally: true,
+                  errorMessageBuilder: () => controller.posErrorMessage.value,
+                  onRetry: () => controller.loadPosList(preserveSelection: true),
                 )
             : controller.togglePosContextExpansion,
         options: options,
