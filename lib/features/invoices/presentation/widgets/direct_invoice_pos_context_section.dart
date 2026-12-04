@@ -50,7 +50,7 @@ class DirectInvoicePosContextSection
           fallback: 'ن',
         ),
         isExpanded: isExpanded,
-        canExpand: options.length > 1,
+        canExpand: options.length > 1 || controller.hasMorePosLinks.value,
         isLoading: controller.isLoadingPosList.value,
         emptyMessage: options.isEmpty && !controller.isLoadingPosList.value
             ? 'لا توجد نقاط بيع مرتبطة بشبكتك حالياً.'
