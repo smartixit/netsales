@@ -1,17 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
-import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/enums/sale_type.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
-import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/utils/form_validators.dart';
-import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/catalog/domain/entities/package_entity.dart';
 import 'package:netsales/features/requests/domain/entities/request_entity.dart';
 import 'package:netsales/features/requests/domain/entities/request_modification_line_entity.dart';
@@ -23,12 +20,10 @@ import 'package:netsales/features/requests/presentation/widgets/procurement_pack
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
-import 'package:netsales/widgets/images/custom_avatar_badge.dart';
+import 'package:netsales/widgets/document_details/custom_document_parties_card.dart';
 import 'package:netsales/widgets/inputs/custom_amount_field.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
-import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
 import 'package:netsales/widgets/pickers/custom_color_picker.dart';
-import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 /// شيت مراجعة وتعديل طلب التوريد لمشغلي الشبكة
 class NetworkRequestModificationSheet
@@ -46,7 +41,28 @@ class NetworkRequestModificationSheet
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           if (request != null) ...[
-            _NetworkRequestCommercialPartiesCard(request: request),
+            CustomDocumentPartiesCard(
+              title: 'أطراف طلب التوريد',
+              badgeText: EnumPresentationRegistry.resolveSaleType(
+                request.saleType,
+                serverLabel: request.saleTypeLabel,
+              ).label,
+              firstParty: DocumentPartyData(
+                roleLabel: 'الشبكة المورّدة',
+                name: request.displayNetworkName,
+                phoneNumber: request.networkPhone,
+                logoUrl: request.networkLogo,
+                accentColor: context.colors.primary,
+              ),
+              flowLabel: 'توريد واعتماد كميات الكروت',
+              secondParty: DocumentPartyData(
+                roleLabel: 'نقطة البيع المستلمة',
+                name: request.displayPosName,
+                phoneNumber: request.posPhone,
+                logoUrl: request.posLogo,
+                accentColor: context.colors.emeraldDeep,
+              ),
+            ),
             AppSpacing.vMd,
           ],
           _NetworkRequestProposedItemsSection(request: request, lines: lines),
@@ -173,260 +189,6 @@ class NetworkRequestModificationFooter
 // ─────────────────────────────────────────────────────────────────────────────
 // Private Sub-Widgets for NetworkRequestModificationSheet
 // ─────────────────────────────────────────────────────────────────────────────
-
-class _NetworkRequestCommercialPartiesCard extends StatelessWidget {
-  const _NetworkRequestCommercialPartiesCard({required this.request});
-
-  final RequestEntity request;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    final posName = request.displayPosName;
-    final networkName = request.displayNetworkName;
-    final saleTypePres = EnumPresentationRegistry.resolveSaleType(
-      request.saleType,
-      serverLabel: request.saleTypeLabel,
-    );
-    final uuid = request.displayReference;
-
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLowest,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.40),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: colors.shadow.withValues(alpha: 0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: EdgeInsets.symmetric(
-              horizontal: AppSpacing.md,
-              vertical: AppSpacing.sm,
-            ),
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerLow.withValues(alpha: 0.6),
-              borderRadius: BorderRadius.vertical(
-                top: Radius.circular(AppRadius.xl),
-              ),
-              border: Border(
-                bottom: BorderSide(
-                  color: colors.outlineVariant.withValues(alpha: 0.30),
-                ),
-              ),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  width: 34.r,
-                  height: 34.r,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        colors.primary,
-                        colors.primary.withValues(alpha: 0.82),
-                      ],
-                    ),
-                    borderRadius: BorderRadius.circular(10.r),
-                    boxShadow: [
-                      BoxShadow(
-                        color: colors.primary.withValues(alpha: 0.25),
-                        blurRadius: 6,
-                        offset: const Offset(0, 2),
-                      ),
-                    ],
-                  ),
-                  child: const Center(
-                    child: Icon(
-                      Icons.receipt_long_rounded,
-                      size: 18,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-                AppSpacing.hSm,
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'طلب توريد كروت',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: colors.onSurfaceVariant,
-                          fontSize: 10.sp,
-                        ),
-                      ),
-                      Row(
-                        children: [
-                          Flexible(
-                            child: Text(
-                              uuid,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: AppTypography.titleSmall.copyWith(
-                                color: colors.onSurface,
-                                fontWeight: FontWeight.w900,
-                                letterSpacing: 0.5,
-                              ),
-                            ),
-                          ),
-                          AppSpacing.hXxs,
-                          CustomInteractiveBounce(
-                            onTap: () {
-                              UrlLauncherService.copyToClipboard(
-                                uuid,
-                                confirmationMessage: 'تم نسخ رقم الطلب',
-                              );
-                              CustomSnackbar.show(
-                                title: 'تم النسخ',
-                                message: 'تم نسخ $uuid للحافظة',
-                                type: SnackType.info,
-                              );
-                            },
-                            child: Padding(
-                              padding: EdgeInsets.all(3.r),
-                              child: Icon(
-                                Icons.copy_rounded,
-                                size: 13.r,
-                                color: colors.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
-                CustomStatusBadge(
-                  label: saleTypePres.label,
-                  icon: saleTypePres.icon,
-                  tone: saleTypePres.tone,
-                  isCompact: true,
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: EdgeInsets.all(AppSpacing.md),
-            child: Column(
-              children: [
-                Row(
-                  children: [
-                    CustomAvatarBadge(
-                      imageUrl: request.networkLogo,
-                      initials: TextFormatter.avatarInitial(networkName),
-                      size: AvatarBadgeSize.sm,
-                      hasPulse: true,
-                    ),
-                    AppSpacing.hSm,
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'الشبكة المورّدة',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: colors.primary,
-                              fontSize: 10.sp,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            networkName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: colors.onSurface,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-                Padding(
-                  padding: EdgeInsets.only(right: 17.r, top: 4.r, bottom: 4.r),
-                  child: Row(
-                    children: [
-                      Container(
-                        width: 2.r,
-                        height: 18.r,
-                        decoration: BoxDecoration(
-                          color: colors.primary.withValues(alpha: 0.35),
-                          borderRadius: BorderRadius.circular(1.r),
-                        ),
-                      ),
-                      AppSpacing.hSm,
-                      Icon(
-                        Icons.south_rounded,
-                        size: 13.r,
-                        color: colors.primary.withValues(alpha: 0.7),
-                      ),
-                      AppSpacing.hXxs,
-                      Text(
-                        'توريد واعتماد كميات الكروت',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: colors.onSurfaceVariant.withValues(alpha: 0.8),
-                          fontSize: 9.5.sp,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Row(
-                  children: [
-                    CustomAvatarBadge(
-                      imageUrl: request.posLogo,
-                      initials: TextFormatter.avatarInitial(posName),
-                      size: AvatarBadgeSize.sm,
-                      hasPulse: true,
-                    ),
-                    AppSpacing.hSm,
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'نقطة البيع المستلمة',
-                            style: AppTypography.labelSmall.copyWith(
-                              color: colors.secondary,
-                              fontSize: 10.sp,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          Text(
-                            posName,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.bodyMedium.copyWith(
-                              color: colors.onSurface,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
 
 class _NetworkRequestProposedItemsSection
     extends GetView<NetworkProcurementReviewController> {
