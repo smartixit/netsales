@@ -91,6 +91,7 @@ class PosNewProcurementOrderController extends GetxController {
   final selectedPosId = RxnInt();
   final isLoadingMyPos = false.obs;
   final isLoadingMoreMyPos = false.obs;
+  final posPickerErrorMessage = RxnString();
   final hasMoreMyPos = false.obs;
   final myPosCursor = RxnString();
   final posSearchQuery = ''.obs;
@@ -111,6 +112,7 @@ class PosNewProcurementOrderController extends GetxController {
   final selectedNetworkId = RxnInt();
   final isLoadingNetworks = false.obs;
   final isLoadingMoreLinkedNetworks = false.obs;
+  final networkPickerErrorMessage = RxnString();
   final hasMoreLinkedNetworks = false.obs;
   final linkedNetworksCursor = RxnString();
   final networkSearchController = TextEditingController();
@@ -469,6 +471,7 @@ class PosNewProcurementOrderController extends GetxController {
     final previousSelection = activePos;
     final requestedPosId =
         preferredPosId ?? selectedPosId.value ?? WorkspaceService.to.savedActivePosId;
+    if (!loadMore) posPickerErrorMessage.value = null;
     if (loadMore) {
       isLoadingMoreMyPos.value = true;
     } else {
@@ -549,6 +552,7 @@ class PosNewProcurementOrderController extends GetxController {
       }
     } catch (error) {
       if (revision != _myPosRevision || isClosed) return;
+      posPickerErrorMessage.value = AppException.sanitizeMessage(error);
       if (!loadMore && !preserveSelection) {
         myPosList.clear();
         selectedPosId.value = null;
@@ -629,6 +633,7 @@ class PosNewProcurementOrderController extends GetxController {
 
     final revision = ++_linkedNetworksRevision;
     final requestedQuery = networkSearchQuery.value.trim();
+    if (!loadMore) networkPickerErrorMessage.value = null;
     final previouslySelectedLink = linkedNetworks.firstWhereOrNull(
       (link) => link.networkId == selectedNetworkId.value,
     );
@@ -703,6 +708,7 @@ class PosNewProcurementOrderController extends GetxController {
       }
     } catch (error) {
       if (revision != _linkedNetworksRevision || isClosed) return;
+      networkPickerErrorMessage.value = AppException.sanitizeMessage(error);
       if (!loadMore && !preserveSelection) {
         linkedNetworks.clear();
         linkedNetworksCursor.value = null;
