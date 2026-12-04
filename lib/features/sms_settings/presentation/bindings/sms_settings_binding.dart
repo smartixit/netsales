@@ -1,6 +1,5 @@
 import 'package:get/get.dart';
 import 'package:netsales/core/di/register_lazy_if_absent.dart';
-import 'package:netsales/core/services/api_service.dart';
 import 'package:netsales/features/sms_settings/data/datasources/sms_settings_remote_data_source.dart';
 import 'package:netsales/features/sms_settings/data/datasources/sms_settings_remote_data_source_impl.dart';
 import 'package:netsales/features/sms_settings/data/repositories/sms_settings_repository_impl.dart';
@@ -14,7 +13,7 @@ class SmsSettingsBinding extends Bindings {
   @override
   void dependencies() {
     registerLazyIfAbsent<SmsSettingsRemoteDataSource>(
-      () => SmsSettingsRemoteDataSourceImpl(ApiService.instance),
+      () => const SmsSettingsRemoteDataSourceImpl(),
       fenix: true,
     );
     registerLazyIfAbsent<SmsSettingsRepository>(
