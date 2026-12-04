@@ -4,6 +4,7 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/requests/presentation/controllers/pos_new_procurement_order_controller.dart';
 import 'package:netsales/widgets/inputs/custom_context_option.dart';
+import 'package:netsales/widgets/inputs/custom_context_picker_sheet.dart';
 import 'package:netsales/widgets/inputs/custom_context_selector.dart';
 
 /// Adapts linked Network entities to the shared procurement context selector.
@@ -20,6 +21,22 @@ class ProcurementNetworkContextSection
       final selected = controller.activeNetworkLink;
       final isExpanded =
           controller.expandedProcurementContext.value == 'network';
+      final options = links
+          .map(
+            (link) => CustomContextOption(
+              id: link.networkId,
+              name: link.network?.networkName ?? 'شبكة #${link.networkId}',
+              detail: link.network?.networkAddress ?? 'شبكة مورّدة مرتبطة',
+              logoUrl: link.network?.networkProfileLogoUrl,
+              initial: TextFormatter.avatarInitial(
+                link.network?.networkName,
+                fallback: 'ش',
+              ),
+              selected: link.networkId == controller.selectedNetworkId.value,
+              onTap: () => controller.onNetworkSelected(link.networkId),
+            ),
+          )
+          .toList(growable: false);
 
       return CustomContextSelector(
         title: 'الشبكة المورّدة',
@@ -38,30 +55,23 @@ class ProcurementNetworkContextSection
           fallback: 'ش',
         ),
         isExpanded: isExpanded,
-        canExpand: !isEditMode && links.length > 1,
+        canExpand: !isEditMode && options.length > 1,
         isReadOnly: isEditMode,
         readOnlyBadgeText: 'للقراءة فقط',
         isLoading: controller.isLoadingNetworks.value,
         emptyMessage: links.isEmpty
             ? 'لا توجد شبكات مورّدة نشطة مرتبطة بنقطة البيع حالياً.'
             : null,
-        onToggle: controller.toggleNetworkContextExpansion,
-        options: links
-            .map(
-              (link) => CustomContextOption(
-                id: link.networkId,
-                name: link.network?.networkName ?? 'شبكة #${link.networkId}',
-                detail: link.network?.networkAddress ?? 'شبكة مورّدة مرتبطة',
-                logoUrl: link.network?.networkProfileLogoUrl,
-                initial: TextFormatter.avatarInitial(
-                  link.network?.networkName,
-                  fallback: 'ش',
-                ),
-                selected: link.networkId == controller.selectedNetworkId.value,
-                onTap: () => controller.onNetworkSelected(link.networkId),
-              ),
-            )
-            .toList(growable: false),
+        onToggle: options.length > 5
+            ? () => CustomContextPickerSheet.show(
+                  title: 'اختيار الشبكة المورّدة',
+                  subtitle: 'ابحث بين الشبكات المرتبطة بنقطة البيع.',
+                  leadingIcon: Icons.cell_tower_rounded,
+                  accent: colors.primary,
+                  options: options,
+                )
+            : controller.toggleNetworkContextExpansion,
+        options: options,
       );
     });
   }
