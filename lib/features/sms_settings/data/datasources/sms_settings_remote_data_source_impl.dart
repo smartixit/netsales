@@ -49,7 +49,7 @@ class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
   Future<SmsNetworkSettingsEntity> getNetworkSettings(int networkId) async {
     final response = await ApiService.instance.get<SmsNetworkSettingsEntity>(
       ApiConstants.smsSettingsNetwork(networkId),
-      fromJson: (json) => SmsNetworkSettingsEntity.fromJson(
+      fromJson: (dynamic json) => SmsNetworkSettingsEntity.fromJson(
         Map<String, dynamic>.from(json as Map),
       ),
     );
