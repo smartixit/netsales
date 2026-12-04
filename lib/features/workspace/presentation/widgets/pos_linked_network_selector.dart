@@ -103,11 +103,7 @@ class PosLinkedNetworkSelector extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
-              Icons.account_tree_rounded,
-              color: colors.primary,
-              size: 18.r,
-            ),
+            Icon(Icons.account_tree_rounded, color: colors.primary, size: 18.r),
             AppSpacing.hSm,
             Expanded(
               child: Text(
@@ -129,8 +125,7 @@ class PosLinkedNetworkSelector extends StatelessWidget {
         ),
       );
 
-      final usePickerSheet =
-          CustomContextPickerSheet.shouldUsePicker(
+      final usePickerSheet = CustomContextPickerSheet.shouldUsePicker(
         optionCount: activeLinks.length,
         hasMore: controller.hasMoreNetworks.value,
         forcePicker: controller.networkSearchQuery.value.isNotEmpty,
@@ -151,7 +146,8 @@ class PosLinkedNetworkSelector extends StatelessWidget {
                           (link) => CustomContextOption(
                             id: link.networkPosId,
                             name: link.displayNetworkName,
-                            detail: link.network?.networkAddress ??
+                            detail:
+                                link.network?.networkAddress ??
                                 'شبكة توريد مرتبطة بنقطة البيع',
                             logoUrl: link.network?.networkProfileLogoUrl,
                             initial: TextFormatter.avatarInitial(
@@ -159,9 +155,8 @@ class PosLinkedNetworkSelector extends StatelessWidget {
                               fallback: 'ش',
                             ),
                             selected: link.networkPosId == selectedId,
-                            onTap: () => controller.selectNetworkLink(
-                              link.networkPosId,
-                            ),
+                            onTap: () =>
+                                controller.selectNetworkLink(link.networkPosId),
                           ),
                         )
                         .toList(growable: false),
@@ -176,10 +171,7 @@ class PosLinkedNetworkSelector extends StatelessWidget {
                     onRetry: () {
                       final posId = controller.activePos.value?.posId;
                       if (posId != null) {
-                        controller.loadNetworks(
-                          posId,
-                          preserveSelection: true,
-                        );
+                        controller.loadNetworks(posId, preserveSelection: true);
                       }
                     },
                   ),
@@ -231,8 +223,7 @@ class PosLinkedNetworkSelector extends StatelessWidget {
           ),
           AppSpacing.vXs,
           selector,
-          if (controller.hasMoreNetworks.value &&
-              !usePickerSheet) ...[
+          if (controller.hasMoreNetworks.value && !usePickerSheet) ...[
             AppSpacing.vXs,
             if (controller.isLoadingMoreNetworks.value)
               const CustomStateView.loading(
