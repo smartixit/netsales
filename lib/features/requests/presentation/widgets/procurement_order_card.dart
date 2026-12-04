@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:flutter/material.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/themes/app_colors.dart';
@@ -67,7 +69,7 @@ class ProcurementOrderCard extends StatelessWidget {
     //               request.reviewedByName!.isNotEmpty
     //           ? 'رُفض بواسطة: ${request.reviewedByName}'
     //           : null);
-
+    log(isNetworkView.toString());
     return CustomExecutiveTransactionCard(
       reference: request.displayReference,
       dateLabel: request.formattedRequestDate,
@@ -80,9 +82,7 @@ class ProcurementOrderCard extends StatelessWidget {
       // actorLabel: actorLabel,
       statusPresentation: status,
       typePresentation: saleType,
-      secondaryReference: request.hasInvoice
-          ? 'الفاتورة'
-          : null,
+      secondaryReference: request.hasInvoice ? 'الفاتورة' : null,
       onSecondaryReferenceTap: onInvoiceTap,
       items: request.items
           .map(

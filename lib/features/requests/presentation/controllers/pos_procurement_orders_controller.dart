@@ -8,6 +8,7 @@ import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/permission_service.dart';
+import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
@@ -53,6 +54,9 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
 
   @override
   IconData get pageIcon => Icons.receipt_long_rounded;
+
+  @override
+  bool get isNetworkView => SessionService.to.currentUser!.isNetworkOwner;
 
   @override
   Widget? get headerAction => canCreateOrder

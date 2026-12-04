@@ -55,6 +55,8 @@ abstract class BaseProcurementOrdersController extends GetxController {
   /// معرف الطلب المفتوح في الأكورديون حالياً
   RxnInt get expandedRequestId;
 
+  bool get isNetworkView;
+
   /// إعادة تحديث البيانات والقائمة
   Future<void> refreshOrders();
 

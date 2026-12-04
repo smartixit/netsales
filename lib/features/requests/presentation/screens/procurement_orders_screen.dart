@@ -144,6 +144,7 @@ class ProcurementOrdersScreen extends GetView<BaseProcurementOrdersController> {
                   ),
                   request: request,
                   isExpanded: isExpanded,
+                  isNetworkView: controller.isNetworkView,
                   onToggleExpand: () =>
                       controller.toggleAccordion(request.requestId),
                   onDetails: () => controller.openRequestDetails(request),
