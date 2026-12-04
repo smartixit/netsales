@@ -175,9 +175,9 @@ void main() {
             useSurfaceMesh: false,
             applyDefaultContentPadding: true,
             embedded: true,
-            body: const ColoredBox(
-              color: Colors.red,
-              child: SizedBox.expand(),
+            body: const SizedBox(
+              height: 1200,
+              child: ColoredBox(color: Colors.red),
             ),
           ),
         ),
