@@ -212,8 +212,19 @@ class _CustomContextPickerBody extends StatelessWidget {
                 child: ListView.builder(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  itemCount: options.length,
+                  itemCount: options.length + (isLoadingMore.value ? 1 : 0),
                   itemBuilder: (context, index) {
+                    if (index >= options.length) {
+                      return const CustomStateView.loading(
+                        presentation: CustomStatePresentation.skeletonOnly,
+                        skeleton: CustomStateSkeleton(
+                          layout: CustomStateSkeletonLayout.list,
+                          itemCount: 1,
+                          cardHeight: 58,
+                          maxColumns: 1,
+                        ),
+                      );
+                    }
                     final option = options[index];
                     return CustomContextOptionTile(
                       option: CustomContextOption(
