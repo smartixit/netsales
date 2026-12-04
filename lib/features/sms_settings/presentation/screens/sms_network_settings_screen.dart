@@ -179,6 +179,16 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
               ),
             ],
             AppSpacing.vLg,
+            if (!settings.isEnabled)
+              Padding(
+                padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                child: Text(
+                  'فعّل الرسائل لهذه الشبكة قبل اختبار البوابة.',
+                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                    color: context.colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
             Text(
               'اختبار البوابة',
               style: Theme.of(context).textTheme.titleMedium?.copyWith(
@@ -194,12 +204,12 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
               inputFormatters: [
                 FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
               ],
-              enabled: settings.platformSmsEnabled && settings.isNetworkActive,
+              enabled: settings.platformSmsEnabled && settings.isNetworkActive && settings.isEnabled,
             ),
             AppSpacing.vSm,
             CustomButton.secondary(
               text: 'إرسال رسالة تجريبية',
-              onPressed: settings.platformSmsEnabled && settings.isNetworkActive
+              onPressed: settings.platformSmsEnabled && settings.isNetworkActive && settings.isEnabled
                   ? controller.testGateway
                   : null,
               loading: controller.isTesting.value,
