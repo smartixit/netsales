@@ -533,10 +533,10 @@ Widget _buildCustomDatePickerField(FormFieldState<List<DateTime?>> fieldState) {
                       : colors.surfaceContainer.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(AppRadius.input),
                   child: Container(
-                    constraints: BoxConstraints(minHeight: 56.h),
+                    height: 60.h,
                     padding: EdgeInsets.symmetric(
                       horizontal: AppSpacing.md,
-                      // vertical: AppSpacing.sm + AppSpacing.xs,
+                      vertical: 12.h,
                     ),
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(AppRadius.input),
@@ -589,14 +589,6 @@ Widget _buildCustomDatePickerField(FormFieldState<List<DateTime?>> fieldState) {
                           ),
                         ),
                         buildSuffix(),
-                        if (!hasValue &&
-                            field.suffixIcon == null &&
-                            canInteract)
-                          Icon(
-                            Icons.arrow_drop_down_rounded,
-                            size: 22.sp,
-                            color: colors.onSurfaceVariant,
-                          ),
                       ],
                     ),
                   ),
