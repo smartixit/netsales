@@ -18,7 +18,7 @@ class SmsSettingsOverviewEntity {
     final provider = json['provider'] is Map
         ? Map<String, dynamic>.from(json['provider'] as Map)
         : <String, dynamic>{};
-    final rows = json['networks'] is List ? json['networks'] as List : const [];
+    final rows = json['networks'] as List<dynamic>? ?? const <dynamic>[];
 
     return SmsSettingsOverviewEntity(
       platformSmsEnabled: platform['sms_enabled'] == true,
