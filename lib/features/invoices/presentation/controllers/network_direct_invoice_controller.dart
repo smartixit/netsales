@@ -479,6 +479,7 @@ class NetworkDirectInvoiceController extends GetxController {
       expandedInvoiceContext.value = '';
       return;
     }
+    _posListRevision++;
     _clearEffectivePackageDiscounts();
     selectedPosId.value = posId;
     expandedInvoiceContext.value = '';
