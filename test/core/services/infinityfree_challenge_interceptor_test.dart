@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/core/config/app_environment.dart';
 import 'package:netsales/core/services/api_service.dart';
 import 'package:netsales/core/services/storage_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -269,7 +270,10 @@ void main() {
       expect(probe.header('X-Device-Uuid'), 'device-test-value');
       expect(probe.header('X-Client-Public-Key'), clientPublicKey);
       expect(probe.header('Authorization'), isNull);
-      expect(probe.header('X-Bypass-Encryption'), isNull);
+      expect(
+        probe.header('X-Bypass-Encryption'),
+        AppEnvironment.isDev ? 'true' : isNull,
+      );
       expect(replay.method, 'GET');
       expect(replay.uri, meUri);
       expect(replay.header('X-Session-Id'), 'session-test-value');
