@@ -38,10 +38,8 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
               AppSpacing.xxl,
             ),
             children: [
-              if (!overview.platformSmsEnabled) ...[
-                _PlatformSmsStatus(enabled: false),
-                AppSpacing.vMd,
-              ],
+              _PlatformSmsStatus(enabled: overview.platformSmsEnabled),
+              AppSpacing.vMd,
               SmsSettingsSwitchTile(
                 title: 'تفعيل الرسائل لجميع شبكاتك',
                 subtitle: 'تغيير حالة الإرسال لكل شبكاتك دفعة واحدة',
@@ -102,17 +100,26 @@ class _PlatformSmsStatus extends StatelessWidget {
     return Container(
       padding: EdgeInsets.all(AppSpacing.md),
       decoration: BoxDecoration(
-        color: colors.errorContainer.withValues(alpha: .55),
+        color: enabled
+            ? colors.primaryContainer.withValues(alpha: .45)
+            : colors.errorContainer.withValues(alpha: .55),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: colors.error.withValues(alpha: .28)),
+        border: Border.all(
+          color: (enabled ? colors.primary : colors.error).withValues(alpha: .28),
+        ),
       ),
       child: Row(
         children: [
-          Icon(Icons.sms_failed_outlined, color: colors.error),
+          Icon(
+            enabled ? Icons.sms_outlined : Icons.sms_failed_outlined,
+            color: enabled ? colors.primary : colors.error,
+          ),
           AppSpacing.hSm,
           Expanded(
             child: Text(
-              'خدمة الرسائل معطّلة من المنصة. لن يتم إرسال رسائل الشبكات حتى يعيد مسؤول المنصة تفعيلها.',
+              enabled
+                  ? 'خدمة الرسائل متاحة من المنصة.'
+                  : 'خدمة الرسائل معطّلة من المنصة. لن يتم الإرسال حتى يعاد تفعيلها.',
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                 color: colors.onSurface,
                 fontWeight: FontWeight.w600,
