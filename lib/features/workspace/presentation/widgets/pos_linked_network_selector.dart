@@ -74,9 +74,10 @@ class PosLinkedNetworkSelector extends StatelessWidget {
       }
 
       final selectedId = controller.selectedNetworkPosId;
-      final selected = activeLinks.firstWhereOrNull(
-        (link) => link.networkPosId == selectedId,
-      );
+      final selected = controller.selectedNetworkLink.value ??
+          activeLinks.firstWhereOrNull(
+            (link) => link.networkPosId == selectedId,
+          );
       final trigger = Container(
         constraints: BoxConstraints(minHeight: 48.h),
         padding: EdgeInsets.symmetric(
