@@ -96,6 +96,11 @@ class ProcurementNetworkContextSection
                   isLoadingMore: controller.isLoadingMoreLinkedNetworks,
                   onLoadMore: controller.loadMoreLinkedNetworks,
                   filterLocally: true,
+                  errorMessageBuilder: () => controller.networkPickerErrorMessage.value,
+                  onRetry: () => controller.loadLinkedNetworks(
+                    controller.selectedPosId.value!,
+                    preserveSelection: true,
+                  ),
                 )
             : controller.toggleNetworkContextExpansion,
         options: options,
