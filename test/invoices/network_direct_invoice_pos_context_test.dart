@@ -109,6 +109,7 @@ void main() {
   Future<void> prepareWorkspace() async {
     SharedPreferences.setMockInitialValues({});
     await StorageService.instance.init();
+    Get.put<WorkspaceService>(WorkspaceService.instance);
     SessionService.instance.user.value = const UserModel(
       userId: 7,
       userFullName: 'Network Owner',
