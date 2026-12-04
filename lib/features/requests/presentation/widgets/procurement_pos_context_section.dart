@@ -66,7 +66,7 @@ class ProcurementPosContextSection
                   subtitle: 'ابحث بين نقاط البيع المصرح بها لحسابك.',
                   leadingIcon: Icons.storefront_rounded,
                   accent: colors.secondary,
-                  optionsBuilder: () => controller.myPosList
+                  optionsBuilder: () => controller.myPosPickerResults
                       .map(
                         (pos) => CustomContextOption(
                           id: pos.posId,
@@ -88,7 +88,7 @@ class ProcurementPosContextSection
                   isLoading: controller.isLoadingMyPos,
                   isLoadingMore: controller.isLoadingMoreMyPos,
                   onLoadMore: controller.loadMoreMyPos,
-                  filterLocally: true,
+                  filterLocally: false,
                   errorMessageBuilder: () => controller.posPickerErrorMessage.value,
                   onRetry: () => controller.loadMyPos(preserveSelection: true),
                 )
