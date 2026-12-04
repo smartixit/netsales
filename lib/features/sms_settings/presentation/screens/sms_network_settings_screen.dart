@@ -97,6 +97,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
             ),
             if (settings.useCustomGateway) ...[
               if (settings.gateway['has_api_token'] != true &&
+                  settings.gateway['has_refresh_token'] != true &&
                   settings.gateway['has_password'] != true)
                 Padding(
                   padding: EdgeInsets.only(bottom: AppSpacing.sm),
