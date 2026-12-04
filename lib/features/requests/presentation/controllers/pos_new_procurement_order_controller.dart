@@ -18,7 +18,8 @@ import 'package:netsales/features/catalog/domain/usecases/get_effective_package_
 import 'package:netsales/features/catalog/domain/usecases/get_packages_use_case.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
-import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_pos_page_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_pos_details_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_networks_list_use_case.dart';
 import 'package:netsales/features/requests/domain/entities/package_price_change_entity.dart';
 import 'package:netsales/features/requests/domain/entities/procurement_cart_line_entity.dart';
@@ -36,7 +37,8 @@ class PosNewProcurementOrderController extends GetxController {
   final CreateRequestUseCase createRequestUseCase;
   final UpdateRequestUseCase? updateRequestUseCase;
   final GetRequestDetailsUseCase? getRequestDetailsUseCase;
-  final GetMyPosUseCase? getMyPosUseCase;
+  final GetPosPageUseCase? getPosPageUseCase;
+  final GetPosDetailsUseCase? getPosDetailsUseCase;
   final GetPosNetworksListUseCase? getPosNetworksListUseCase;
   final GetPackagesUseCase? getPackagesUseCase;
   final GetEffectivePackageDiscountsForPosUseCase?
@@ -47,7 +49,8 @@ class PosNewProcurementOrderController extends GetxController {
     required this.createRequestUseCase,
     this.updateRequestUseCase,
     this.getRequestDetailsUseCase,
-    this.getMyPosUseCase,
+    this.getPosPageUseCase,
+    this.getPosDetailsUseCase,
     this.getPosNetworksListUseCase,
     this.getPackagesUseCase,
     this.getEffectivePackageDiscountsForPosUseCase,
@@ -85,8 +88,15 @@ class PosNewProcurementOrderController extends GetxController {
   // State: معالج إنشاء طلب جديد (Wizard Form)
   final formKey = GlobalKey<FormState>();
   final myPosList = <PosEntity>[].obs;
+  final myPosPickerResults = <PosEntity>[].obs;
   final selectedPosId = RxnInt();
   final isLoadingMyPos = false.obs;
+  final isLoadingMoreMyPos = false.obs;
+  final posPickerErrorMessage = RxnString();
+  final hasMoreMyPos = false.obs;
+  final myPosCursor = RxnString();
+  final posSearchQuery = ''.obs;
+  int _myPosRevision = 0;
 
   RequestEntity? raw = Get.arguments as RequestEntity?;
 
@@ -100,8 +110,20 @@ class PosNewProcurementOrderController extends GetxController {
       myPosList.firstWhereOrNull((p) => p.posId == selectedPosId.value);
 
   final linkedNetworks = <NetworkPosLinkEntity>[].obs;
+  final linkedNetworkPickerResults = <NetworkPosLinkEntity>[].obs;
   final selectedNetworkId = RxnInt();
   final isLoadingNetworks = false.obs;
+  final isLoadingMoreLinkedNetworks = false.obs;
+  final networkPickerErrorMessage = RxnString();
+  final hasMoreLinkedNetworks = false.obs;
+  final linkedNetworksCursor = RxnString();
+  final networkSearchQuery = ''.obs;
+  int _linkedNetworksRevision = 0;
+  bool _skipNextNetworkSearch = false;
+  Worker? _posSearchWorker;
+  Worker? _networkSearchWorker;
+  Worker? _packageSearchWorker;
+  Worker? _saleTypeWorker;
 
   /// الشبكة المورّدة النشطة المحددة حالياً
   NetworkPosLinkEntity? get activeNetworkLink => linkedNetworks
@@ -375,20 +397,46 @@ class PosNewProcurementOrderController extends GetxController {
       quantityInput.value = quantityController.text;
     });
 
-    debounce(
+    _posSearchWorker = debounce(
+      posSearchQuery,
+      (_) => loadMyPos(preserveSelection: true),
+      time: const Duration(milliseconds: 350),
+    );
+    _networkSearchWorker = debounce(
+      networkSearchQuery,
+      (_) {
+        if (_skipNextNetworkSearch) {
+          _skipNextNetworkSearch = false;
+          return;
+        }
+        final posId = selectedPosId.value;
+        if (posId != null && !isEditing.value) {
+          loadLinkedNetworks(posId, preserveSelection: true);
+        }
+      },
+      time: const Duration(milliseconds: 350),
+    );
+    _packageSearchWorker = debounce(
       packageSearchQuery,
       (_) => _refreshPackageSearchResults(),
       time: const Duration(milliseconds: 350),
     );
 
     // POS checkout estimates use cached tariff values; snapshot expiry only gates submission.
-    ever(selectedSaleType, (_) => _refreshProcurementPresentation());
+    _saleTypeWorker = ever(
+      selectedSaleType,
+      (_) => _refreshProcurementPresentation(),
+    );
 
     _initializeForm();
   }
 
   @override
   void onClose() {
+    _posSearchWorker?.dispose();
+    _networkSearchWorker?.dispose();
+    _packageSearchWorker?.dispose();
+    _saleTypeWorker?.dispose();
     packageSearchController.dispose();
     quantityController.dispose();
     notesController.dispose();
@@ -396,6 +444,8 @@ class PosNewProcurementOrderController extends GetxController {
       controller.dispose();
     }
     _lifecycleRevision++;
+    _myPosRevision++;
+    _linkedNetworksRevision++;
     _packageRevision++;
     _packageDiscountRevision++;
     _cartPricingRefreshRevision++;
@@ -403,34 +453,106 @@ class PosNewProcurementOrderController extends GetxController {
     isLoadingPackages.value = false;
     isLoadingMorePackages.value = false;
     isLoadingPackageDiscounts.value = false;
+    isLoadingMyPos.value = false;
+    isLoadingMoreMyPos.value = false;
+    isLoadingNetworks.value = false;
+    isLoadingMoreLinkedNetworks.value = false;
     super.onClose();
   }
 
   /// جلب وتحديد نقطة البيع النشطة التابعة للمستخدم الحالي
-  Future<void> loadMyPos({int? preferredPosId, int? preferredNetworkId}) async {
-    try {
-      if (getMyPosUseCase == null) return;
+  Future<void> loadMyPos({
+    int? preferredPosId,
+    int? preferredNetworkId,
+    bool preserveSelection = false,
+    bool loadMore = false,
+  }) async {
+    final useCase = getPosPageUseCase;
+    if (useCase == null) return;
+    if (loadMore &&
+        (!hasMoreMyPos.value ||
+            isLoadingMyPos.value ||
+            isLoadingMoreMyPos.value)) {
+      return;
+    }
 
-      final lifecycleRevision = _lifecycleRevision;
+    final revision = ++_myPosRevision;
+    final previousSelection = activePos;
+    final requestedPosId =
+        preferredPosId ?? selectedPosId.value ?? WorkspaceService.to.savedActivePosId;
+    if (!loadMore) posPickerErrorMessage.value = null;
+    if (loadMore) {
+      isLoadingMoreMyPos.value = true;
+    } else {
       isLoadingMyPos.value = true;
-      isLoadingNetworks.value = true;
-      isLoadingPackages.value = true;
-      late final List<PosEntity> posList;
-      posList = await getMyPosUseCase!();
-      if (lifecycleRevision != _lifecycleRevision) return;
-      myPosList.assignAll(posList);
+      myPosCursor.value = null;
+      hasMoreMyPos.value = false;
+      myPosPickerResults.clear();
+    }
 
-      if (lifecycleRevision != _lifecycleRevision) return;
-      final availablePosIds = posList.map((p) => p.posId).toList();
-      final resolvedId =
-          preferredPosId != null && availablePosIds.contains(preferredPosId)
-          ? preferredPosId
-          : WorkspaceService.to.resolveActivePosId(availablePosIds);
+    try {
+      final paginated = await useCase(
+        search: posSearchQuery.value.trim().isEmpty
+            ? null
+            : posSearchQuery.value.trim(),
+        cursor: loadMore ? myPosCursor.value : null,
+        perPage: 20,
+      );
+      if (revision != _myPosRevision || isClosed) return;
 
-      if (resolvedId != null) {
-        selectedPosId.value = resolvedId;
+      if (!loadMore) {
+        myPosPickerResults.assignAll(paginated.items);
+        myPosList.assignAll(paginated.items);
+        if (preserveSelection &&
+            previousSelection != null &&
+            !myPosList.any((pos) => pos.posId == previousSelection.posId)) {
+          myPosList.insert(0, previousSelection);
+        }
+      } else {
+        final knownPosIds = myPosList.map((pos) => pos.posId).toSet();
+        final knownPickerPosIds =
+            myPosPickerResults.map((pos) => pos.posId).toSet();
+        for (final pos in paginated.items) {
+          if (knownPosIds.add(pos.posId)) myPosList.add(pos);
+          if (knownPickerPosIds.add(pos.posId)) myPosPickerResults.add(pos);
+        }
+      }
+      myPosCursor.value = paginated.nextCursor;
+      hasMoreMyPos.value = paginated.hasMore;
+
+      PosEntity? selectedPosition = requestedPosId == null
+          ? null
+          : myPosList.firstWhereOrNull(
+              (pos) => pos.posId == requestedPosId,
+            );
+      if (selectedPosition == null &&
+          requestedPosId != null &&
+          getPosDetailsUseCase != null) {
+        try {
+          selectedPosition = await getPosDetailsUseCase!(requestedPosId);
+          if (revision != _myPosRevision || isClosed) return;
+          if (!myPosList.any((pos) => pos.posId == selectedPosition!.posId)) {
+            myPosList.insert(0, selectedPosition);
+          }
+        } catch (_) {
+          // A stale or unauthorized saved POS is discarded below.
+        }
+      }
+
+      selectedPosition ??= myPosList.firstOrNull;
+      final previousPosId = selectedPosId.value;
+      selectedPosId.value = selectedPosition?.posId;
+
+      if (selectedPosition == null) {
+        _setSelectedNetworkId(null);
+        _setSelectedPackage(null);
+        linkedNetworks.clear();
+        availablePackages.clear();
+        _hasCatalogPackages = false;
+      } else if (previousPosId != selectedPosition.posId ||
+          selectedNetworkId.value == null) {
         await loadLinkedNetworks(
-          resolvedId,
+          selectedPosition.posId,
           preferredNetworkId: preferredNetworkId,
         );
         if (preferredNetworkId != null &&
@@ -441,21 +563,34 @@ class PosNewProcurementOrderController extends GetxController {
         } else if (selectedNetworkId.value == null) {
           selectedNetworkId.value = linkedNetworks.firstOrNull?.networkId;
         }
-      } else {
-        selectedPosId.value = null;
-        _setSelectedNetworkId(null);
-        _setSelectedPackage(null);
-        linkedNetworks.clear();
-        availablePackages.clear();
-        _hasCatalogPackages = false;
       }
-    } catch (_) {
-      // Non-fatal; the context selector will present its empty state.
-      myPosList.clear();
-      return;
+    } catch (error) {
+      if (revision != _myPosRevision || isClosed) return;
+      posPickerErrorMessage.value = AppException.sanitizeMessage(error);
+      if (!loadMore) myPosPickerResults.clear();
+      if (!loadMore && !preserveSelection) {
+        myPosList.clear();
+        selectedPosId.value = null;
+      }
+      CustomSnackbar.show(
+        title: 'تعذر تحميل نقاط البيع',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
-      isLoadingMyPos.value = false;
+      if (revision == _myPosRevision && !isClosed) {
+        isLoadingMyPos.value = false;
+        isLoadingMoreMyPos.value = false;
+      }
     }
+  }
+
+  void onPosSearchChanged(String value) {
+    posSearchQuery.value = value.trim();
+  }
+
+  Future<void> loadMoreMyPos() async {
+    await loadMyPos(preserveSelection: true, loadMore: true);
   }
 
   /// تغيير نقطة البيع النشطة صراحة من واجهة طلب التوريد
@@ -466,7 +601,17 @@ class PosNewProcurementOrderController extends GetxController {
     final isAuthorized = myPosList.any((p) => p.posId == posId);
     if (!isAuthorized) return;
 
+    _myPosRevision++;
+    isLoadingMyPos.value = false;
+    isLoadingMoreMyPos.value = false;
     selectedPosId.value = posId;
+    if (networkSearchQuery.value.isNotEmpty) {
+      _skipNextNetworkSearch = true;
+      networkSearchQuery.value = '';
+    }
+    linkedNetworksCursor.value = null;
+    hasMoreLinkedNetworks.value = false;
+    linkedNetworkPickerResults.clear();
     expandedProcurementContext.value = '';
     await WorkspaceService.to.saveActivePosId(posId);
 
@@ -484,53 +629,145 @@ class PosNewProcurementOrderController extends GetxController {
   }
 
   /// جلب قائمة الشبكات الموردة المرتبطة بنقطة البيع المحددة
-  Future<void> loadLinkedNetworks(int posId, {int? preferredNetworkId}) async {
-    if (getPosNetworksListUseCase == null) return;
-    final lifecycleRevision = _lifecycleRevision;
+  Future<void> loadLinkedNetworks(
+    int posId, {
+    int? preferredNetworkId,
+    bool preserveSelection = false,
+    bool loadMore = false,
+  }) async {
+    final useCase = getPosNetworksListUseCase;
+    if (useCase == null) return;
+    if (loadMore &&
+        (!hasMoreLinkedNetworks.value ||
+            isLoadingNetworks.value ||
+            isLoadingMoreLinkedNetworks.value)) {
+      return;
+    }
 
-    _setSelectedNetworkId(null);
-    _setSelectedPackage(null);
-    linkedNetworks.clear();
-    availablePackages.clear();
-    _hasCatalogPackages = false;
-    isLoadingNetworks.value = true;
-    isLoadingPackages.value = true;
+    final revision = ++_linkedNetworksRevision;
+    final requestedQuery = networkSearchQuery.value.trim();
+    if (!loadMore) networkPickerErrorMessage.value = null;
+    final previouslySelectedLink = linkedNetworks.firstWhereOrNull(
+      (link) => link.networkId == selectedNetworkId.value,
+    );
+    if (loadMore) {
+      isLoadingMoreLinkedNetworks.value = true;
+    } else {
+      isLoadingNetworks.value = true;
+      if (!preserveSelection) {
+        _setSelectedNetworkId(null);
+        _setSelectedPackage(null);
+        linkedNetworks.clear();
+        availablePackages.clear();
+        _hasCatalogPackages = false;
+      }
+      linkedNetworksCursor.value = null;
+      hasMoreLinkedNetworks.value = false;
+      linkedNetworkPickerResults.clear();
+    }
 
     try {
-      final paginated = await getPosNetworksListUseCase!(
+      final paginated = await useCase(
         posId: posId,
         status: true,
+        search: requestedQuery.isEmpty ? null : requestedQuery,
+        cursor: loadMore ? linkedNetworksCursor.value : null,
+        perPage: 20,
       );
-      if (lifecycleRevision != _lifecycleRevision ||
-          (selectedPosId.value != null && selectedPosId.value != posId)) {
+      if (revision != _linkedNetworksRevision ||
+          selectedPosId.value != posId ||
+          isClosed) {
         return;
       }
 
-      linkedNetworks.assignAll(paginated.items);
+      if (!loadMore) {
+        linkedNetworkPickerResults.assignAll(paginated.items);
+        linkedNetworks.clear();
+        if (preserveSelection && previouslySelectedLink != null) {
+          linkedNetworks.add(previouslySelectedLink);
+        }
+      } else {
+        final knownPickerIds =
+            linkedNetworkPickerResults.map((link) => link.networkPosId).toSet();
+        for (final link in paginated.items) {
+          if (knownPickerIds.add(link.networkPosId)) {
+            linkedNetworkPickerResults.add(link);
+          }
+        }
+      }
+      for (final link in paginated.items) {
+        final existingIndex = linkedNetworks.indexWhere(
+          (existing) => existing.networkPosId == link.networkPosId,
+        );
+        if (existingIndex < 0) {
+          linkedNetworks.add(link);
+        } else {
+          linkedNetworks[existingIndex] = link;
+        }
+      }
+      linkedNetworksCursor.value = paginated.nextCursor;
+      hasMoreLinkedNetworks.value = paginated.hasMore;
+
+      final selectedId = selectedNetworkId.value;
+      final selectedStillPresent = selectedId != null &&
+          linkedNetworks.any((link) => link.networkId == selectedId);
       final preferredLink = preferredNetworkId == null
-          ? linkedNetworks.firstOrNull
+          ? null
           : linkedNetworks.firstWhereOrNull(
               (link) => link.networkId == preferredNetworkId,
             );
-      final selectedLink = preferredNetworkId != null
-          ? preferredLink
-          : linkedNetworks.firstOrNull;
-      if (selectedLink != null) {
+      final selectedLink = preferredLink ??
+          (selectedStillPresent
+              ? linkedNetworks.firstWhereOrNull(
+                  (link) => link.networkId == selectedId,
+                )
+              : linkedNetworks.firstOrNull);
+
+      if (selectedLink != null &&
+          (selectedNetworkId.value != selectedLink.networkId ||
+              !preserveSelection)) {
         _setSelectedNetworkId(selectedLink.networkId);
         await loadNetworkPackages(selectedLink.networkId);
       }
-    } catch (_) {
-      if (lifecycleRevision != _lifecycleRevision ||
-          (selectedPosId.value != null && selectedPosId.value != posId)) {
-        return;
+    } catch (error) {
+      if (revision != _linkedNetworksRevision || isClosed) return;
+      networkPickerErrorMessage.value = AppException.sanitizeMessage(error);
+      if (!loadMore) linkedNetworkPickerResults.clear();
+      if (!loadMore && !preserveSelection) {
+        linkedNetworks.clear();
+        linkedNetworksCursor.value = null;
+        hasMoreLinkedNetworks.value = false;
+        availablePackages.clear();
+        _setSelectedNetworkId(null);
+        _setSelectedPackage(null);
       }
-      linkedNetworks.clear();
-      availablePackages.clear();
-      _setSelectedNetworkId(null);
-      _setSelectedPackage(null);
+      CustomSnackbar.show(
+        title: 'تعذر تحميل الشبكات',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
-      isLoadingNetworks.value = false;
-      // isLoadingPackages.value = false;
+      if (revision == _linkedNetworksRevision && !isClosed) {
+        isLoadingNetworks.value = false;
+        isLoadingMoreLinkedNetworks.value = false;
+      }
+    }
+  }
+
+  void onNetworkSearchChanged(String value) {
+    networkSearchQuery.value = value.trim();
+  }
+
+  void clearNetworkSearch() {
+    networkSearchQuery.value = '';
+    final posId = selectedPosId.value;
+    if (posId != null) loadLinkedNetworks(posId, preserveSelection: true);
+  }
+
+  Future<void> loadMoreLinkedNetworks() async {
+    final posId = selectedPosId.value;
+    if (posId != null) {
+      await loadLinkedNetworks(posId, preserveSelection: true, loadMore: true);
     }
   }
 
@@ -847,6 +1084,9 @@ class PosNewProcurementOrderController extends GetxController {
   /// اختيار الشبكة الموردة وتحديث الباقات
   void onNetworkSelected(int networkId) {
     if (isEditing.value) return;
+    _linkedNetworksRevision++;
+    isLoadingNetworks.value = false;
+    isLoadingMoreLinkedNetworks.value = false;
     expandedProcurementContext.value = '';
     _setSelectedNetworkId(networkId);
     clearProcurementCart();

@@ -50,8 +50,16 @@ class NetworkDirectInvoiceController extends GetxController {
 
   // 1. سياق نقاط البيع المرتبطة بالشبكة
   final posLinks = <NetworkPosLinkEntity>[].obs;
+  final posPickerLinks = <NetworkPosLinkEntity>[].obs;
   final selectedPosId = RxnInt();
   final isLoadingPosList = false.obs;
+  final isLoadingMorePosList = false.obs;
+  final hasMorePosLinks = false.obs;
+  final posLinksCursor = RxnString();
+  final posSearchQuery = ''.obs;
+  int _posListRevision = 0;
+  Worker? _posSearchWorker;
+  Worker? _packageSearchWorker;
   final posErrorMessage = RxnString();
   final expandedInvoiceContext = ''.obs;
 
@@ -474,6 +482,9 @@ class NetworkDirectInvoiceController extends GetxController {
       expandedInvoiceContext.value = '';
       return;
     }
+    _posListRevision++;
+    isLoadingPosList.value = false;
+    isLoadingMorePosList.value = false;
     _clearEffectivePackageDiscounts();
     selectedPosId.value = posId;
     expandedInvoiceContext.value = '';
@@ -510,13 +521,19 @@ class NetworkDirectInvoiceController extends GetxController {
   void onInit() {
     super.onInit();
 
+    _posSearchWorker = debounce(
+      posSearchQuery,
+      (_) => loadPosList(preserveSelection: true),
+      time: const Duration(milliseconds: 350),
+    );
+
     packageSearchController.addListener(() {
       if (!_suppressPackageSearchListener) {
         packageSearchQuery.value = packageSearchController.text.trim();
       }
     });
 
-    debounce(
+    _packageSearchWorker = debounce(
       packageSearchQuery,
       (_) => _refreshPackageSearchResults(),
       time: const Duration(milliseconds: 350),
@@ -534,6 +551,8 @@ class NetworkDirectInvoiceController extends GetxController {
 
   @override
   void onClose() {
+    _posSearchWorker?.dispose();
+    _packageSearchWorker?.dispose();
     packageSearchController.dispose();
     paidAmountController.dispose();
     _packageDiscountRevision++;
@@ -546,6 +565,8 @@ class NetworkDirectInvoiceController extends GetxController {
     isLoadingPackages.value = false;
     isLoadingMorePackages.value = false;
     isLoadingPosList.value = false;
+    _posListRevision++;
+    isLoadingMorePosList.value = false;
     super.onClose();
   }
 
@@ -558,42 +579,110 @@ class NetworkDirectInvoiceController extends GetxController {
   }
 
   /// جلب قائمة نقاط البيع المرتبطة بالشبكة
-  Future<void> loadPosList() async {
+  Future<void> loadPosList({
+    bool preserveSelection = false,
+    bool loadMore = false,
+  }) async {
     final netId = activeNetworkId;
     if (netId == null) {
       posLinks.clear();
+      posPickerLinks.clear();
+      hasMorePosLinks.value = false;
+      posLinksCursor.value = null;
       _clearPosDependentInvoiceState();
       return;
     }
-    if (getNetworkPosListUseCase == null) {
+    final useCase = getNetworkPosListUseCase;
+    if (useCase == null) {
       posErrorMessage.value = 'لم تتم تهيئة خدمة تحميل نقاط البيع المرتبطة.';
       posLinks.clear();
+      posPickerLinks.clear();
+      hasMorePosLinks.value = false;
       _clearPosDependentInvoiceState();
       return;
     }
+    if (loadMore &&
+        (!hasMorePosLinks.value ||
+            isLoadingPosList.value ||
+            isLoadingMorePosList.value)) {
+      return;
+    }
 
-    final lifecycleRevision = _lifecycleRevision;
-    isLoadingPosList.value = true;
-    posErrorMessage.value = null;
+    final revision = ++_posListRevision;
+    final selectedLink = posLinks.firstWhereOrNull(
+      (link) => link.posId == selectedPosId.value && link.isActive,
+    );
+    if (loadMore) {
+      isLoadingMorePosList.value = true;
+    } else {
+      isLoadingPosList.value = true;
+      posErrorMessage.value = null;
+      posLinksCursor.value = null;
+      hasMorePosLinks.value = false;
+      posPickerLinks.clear();
+    }
 
     try {
-      final paginated = await getNetworkPosListUseCase!(networkId: netId);
-      if (lifecycleRevision != _lifecycleRevision) return;
-      posLinks.assignAll(
-        paginated.items.where((link) => link.isActive),
+      final paginated = await useCase(
+        networkId: netId,
+        status: true,
+        search: posSearchQuery.value.trim().isEmpty
+            ? null
+            : posSearchQuery.value.trim(),
+        cursor: loadMore ? posLinksCursor.value : null,
+        perPage: 20,
       );
+      if (revision != _posListRevision ||
+          netId != activeNetworkId ||
+          isClosed) {
+        return;
+      }
+
+      if (!loadMore) {
+        posPickerLinks.assignAll(
+          paginated.items.where((link) => link.isActive),
+        );
+        posLinks.assignAll(paginated.items.where((link) => link.isActive));
+        if (preserveSelection &&
+            selectedLink != null &&
+            !posLinks.any((link) => link.posId == selectedLink.posId)) {
+          posLinks.insert(0, selectedLink);
+        }
+      } else {
+        final knownIds = posLinks.map((link) => link.posId).toSet();
+        final knownPickerIds = posPickerLinks.map((link) => link.posId).toSet();
+        for (final link in paginated.items.where((item) => item.isActive)) {
+          if (knownIds.add(link.posId)) posLinks.add(link);
+          if (knownPickerIds.add(link.posId)) posPickerLinks.add(link);
+        }
+      }
+      posLinksCursor.value = paginated.nextCursor;
+      hasMorePosLinks.value = paginated.hasMore;
       _reconcilePosSelection();
-    } catch (e) {
-      if (lifecycleRevision != _lifecycleRevision) return;
-      posErrorMessage.value = AppException.sanitizeMessage(e);
-      // A failed refresh cannot authorize reuse of an old POS-specific price.
-      posLinks.clear();
-      _clearPosDependentInvoiceState();
+    } catch (error) {
+      if (revision != _posListRevision || isClosed) return;
+      posErrorMessage.value = AppException.sanitizeMessage(error);
+      if (!loadMore) posPickerLinks.clear();
+      if (!loadMore && !preserveSelection) {
+        posLinks.clear();
+        posLinksCursor.value = null;
+        hasMorePosLinks.value = false;
+        _clearPosDependentInvoiceState();
+      }
     } finally {
-      if (lifecycleRevision == _lifecycleRevision) {
+      if (revision == _posListRevision && !isClosed) {
         isLoadingPosList.value = false;
+        isLoadingMorePosList.value = false;
       }
     }
+  }
+
+  void onPosSearchChanged(String value) {
+    posSearchQuery.value = value.trim();
+  }
+
+  Future<void> loadMorePosLinks() async {
+    await loadPosList(preserveSelection: true, loadMore: true);
   }
 
   /// جلب أول صفحة من كتالوج الباقات لنقطة البيع المختارة

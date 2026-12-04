@@ -13,6 +13,7 @@ import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/commercial/domain/repositories/commercial_repository.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_networks_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_pos_page_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_networks_list_use_case.dart';
 import 'package:netsales/features/requests/domain/entities/request_entity.dart';
 import 'package:netsales/features/requests/domain/entities/request_approval_result_entity.dart';
@@ -243,6 +244,11 @@ class MockCommercialRepository implements CommercialRepository {
   final List<PosEntity> posList;
   final List<NetworkPosLinkEntity> links;
   final List<NetworkEntity> networks;
+  final networkListRequests =
+      <({String? search, String? cursor, int? perPage})>[];
+  final posPageRequests = <({String? search, String? cursor, int perPage})>[];
+  String? nextNetworkCursor;
+  String? nextPosCursor;
 
   MockCommercialRepository({
     this.posList = const [],
@@ -252,6 +258,26 @@ class MockCommercialRepository implements CommercialRepository {
 
   @override
   Future<List<PosEntity>> getMyPos() async => posList;
+
+  @override
+  Future<PaginatedList<PosEntity>> getPosPage({
+    String? search,
+    String? status,
+    String? cursor,
+    int perPage = 15,
+  }) async {
+    posPageRequests.add((search: search, cursor: cursor, perPage: perPage));
+    final normalized = search?.trim().toLowerCase() ?? '';
+    final filtered = normalized.isEmpty
+        ? posList
+        : posList
+              .where((pos) => pos.posName.toLowerCase().contains(normalized))
+              .toList(growable: false);
+    return PaginatedList<PosEntity>(
+      items: filtered,
+      nextCursor: cursor == null ? nextPosCursor : null,
+    );
+  }
 
   @override
   Future<List<NetworkEntity>> getMyNetworks() async => networks;
@@ -264,7 +290,11 @@ class MockCommercialRepository implements CommercialRepository {
     String? cursor,
     int? perPage,
   }) async {
-    return PaginatedList<NetworkPosLinkEntity>(items: links);
+    networkListRequests.add((search: search, cursor: cursor, perPage: perPage));
+    return PaginatedList<NetworkPosLinkEntity>(
+      items: links,
+      nextCursor: cursor == null ? nextNetworkCursor : null,
+    );
   }
 
   @override
@@ -405,7 +435,7 @@ void main() {
 
       controller = PosNewProcurementOrderController(
         createRequestUseCase: CreateRequestUseCase(mockRequestRepo),
-        getMyPosUseCase: GetMyPosUseCase(mockCommercialRepo),
+        getPosPageUseCase: GetPosPageUseCase(mockCommercialRepo),
         getPosNetworksListUseCase: GetPosNetworksListUseCase(
           mockCommercialRepo,
         ),
@@ -483,6 +513,50 @@ void main() {
         expect(controller.procurementCart, isEmpty);
       },
     );
+
+    test('procurement POS picker uses authorized directory search and cursor pagination', () async {
+      mockCommercialRepo.nextPosCursor = 'pos-cursor-2';
+
+      await controller.loadMyPos();
+      expect(controller.hasMoreMyPos.value, isTrue);
+      expect(mockCommercialRepo.posPageRequests.last.perPage, 20);
+
+      controller.onPosSearchChanged('الأمانة');
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+
+      expect(mockCommercialRepo.posPageRequests.last.search, 'الأمانة');
+      expect(controller.selectedPosId.value, 20);
+      expect(controller.hasMoreMyPos.value, isTrue);
+
+      await controller.loadMoreMyPos();
+
+      expect(mockCommercialRepo.posPageRequests.last.cursor, 'pos-cursor-2');
+      expect(controller.selectedPosId.value, 20);
+    });
+
+    test('supplier network picker uses debounced server search and cursor pagination', () async {
+      mockCommercialRepo.nextNetworkCursor = 'network-cursor-2';
+
+      await controller.loadLinkedNetworks(20);
+      expect(controller.hasMoreLinkedNetworks.value, isTrue);
+      expect(mockCommercialRepo.networkListRequests.last.cursor, isNull);
+
+      controller.onNetworkSearchChanged('شبكة صنعاء');
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+
+      expect(mockCommercialRepo.networkListRequests.last.search, 'شبكة صنعاء');
+      expect(controller.selectedNetworkId.value, 10);
+      expect(controller.hasMoreLinkedNetworks.value, isTrue);
+
+      await controller.loadMoreLinkedNetworks();
+
+      expect(
+        mockCommercialRepo.networkListRequests.last.cursor,
+        'network-cursor-2',
+      );
+      expect(mockCommercialRepo.networkListRequests.last.perPage, 20);
+      expect(controller.selectedNetworkId.value, 10);
+    });
 
     test(
       'does not issue package searches when the initial catalogue is empty',

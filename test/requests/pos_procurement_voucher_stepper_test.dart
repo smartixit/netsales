@@ -3,7 +3,6 @@ import 'package:get/get.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/catalog/domain/entities/package_entity.dart';
 import 'package:netsales/features/commercial/domain/repositories/commercial_repository.dart';
-import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_networks_list_use_case.dart';
 import 'package:netsales/features/catalog/domain/repositories/package_catalog_repository.dart';
 import 'package:netsales/features/catalog/domain/usecases/get_packages_use_case.dart';
@@ -64,7 +63,6 @@ void main() {
     Get.reset();
     controller = PosNewProcurementOrderController(
       createRequestUseCase: CreateRequestUseCase(MockRequestRepo()),
-      getMyPosUseCase: GetMyPosUseCase(MockCommercialRepo()),
       getPosNetworksListUseCase: GetPosNetworksListUseCase(
         MockCommercialRepo(),
       ),

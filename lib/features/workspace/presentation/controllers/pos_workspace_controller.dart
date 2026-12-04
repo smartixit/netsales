@@ -72,6 +72,8 @@ class PosWorkspaceController extends GetxController {
   final Rxn<PosEntity> activePos = Rxn<PosEntity>();
   final RxList<NetworkPosLinkEntity> networkLinks =
       <NetworkPosLinkEntity>[].obs;
+  final RxList<NetworkPosLinkEntity> networkPickerResults =
+      <NetworkPosLinkEntity>[].obs;
   final Rxn<NetworkPosLinkEntity> selectedNetworkLink =
       Rxn<NetworkPosLinkEntity>();
   final Rxn<PosWalletEntity> activeWallet = Rxn<PosWalletEntity>();
@@ -92,6 +94,10 @@ class PosWorkspaceController extends GetxController {
 
   final RxnString networkCursor = RxnString();
   final RxBool hasMoreNetworks = false.obs;
+  final RxString networkSearchQuery = ''.obs;
+  bool _skipNextNetworkSearch = false;
+  Worker? _networkSearchWorker;
+  Worker? _userProfileWorker;
 
   int _posGeneration = 0;
   int _networkGeneration = 0;
@@ -182,6 +188,20 @@ class PosWorkspaceController extends GetxController {
   @override
   void onInit() {
     super.onInit();
+    _networkSearchWorker = debounce(
+      networkSearchQuery,
+      (_) {
+        if (_skipNextNetworkSearch) {
+          _skipNextNetworkSearch = false;
+          return;
+        }
+        final posId = activePos.value?.posId;
+        if (posId != null) {
+          unawaited(loadNetworks(posId, preserveSelection: true));
+        }
+      },
+      time: const Duration(milliseconds: 350),
+    );
     RequestStatusChangeNotifier.instance.startObservingAppLifecycle();
     _requestStatusSubscription = RequestStatusChangeNotifier.instance.changes
         .listen((_) {
@@ -191,7 +211,10 @@ class PosWorkspaceController extends GetxController {
           }
         });
     userProfileLogo.value = SessionService.to.currentUser?.userProfileLogo;
-    ever(SessionService.to.user, (user) => userProfileLogo.value = user?.userProfileLogo);
+    _userProfileWorker = ever(
+      SessionService.to.user,
+      (user) => userProfileLogo.value = user?.userProfileLogo,
+    );
     unawaited(_initializeWorkspace());
   }
 
@@ -296,7 +319,11 @@ class PosWorkspaceController extends GetxController {
     if (selected != null) await selectPos(selected);
   }
 
-  Future<void> loadNetworks(int posId, {bool refresh = true}) async {
+  Future<void> loadNetworks(
+    int posId, {
+    bool refresh = true,
+    bool preserveSelection = false,
+  }) async {
     if (activePos.value?.posId != posId) return;
     if (!refresh &&
         (!hasMoreNetworks.value ||
@@ -306,15 +333,24 @@ class PosWorkspaceController extends GetxController {
     }
 
     final generation = ++_networkGeneration;
+    final previouslySelectedLink = preserveSelection
+        ? selectedNetworkLink.value
+        : null;
     if (refresh) {
       isLoadingNetworks.value = true;
       isLoadingMoreNetworks.value = false;
       networksError.value = null;
       networkLinks.clear();
-      selectedNetworkLink.value = null;
+      networkPickerResults.clear();
+      if (preserveSelection && previouslySelectedLink != null) {
+        networkLinks.add(previouslySelectedLink);
+        selectedNetworkLink.value = previouslySelectedLink;
+      } else {
+        selectedNetworkLink.value = null;
+        _clearScopedData();
+      }
       networkCursor.value = null;
       hasMoreNetworks.value = false;
-      _clearScopedData();
     } else {
       isLoadingMoreNetworks.value = true;
     }
@@ -322,8 +358,12 @@ class PosWorkspaceController extends GetxController {
     try {
       final result = await getPosNetworksListUseCase(
         posId: posId,
+        status: true,
+        search: networkSearchQuery.value.trim().isEmpty
+            ? null
+            : networkSearchQuery.value.trim(),
         cursor: refresh ? null : networkCursor.value,
-        perPage: 10,
+        perPage: 20,
       );
       if (generation != _networkGeneration ||
           activePos.value?.posId != posId ||
@@ -331,16 +371,45 @@ class PosWorkspaceController extends GetxController {
         return;
       }
 
+      if (refresh) {
+        networkPickerResults.assignAll(
+          result.items.where((link) => link.status),
+        );
+      } else {
+        final knownPickerIds = networkPickerResults
+            .map((link) => link.networkPosId)
+            .toSet();
+        for (final link in result.items.where((item) => item.status)) {
+          if (knownPickerIds.add(link.networkPosId)) {
+            networkPickerResults.add(link);
+          }
+        }
+      }
+
       // A POS may have distinct relationship records for the same network.
       // The relationship ID, not the network ID, identifies a selectable link.
-      final knownLinkIds = networkLinks
-          .map((link) => link.networkPosId)
-          .toSet();
       for (final link in result.items) {
-        if (knownLinkIds.add(link.networkPosId)) networkLinks.add(link);
+        final existingIndex = networkLinks.indexWhere(
+          (existing) => existing.networkPosId == link.networkPosId,
+        );
+        if (existingIndex < 0) {
+          networkLinks.add(link);
+        } else {
+          networkLinks[existingIndex] = link;
+        }
       }
       networkCursor.value = result.nextCursor;
       hasMoreNetworks.value = result.hasMore;
+
+      final selectedLinkId = selectedNetworkLink.value?.networkPosId;
+      if (selectedLinkId != null) {
+        final refreshedSelection = networkLinks.firstWhereOrNull(
+          (link) => link.networkPosId == selectedLinkId && link.status,
+        );
+        if (refreshedSelection != null) {
+          selectedNetworkLink.value = refreshedSelection;
+        }
+      }
 
       final savedId = StorageService.instance.getInt(_networkStorageKey(posId));
       final saved = networkLinks.firstWhereOrNull(
@@ -507,6 +576,8 @@ class PosWorkspaceController extends GetxController {
 
   @override
   void onClose() {
+    _networkSearchWorker?.dispose();
+    _userProfileWorker?.dispose();
     _posGeneration++;
     _networkGeneration++;
     _scopedDataGeneration++;
@@ -547,9 +618,15 @@ class PosWorkspaceController extends GetxController {
     if (posId != null) await loadNetworks(posId);
   }
 
+  void onNetworkSearchChanged(String value) {
+    networkSearchQuery.value = value.trim();
+  }
+
   Future<void> loadMoreNetworks() async {
     final posId = activePos.value?.posId;
-    if (posId != null) await loadNetworks(posId, refresh: false);
+    if (posId != null) {
+      await loadNetworks(posId, refresh: false, preserveSelection: true);
+    }
   }
 
   Future<void> retryScopedData() async {
@@ -580,8 +657,13 @@ class PosWorkspaceController extends GetxController {
   void _clearNetworkContext() {
     ++_networkGeneration;
     networkLinks.clear();
+    networkPickerResults.clear();
     selectedNetworkLink.value = null;
     networkCursor.value = null;
+    if (networkSearchQuery.value.isNotEmpty) {
+      _skipNextNetworkSearch = true;
+      networkSearchQuery.value = '';
+    }
     hasMoreNetworks.value = false;
     isLoadingNetworks.value = false;
     isLoadingMoreNetworks.value = false;

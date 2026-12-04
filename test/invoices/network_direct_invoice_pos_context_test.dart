@@ -5,6 +5,7 @@ import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/models/user_model.dart';
 import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/services/storage_service.dart';
+import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/core/enums/sale_type.dart';
 import 'package:netsales/features/catalog/domain/entities/effective_package_discount_entity.dart';
 import 'package:netsales/features/catalog/domain/entities/package_entity.dart';
@@ -62,6 +63,8 @@ class _CommercialRepository implements CommercialRepository {
 
   final List<NetworkPosLinkEntity> links;
   final bool shouldFail;
+  final requests = <({String? search, String? cursor, int? perPage})>[];
+  String? nextCursor;
 
   @override
   Future<PaginatedList<NetworkPosLinkEntity>> getNetworkPosList({
@@ -71,8 +74,12 @@ class _CommercialRepository implements CommercialRepository {
     String? cursor,
     int? perPage,
   }) async {
+    requests.add((search: search, cursor: cursor, perPage: perPage));
     if (shouldFail) throw StateError('POS list unavailable');
-    return PaginatedList<NetworkPosLinkEntity>(items: links);
+    return PaginatedList<NetworkPosLinkEntity>(
+      items: links,
+      nextCursor: cursor == null ? nextCursor : null,
+    );
   }
 
   @override
@@ -96,11 +103,13 @@ void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late _PackageRepository packages;
+  late _CommercialRepository commercial;
   late NetworkDirectInvoiceController controller;
 
   Future<void> prepareWorkspace() async {
     SharedPreferences.setMockInitialValues({});
     await StorageService.instance.init();
+    Get.put<WorkspaceService>(WorkspaceService.instance);
     SessionService.instance.user.value = const UserModel(
       userId: 7,
       userFullName: 'Network Owner',
@@ -112,6 +121,7 @@ void main() {
   setUp(() async {
     Get.reset();
     await prepareWorkspace();
+    Get.put<WorkspaceService>(WorkspaceService.instance);
     packages = _PackageRepository();
   });
 
@@ -125,6 +135,7 @@ void main() {
     List<NetworkPosLinkEntity> links, {
     bool posListShouldFail = false,
   }) {
+    commercial = _CommercialRepository(links, shouldFail: posListShouldFail);
     controller = NetworkDirectInvoiceController(
       createDirectSaleInvoiceUseCase: CreateDirectSaleInvoiceUseCase(
         _InvoiceRepository(),
@@ -132,9 +143,7 @@ void main() {
       getPackagesUseCase: GetPackagesUseCase(packages),
       getEffectivePackageDiscountsForPosUseCase:
           GetEffectivePackageDiscountsForPosUseCase(packages),
-      getNetworkPosListUseCase: GetNetworkPosListUseCase(
-        _CommercialRepository(links, shouldFail: posListShouldFail),
-      ),
+      getNetworkPosListUseCase: GetNetworkPosListUseCase(commercial),
     );
     return controller;
   }
@@ -174,6 +183,26 @@ void main() {
     expect(controller.availablePackages, isEmpty);
   });
 
+  test('invoice POS picker uses server search and cursor pagination', () async {
+    createController([_link(20, active: true), _link(30, active: true)]);
+    commercial.nextCursor = 'pos-cursor-2';
+    await controller.loadPosList();
+    expect(controller.hasMorePosLinks.value, isTrue);
+
+    controller.onPosSearchChanged('الأمانة');
+    await controller.loadPosList(preserveSelection: true);
+
+    expect(commercial.requests.last.search, 'الأمانة');
+    expect(controller.selectedPosId.value, 20);
+    expect(controller.hasMorePosLinks.value, isTrue);
+
+    await controller.loadMorePosLinks();
+
+    expect(commercial.requests.last.cursor, 'pos-cursor-2');
+    expect(commercial.requests.last.perPage, 20);
+    expect(controller.selectedPosId.value, 20);
+  });
+
   test('does not load packages when fetching linked POS list fails', () async {
     createController(const [], posListShouldFail: true);
 
@@ -209,7 +238,7 @@ void main() {
     await controller.loadInitialData();
 
     expect(controller.selectedPosId.value, isNull);
-    expect(packages.requestedPosIds, [null]);
+    expect(packages.requestedPosIds, isEmpty);
   });
 
   test(
