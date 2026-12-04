@@ -11,6 +11,7 @@ import 'package:netsales/features/commercial/data/datasources/commercial_remote_
 import 'package:netsales/features/commercial/data/repositories/commercial_repository_impl.dart';
 import 'package:netsales/features/commercial/domain/repositories/commercial_repository.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_networks_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_page_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_details_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_networks_list_use_case.dart';
@@ -56,6 +57,12 @@ class ProcurementRequestBinding extends Bindings {
     if (!Get.isRegistered<CommercialRepository>()) {
       registerLazyIfAbsent<CommercialRepository>(
         () => CommercialRepositoryImpl(Get.find<CommercialRemoteDataSource>()),
+        fenix: true,
+      );
+    }
+    if (!Get.isRegistered<GetMyPosUseCase>()) {
+      registerLazyIfAbsent<GetMyPosUseCase>(
+        () => GetMyPosUseCase(Get.find<CommercialRepository>()),
         fenix: true,
       );
     }
