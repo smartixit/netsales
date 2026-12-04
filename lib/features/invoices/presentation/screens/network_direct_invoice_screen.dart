@@ -92,9 +92,8 @@ class NetworkDirectInvoiceScreen
             children: [
               // 1. ترويسة الصفحة القيادية (CustomPageHeroCard)
               const CustomPageHeroCard(
-                title: 'مساحة إصدار الفاتورة المباشرة',
-                subtitle:
-                    'حدد المنفذ التجاري وطريقة السداد، ثم اختر الباقات والكميات لإصدار الفاتورة فورياً.',
+                title: 'مساحة إصدار الفاتور',
+                subtitle: 'حدد المنفذ التجاري وطريقة السداد، ثم اختر الباقات والكميات لإصدار الفاتورة فورياً.',
                 icon: Icons.point_of_sale_rounded,
               ),
               AppSpacing.vMd,
