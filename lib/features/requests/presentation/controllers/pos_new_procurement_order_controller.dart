@@ -569,9 +569,15 @@ class PosNewProcurementOrderController extends GetxController {
           linkedNetworks.add(previouslySelectedLink);
         }
       }
-      final knownIds = linkedNetworks.map((link) => link.networkPosId).toSet();
       for (final link in paginated.items) {
-        if (knownIds.add(link.networkPosId)) linkedNetworks.add(link);
+        final existingIndex = linkedNetworks.indexWhere(
+          (existing) => existing.networkPosId == link.networkPosId,
+        );
+        if (existingIndex < 0) {
+          linkedNetworks.add(link);
+        } else {
+          linkedNetworks[existingIndex] = link;
+        }
       }
       linkedNetworksCursor.value = paginated.nextCursor;
       hasMoreLinkedNetworks.value = paginated.hasMore;
