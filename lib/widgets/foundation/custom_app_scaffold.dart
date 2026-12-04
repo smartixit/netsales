@@ -283,13 +283,14 @@ class CustomAppScaffold extends StatelessWidget {
     }
 
     if (applyDefaultContentPadding && contentPadding == null) {
+      final contentBeforeDefaultPadding = content;
       content = Builder(
         builder: (insetContext) => Padding(
           padding: resolveDefaultContentPadding(
             insetContext,
             embedded: embedded,
           ),
-          child: content,
+          child: contentBeforeDefaultPadding,
         ),
       );
     }
