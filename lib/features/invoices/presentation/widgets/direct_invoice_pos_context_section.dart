@@ -21,7 +21,6 @@ class DirectInvoicePosContextSection
       final selectedLink = controller.selectedPosLink;
       final isExpanded = controller.isPosContextExpanded;
       final options = links
-          .where((link) => link.isActive)
           .map(
             (link) => CustomContextOption(
               id: link.posId,
