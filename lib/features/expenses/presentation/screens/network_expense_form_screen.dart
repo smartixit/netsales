@@ -4,12 +4,14 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/services/file_picker_service.dart';
 import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
+import 'package:netsales/core/models/media_gallery_item_model.dart';
 import 'package:netsales/features/expenses/presentation/controllers/network_expense_form_controller.dart';
 import 'package:netsales/features/expenses/presentation/widgets/expense_form_items_section.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/containers/custom_section_container.dart';
 import 'package:netsales/widgets/forms/custom_checkout_bar.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
+import 'package:netsales/widgets/media_gallery/media_gallery_viewer.dart';
 import 'package:netsales/widgets/pickers/custom_date_picker_field.dart';
 import 'package:netsales/widgets/pickers/custom_file_picker.dart';
 
@@ -116,15 +118,33 @@ class NetworkExpenseFormScreen extends GetView<NetworkExpenseFormController> {
                         const ExpenseFormItemsSection(),
                         AppSpacing.vLg,
 
-                        // 4. مقطع المرفقات والمستندات الموحد (موجودة + جديدة)
+                        // 4. مرفقات الإيصالات والمستندات: اختيار سريع ومعاينة وحذف
                         CustomSectionContainer(
                           icon: Icons.attach_file_rounded,
                           title: 'المرفقات والمستندات',
                           child: CustomFilePicker(
                             maxFiles: 3,
                             preset: FileTypePreset.anySafe,
-                            displayMode: FilePickerDisplayMode.dropzone,
+                            displayMode: FilePickerDisplayMode.button,
+                            label: 'الملفات المختارة',
+                            hint: 'التقط صورة للإيصال أو اختر صوراً ومستندات (حتى 3 ملفات).',
                             existingFiles: controller.existingAttachmentItems,
+                            onExistingFileTap: (item) {
+                              if (item.url.trim().isEmpty) return;
+                              final type = item.isImage
+                                  ? MediaGalleryType.image
+                                  : item.isPdf
+                                  ? MediaGalleryType.pdf
+                                  : MediaGalleryType.document;
+                              MediaGalleryViewer.showSingle(
+                                context,
+                                MediaGalleryItemModel(
+                                  url: item.url,
+                                  title: item.name,
+                                  type: type,
+                                ),
+                              );
+                            },
                             onExistingFileRemoved: (item) =>
                                 controller.removeExistingAttachment(item.id),
                             onFilesChanged: controller.onAttachmentsChanged,
