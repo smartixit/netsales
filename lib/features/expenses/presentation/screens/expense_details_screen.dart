@@ -8,7 +8,6 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
-import 'package:netsales/features/expenses/domain/entities/expense_entity.dart';
 import 'package:netsales/features/expenses/presentation/controllers/expense_details_controller.dart';
 import 'package:netsales/features/expenses/presentation/widgets/expense_attachment_tile.dart';
 import 'package:netsales/features/expenses/presentation/widgets/expense_detail_item_row.dart';
@@ -280,7 +279,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                           scrollDirection: Axis.horizontal,
                           physics: const BouncingScrollPhysics(),
                           itemCount: expense.attachments.length,
-                          separatorBuilder: (_, __) => AppSpacing.hSm,
+                          separatorBuilder: (_, _) => AppSpacing.hSm,
                           itemBuilder: (context, index) => ExpenseAttachmentTile(
                             attachment: expense.attachments[index],
                             onTap: () => controller.openAttachment(context, index),
