@@ -8,7 +8,7 @@ class RollingNumberConfig {
     this.enabled = true,
     this.duration = const Duration(milliseconds: 420),
     this.curve = Curves.easeOutCubic,
-  }) : assert(duration.inMicroseconds >= 0);
+  });
 
   /// Whether RollingNumber animates unless locally overridden.
   final bool enabled;
