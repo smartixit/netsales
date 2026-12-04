@@ -8,6 +8,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:form_builder_validators/form_builder_validators.dart';
 import 'package:get/get.dart';
+import 'package:rolling_number/rolling_number.dart';
 import 'package:netsales/core/bindings/initial_binding.dart';
 import 'package:netsales/core/constants/app_constants.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
@@ -213,9 +214,16 @@ class MyApp extends StatelessWidget {
                       maxScaleFactor: 1.15,
                     ),
                   ),
-                  child: CustomThemeSwitcher(
-                    child: appChild ?? const SizedBox.shrink(),
-                  ),
+                  child: RollingNumberScope(
+                config: const RollingNumberConfig(
+                  enabled: true,
+                  duration: Duration(milliseconds: 420),
+                  curve: Curves.easeOutCubic,
+                ),
+                child: CustomThemeSwitcher(
+                  child: appChild ?? const SizedBox.shrink(),
+                ),
+              ),
                 ),
               );
             },
