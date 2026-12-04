@@ -12,6 +12,7 @@ import 'package:netsales/features/commercial/domain/entities/network_pos_link_en
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/commercial/domain/repositories/commercial_repository.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_networks_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_page_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_networks_list_use_case.dart';
 import 'package:netsales/features/requests/domain/entities/request_entity.dart';
@@ -253,6 +254,9 @@ class MockCommercialRepository implements CommercialRepository {
   });
 
   @override
+  Future<List<PosEntity>> getMyPos() async => posList;
+
+  @override
   Future<PaginatedList<PosEntity>> getPosPage({
     String? search,
     String? status,
@@ -420,7 +424,7 @@ void main() {
 
       ordersController = PosProcurementOrdersController(
         getRequestsUseCase: GetRequestsUseCase(mockRequestRepo),
-        getPosPageUseCase: GetPosPageUseCase(mockCommercialRepo),
+        getMyPosUseCase: GetMyPosUseCase(mockCommercialRepo),
         cancelRequestUseCase: CancelRequestUseCase(mockRequestRepo),
         deleteRequestUseCase: DeleteRequestUseCase(mockRequestRepo),
       );
@@ -428,7 +432,7 @@ void main() {
 
       controller = PosNewProcurementOrderController(
         createRequestUseCase: CreateRequestUseCase(mockRequestRepo),
-        getMyPosUseCase: GetMyPosUseCase(mockCommercialRepo),
+        getPosPageUseCase: GetPosPageUseCase(mockCommercialRepo),
         getPosNetworksListUseCase: GetPosNetworksListUseCase(
           mockCommercialRepo,
         ),
