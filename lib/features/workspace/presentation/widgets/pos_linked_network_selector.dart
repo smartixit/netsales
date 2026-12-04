@@ -166,7 +166,15 @@ class PosLinkedNetworkSelector extends StatelessWidget {
                     onLoadMore: controller.loadMoreNetworks,
                     filterLocally: true,
                     errorMessageBuilder: () => controller.networksError.value,
-                    onRetry: controller.retryNetworks,
+                    onRetry: () {
+                      final posId = controller.activePos.value?.posId;
+                      if (posId != null) {
+                        controller.loadNetworks(
+                          posId,
+                          preserveSelection: true,
+                        );
+                      }
+                    },
                   ),
                 );
               },
