@@ -9,6 +9,7 @@ import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
+import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 
 class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
   const SmsNetworkSettingsScreen({super.key});
@@ -32,14 +33,11 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
           );
         }
 
-        return ListView(
-          padding: EdgeInsetsDirectional.fromSTEB(
-            AppSpacing.screenPadding,
-            AppSpacing.md,
-            AppSpacing.screenPadding,
-            AppSpacing.xxl,
-          ),
-          children: [
+        return CustomRefreshablePage(
+          onRefresh: controller.loadSettings,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
             Text(
               settings.networkName,
               style: Theme.of(context).textTheme.titleLarge?.copyWith(
@@ -229,7 +227,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
               loading: controller.isTesting.value,
               width: double.infinity,
             ),
-          ],
+            ],
+          ),
         );
       }),
     );
