@@ -14,6 +14,9 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
   const SmsNetworkSettingsScreen({super.key});
 
   @override
+  String? get tag => Get.parameters['id'];
+
+  @override
   Widget build(BuildContext context) {
     return CustomAppScaffold(
       appBarTitle: 'إعدادات الشبكة',
