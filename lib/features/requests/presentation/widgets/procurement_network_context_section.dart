@@ -56,7 +56,9 @@ class ProcurementNetworkContextSection
         ),
         isExpanded: isExpanded,
         canExpand: !isEditMode &&
-            (options.length > 1 || controller.hasMoreLinkedNetworks.value),
+            (options.length > 1 ||
+                controller.hasMoreLinkedNetworks.value ||
+                controller.networkSearchQuery.value.isNotEmpty),
         isReadOnly: isEditMode,
         readOnlyBadgeText: 'للقراءة فقط',
         isLoading: controller.isLoadingNetworks.value,
