@@ -88,16 +88,16 @@ void main() {
       (widget) =>
           widget.textSpan
               ?.toPlainText(includePlaceholders: true)
-              .contains('\\u066C') ??
+              .contains(String.fromCharCode(0x066C)) ??
           false,
     );
     final plainText = richText.textSpan!.toPlainText(
       includePlaceholders: true,
     );
-    final isolateStart = plainText.indexOf('\\u2066');
-    final isolateEnd = plainText.indexOf('\\u2069');
-    final thousandsSeparator = plainText.indexOf('\\u066C');
-    final decimalSeparator = plainText.indexOf('\\u066B');
+    final isolateStart = plainText.indexOf(String.fromCharCode(0x2066));
+    final isolateEnd = plainText.indexOf(String.fromCharCode(0x2069));
+    final thousandsSeparator = plainText.indexOf(String.fromCharCode(0x066C));
+    final decimalSeparator = plainText.indexOf(String.fromCharCode(0x066B));
 
     expect(isolateStart, greaterThanOrEqualTo(0));
     expect(isolateEnd, greaterThan(isolateStart));
