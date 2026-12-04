@@ -141,7 +141,6 @@ class NetworkDirectInvoiceController extends GetxController {
   final isLoadingPackageDiscounts = false.obs;
   final packageDiscountError = RxnString();
   int _packageDiscountRevision = 0;
-  int _lifecycleRevision = 0;
   int _packageRevision = 0;
   bool _suppressPackageSearchListener = false;
   bool _hasCatalogPackages = false;
@@ -560,7 +559,6 @@ class NetworkDirectInvoiceController extends GetxController {
     for (final controller in _packageQuantityControllers.values) {
       controller.dispose();
     }
-    _lifecycleRevision++;
     _packageRevision++;
     isLoadingPackages.value = false;
     isLoadingMorePackages.value = false;
