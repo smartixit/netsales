@@ -83,22 +83,115 @@ void main() {
     // The former hundreds column keeps its old digit (1), then rolls down
     // toward zero while the reduced-width value is already displayed.
     final formerHundreds = find.byKey(const ValueKey<int>(4));
+    final formerTens = find.byKey(const ValueKey<int>(3));
     final formerHundredsDigit = find.descendant(
       of: formerHundreds,
       matching: find.text('1'),
     );
+    final formerTensDigit = find.descendant(
+      of: formerTens,
+      matching: find.text('5'),
+    );
     expect(formerHundreds, findsOneWidget);
+    expect(formerTens, findsOneWidget);
     expect(formerHundredsDigit, findsOneWidget);
-    final digitTopBeforeRoll = tester.getTopLeft(formerHundredsDigit).dy;
+    expect(formerTensDigit, findsOneWidget);
+    final hundredsTopBeforeRoll = tester.getTopLeft(formerHundredsDigit).dy;
+    final tensTopBeforeRoll = tester.getTopLeft(formerTensDigit).dy;
 
     await tester.pump(const Duration(milliseconds: 200));
     expect(formerHundreds, findsOneWidget);
-    final digitTopDuringRoll = tester.getTopLeft(formerHundredsDigit).dy;
-    expect(digitTopDuringRoll, greaterThan(digitTopBeforeRoll));
+    expect(formerTens, findsOneWidget);
+    final hundredsTopDuringRoll = tester.getTopLeft(formerHundredsDigit).dy;
+    final tensTopDuringRoll = tester.getTopLeft(formerTensDigit).dy;
+    expect(hundredsTopDuringRoll, greaterThan(hundredsTopBeforeRoll));
+    expect(tensTopDuringRoll, greaterThan(tensTopBeforeRoll));
 
     await tester.pumpAndSettle();
     expect(formerHundreds, findsNothing);
+    expect(formerTens, findsNothing);
     expect(semanticLabel('0.00'), findsOneWidget);
+  });
+
+
+  testWidgets('rolls all removed leading columns from 999.99 back to zero', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(const RollingNumber(value: '999.99')));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.pumpWidget(host(const RollingNumber(value: '0.00')));
+
+    final removedColumns = <Finder>[
+      find.byKey(const ValueKey<int>(5)),
+      find.byKey(const ValueKey<int>(4)),
+      find.byKey(const ValueKey<int>(3)),
+    ];
+    final originalTops = <double>[];
+
+    for (final column in removedColumns) {
+      expect(column, findsOneWidget);
+      final oldNine = find.descendant(of: column, matching: find.text('9'));
+      expect(oldNine, findsOneWidget);
+      originalTops.add(tester.getTopLeft(oldNine).dy);
+    }
+
+    await tester.pump(const Duration(milliseconds: 200));
+
+    for (var index = 0; index < removedColumns.length; index++) {
+      final oldNine = find.descendant(
+        of: removedColumns[index],
+        matching: find.text('9'),
+      );
+      expect(tester.getTopLeft(oldNine).dy, lessThan(originalTops[index]));
+    }
+
+    await tester.pumpAndSettle();
+    for (final column in removedColumns) {
+      expect(column, findsNothing);
+    }
+    expect(semanticLabel('0.00'), findsOneWidget);
+  });
+
+  testWidgets('rolls a removed leading column from 10.00 back to zero', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(const RollingNumber(value: '10.00')));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    await tester.pumpWidget(host(const RollingNumber(value: '0.00')));
+
+    final formerTens = find.byKey(const ValueKey<int>(3));
+    final formerTensDigit = find.descendant(
+      of: formerTens,
+      matching: find.text('1'),
+    );
+    expect(formerTens, findsOneWidget);
+    expect(formerTensDigit, findsOneWidget);
+    final initialTop = tester.getTopLeft(formerTensDigit).dy;
+
+    await tester.pump(const Duration(milliseconds: 200));
+    expect(tester.getTopLeft(formerTensDigit).dy, greaterThan(initialTop));
+
+    await tester.pumpAndSettle();
+    expect(formerTens, findsNothing);
+  });
+
+  testWidgets('animates a single digit when returning from one to zero', (
+    tester,
+  ) async {
+    await tester.pumpWidget(host(const RollingNumber(value: '1')));
+    await tester.pump(const Duration(milliseconds: 500));
+
+    final digitOne = find.text('1');
+    final initialTop = tester.getTopLeft(digitOne).dy;
+
+    await tester.pumpWidget(host(const RollingNumber(value: '0')));
+    await tester.pump(const Duration(milliseconds: 200));
+
+    final movingOne = find.text('1');
+    expect(movingOne, findsOneWidget);
+    expect(tester.getTopLeft(movingOne).dy, greaterThan(initialTop));
   });
 
   testWidgets('updates the accessible value when the source string changes', (
