@@ -82,9 +82,11 @@ class SmsNetworkTile extends StatelessWidget {
                         ),
                         SizedBox(width: 6.w),
                         Text(
-                          network.effectiveEnabled
-                              ? 'الرسائل تعمل'
-                              : (network.isEnabled ? 'موقوفة من المنصة' : 'معطّلة للشبكة'),
+                          !network.isActive
+                              ? 'الشبكة غير نشطة'
+                              : (network.effectiveEnabled
+                                    ? 'الرسائل تعمل'
+                                    : (network.isEnabled ? 'موقوفة من المنصة' : 'معطّلة للشبكة')),
                           style: theme.textTheme.bodySmall?.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -97,8 +99,8 @@ class SmsNetworkTile extends StatelessWidget {
               AppSpacing.hSm,
               CustomSwitch(
                 value: network.isEnabled,
-                enabled: !isUpdating,
-                onChanged: onChanged,
+                enabled: !isUpdating && network.isActive,
+                onChanged: network.isActive ? onChanged : null,
               ),
               Icon(
                 Icons.chevron_left_rounded,
