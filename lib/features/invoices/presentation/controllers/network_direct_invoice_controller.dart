@@ -85,6 +85,7 @@ class NetworkDirectInvoiceController extends GetxController {
     clearDirectInvoiceCart();
     _setSelectedPackage(null);
     availablePackages.clear();
+    _hasCatalogPackages = false;
     packageNextCursor.value = null;
     packageErrorMessage.value = null;
     packageLoadMoreErrorMessage.value = null;
@@ -135,6 +136,7 @@ class NetworkDirectInvoiceController extends GetxController {
   int _lifecycleRevision = 0;
   int _packageRevision = 0;
   bool _suppressPackageSearchListener = false;
+  bool _hasCatalogPackages = false;
 
   void _setSelectedPackage(PackageEntity? value) {
     selectedPackage.value = value;
@@ -474,6 +476,7 @@ class NetworkDirectInvoiceController extends GetxController {
     clearDirectInvoiceCart();
     _setSelectedPackage(null);
     availablePackages.clear();
+    _hasCatalogPackages = false;
     await loadPackages();
   }
 
@@ -493,7 +496,8 @@ class NetworkDirectInvoiceController extends GetxController {
 
   void _refreshPackageSearchResults() {
     final netId = activeNetworkId;
-    if (netId != null && effectivePosId != null) {
+    if (netId != null && effectivePosId != null &&
+        (_hasCatalogPackages || availablePackages.isNotEmpty)) {
       _fetchPackages(reset: true);
     }
   }
@@ -671,6 +675,9 @@ class NetworkDirectInvoiceController extends GetxController {
 
       if (reset) {
         availablePackages.assignAll(paginated.items);
+        if (packageSearchQuery.value.isEmpty) {
+          _hasCatalogPackages = paginated.items.isNotEmpty;
+        }
         packageNextCursor.value = paginated.nextCursor;
       } else {
         final knownIds = availablePackages
