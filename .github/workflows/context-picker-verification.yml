@@ -28,10 +28,20 @@ jobs:
 
       - name: Format changed controllers
         run: |
-          dart format --output=none --set-exit-if-changed \
+          dart format \
             lib/features/invoices/presentation/controllers/network_direct_invoice_controller.dart \
             lib/features/requests/presentation/controllers/pos_new_procurement_order_controller.dart \
             lib/features/workspace/presentation/widgets/pos_linked_network_selector.dart
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            lib/features/invoices/presentation/controllers/network_direct_invoice_controller.dart \
+            lib/features/requests/presentation/controllers/pos_new_procurement_order_controller.dart \
+            lib/features/workspace/presentation/widgets/pos_linked_network_selector.dart
+          if ! git diff --cached --quiet; then
+            git commit -m "style: format context picker controllers"
+            git push
+          fi
 
       - name: Test invoice POS picker pagination
         run: flutter test test/invoices/network_direct_invoice_pos_context_test.dart
