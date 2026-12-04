@@ -95,35 +95,79 @@ class RollingNumber extends StatelessWidget {
       }
     }
 
-    for (final codePoint in codePoints) {
-      final digit = _DigitGlyph.tryParse(codePoint);
-      if (digit == null) {
+    WidgetSpan digitSpan(_DigitGlyph digit) {
+      return WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: SizedBox(
+          key: ValueKey<int>(digitPositionFromRight),
+          width: metrics.width,
+          height: metrics.height,
+          child: _RollingDigit(
+            digit: digit.value,
+            zeroCodePoint: digit.zeroCodePoint,
+            width: metrics.width,
+            height: metrics.height,
+            style: digitStyle,
+            duration: duration ?? config.duration,
+            curve: curve ?? config.curve,
+          ),
+        ),
+      );
+    }
+
+    var index = 0;
+    while (index < codePoints.length) {
+      final codePoint = codePoints[index];
+      final startsWithSign =
+          _isNumericSign(codePoint) &&
+          index + 1 < codePoints.length &&
+          _DigitGlyph.tryParse(codePoints[index + 1]) != null;
+
+      if (_DigitGlyph.tryParse(codePoint) == null && !startsWithSign) {
         literal.writeCharCode(codePoint);
+        index++;
         continue;
       }
 
       flushLiteral();
-      spans.add(
-        WidgetSpan(
-          alignment: PlaceholderAlignment.middle,
-          child: SizedBox(
-            key: ValueKey<int>(digitPositionFromRight),
-            width: metrics.width,
-            height: metrics.height,
-            child: _RollingDigit(
-              digit: digit.value,
-              zeroCodePoint: digit.zeroCodePoint,
-              width: metrics.width,
-              height: metrics.height,
-              style: digitStyle,
-              duration: duration ?? config.duration,
-              curve: curve ?? config.curve,
-            ),
-          ),
-        ),
-      );
-      digitPositionFromRight--;
+
+      // Isolate the complete numeric run from the surrounding paragraph.
+      // In RTL layouts, this prevents neutral punctuation such as "," and
+      // "." from changing visual position relative to rolling digit widgets.
+      spans.add(const TextSpan(text: '\u2066'));
+
+      if (startsWithSign) {
+        spans.add(TextSpan(text: String.fromCharCode(codePoint)));
+        index++;
+      }
+
+      while (index < codePoints.length) {
+        final currentCodePoint = codePoints[index];
+        final digit = _DigitGlyph.tryParse(currentCodePoint);
+
+        if (digit != null) {
+          spans.add(digitSpan(digit));
+          digitPositionFromRight--;
+          index++;
+          continue;
+        }
+
+        final nextIsDigit =
+            index + 1 < codePoints.length &&
+            _DigitGlyph.tryParse(codePoints[index + 1]) != null;
+
+        if (_isNumericSeparator(currentCodePoint) && nextIsDigit) {
+          spans.add(TextSpan(text: String.fromCharCode(currentCodePoint)));
+          index++;
+          continue;
+        }
+
+        break;
+      }
+
+      spans.add(const TextSpan(text: '\u2069'));
     }
+
     flushLiteral();
 
     return Semantics(
@@ -190,6 +234,29 @@ class RollingNumber extends StatelessWidget {
     }
 
     return _DigitMetrics(width: maxWidth, height: maxHeight);
+  }
+
+  static bool _isNumericSign(int codePoint) {
+    return codePoint == 0x002B || // +
+        codePoint == 0x002D || // -
+        codePoint == 0x2212; // −
+  }
+
+  static bool _isNumericSeparator(int codePoint) {
+    return switch (codePoint) {
+      0x0020 || // space
+      0x0027 || // apostrophe
+      0x002C || // comma
+      0x002E || // full stop
+      0x00A0 || // no-break space
+      0x066B || // Arabic decimal separator
+      0x066C || // Arabic thousands separator
+      0x2007 || // figure space
+      0x2009 || // thin space
+      0x202F || // narrow no-break space
+      0x2019 => true, // right single quotation mark
+      _ => false,
+    };
   }
 }
 
