@@ -48,7 +48,7 @@ class SmsNetworkTile extends StatelessWidget {
                   borderRadius: AppRadius.mdRadius,
                 ),
                 child: Icon(
-                  Icons.cell_tower_rounded,
+                  Icons.network_cell_rounded,
                   color: colors.primary,
                   size: 23.r,
                 ),
