@@ -557,6 +557,8 @@ class NetworkDirectInvoiceController extends GetxController {
     isLoadingPackages.value = false;
     isLoadingMorePackages.value = false;
     isLoadingPosList.value = false;
+    _posListRevision++;
+    isLoadingMorePosList.value = false;
     super.onClose();
   }
 
