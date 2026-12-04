@@ -14,7 +14,6 @@ on:
       - fix/date-picker-field-modal
       - feat/reusable-rolling-number
       - fix/rolling-number-digit-lifecycle
-      - fix/rolling-number-digit-lifecycle
   pull_request:
     branches:
       - main
@@ -176,7 +175,7 @@ jobs:
       - name: Verify rolling-number package formatting
         run: dart format --output=none --set-exit-if-changed packages/rolling_number
 
-      - name: Run rolling-number package tests
+      - name: Run reusable rolling-number package tests
         run: flutter test packages/rolling_number/test
 
       - name: Analyze rolling-number package and KPI integration
@@ -187,15 +186,35 @@ jobs:
           lib/widgets/dashboard_metrics/src/widgets/dashboard_metric_content.dart
           test/widgets/dashboard_metrics/dashboard_metric_card_test.dart
 
-      - name: Run dashboard KPI widget tests
+      - name: Run dashboard KPI rolling-number widget tests
         run: flutter test test/widgets/dashboard_metrics/dashboard_metric_card_test.dart
 
       - name: Run InfinityFree and affected procurement controller tests
-        run: >-
-          flutter test
-          test/core/services/infinityfree_challenge_interceptor_test.dart
-          test/core/services/infinityfree_challenge_solver_test.dart
-          test/requests/procurement_requests_controller_test.dart
+        run: |
+          flutter test test/core/services/infinityfree_challenge_interceptor_test.dart
+          flutter test test/core/services/infinityfree_challenge_solver_test.dart
+          flutter test test/requests/local_checkout_calculation_test.dart
+          flutter test test/requests/procurement_requests_controller_test.dart
+          flutter test test/catalog/package_catalog_controller_test.dart
 
-      - name: Build Android debug APK
-        run: flutter build apk --debug
+      - name: Run Document Engine PDF and IBM Arabic font tests
+        run: flutter test packages/document_engine/test/rendering/pdf_document_renderer_test.dart
+
+      - name: Analyze project
+        run: flutter analyze
+
+      - name: Run DataGrid tests
+        run: flutter test test/widgets/data_grid
+
+      - name: Run complete Flutter test suite
+        run: flutter test
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+
+      - name: Compile Android Debug sources without packaging an APK
+        run: |
+          cd android
+          gradle --no-daemon :app:checkDebugAarMetadata :app:compileDebugKotlin :app:compileDebugJavaWithJavac :app:compileFlutterBuildDebug
