@@ -21,7 +21,6 @@ class ProfileBody extends GetView<ProfileController> {
         AppSpacing.vLg,
         const ProfileSecurityCard(),
         const ProfileSmsSettingsCard(),
-        AppSpacing.vLg,
         const ProfileAppCard(),
         AppSpacing.vLg,
         // Obx(() {
