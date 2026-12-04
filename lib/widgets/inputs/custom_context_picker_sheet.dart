@@ -105,6 +105,19 @@ class _CustomContextPickerBody extends StatelessWidget {
   final VoidCallback onLoadMore;
   final bool filterLocally;
 
+  List<CustomContextOption> get _visibleOptions {
+    final sourceOptions = optionsBuilder();
+    final normalizedQuery = controller.query.value.trim().toLowerCase();
+    if (!filterLocally || normalizedQuery.isEmpty) return sourceOptions;
+    return sourceOptions
+        .where(
+          (option) =>
+              option.name.toLowerCase().contains(normalizedQuery) ||
+              option.detail.toLowerCase().contains(normalizedQuery),
+        )
+        .toList(growable: false);
+  }
+
   bool _handleScroll(ScrollNotification notification) {
     if (notification.metrics.extentAfter < 220 &&
         hasMore.value &&
@@ -136,13 +149,7 @@ class _CustomContextPickerBody extends StatelessWidget {
           AppSpacing.vSm,
           Expanded(
             child: Obx(() {
-              final sourceOptions = optionsBuilder();
-              final normalizedQuery = controller.query.value.trim().toLowerCase();
-              final options = filterLocally && normalizedQuery.isNotEmpty
-                  ? sourceOptions.where((option) =>
-                      option.name.toLowerCase().contains(normalizedQuery) ||
-                      option.detail.toLowerCase().contains(normalizedQuery)).toList(growable: false)
-                  : sourceOptions;
+              final options = _visibleOptions;
               if (options.isEmpty && isLoading.value) {
                 return const CustomStateView.loading(
                   presentation: CustomStatePresentation.skeletonOnly,
@@ -190,10 +197,7 @@ class _CustomContextPickerBody extends StatelessWidget {
             }),
           ),
           Obx(() {
-            final sourceCount = optionsBuilder().length;
-            final count = filterLocally && controller.query.value.trim().isNotEmpty
-                ? sourceCount
-                : sourceCount;
+            final count = _visibleOptions.length;
             final loading = isLoadingMore.value;
             final more = hasMore.value;
             return Padding(
