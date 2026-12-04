@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_network_settings_entity.dart';
+import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 import 'package:netsales/features/sms_settings/domain/usecases/get_sms_network_settings_use_case.dart';
 import 'package:netsales/features/sms_settings/domain/usecases/test_sms_network_gateway_use_case.dart';
 import 'package:netsales/features/sms_settings/domain/usecases/update_sms_network_settings_use_case.dart';
@@ -83,7 +84,7 @@ class SmsNetworkSettingsController extends GetxController {
     try {
       settings.value = await updateSettingsUseCase(networkId, {key: value});
     } catch (error) {
-      Get.snackbar('تعذر حفظ الإعداد', AppException.sanitizeMessage(error));
+      CustomSnackbar.show(title: 'تعذر حفظ الإعداد', message: AppException.sanitizeMessage(error), type: SnackType.error);
     } finally {
       isSaving.value = false;
     }
@@ -116,9 +117,9 @@ class SmsNetworkSettingsController extends GetxController {
       passwordController.clear();
       apiTokenController.clear();
       refreshTokenController.clear();
-      Get.snackbar('تم الحفظ', 'تم تحديث إعدادات البوابة.');
+      CustomSnackbar.show(title: 'تم الحفظ', message: 'تم تحديث إعدادات البوابة.', type: SnackType.success);
     } catch (error) {
-      Get.snackbar('تعذر حفظ البوابة', AppException.sanitizeMessage(error));
+      CustomSnackbar.show(title: 'تعذر حفظ البوابة', message: AppException.sanitizeMessage(error), type: SnackType.error);
     } finally {
       isSaving.value = false;
     }
@@ -130,9 +131,9 @@ class SmsNetworkSettingsController extends GetxController {
     isTesting.value = true;
     try {
       await testGatewayUseCase(networkId, phone);
-      Get.snackbar('نجح الاختبار', 'تم إرسال الرسالة عبر البوابة المحددة.');
+      CustomSnackbar.show(title: 'نجح الاختبار', message: 'تم إرسال الرسالة عبر البوابة المحددة.', type: SnackType.success);
     } catch (error) {
-      Get.snackbar('فشل الاختبار', AppException.sanitizeMessage(error));
+      CustomSnackbar.show(title: 'فشل الاختبار', message: AppException.sanitizeMessage(error), type: SnackType.error);
     } finally {
       isTesting.value = false;
     }
