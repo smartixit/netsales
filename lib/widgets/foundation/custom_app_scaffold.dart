@@ -273,25 +273,32 @@ class CustomAppScaffold extends StatelessWidget {
       content = Padding(padding: contentPadding!, child: content);
     }
 
-    if (maxWidth != null) {
+    if (applyDefaultContentPadding && contentPadding == null) {
+      final contentBeforeDefaultPadding = content;
+      content = Builder(
+        builder: (insetContext) {
+          final paddedContent = Padding(
+            padding: resolveDefaultContentPadding(
+              insetContext,
+              embedded: embedded,
+            ),
+            child: contentBeforeDefaultPadding,
+          );
+          if (maxWidth == null) return paddedContent;
+          return ResponsiveContentWrapper(
+            maxWidth: maxWidth!,
+            alignment: Alignment.topCenter,
+            padding: EdgeInsets.zero,
+            child: paddedContent,
+          );
+        },
+      );
+    } else if (maxWidth != null) {
       content = ResponsiveContentWrapper(
         maxWidth: maxWidth!,
         alignment: Alignment.topCenter,
         padding: EdgeInsets.zero,
         child: content,
-      );
-    }
-
-    if (applyDefaultContentPadding && contentPadding == null) {
-      final contentBeforeDefaultPadding = content;
-      content = Builder(
-        builder: (insetContext) => Padding(
-          padding: resolveDefaultContentPadding(
-            insetContext,
-            embedded: embedded,
-          ),
-          child: contentBeforeDefaultPadding,
-        ),
       );
     }
 
