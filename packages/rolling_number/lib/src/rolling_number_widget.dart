@@ -71,7 +71,9 @@ class _RollingNumberState extends State<RollingNumber> {
     final nextDigitCount = _countDigits(widget.value);
 
     _previousVisibleDigitCount = previousVisibleCount;
-    _retainedLeadingDigits = math.max(0, previousVisibleCount - nextDigitCount).toInt();
+    _retainedLeadingDigits = math
+        .max(0, previousVisibleCount - nextDigitCount)
+        .toInt();
     _visibleDigitCount = nextDigitCount + _retainedLeadingDigits;
 
     final generation = ++_transitionGeneration;
@@ -149,10 +151,7 @@ class _RollingNumberState extends State<RollingNumber> {
       }
     }
 
-    WidgetSpan digitSpan(
-      _DigitGlyph digit, {
-      required int initialDigit,
-    }) {
+    WidgetSpan digitSpan(_DigitGlyph digit, {required int initialDigit}) {
       final position = digitPositionFromRight--;
       return WidgetSpan(
         alignment: PlaceholderAlignment.middle,
@@ -206,9 +205,11 @@ class _RollingNumberState extends State<RollingNumber> {
 
         if (digit != null) {
           if (!insertedRetainedDigits) {
-            for (var retained = 0;
-                retained < _retainedLeadingDigits;
-                retained++) {
+            for (
+              var retained = 0;
+              retained < _retainedLeadingDigits;
+              retained++
+            ) {
               digitSpan(
                 _DigitGlyph(value: 0, zeroCodePoint: digit.zeroCodePoint),
                 initialDigit: 0,
@@ -320,9 +321,7 @@ class _RollingNumberState extends State<RollingNumber> {
   }
 
   static bool _isNumericSign(int codePoint) {
-    return codePoint == 0x002B ||
-        codePoint == 0x002D ||
-        codePoint == 0x2212;
+    return codePoint == 0x002B || codePoint == 0x002D || codePoint == 0x2212;
   }
 
   static bool _isNumericSeparator(int codePoint) {
@@ -371,10 +370,7 @@ class _RollingDigit extends StatelessWidget {
 
     return ClipRect(
       child: TweenAnimationBuilder<double>(
-        tween: _CircularDigitTween(
-          begin: initialPosition,
-          end: targetPosition,
-        ),
+        tween: _CircularDigitTween(begin: initialPosition, end: targetPosition),
         duration: duration,
         curve: curve,
         builder: (context, position, child) {
