@@ -38,195 +38,195 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-            Text(
-              settings.networkName,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: context.colors.onSurface,
-                fontWeight: FontWeight.w800,
-              ),
-            ),
-            AppSpacing.vMd,
-            if (!settings.isNetworkActive) _NetworkInactiveWarning(),
-            if (!settings.platformSmsEnabled) _PlatformWarning(),
-            SmsSettingsSwitchTile(
-              title: 'تفعيل الرسائل لهذه الشبكة',
-              value: settings.isEnabled,
-              icon: Icons.sms_outlined,
-              enabled: settings.isNetworkActive,
-              onChanged: settings.isNetworkActive
-                  ? (value) => controller.updateSetting('is_enabled', value)
-                  : null,
-            ),
-            AppSpacing.vLg,
-            Text(
-              'أنواع الإشعارات',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: context.colors.onSurface,
-              ),
-            ),
-            AppSpacing.vSm,
-            ..._messageTypes.entries.map(
-              (entry) => Padding(
-                padding: EdgeInsets.only(bottom: AppSpacing.sm),
-                child: SmsSettingsSwitchTile(
-                  title: entry.value,
-                  value: settings.messageTypes[entry.key] ?? false,
-                  enabled: settings.isNetworkActive,
-                  onChanged: settings.isNetworkActive
-                      ? (value) => controller.updateSetting(entry.key, value)
-                      : null,
+              Text(
+                settings.networkName,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                  color: context.colors.onSurface,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
-            ),
-            AppSpacing.vLg,
-            Text(
-              'بوابة الإرسال',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: context.colors.onSurface,
+              AppSpacing.vMd,
+              if (!settings.isNetworkActive) _NetworkInactiveWarning(),
+              if (!settings.platformSmsEnabled) _PlatformWarning(),
+              SmsSettingsSwitchTile(
+                title: 'تفعيل الرسائل لهذه الشبكة',
+                value: settings.isEnabled,
+                icon: Icons.sms_outlined,
+                enabled: settings.isNetworkActive,
+                onChanged: settings.isNetworkActive
+                    ? (value) => controller.updateSetting('is_enabled', value)
+                    : null,
               ),
-            ),
-            AppSpacing.vSm,
-            SmsSettingsSwitchTile(
-              title: 'استخدام بوابة خاصة',
-              subtitle: settings.useCustomGateway
-                  ? 'سيتم الإرسال عبر بيانات هذه الشبكة'
-                  : 'سيتم الإرسال عبر بوابة النظام العامة',
-              value: settings.useCustomGateway,
-              icon: Icons.router_outlined,
-              enabled: settings.isNetworkActive,
-              onChanged: settings.isNetworkActive
-                  ? (value) =>
-                        controller.updateSetting('use_custom_gateway', value)
-                  : null,
-            ),
-            if (settings.useCustomGateway) ...[
-              if (settings.gateway['has_api_token'] != true &&
-                  settings.gateway['has_refresh_token'] != true &&
-                  settings.gateway['has_password'] != true)
+              AppSpacing.vLg,
+              Text(
+                'أنواع الإشعارات',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: context.colors.onSurface,
+                ),
+              ),
+              AppSpacing.vSm,
+              ..._messageTypes.entries.map(
+                (entry) => Padding(
+                  padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: SmsSettingsSwitchTile(
+                    title: entry.value,
+                    value: settings.messageTypes[entry.key] ?? false,
+                    enabled: settings.isNetworkActive,
+                    onChanged: settings.isNetworkActive
+                        ? (value) => controller.updateSetting(entry.key, value)
+                        : null,
+                  ),
+                ),
+              ),
+              AppSpacing.vLg,
+              Text(
+                'بوابة الإرسال',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: context.colors.onSurface,
+                ),
+              ),
+              AppSpacing.vSm,
+              SmsSettingsSwitchTile(
+                title: 'استخدام بوابة خاصة',
+                subtitle: settings.useCustomGateway
+                    ? 'سيتم الإرسال عبر بيانات هذه الشبكة'
+                    : 'سيتم الإرسال عبر بوابة النظام العامة',
+                value: settings.useCustomGateway,
+                icon: Icons.router_outlined,
+                enabled: settings.isNetworkActive,
+                onChanged: settings.isNetworkActive
+                    ? (value) =>
+                          controller.updateSetting('use_custom_gateway', value)
+                    : null,
+              ),
+              if (settings.useCustomGateway) ...[
+                if (settings.gateway['has_api_token'] != true &&
+                    settings.gateway['has_refresh_token'] != true &&
+                    settings.gateway['has_password'] != true)
+                  Padding(
+                    padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                    child: Text(
+                      'بيانات اعتماد البوابة غير مكتملة؛ لن ينجح الإرسال حتى تضبط بيانات صالحة.',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                        color: context.colors.error,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                AppSpacing.vMd,
+                CustomTextField(
+                  controller: controller.baseUrlController,
+                  label: 'رابط البوابة',
+                  hint: 'https://gateway.example',
+                  keyboardType: TextInputType.url,
+                  isRequired: false,
+                  enabled: settings.isNetworkActive,
+                ),
+                AppSpacing.vSm,
+                CustomTextField(
+                  controller: controller.usernameController,
+                  label: 'اسم المستخدم',
+                  isRequired: false,
+                  enabled: settings.isNetworkActive,
+                ),
+                AppSpacing.vSm,
+                CustomTextField(
+                  controller: controller.passwordController,
+                  label: 'كلمة المرور',
+                  obscureText: true,
+                  isRequired: false,
+                  enabled: settings.isNetworkActive,
+                ),
+                AppSpacing.vSm,
+                CustomTextField(
+                  controller: controller.apiTokenController,
+                  label: 'رمز الوصول',
+                  obscureText: true,
+                  isRequired: false,
+                  enabled: settings.isNetworkActive,
+                ),
+                AppSpacing.vSm,
+                CustomTextField(
+                  controller: controller.refreshTokenController,
+                  label: 'رمز التجديد',
+                  obscureText: true,
+                  isRequired: false,
+                  enabled: settings.isNetworkActive,
+                ),
+                AppSpacing.vSm,
+                CustomTextField(
+                  controller: controller.deviceIdController,
+                  label: 'معرّف الجهاز',
+                  isRequired: false,
+                  enabled: settings.isNetworkActive,
+                ),
+                AppSpacing.vMd,
+                CustomButton.primary(
+                  text: 'حفظ إعدادات البوابة',
+                  onPressed: settings.isNetworkActive
+                      ? controller.saveGateway
+                      : null,
+                  loading: controller.isSaving.value,
+                  width: double.infinity,
+                ),
+              ] else ...[
+                Container(
+                  padding: EdgeInsets.all(AppSpacing.md),
+                  decoration: BoxDecoration(
+                    color: context.colors.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(14),
+                  ),
+                  child: Text(
+                    'بوابة النظام العامة هي بوابة الإرسال المحددة لهذه الشبكة.',
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: context.colors.onSurfaceVariant),
+                  ),
+                ),
+              ],
+              AppSpacing.vLg,
+              if (!settings.isEnabled)
                 Padding(
                   padding: EdgeInsets.only(bottom: AppSpacing.sm),
                   child: Text(
-                    'بيانات اعتماد البوابة غير مكتملة؛ لن ينجح الإرسال حتى تضبط بيانات صالحة.',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: context.colors.error,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    'فعّل الرسائل لهذه الشبكة قبل اختبار البوابة.',
+                    style: Theme.of(context).textTheme.bodySmall
+                        ?.copyWith(color: context.colors.onSurfaceVariant),
                   ),
                 ),
-              AppSpacing.vMd,
-              CustomTextField(
-                controller: controller.baseUrlController,
-                label: 'رابط البوابة',
-                hint: 'https://gateway.example',
-                keyboardType: TextInputType.url,
-                isRequired: false,
-                enabled: settings.isNetworkActive,
+              Text(
+                'اختبار البوابة',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: context.colors.onSurface,
+                ),
               ),
               AppSpacing.vSm,
               CustomTextField(
-                controller: controller.usernameController,
-                label: 'اسم المستخدم',
-                isRequired: false,
-                enabled: settings.isNetworkActive,
+                controller: controller.phoneController,
+                label: 'رقم الهاتف للاختبار',
+                keyboardType: TextInputType.phone,
+                inputFormatters: [
+                  FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
+                ],
+                enabled:
+                    settings.platformSmsEnabled &&
+                    settings.isNetworkActive &&
+                    settings.isEnabled,
               ),
               AppSpacing.vSm,
-              CustomTextField(
-                controller: controller.passwordController,
-                label: 'كلمة المرور',
-                obscureText: true,
-                isRequired: false,
-                enabled: settings.isNetworkActive,
-              ),
-              AppSpacing.vSm,
-              CustomTextField(
-                controller: controller.apiTokenController,
-                label: 'رمز الوصول',
-                obscureText: true,
-                isRequired: false,
-                enabled: settings.isNetworkActive,
-              ),
-              AppSpacing.vSm,
-              CustomTextField(
-                controller: controller.refreshTokenController,
-                label: 'رمز التجديد',
-                obscureText: true,
-                isRequired: false,
-                enabled: settings.isNetworkActive,
-              ),
-              AppSpacing.vSm,
-              CustomTextField(
-                controller: controller.deviceIdController,
-                label: 'معرّف الجهاز',
-                isRequired: false,
-                enabled: settings.isNetworkActive,
-              ),
-              AppSpacing.vMd,
-              CustomButton.primary(
-                text: 'حفظ إعدادات البوابة',
-                onPressed: settings.isNetworkActive
-                    ? controller.saveGateway
+              CustomButton.secondary(
+                text: 'إرسال رسالة تجريبية',
+                onPressed:
+                    settings.platformSmsEnabled &&
+                        settings.isNetworkActive &&
+                        settings.isEnabled
+                    ? controller.testGateway
                     : null,
-                loading: controller.isSaving.value,
+                loading: controller.isTesting.value,
                 width: double.infinity,
               ),
-            ] else ...[
-              Container(
-                padding: EdgeInsets.all(AppSpacing.md),
-                decoration: BoxDecoration(
-                  color: context.colors.surfaceContainerLow,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: Text(
-                  'بوابة النظام العامة هي بوابة الإرسال المحددة لهذه الشبكة.',
-                  style: Theme.of(context).textTheme.bodyMedium
-                      ?.copyWith(color: context.colors.onSurfaceVariant),
-                ),
-              ),
-            ],
-            AppSpacing.vLg,
-            if (!settings.isEnabled)
-              Padding(
-                padding: EdgeInsets.only(bottom: AppSpacing.sm),
-                child: Text(
-                  'فعّل الرسائل لهذه الشبكة قبل اختبار البوابة.',
-                  style: Theme.of(context).textTheme.bodySmall
-                      ?.copyWith(color: context.colors.onSurfaceVariant),
-                ),
-              ),
-            Text(
-              'اختبار البوابة',
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.w800,
-                color: context.colors.onSurface,
-              ),
-            ),
-            AppSpacing.vSm,
-            CustomTextField(
-              controller: controller.phoneController,
-              label: 'رقم الهاتف للاختبار',
-              keyboardType: TextInputType.phone,
-              inputFormatters: [
-                FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
-              ],
-              enabled:
-                  settings.platformSmsEnabled &&
-                  settings.isNetworkActive &&
-                  settings.isEnabled,
-            ),
-            AppSpacing.vSm,
-            CustomButton.secondary(
-              text: 'إرسال رسالة تجريبية',
-              onPressed:
-                  settings.platformSmsEnabled &&
-                      settings.isNetworkActive &&
-                      settings.isEnabled
-                  ? controller.testGateway
-                  : null,
-              loading: controller.isTesting.value,
-              width: double.infinity,
-            ),
             ],
           ),
         );
