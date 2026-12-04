@@ -372,6 +372,16 @@ class PosWorkspaceController extends GetxController {
       networkCursor.value = result.nextCursor;
       hasMoreNetworks.value = result.hasMore;
 
+      final selectedLinkId = selectedNetworkLink.value?.networkPosId;
+      if (selectedLinkId != null) {
+        final refreshedSelection = networkLinks.firstWhereOrNull(
+          (link) => link.networkPosId == selectedLinkId && link.status,
+        );
+        if (refreshedSelection != null) {
+          selectedNetworkLink.value = refreshedSelection;
+        }
+      }
+
       final savedId = StorageService.instance.getInt(_networkStorageKey(posId));
       final saved = networkLinks.firstWhereOrNull(
         (link) => link.networkPosId == savedId && link.status,
