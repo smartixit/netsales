@@ -64,6 +64,7 @@ class ProcurementPosContextSection
         onToggle: CustomContextPickerSheet.shouldUsePicker(
               optionCount: options.length,
               hasMore: controller.hasMoreMyPos.value,
+              forcePicker: controller.posSearchQuery.value.isNotEmpty,
             )
             ? () => CustomContextPickerSheet.show(
                   title: 'اختيار نقطة البيع',
