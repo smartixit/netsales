@@ -54,7 +54,9 @@ class ProcurementPosContextSection
         ),
         isExpanded: isExpanded,
         canExpand: !isEditMode &&
-            (options.length > 1 || controller.hasMoreMyPos.value),
+            (options.length > 1 ||
+                controller.hasMoreMyPos.value ||
+                controller.posSearchQuery.value.isNotEmpty),
         isReadOnly: isEditMode,
         readOnlyBadgeText: 'للقراءة فقط',
         isLoading: controller.isLoadingMyPos.value,
