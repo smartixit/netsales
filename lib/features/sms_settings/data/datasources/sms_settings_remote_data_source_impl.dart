@@ -11,7 +11,8 @@ class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
 
   @override
   Future<SmsSettingsOverviewEntity> getOverview() async {
-    final ApiResponse<SmsSettingsOverviewEntity> response = await ApiService.instance
+    final ApiResponse<SmsSettingsOverviewEntity> response = await ApiService
+        .instance
         .get<SmsSettingsOverviewEntity>(
           ApiConstants.smsSettingsOverview,
           fromJson: (json) => SmsSettingsOverviewEntity.fromJson(
