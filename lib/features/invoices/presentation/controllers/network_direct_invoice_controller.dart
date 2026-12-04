@@ -50,6 +50,7 @@ class NetworkDirectInvoiceController extends GetxController {
 
   // 1. سياق نقاط البيع المرتبطة بالشبكة
   final posLinks = <NetworkPosLinkEntity>[].obs;
+  final posPickerLinks = <NetworkPosLinkEntity>[].obs;
   final selectedPosId = RxnInt();
   final isLoadingPosList = false.obs;
   final isLoadingMorePosList = false.obs;
@@ -581,6 +582,7 @@ class NetworkDirectInvoiceController extends GetxController {
     final netId = activeNetworkId;
     if (netId == null) {
       posLinks.clear();
+      posPickerLinks.clear();
       hasMorePosLinks.value = false;
       posLinksCursor.value = null;
       _clearPosDependentInvoiceState();
@@ -590,6 +592,7 @@ class NetworkDirectInvoiceController extends GetxController {
     if (useCase == null) {
       posErrorMessage.value = 'لم تتم تهيئة خدمة تحميل نقاط البيع المرتبطة.';
       posLinks.clear();
+      posPickerLinks.clear();
       hasMorePosLinks.value = false;
       _clearPosDependentInvoiceState();
       return;
@@ -612,6 +615,7 @@ class NetworkDirectInvoiceController extends GetxController {
       posErrorMessage.value = null;
       posLinksCursor.value = null;
       hasMorePosLinks.value = false;
+      posPickerLinks.clear();
     }
 
     try {
@@ -631,6 +635,9 @@ class NetworkDirectInvoiceController extends GetxController {
       }
 
       if (!loadMore) {
+        posPickerLinks.assignAll(
+          paginated.items.where((link) => link.isActive),
+        );
         posLinks.assignAll(paginated.items.where((link) => link.isActive));
         if (preserveSelection &&
             selectedLink != null &&
@@ -639,8 +646,10 @@ class NetworkDirectInvoiceController extends GetxController {
         }
       } else {
         final knownIds = posLinks.map((link) => link.posId).toSet();
+        final knownPickerIds = posPickerLinks.map((link) => link.posId).toSet();
         for (final link in paginated.items.where((item) => item.isActive)) {
           if (knownIds.add(link.posId)) posLinks.add(link);
+          if (knownPickerIds.add(link.posId)) posPickerLinks.add(link);
         }
       }
       posLinksCursor.value = paginated.nextCursor;
@@ -649,6 +658,7 @@ class NetworkDirectInvoiceController extends GetxController {
     } catch (error) {
       if (revision != _posListRevision || isClosed) return;
       posErrorMessage.value = AppException.sanitizeMessage(error);
+      if (!loadMore) posPickerLinks.clear();
       if (!loadMore && !preserveSelection) {
         posLinks.clear();
         posLinksCursor.value = null;
