@@ -12,7 +12,7 @@ import 'package:netsales/features/commercial/domain/entities/network_pos_link_en
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/commercial/domain/repositories/commercial_repository.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_networks_use_case.dart';
-import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_pos_page_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_networks_list_use_case.dart';
 import 'package:netsales/features/requests/domain/entities/request_entity.dart';
 import 'package:netsales/features/requests/domain/entities/request_approval_result_entity.dart';
@@ -253,7 +253,20 @@ class MockCommercialRepository implements CommercialRepository {
   });
 
   @override
-  Future<List<PosEntity>> getMyPos() async => posList;
+  Future<PaginatedList<PosEntity>> getPosPage({
+    String? search,
+    String? status,
+    String? cursor,
+    int perPage = 15,
+  }) async {
+    final normalized = search?.trim().toLowerCase() ?? '';
+    final filtered = normalized.isEmpty
+        ? posList
+        : posList
+            .where((pos) => pos.posName.toLowerCase().contains(normalized))
+            .toList(growable: false);
+    return PaginatedList<PosEntity>(items: filtered);
+  }
 
   @override
   Future<List<NetworkEntity>> getMyNetworks() async => networks;
@@ -407,7 +420,7 @@ void main() {
 
       ordersController = PosProcurementOrdersController(
         getRequestsUseCase: GetRequestsUseCase(mockRequestRepo),
-        getMyPosUseCase: GetMyPosUseCase(mockCommercialRepo),
+        getPosPageUseCase: GetPosPageUseCase(mockCommercialRepo),
         cancelRequestUseCase: CancelRequestUseCase(mockRequestRepo),
         deleteRequestUseCase: DeleteRequestUseCase(mockRequestRepo),
       );
