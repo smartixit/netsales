@@ -68,7 +68,7 @@ class ProcurementNetworkContextSection
                   subtitle: 'ابحث بين الشبكات المرتبطة بنقطة البيع.',
                   leadingIcon: Icons.cell_tower_rounded,
                   accent: colors.primary,
-                  optionsBuilder: () => controller.linkedNetworks
+                  optionsBuilder: () => controller.linkedNetworkPickerResults
                       .map(
                         (link) => CustomContextOption(
                           id: link.networkPosId,
@@ -95,7 +95,7 @@ class ProcurementNetworkContextSection
                   isLoading: controller.isLoadingNetworks,
                   isLoadingMore: controller.isLoadingMoreLinkedNetworks,
                   onLoadMore: controller.loadMoreLinkedNetworks,
-                  filterLocally: true,
+                  filterLocally: false,
                   errorMessageBuilder: () => controller.networkPickerErrorMessage.value,
                   onRetry: () {
                     final posId = controller.selectedPosId.value;
