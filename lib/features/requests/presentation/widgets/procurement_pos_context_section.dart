@@ -4,6 +4,7 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/requests/presentation/controllers/pos_new_procurement_order_controller.dart';
 import 'package:netsales/widgets/inputs/custom_context_option.dart';
+import 'package:netsales/widgets/inputs/custom_context_picker_sheet.dart';
 import 'package:netsales/widgets/inputs/custom_context_selector.dart';
 
 /// Adapts the user's authorized POS entities to the shared context selector.
@@ -19,6 +20,22 @@ class ProcurementPosContextSection
       final positions = controller.myPosList;
       final selected = controller.activePos;
       final isExpanded = controller.expandedProcurementContext.value == 'pos';
+      final options = positions
+          .map(
+            (pos) => CustomContextOption(
+              id: pos.posId,
+              name: pos.posName,
+              detail: pos.posAddress ?? 'نقطة بيع معتمدة',
+              logoUrl: pos.posProfileLogoUrl,
+              initial: TextFormatter.avatarInitial(
+                pos.posName,
+                fallback: 'ن',
+              ),
+              selected: pos.posId == controller.selectedPosId.value,
+              onTap: () => controller.onPosSelected(pos.posId),
+            ),
+          )
+          .toList(growable: false);
 
       return CustomContextSelector(
         title: 'نقطة البيع',
@@ -36,30 +53,23 @@ class ProcurementPosContextSection
           fallback: 'ن',
         ),
         isExpanded: isExpanded,
-        canExpand: !isEditMode && positions.length > 1,
+        canExpand: !isEditMode && options.length > 1,
         isReadOnly: isEditMode,
         readOnlyBadgeText: 'للقراءة فقط',
         isLoading: controller.isLoadingMyPos.value,
         emptyMessage: positions.isEmpty && !controller.isLoadingMyPos.value
             ? 'لا توجد نقاط بيع معتمدة ومصرح بها لحسابك حالياً.'
             : null,
-        onToggle: controller.togglePosContextExpansion,
-        options: positions
-            .map(
-              (pos) => CustomContextOption(
-                id: pos.posId,
-                name: pos.posName,
-                detail: pos.posAddress ?? 'نقطة بيع معتمدة',
-                logoUrl: pos.posProfileLogoUrl,
-                initial: TextFormatter.avatarInitial(
-                  pos.posName,
-                  fallback: 'ن',
-                ),
-                selected: pos.posId == controller.selectedPosId.value,
-                onTap: () => controller.onPosSelected(pos.posId),
-              ),
-            )
-            .toList(growable: false),
+        onToggle: options.length > 5
+            ? () => CustomContextPickerSheet.show(
+                  title: 'اختيار نقطة البيع',
+                  subtitle: 'ابحث بين نقاط البيع المصرح بها لحسابك.',
+                  leadingIcon: Icons.storefront_rounded,
+                  accent: colors.secondary,
+                  options: options,
+                )
+            : controller.togglePosContextExpansion,
+        options: options,
       );
     });
   }
