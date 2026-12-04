@@ -65,7 +65,7 @@ class PosLinkedNetworkSelector extends StatelessWidget {
       }
 
       final activeLinks = controller.linkedNetworkOptions;
-      if (activeLinks.isEmpty) {
+      if (activeLinks.isEmpty && controller.networkSearchQuery.value.isEmpty) {
         return const CustomEmptyState(
           icon: Icons.hub_outlined,
           title: 'لا توجد شبكة مرتبطة',
