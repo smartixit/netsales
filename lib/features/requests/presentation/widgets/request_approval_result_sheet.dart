@@ -12,6 +12,7 @@ import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
+import 'package:netsales/widgets/document_details/custom_document_parties_card.dart';
 
 /// قسيمة إشعار الفوترة والاعتماد التنفيذية المعتمدة (Executive Approved Invoice Voucher)
 ///
@@ -48,9 +49,14 @@ class RequestApprovalResultSheet extends StatelessWidget {
         ? invoice.invoiceUuid!.trim()
         : '#${invoice.invoiceId}';
 
-    final networkName =
-        request.networkName ?? invoice.networkName ?? 'شبكة التوريد';
-    final posName = request.posName ?? invoice.posName ?? 'نقطة البيع المستلمة';
+    final networkName = request.networkName != null &&
+            request.networkName!.trim().isNotEmpty
+        ? request.networkName!.trim()
+        : invoice.displayNetworkName;
+    final posName = request.posName != null &&
+            request.posName!.trim().isNotEmpty
+        ? request.posName!.trim()
+        : invoice.displayPosName;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -241,66 +247,27 @@ class RequestApprovalResultSheet extends StatelessWidget {
                   color: colors.outlineVariant.withValues(alpha: 0.25),
                 ),
               ),
-              // مسار الشراكة التوريدية
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'الشبكة المورّدة',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: colors.onSurfaceVariant,
-                            fontSize: 10.sp,
-                          ),
-                        ),
-                        Text(
-                          networkName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: colors.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
-                    child: Icon(
-                      Icons.arrow_back_rounded,
-                      size: 14.r,
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'نقطة البيع المستلمة',
-                          style: AppTypography.labelSmall.copyWith(
-                            color: colors.onSurfaceVariant,
-                            fontSize: 10.sp,
-                          ),
-                        ),
-                        Text(
-                          posName,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: colors.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
             ],
+          ),
+        ),
+        AppSpacing.vMd,
+        CustomDocumentPartiesCard(
+          title: 'أطراف المعاملة التجارية',
+          badgeText: saleType.label,
+          firstParty: DocumentPartyData(
+            roleLabel: 'الشبكة المورّدة',
+            name: networkName,
+            phoneNumber: request.networkPhone ?? invoice.networkPhoneNumber,
+            logoUrl: request.networkLogo ?? invoice.networkLogo,
+            accentColor: colors.primary,
+          ),
+          flowLabel: 'توريد واعتماد كميات الكروت',
+          secondParty: DocumentPartyData(
+            roleLabel: 'نقطة البيع المستلمة',
+            name: posName,
+            phoneNumber: request.posPhone ?? invoice.posPhoneNumber,
+            logoUrl: request.posLogo ?? invoice.posLogo,
+            accentColor: colors.emeraldDeep,
           ),
         ),
         AppSpacing.vMd,
