@@ -478,8 +478,11 @@ class PosNewProcurementOrderController extends GetxController {
 
     final revision = ++_myPosRevision;
     final previousSelection = activePos;
+    final savedPosId = Get.isRegistered<WorkspaceService>()
+        ? WorkspaceService.to.savedActivePosId
+        : null;
     final requestedPosId =
-        preferredPosId ?? selectedPosId.value ?? WorkspaceService.to.savedActivePosId;
+        preferredPosId ?? selectedPosId.value ?? savedPosId;
     if (!loadMore) posPickerErrorMessage.value = null;
     if (loadMore) {
       isLoadingMoreMyPos.value = true;
