@@ -61,5 +61,37 @@ void main() {
 
       expect(detailsCalled, isTrue);
     });
+
+    testWidgets('keeps the collapsed expense preview concise', (tester) async {
+      final expense = ExpenseEntity(
+        expenseId: 88,
+        expenseUuid: 'EXP-88-TEST',
+        networkId: 1,
+        expenseTotalAmount: 15000,
+        items: const [
+          ExpenseItemEntity(itemId: 1, expenseId: 88, itemStatement: 'وقود', itemAmount: 1000),
+          ExpenseItemEntity(itemId: 2, expenseId: 88, itemStatement: 'صيانة', itemAmount: 2000),
+          ExpenseItemEntity(itemId: 3, expenseId: 88, itemStatement: 'نقل', itemAmount: 3000),
+          ExpenseItemEntity(itemId: 4, expenseId: 88, itemStatement: 'اتصالات', itemAmount: 4000),
+          ExpenseItemEntity(itemId: 5, expenseId: 88, itemStatement: 'ضيافة', itemAmount: 5000),
+        ],
+      );
+
+      await tester.pumpWidget(
+        buildTestableWidget(
+          ExpenseCard(
+            expense: expense,
+            onDetails: () {},
+            isExpanded: false,
+            onToggleExpand: () {},
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.textContaining('وقود • صيانة • نقل'), findsOneWidget);
+      expect(find.textContaining('و 2 بنود أخرى'), findsOneWidget);
+      expect(find.text('بند صرف تشغيلي'), findsNothing);
+    });
   });
 }
