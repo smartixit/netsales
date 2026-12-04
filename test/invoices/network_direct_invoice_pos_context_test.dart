@@ -5,6 +5,7 @@ import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/models/user_model.dart';
 import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/services/storage_service.dart';
+import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/core/enums/sale_type.dart';
 import 'package:netsales/features/catalog/domain/entities/effective_package_discount_entity.dart';
 import 'package:netsales/features/catalog/domain/entities/package_entity.dart';
@@ -119,6 +120,7 @@ void main() {
   setUp(() async {
     Get.reset();
     await prepareWorkspace();
+    Get.put<WorkspaceService>(WorkspaceService.instance);
     packages = _PackageRepository();
   });
 
