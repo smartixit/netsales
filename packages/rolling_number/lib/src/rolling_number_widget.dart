@@ -18,7 +18,7 @@ import 'rolling_number_scope.dart';
 ///
 /// The widget is opt-in at the call site. Do not use it for identifiers,
 /// phone numbers, dates, codes, or other values that should not be animated.
-class RollingNumber extends StatelessWidget {
+class RollingNumber extends StatefulWidget {
   const RollingNumber({
     required this.value,
     this.style,
@@ -49,24 +49,77 @@ class RollingNumber extends StatelessWidget {
   final TextOverflow overflow;
 
   @override
+  State<RollingNumber> createState() => _RollingNumberState();
+}
+
+class _RollingNumberState extends State<RollingNumber> {
+  bool _hasPresentedValue = false;
+  int _previousVisibleDigitCount = 0;
+  int _visibleDigitCount = 0;
+  int _retainedLeadingDigits = 0;
+  int _transitionGeneration = 0;
+
+  @override
+  void didUpdateWidget(covariant RollingNumber oldWidget) {
+    super.didUpdateWidget(oldWidget);
+
+    if (oldWidget.value == widget.value) return;
+
+    final previousVisibleCount = _visibleDigitCount == 0
+        ? _countDigits(oldWidget.value)
+        : _visibleDigitCount;
+    final nextDigitCount = _countDigits(widget.value);
+
+    _previousVisibleDigitCount = previousVisibleCount;
+    _retainedLeadingDigits = math.max(0, previousVisibleCount - nextDigitCount);
+    _visibleDigitCount = nextDigitCount + _retainedLeadingDigits;
+
+    final generation = ++_transitionGeneration;
+    if (_retainedLeadingDigits > 0) {
+      final config = RollingNumberScope.configOf(context);
+      final transitionDuration = widget.duration ?? config.duration;
+      Future<void>.delayed(transitionDuration, () {
+        if (!mounted || generation != _transitionGeneration) return;
+        setState(() {
+          _retainedLeadingDigits = 0;
+          _visibleDigitCount = nextDigitCount;
+        });
+      });
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final config = RollingNumberScope.configOf(context);
     final resolvedStyle =
-        style ?? Theme.of(context).textTheme.bodyLarge ?? const TextStyle();
+        widget.style ??
+        Theme.of(context).textTheme.bodyLarge ??
+        const TextStyle();
     final shouldAnimate =
-        (enabled ?? config.enabled) &&
+        (widget.enabled ?? config.enabled) &&
         !MediaQuery.of(context).disableAnimations;
 
     if (!shouldAnimate) {
+      _hasPresentedValue = true;
+      _visibleDigitCount = _countDigits(widget.value);
+      _retainedLeadingDigits = 0;
       return _accessibleStaticText(resolvedStyle);
     }
 
-    final codePoints = value.runes.toList(growable: false);
+    final codePoints = widget.value.runes.toList(growable: false);
     final digitCount = codePoints
         .where((codePoint) => _DigitGlyph.tryParse(codePoint) != null)
         .length;
     if (digitCount == 0) {
+      _hasPresentedValue = true;
+      _visibleDigitCount = 0;
+      _retainedLeadingDigits = 0;
       return _accessibleStaticText(resolvedStyle);
+    }
+
+    if (!_hasPresentedValue) {
+      _previousVisibleDigitCount = digitCount;
+      _visibleDigitCount = digitCount;
     }
 
     final direction = Directionality.of(context);
@@ -86,7 +139,8 @@ class RollingNumber extends StatelessWidget {
 
     final spans = <InlineSpan>[];
     final literal = StringBuffer();
-    var digitPositionFromRight = digitCount - 1;
+    var digitPositionFromRight = digitCount + _retainedLeadingDigits - 1;
+    var insertedRetainedDigits = false;
 
     void flushLiteral() {
       if (literal.isNotEmpty) {
@@ -95,21 +149,26 @@ class RollingNumber extends StatelessWidget {
       }
     }
 
-    WidgetSpan digitSpan(_DigitGlyph digit) {
+    WidgetSpan digitSpan(
+      _DigitGlyph digit, {
+      required int initialDigit,
+    }) {
+      final position = digitPositionFromRight--;
       return WidgetSpan(
         alignment: PlaceholderAlignment.middle,
         child: SizedBox(
-          key: ValueKey<int>(digitPositionFromRight),
+          key: ValueKey<int>(position),
           width: metrics.width,
           height: metrics.height,
           child: _RollingDigit(
             digit: digit.value,
+            initialDigit: initialDigit,
             zeroCodePoint: digit.zeroCodePoint,
             width: metrics.width,
             height: metrics.height,
             style: digitStyle,
-            duration: duration ?? config.duration,
-            curve: curve ?? config.curve,
+            duration: widget.duration ?? config.duration,
+            curve: widget.curve ?? config.curve,
           ),
         ),
       );
@@ -146,8 +205,24 @@ class RollingNumber extends StatelessWidget {
         final digit = _DigitGlyph.tryParse(currentCodePoint);
 
         if (digit != null) {
-          spans.add(digitSpan(digit));
-          digitPositionFromRight--;
+          if (!insertedRetainedDigits) {
+            for (var retained = 0;
+                retained < _retainedLeadingDigits;
+                retained++) {
+              digitSpan(
+                _DigitGlyph(value: 0, zeroCodePoint: digit.zeroCodePoint),
+                initialDigit: 0,
+              );
+            }
+            insertedRetainedDigits = true;
+          }
+
+          final position = digitPositionFromRight;
+          final initialDigit =
+              _hasPresentedValue && position >= _previousVisibleDigitCount
+              ? 0
+              : digit.value;
+          spans.add(digitSpan(digit, initialDigit: initialDigit));
           index++;
           continue;
         }
@@ -169,16 +244,18 @@ class RollingNumber extends StatelessWidget {
     }
 
     flushLiteral();
+    _hasPresentedValue = true;
+    _visibleDigitCount = digitCount + _retainedLeadingDigits;
 
     return Semantics(
-      label: value,
+      label: widget.value,
       child: ExcludeSemantics(
         child: Text.rich(
           TextSpan(children: spans),
           style: resolvedStyle,
-          textAlign: textAlign,
+          textAlign: widget.textAlign,
           softWrap: false,
-          overflow: overflow,
+          overflow: widget.overflow,
           maxLines: 1,
         ),
       ),
@@ -187,18 +264,24 @@ class RollingNumber extends StatelessWidget {
 
   Widget _accessibleStaticText(TextStyle resolvedStyle) {
     return Semantics(
-      label: value,
+      label: widget.value,
       child: ExcludeSemantics(
         child: Text(
-          value,
+          widget.value,
           style: resolvedStyle,
-          textAlign: textAlign,
+          textAlign: widget.textAlign,
           softWrap: false,
-          overflow: overflow,
+          overflow: widget.overflow,
           maxLines: 1,
         ),
       ),
     );
+  }
+
+  int _countDigits(String value) {
+    return value.runes
+        .where((codePoint) => _DigitGlyph.tryParse(codePoint) != null)
+        .length;
   }
 
   _DigitMetrics _measureDigits({
@@ -237,24 +320,24 @@ class RollingNumber extends StatelessWidget {
   }
 
   static bool _isNumericSign(int codePoint) {
-    return codePoint == 0x002B || // +
-        codePoint == 0x002D || // -
-        codePoint == 0x2212; // −
+    return codePoint == 0x002B ||
+        codePoint == 0x002D ||
+        codePoint == 0x2212;
   }
 
   static bool _isNumericSeparator(int codePoint) {
     return switch (codePoint) {
-      0x0020 || // space
-      0x0027 || // apostrophe
-      0x002C || // comma
-      0x002E || // full stop
-      0x00A0 || // no-break space
-      0x066B || // Arabic decimal separator
-      0x066C || // Arabic thousands separator
-      0x2007 || // figure space
-      0x2009 || // thin space
-      0x202F || // narrow no-break space
-      0x2019 => true, // right single quotation mark
+      0x0020 ||
+      0x0027 ||
+      0x002C ||
+      0x002E ||
+      0x00A0 ||
+      0x066B ||
+      0x066C ||
+      0x2007 ||
+      0x2009 ||
+      0x202F ||
+      0x2019 => true,
       _ => false,
     };
   }
@@ -263,6 +346,7 @@ class RollingNumber extends StatelessWidget {
 class _RollingDigit extends StatelessWidget {
   const _RollingDigit({
     required this.digit,
+    required this.initialDigit,
     required this.zeroCodePoint,
     required this.width,
     required this.height,
@@ -272,6 +356,7 @@ class _RollingDigit extends StatelessWidget {
   });
 
   final int digit;
+  final int initialDigit;
   final int zeroCodePoint;
   final double width;
   final double height;
@@ -282,10 +367,14 @@ class _RollingDigit extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final targetPosition = 10.0 + digit;
+    final initialPosition = 10.0 + initialDigit;
 
     return ClipRect(
       child: TweenAnimationBuilder<double>(
-        tween: _CircularDigitTween(begin: targetPosition, end: targetPosition),
+        tween: _CircularDigitTween(
+          begin: initialPosition,
+          end: targetPosition,
+        ),
         duration: duration,
         curve: curve,
         builder: (context, position, child) {
