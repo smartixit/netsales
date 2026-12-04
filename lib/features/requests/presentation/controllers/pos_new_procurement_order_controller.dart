@@ -117,7 +117,6 @@ class PosNewProcurementOrderController extends GetxController {
   final networkPickerErrorMessage = RxnString();
   final hasMoreLinkedNetworks = false.obs;
   final linkedNetworksCursor = RxnString();
-  final networkSearchController = TextEditingController();
   final networkSearchQuery = ''.obs;
   int _linkedNetworksRevision = 0;
   bool _skipNextNetworkSearch = false;
@@ -749,10 +748,7 @@ class PosNewProcurementOrderController extends GetxController {
   }
 
   void clearNetworkSearch() {
-    _suppressNetworkSearchListener = true;
-    networkSearchController.clear();
     networkSearchQuery.value = '';
-    _suppressNetworkSearchListener = false;
     final posId = selectedPosId.value;
     if (posId != null) loadLinkedNetworks(posId, preserveSelection: true);
   }
