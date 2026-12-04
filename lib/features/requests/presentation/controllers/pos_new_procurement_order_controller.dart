@@ -448,6 +448,10 @@ class PosNewProcurementOrderController extends GetxController {
     isLoadingPackages.value = false;
     isLoadingMorePackages.value = false;
     isLoadingPackageDiscounts.value = false;
+    isLoadingMyPos.value = false;
+    isLoadingMoreMyPos.value = false;
+    isLoadingNetworks.value = false;
+    isLoadingMoreLinkedNetworks.value = false;
     super.onClose();
   }
 
@@ -586,6 +590,7 @@ class PosNewProcurementOrderController extends GetxController {
     final isAuthorized = myPosList.any((p) => p.posId == posId);
     if (!isAuthorized) return;
 
+    _myPosRevision++;
     selectedPosId.value = posId;
     if (posSearchQuery.value.isNotEmpty) {
       _skipNextPosSearch = true;
@@ -1063,6 +1068,7 @@ class PosNewProcurementOrderController extends GetxController {
   /// اختيار الشبكة الموردة وتحديث الباقات
   void onNetworkSelected(int networkId) {
     if (isEditing.value) return;
+    _linkedNetworksRevision++;
     expandedProcurementContext.value = '';
     _setSelectedNetworkId(networkId);
     clearProcurementCart();
