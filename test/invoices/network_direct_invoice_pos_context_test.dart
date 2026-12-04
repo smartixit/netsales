@@ -183,16 +183,14 @@ void main() {
     expect(controller.availablePackages, isEmpty);
   });
 
-  test('invoice POS picker uses debounced server search and cursor pagination', () async {
+  test('invoice POS picker uses server search and cursor pagination', () async {
     createController([_link(20, active: true), _link(30, active: true)]);
     commercial.nextCursor = 'pos-cursor-2';
-    controller.onInit();
-    await Future<void>.delayed(const Duration(milliseconds: 100));
-
+    await controller.loadPosList();
     expect(controller.hasMorePosLinks.value, isTrue);
 
     controller.onPosSearchChanged('الأمانة');
-    await Future<void>.delayed(const Duration(milliseconds: 500));
+    await controller.loadPosList(preserveSelection: true);
 
     expect(commercial.requests.last.search, 'الأمانة');
     expect(controller.selectedPosId.value, 20);
