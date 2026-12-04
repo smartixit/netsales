@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation.dart';
@@ -287,33 +288,37 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                     ),
                   ],
 
-                  // 6. سجل التواريخ والتدقيق القابل للطي بأسلوب قيد
-                  AppSpacing.vLg,
-                  CustomDocumentAuditSection(
-                    entries: [
-                      if (expense.expenseDate != null ||
-                          expense.createdAt != null)
-                        CustomDocumentAuditEntry(
-                          label: 'تاريخ استحقاق المصروف',
-                          value: expense.formattedExpenseDate,
-                          icon: Icons.event_available_rounded,
-                        ),
-                      if (expense.createdAt != null)
-                        CustomDocumentAuditEntry(
-                          label: 'تاريخ الإنشاء في النظام',
-                          value: DateFormatter.dateTime(expense.createdAt!),
-                          icon: Icons.calendar_today_outlined,
-                        ),
-                      if (expense.updatedAt != null)
-                        CustomDocumentAuditEntry(
-                          label: 'آخر تحديث',
-                          value: DateFormatter.dateTime(expense.updatedAt!),
-                          icon: Icons.update_rounded,
-                        ),
-                    ],
-                    isExpanded: controller.isAuditExpanded.value,
-                    onToggle: controller.toggleAuditExpanded,
-                  ),
+                  if (expense.expenseDate != null ||
+                      expense.createdAt != null ||
+                      expense.updatedAt != null) ...[
+                    // 6. سجل التواريخ والتدقيق الموحد للمستندات
+                    AppSpacing.vLg,
+                    CustomDocumentAuditSection(
+                      entries: [
+                        if (expense.expenseDate != null ||
+                            expense.createdAt != null)
+                          CustomDocumentAuditEntry(
+                            label: 'تاريخ استحقاق المصروف',
+                            value: expense.formattedExpenseDate,
+                            icon: Icons.event_available_rounded,
+                          ),
+                        if (expense.createdAt != null)
+                          CustomDocumentAuditEntry(
+                            label: 'تاريخ الإنشاء في النظام',
+                            value: DateFormatter.dateTime(expense.createdAt!),
+                            icon: Icons.calendar_today_outlined,
+                          ),
+                        if (expense.updatedAt != null)
+                          CustomDocumentAuditEntry(
+                            label: 'آخر تحديث',
+                            value: DateFormatter.dateTime(expense.updatedAt!),
+                            icon: Icons.update_rounded,
+                          ),
+                      ],
+                      isExpanded: controller.isAuditExpanded.value,
+                      onToggle: controller.toggleAuditExpanded,
+                    ),
+                  ],
 
                   AppSpacing.vGiant,
                 ],
