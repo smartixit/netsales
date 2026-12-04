@@ -60,7 +60,10 @@ class ProcurementPosContextSection
         emptyMessage: positions.isEmpty && !controller.isLoadingMyPos.value
             ? 'لا توجد نقاط بيع معتمدة ومصرح بها لحسابك حالياً.'
             : null,
-        onToggle: options.length > 5
+        onToggle: CustomContextPickerSheet.shouldUsePicker(
+              optionCount: options.length,
+              hasMore: controller.hasMoreMyPos.value,
+            )
             ? () => CustomContextPickerSheet.show(
                   title: 'اختيار نقطة البيع',
                   subtitle: 'ابحث بين نقاط البيع المصرح بها لحسابك.',
