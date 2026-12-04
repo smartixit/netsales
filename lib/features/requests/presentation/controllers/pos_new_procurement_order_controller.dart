@@ -102,6 +102,13 @@ class PosNewProcurementOrderController extends GetxController {
   final linkedNetworks = <NetworkPosLinkEntity>[].obs;
   final selectedNetworkId = RxnInt();
   final isLoadingNetworks = false.obs;
+  final isLoadingMoreLinkedNetworks = false.obs;
+  final hasMoreLinkedNetworks = false.obs;
+  final linkedNetworksCursor = RxnString();
+  final networkSearchController = TextEditingController();
+  final networkSearchQuery = ''.obs;
+  int _linkedNetworksRevision = 0;
+  bool _suppressNetworkSearchListener = false;
 
   /// الشبكة المورّدة النشطة المحددة حالياً
   NetworkPosLinkEntity? get activeNetworkLink => linkedNetworks
@@ -366,6 +373,11 @@ class PosNewProcurementOrderController extends GetxController {
   void onInit() {
     super.onInit();
 
+    networkSearchController.addListener(() {
+      if (!_suppressNetworkSearchListener) {
+        networkSearchQuery.value = networkSearchController.text.trim();
+      }
+    });
     packageSearchController.addListener(() {
       if (!_suppressPackageSearchListener) {
         packageSearchQuery.value = packageSearchController.text.trim();
@@ -375,6 +387,16 @@ class PosNewProcurementOrderController extends GetxController {
       quantityInput.value = quantityController.text;
     });
 
+    debounce(
+      networkSearchQuery,
+      (_) {
+        final posId = selectedPosId.value;
+        if (posId != null && !isEditing.value) {
+          loadLinkedNetworks(posId, preserveSelection: true);
+        }
+      },
+      time: const Duration(milliseconds: 350),
+    );
     debounce(
       packageSearchQuery,
       (_) => _refreshPackageSearchResults(),
@@ -390,6 +412,7 @@ class PosNewProcurementOrderController extends GetxController {
   @override
   void onClose() {
     packageSearchController.dispose();
+    networkSearchController.dispose();
     quantityController.dispose();
     notesController.dispose();
     for (final controller in _packageQuantityControllers.values) {
@@ -484,53 +507,126 @@ class PosNewProcurementOrderController extends GetxController {
   }
 
   /// جلب قائمة الشبكات الموردة المرتبطة بنقطة البيع المحددة
-  Future<void> loadLinkedNetworks(int posId, {int? preferredNetworkId}) async {
-    if (getPosNetworksListUseCase == null) return;
-    final lifecycleRevision = _lifecycleRevision;
+  Future<void> loadLinkedNetworks(
+    int posId, {
+    int? preferredNetworkId,
+    bool preserveSelection = false,
+    bool loadMore = false,
+  }) async {
+    final useCase = getPosNetworksListUseCase;
+    if (useCase == null) return;
+    if (isEditing.value) return;
+    if (loadMore &&
+        (!hasMoreLinkedNetworks.value ||
+            isLoadingNetworks.value ||
+            isLoadingMoreLinkedNetworks.value)) {
+      return;
+    }
 
-    _setSelectedNetworkId(null);
-    _setSelectedPackage(null);
-    linkedNetworks.clear();
-    availablePackages.clear();
-    _hasCatalogPackages = false;
-    isLoadingNetworks.value = true;
-    isLoadingPackages.value = true;
+    final revision = ++_linkedNetworksRevision;
+    final requestedQuery = networkSearchQuery.value.trim();
+    if (loadMore) {
+      isLoadingMoreLinkedNetworks.value = true;
+    } else {
+      isLoadingNetworks.value = true;
+      if (!preserveSelection) {
+        _setSelectedNetworkId(null);
+        _setSelectedPackage(null);
+        linkedNetworks.clear();
+        availablePackages.clear();
+        _hasCatalogPackages = false;
+      }
+      linkedNetworksCursor.value = null;
+      hasMoreLinkedNetworks.value = false;
+    }
 
     try {
-      final paginated = await getPosNetworksListUseCase!(
+      final paginated = await useCase(
         posId: posId,
         status: true,
+        search: requestedQuery.isEmpty ? null : requestedQuery,
+        cursor: loadMore ? linkedNetworksCursor.value : null,
+        perPage: 20,
       );
-      if (lifecycleRevision != _lifecycleRevision ||
-          (selectedPosId.value != null && selectedPosId.value != posId)) {
+      if (revision != _linkedNetworksRevision ||
+          selectedPosId.value != posId ||
+          isClosed) {
         return;
       }
 
-      linkedNetworks.assignAll(paginated.items);
+      if (!loadMore) linkedNetworks.clear();
+      final knownIds = linkedNetworks.map((link) => link.networkPosId).toSet();
+      for (final link in paginated.items) {
+        if (knownIds.add(link.networkPosId)) linkedNetworks.add(link);
+      }
+      linkedNetworksCursor.value = paginated.nextCursor;
+      hasMoreLinkedNetworks.value = paginated.hasMore;
+
+      final selectedId = selectedNetworkId.value;
+      final selectedStillPresent = selectedId != null &&
+          linkedNetworks.any((link) => link.networkId == selectedId);
       final preferredLink = preferredNetworkId == null
-          ? linkedNetworks.firstOrNull
+          ? null
           : linkedNetworks.firstWhereOrNull(
               (link) => link.networkId == preferredNetworkId,
             );
-      final selectedLink = preferredNetworkId != null
-          ? preferredLink
-          : linkedNetworks.firstOrNull;
-      if (selectedLink != null) {
+      final selectedLink = preferredLink ??
+          (selectedStillPresent
+              ? linkedNetworks.firstWhereOrNull(
+                  (link) => link.networkId == selectedId,
+                )
+              : (loadMore || hasMoreLinkedNetworks.value
+                    ? null
+                    : linkedNetworks.firstOrNull));
+
+      if (selectedLink != null &&
+          (selectedNetworkId.value != selectedLink.networkId ||
+              !preserveSelection)) {
         _setSelectedNetworkId(selectedLink.networkId);
         await loadNetworkPackages(selectedLink.networkId);
       }
-    } catch (_) {
-      if (lifecycleRevision != _lifecycleRevision ||
-          (selectedPosId.value != null && selectedPosId.value != posId)) {
-        return;
+    } catch (error) {
+      if (revision != _linkedNetworksRevision || isClosed) return;
+      if (!loadMore) {
+        linkedNetworks.clear();
+        linkedNetworksCursor.value = null;
+        hasMoreLinkedNetworks.value = false;
+        if (!preserveSelection) {
+          availablePackages.clear();
+          _setSelectedNetworkId(null);
+          _setSelectedPackage(null);
+        }
       }
-      linkedNetworks.clear();
-      availablePackages.clear();
-      _setSelectedNetworkId(null);
-      _setSelectedPackage(null);
+      CustomSnackbar.show(
+        title: 'تعذر تحميل الشبكات',
+        message: AppException.sanitizeMessage(error),
+        type: SnackType.error,
+      );
     } finally {
-      isLoadingNetworks.value = false;
-      // isLoadingPackages.value = false;
+      if (revision == _linkedNetworksRevision && !isClosed) {
+        isLoadingNetworks.value = false;
+        isLoadingMoreLinkedNetworks.value = false;
+      }
+    }
+  }
+
+  void onNetworkSearchChanged(String value) {
+    networkSearchQuery.value = value.trim();
+  }
+
+  void clearNetworkSearch() {
+    _suppressNetworkSearchListener = true;
+    networkSearchController.clear();
+    networkSearchQuery.value = '';
+    _suppressNetworkSearchListener = false;
+    final posId = selectedPosId.value;
+    if (posId != null) loadLinkedNetworks(posId, preserveSelection: true);
+  }
+
+  Future<void> loadMoreLinkedNetworks() async {
+    final posId = selectedPosId.value;
+    if (posId != null) {
+      await loadLinkedNetworks(posId, preserveSelection: true, loadMore: true);
     }
   }
 
