@@ -88,6 +88,7 @@ class PosNewProcurementOrderController extends GetxController {
   // State: معالج إنشاء طلب جديد (Wizard Form)
   final formKey = GlobalKey<FormState>();
   final myPosList = <PosEntity>[].obs;
+  final myPosPickerResults = <PosEntity>[].obs;
   final selectedPosId = RxnInt();
   final isLoadingMyPos = false.obs;
   final isLoadingMoreMyPos = false.obs;
@@ -119,7 +120,6 @@ class PosNewProcurementOrderController extends GetxController {
   final networkSearchQuery = ''.obs;
   int _linkedNetworksRevision = 0;
   bool _skipNextNetworkSearch = false;
-  bool _skipNextPosSearch = false;
 
   /// الشبكة المورّدة النشطة المحددة حالياً
   NetworkPosLinkEntity? get activeNetworkLink => linkedNetworks
@@ -395,13 +395,7 @@ class PosNewProcurementOrderController extends GetxController {
 
     debounce(
       posSearchQuery,
-      (_) {
-        if (_skipNextPosSearch) {
-          _skipNextPosSearch = false;
-          return;
-        }
-        loadMyPos(preserveSelection: true);
-      },
+      (_) => loadMyPos(preserveSelection: true),
       time: const Duration(milliseconds: 350),
     );
     debounce(
@@ -482,6 +476,7 @@ class PosNewProcurementOrderController extends GetxController {
       isLoadingMyPos.value = true;
       myPosCursor.value = null;
       hasMoreMyPos.value = false;
+      myPosPickerResults.clear();
     }
 
     try {
@@ -495,6 +490,7 @@ class PosNewProcurementOrderController extends GetxController {
       if (revision != _myPosRevision || isClosed) return;
 
       if (!loadMore) {
+        myPosPickerResults.assignAll(paginated.items);
         myPosList.assignAll(paginated.items);
         if (preserveSelection &&
             previousSelection != null &&
@@ -503,8 +499,11 @@ class PosNewProcurementOrderController extends GetxController {
         }
       } else {
         final knownPosIds = myPosList.map((pos) => pos.posId).toSet();
+        final knownPickerPosIds =
+            myPosPickerResults.map((pos) => pos.posId).toSet();
         for (final pos in paginated.items) {
           if (knownPosIds.add(pos.posId)) myPosList.add(pos);
+          if (knownPickerPosIds.add(pos.posId)) myPosPickerResults.add(pos);
         }
       }
       myPosCursor.value = paginated.nextCursor;
@@ -557,6 +556,7 @@ class PosNewProcurementOrderController extends GetxController {
     } catch (error) {
       if (revision != _myPosRevision || isClosed) return;
       posPickerErrorMessage.value = AppException.sanitizeMessage(error);
+      if (!loadMore) myPosPickerResults.clear();
       if (!loadMore && !preserveSelection) {
         myPosList.clear();
         selectedPosId.value = null;
@@ -594,12 +594,6 @@ class PosNewProcurementOrderController extends GetxController {
     isLoadingMyPos.value = false;
     isLoadingMoreMyPos.value = false;
     selectedPosId.value = posId;
-    if (posSearchQuery.value.isNotEmpty) {
-      _skipNextPosSearch = true;
-      posSearchQuery.value = '';
-    }
-    myPosCursor.value = null;
-    hasMoreMyPos.value = false;
     if (networkSearchQuery.value.isNotEmpty) {
       _skipNextNetworkSearch = true;
       networkSearchQuery.value = '';
