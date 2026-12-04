@@ -19,6 +19,7 @@ class SmsNetworkSettingsBinding extends Bindings {
       fenix: true,
     );
     Get.lazyPut<SmsNetworkSettingsController>(
+      tag: Get.parameters['id'],
       () => SmsNetworkSettingsController(
         networkId: int.tryParse(Get.parameters['id'] ?? '') ?? 0,
         getSettingsUseCase: Get.find<GetSmsNetworkSettingsUseCase>(),
