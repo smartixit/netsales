@@ -90,10 +90,10 @@ class CustomRefreshablePage extends StatelessWidget {
     final effectivePadding =
         padding?.resolve(Directionality.of(context)) ??
         resolvePagePadding(
-              context,
-              embedded: embedded,
-              appBarClearance: appBarClearance,
-            );
+          context,
+          embedded: embedded,
+          appBarClearance: appBarClearance,
+        );
 
     final effectiveEdgeOffset =
         edgeOffset ??
