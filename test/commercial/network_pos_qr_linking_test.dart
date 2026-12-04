@@ -79,6 +79,14 @@ void main() {
       final preview = NetworkPosLinkPreviewModel.fromJson({
         'challenge_uuid': 'test-challenge-uuid',
         'is_targeted': false,
+        'pos': {
+          'pos_id': 12,
+          'owner_id': 2,
+          'pos_uuid': 'POS-TEST-12',
+          'pos_name': 'نقطة الأمل',
+          'pos_phone_number': '771111111',
+          'pos_address': 'شارع التحرير',
+        },
         'network': {
           'network_id': 10,
           'owner_id': 1,
@@ -116,6 +124,14 @@ void main() {
       final preview = NetworkPosLinkPreviewModel.fromJson({
         'challenge_uuid': 'test-challenge-uuid',
         'is_targeted': false,
+        'pos': {
+          'pos_id': 12,
+          'owner_id': 2,
+          'pos_uuid': 'POS-TEST-12',
+          'pos_name': 'نقطة الأمل',
+          'pos_phone_number': '771111111',
+          'pos_address': 'شارع التحرير',
+        },
         'network': {
           'network_id': 10,
           'owner_id': 1,
