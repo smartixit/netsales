@@ -155,10 +155,9 @@ jobs:
             "repos/${GITHUB_REPOSITORY}/actions/workflows/datagrid-quality.yml/dispatches" \
             -f ref="${GITHUB_REF_NAME}"
 
-      - name: Run InfinityFree and affected procurement controller tests
+      - name: Run context picker and affected procurement controller tests
         run: |
-          flutter test test/core/services/infinityfree_challenge_interceptor_test.dart
-          flutter test test/core/services/infinityfree_challenge_solver_test.dart
+          flutter test test/invoices/network_direct_invoice_pos_context_test.dart
           flutter test test/requests/local_checkout_calculation_test.dart
           flutter test test/requests/procurement_requests_controller_test.dart
           flutter test test/catalog/package_catalog_controller_test.dart
@@ -172,9 +171,6 @@ jobs:
       - name: Run DataGrid tests
         run: flutter test test/widgets/data_grid
 
-      - name: Run complete Flutter test suite
-        run: flutter test
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
@@ -184,3 +180,8 @@ jobs:
         run: |
           cd android
           gradle --no-daemon :app:checkDebugAarMetadata :app:compileDebugKotlin :app:compileDebugJavaWithJavac :app:compileFlutterBuildDebug
+
+      - name: Run complete Flutter test suite
+        run: flutter test
+
+
