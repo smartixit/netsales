@@ -96,6 +96,8 @@ class PosWorkspaceController extends GetxController {
   final RxBool hasMoreNetworks = false.obs;
   final RxString networkSearchQuery = ''.obs;
   bool _skipNextNetworkSearch = false;
+  Worker? _networkSearchWorker;
+  Worker? _userProfileWorker;
 
   int _posGeneration = 0;
   int _networkGeneration = 0;
@@ -186,7 +188,7 @@ class PosWorkspaceController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    debounce(
+    _networkSearchWorker = debounce(
       networkSearchQuery,
       (_) {
         if (_skipNextNetworkSearch) {
@@ -209,7 +211,10 @@ class PosWorkspaceController extends GetxController {
           }
         });
     userProfileLogo.value = SessionService.to.currentUser?.userProfileLogo;
-    ever(SessionService.to.user, (user) => userProfileLogo.value = user?.userProfileLogo);
+    _userProfileWorker = ever(
+      SessionService.to.user,
+      (user) => userProfileLogo.value = user?.userProfileLogo,
+    );
     unawaited(_initializeWorkspace());
   }
 
@@ -571,6 +576,8 @@ class PosWorkspaceController extends GetxController {
 
   @override
   void onClose() {
+    _networkSearchWorker?.dispose();
+    _userProfileWorker?.dispose();
     _posGeneration++;
     _networkGeneration++;
     _scopedDataGeneration++;
