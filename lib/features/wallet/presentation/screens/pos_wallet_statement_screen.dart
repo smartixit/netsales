@@ -70,9 +70,9 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
               !controller.isLoadingMore.value &&
               controller.loadMoreError.value == null,
           onRefresh: () => controller.loadWalletAndLogs(isRefresh: true),
-            maxContentWidth: 760,
-            padding: EdgeInsets.all(AppSpacing.screenPadding),
-            slivers: [
+          maxContentWidth: 760,
+          padding: EdgeInsets.all(AppSpacing.screenPadding),
+          slivers: [
               if (controller.errorMessage.value != null)
                 SliverToBoxAdapter(
                   child: CustomStateView.error(
