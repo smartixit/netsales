@@ -2,6 +2,7 @@ import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_log_entity.dart';
+import 'package:netsales/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart';
 
 /// واجهة مستودع محافظ نقاط البيع ودفتر الأستاذ
 abstract interface class PosWalletRepository {
@@ -26,7 +27,7 @@ abstract interface class PosWalletRepository {
   });
 
   /// تحويل وتغذية رصيد من محفظة الشبكة إلى محفظة نقطة البيع
-  Future<PosWalletEntity> transferFromNetwork({
+  Future<PosWalletOperationResultEntity> transferFromNetwork({
     required int networkId,
     required int posId,
     required double amount,
@@ -34,7 +35,7 @@ abstract interface class PosWalletRepository {
   });
 
   /// إيداع مالي مباشر في محفظة نقطة البيع (سند قبض نقدي)
-  Future<PosWalletEntity> deposit({
+  Future<PosWalletOperationResultEntity> deposit({
     required int walletId,
     required double amount,
     required String statement,
@@ -42,7 +43,7 @@ abstract interface class PosWalletRepository {
   });
 
   /// سحب / خصم مالي مباشر من محفظة نقطة البيع
-  Future<PosWalletEntity> withdraw({
+  Future<PosWalletOperationResultEntity> withdraw({
     required int walletId,
     required double amount,
     required String statement,
