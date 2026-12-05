@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/features/wallet/domain/entities/wallet_log_entry.dart';
 import 'package:netsales/widgets/tables/custom_ledger_table.dart';
@@ -70,10 +72,33 @@ class WalletLedgerTable extends StatelessWidget {
                 onTap: onTapLog == null ? null : () => onTapLog!(log),
                 cells: [
                   CustomLedgerCell(
-                    text: creator?.isNotEmpty == true
-                        ? '$statement\n$creator'
-                        : statement,
-                    fontWeight: FontWeight.w600,
+                    text: statement,
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          statement,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTypography.bodySmall.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (creator?.isNotEmpty == true)
+                          Text(
+                            creator!,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelSmall.copyWith(
+                              color: colors.onSurfaceVariant,
+                              fontSize: 10.sp,
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                   CustomLedgerCell(
                     text: log.isDeposit ? amount : '—',
