@@ -21,8 +21,7 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
       body: CustomRefreshablePage.slivers(
         maxContentWidth: 720,
         scrollKey: const PageStorageKey<String>('sms-settings-scroll'),
-        onRefresh: () =>
-            controller.loadOverview(showNetworkSkeleton: true),
+        onRefresh: () => controller.loadOverview(showNetworkSkeleton: true),
         slivers: [
           Obx(() {
             final overview = controller.overview.value;
@@ -119,8 +118,10 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                           isUpdating: controller.isMutating.value,
                           onTap: () =>
                               controller.openNetwork(network.networkId),
-                          onChanged: (value) =>
-                              controller.toggleNetwork(network.networkId, value),
+                          onChanged: (value) => controller.toggleNetwork(
+                            network.networkId,
+                            value,
+                          ),
                         ),
                       );
                     },

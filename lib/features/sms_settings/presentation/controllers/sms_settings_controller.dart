@@ -40,8 +40,7 @@ class SmsSettingsController extends GetxController {
   Future<void> loadOverview({bool showNetworkSkeleton = false}) async {
     final revision = ++_loadRevision;
     isLoading.value = true;
-    isRefreshingNetworks.value =
-        showNetworkSkeleton && overview.value != null;
+    isRefreshingNetworks.value = showNetworkSkeleton && overview.value != null;
     errorMessage.value = null;
 
     try {

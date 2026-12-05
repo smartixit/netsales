@@ -34,15 +34,12 @@ class SmsNetworkModel extends SmsNetworkEntity {
       messageTypes: {
         SmsMessagePreference.receipt: types['notify_receipt'] == true,
         SmsMessagePreference.payment: types['notify_payment'] == true,
-        SmsMessagePreference.posWithdraw:
-            types['notify_pos_withdraw'] == true,
+        SmsMessagePreference.posWithdraw: types['notify_pos_withdraw'] == true,
         SmsMessagePreference.expense: types['notify_expense'] == true,
-        SmsMessagePreference.saleInvoice:
-            types['notify_sale_invoice'] == true,
+        SmsMessagePreference.saleInvoice: types['notify_sale_invoice'] == true,
         SmsMessagePreference.voucherRequest:
             types['notify_voucher_request'] == true,
-        SmsMessagePreference.lowBalance:
-            types['notify_low_balance'] == true,
+        SmsMessagePreference.lowBalance: types['notify_low_balance'] == true,
         SmsMessagePreference.dailySummary:
             types['notify_daily_summary'] == true,
         SmsMessagePreference.monthlySummary:

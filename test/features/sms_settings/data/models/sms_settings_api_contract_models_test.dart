@@ -54,60 +54,63 @@ void main() {
       expect(network.messageTypes[SmsMessagePreference.monthlySummary], isTrue);
     });
 
-    test('maps custom_gateway and flattened notify fields from network details', () {
-      final result = SmsNetworkSettingsModel.fromJson({
-        'network_id': 12,
-        'name': 'شبكة الاختبار',
-        'status': 'ACTIVE',
-        'platform_sms_enabled': true,
-        'effective_enabled': true,
-        'is_enabled': true,
-        'notify_receipt': true,
-        'notify_payment': false,
-        'notify_pos_withdraw': true,
-        'notify_expense': false,
-        'notify_sale_invoice': true,
-        'notify_voucher_request': false,
-        'notify_low_balance': true,
-        'notify_daily_summary': false,
-        'notify_monthly_summary': true,
-        'use_custom_gateway': true,
-        'custom_gateway': {
-          'server_type': 'cloud',
-          'base_url': 'https://gateway.example',
-          'auth_type': 'bearer',
-          'has_api_token': true,
-          'has_refresh_token': false,
-          'username': 'gateway-user',
-          'has_password': false,
-          'device_id': 'device-12',
-          'sim_number': 2,
-          'skip_phone_validation': true,
-          'device_active_within': 30,
-        },
-        'effective_gateway': {
-          'server_type': 'cloud',
-          'base_url': 'https://gateway.example',
-          'auth_type': 'bearer',
-          'device_id': 'device-12',
-          'sim_number': 2,
-          'is_custom': true,
-        },
-      });
+    test(
+      'maps custom_gateway and flattened notify fields from network details',
+      () {
+        final result = SmsNetworkSettingsModel.fromJson({
+          'network_id': 12,
+          'name': 'شبكة الاختبار',
+          'status': 'ACTIVE',
+          'platform_sms_enabled': true,
+          'effective_enabled': true,
+          'is_enabled': true,
+          'notify_receipt': true,
+          'notify_payment': false,
+          'notify_pos_withdraw': true,
+          'notify_expense': false,
+          'notify_sale_invoice': true,
+          'notify_voucher_request': false,
+          'notify_low_balance': true,
+          'notify_daily_summary': false,
+          'notify_monthly_summary': true,
+          'use_custom_gateway': true,
+          'custom_gateway': {
+            'server_type': 'cloud',
+            'base_url': 'https://gateway.example',
+            'auth_type': 'bearer',
+            'has_api_token': true,
+            'has_refresh_token': false,
+            'username': 'gateway-user',
+            'has_password': false,
+            'device_id': 'device-12',
+            'sim_number': 2,
+            'skip_phone_validation': true,
+            'device_active_within': 30,
+          },
+          'effective_gateway': {
+            'server_type': 'cloud',
+            'base_url': 'https://gateway.example',
+            'auth_type': 'bearer',
+            'device_id': 'device-12',
+            'sim_number': 2,
+            'is_custom': true,
+          },
+        });
 
-      expect(result.networkId, 12);
-      expect(result.networkName, 'شبكة الاختبار');
-      expect(result.isNetworkActive, isTrue);
-      expect(result.platformSmsEnabled, isTrue);
-      expect(result.messageTypes[SmsMessagePreference.receipt], isTrue);
-      expect(result.messageTypes[SmsMessagePreference.expense], isFalse);
-      expect(result.customGateway.baseUrl, 'https://gateway.example');
-      expect(result.customGateway.hasApiToken, isTrue);
-      expect(result.customGateway.hasRefreshToken, isFalse);
-      expect(result.customGateway.deviceId, 'device-12');
-      expect(result.customGateway.simNumber, 2);
-      expect(result.effectiveGateway?.isCustom, isTrue);
-    });
+        expect(result.networkId, 12);
+        expect(result.networkName, 'شبكة الاختبار');
+        expect(result.isNetworkActive, isTrue);
+        expect(result.platformSmsEnabled, isTrue);
+        expect(result.messageTypes[SmsMessagePreference.receipt], isTrue);
+        expect(result.messageTypes[SmsMessagePreference.expense], isFalse);
+        expect(result.customGateway.baseUrl, 'https://gateway.example');
+        expect(result.customGateway.hasApiToken, isTrue);
+        expect(result.customGateway.hasRefreshToken, isFalse);
+        expect(result.customGateway.deviceId, 'device-12');
+        expect(result.customGateway.simNumber, 2);
+        expect(result.effectiveGateway?.isCustom, isTrue);
+      },
+    );
 
     test('maps exact provider-global response keys', () {
       final result = SmsProviderGlobalUpdateModel.fromJson({
@@ -142,9 +145,8 @@ void main() {
 
     test('uses phone_number for gateway test requests', () {
       expect(
-        const TestSmsNetworkGatewayRequestModel(
-          phoneNumber: '777123456',
-        ).toJson(),
+        const TestSmsNetworkGatewayRequestModel(phoneNumber: '777123456')
+            .toJson(),
         {'phone_number': '777123456'},
       );
     });

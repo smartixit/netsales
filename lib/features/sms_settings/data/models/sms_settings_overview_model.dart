@@ -27,9 +27,8 @@ class SmsSettingsOverviewModel extends SmsSettingsOverviewEntity {
           ? rawNetworks
                 .whereType<Map>()
                 .map(
-                  (row) => SmsNetworkModel.fromJson(
-                    Map<String, dynamic>.from(row),
-                  ),
+                  (row) =>
+                      SmsNetworkModel.fromJson(Map<String, dynamic>.from(row)),
                 )
                 .toList(growable: false)
           : const [],

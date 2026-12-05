@@ -43,17 +43,13 @@ class SmsNetworkSettingsModel extends SmsNetworkSettingsEntity {
       messageTypes: {
         SmsMessagePreference.receipt: json['notify_receipt'] == true,
         SmsMessagePreference.payment: json['notify_payment'] == true,
-        SmsMessagePreference.posWithdraw:
-            json['notify_pos_withdraw'] == true,
+        SmsMessagePreference.posWithdraw: json['notify_pos_withdraw'] == true,
         SmsMessagePreference.expense: json['notify_expense'] == true,
-        SmsMessagePreference.saleInvoice:
-            json['notify_sale_invoice'] == true,
+        SmsMessagePreference.saleInvoice: json['notify_sale_invoice'] == true,
         SmsMessagePreference.voucherRequest:
             json['notify_voucher_request'] == true,
-        SmsMessagePreference.lowBalance:
-            json['notify_low_balance'] == true,
-        SmsMessagePreference.dailySummary:
-            json['notify_daily_summary'] == true,
+        SmsMessagePreference.lowBalance: json['notify_low_balance'] == true,
+        SmsMessagePreference.dailySummary: json['notify_daily_summary'] == true,
         SmsMessagePreference.monthlySummary:
             json['notify_monthly_summary'] == true,
       },
@@ -68,8 +64,10 @@ class SmsNetworkSettingsModel extends SmsNetworkSettingsEntity {
         deviceId: customGateway['device_id']?.toString(),
         simNumber: _asInt(customGateway['sim_number'], fallback: 1),
         skipPhoneValidation: customGateway['skip_phone_validation'] == true,
-        deviceActiveWithin:
-            _asInt(customGateway['device_active_within'], fallback: 0),
+        deviceActiveWithin: _asInt(
+          customGateway['device_active_within'],
+          fallback: 0,
+        ),
       ),
       effectiveGateway: effectiveGateway == null
           ? null
@@ -79,8 +77,7 @@ class SmsNetworkSettingsModel extends SmsNetworkSettingsEntity {
               baseUrl: effectiveGateway['base_url']?.toString() ?? '',
               authType: effectiveGateway['auth_type']?.toString() ?? 'bearer',
               deviceId: effectiveGateway['device_id']?.toString(),
-              simNumber:
-                  _asInt(effectiveGateway['sim_number'], fallback: 1),
+              simNumber: _asInt(effectiveGateway['sim_number'], fallback: 1),
               isCustom: effectiveGateway['is_custom'] == true,
             ),
     );

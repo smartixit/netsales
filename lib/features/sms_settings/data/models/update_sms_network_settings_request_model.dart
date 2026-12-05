@@ -26,7 +26,11 @@ class UpdateSmsNetworkSettingsRequestModel {
     }
 
     if (payload.isEmpty) {
-      throw ArgumentError.value(change, 'change', 'SMS settings update is empty.');
+      throw ArgumentError.value(
+        change,
+        'change',
+        'SMS settings update is empty.',
+      );
     }
 
     return payload;
@@ -50,26 +54,14 @@ class UpdateSmsNetworkSettingsRequestModel {
       'skip_phone_validation',
       gateway.skipPhoneValidation,
     );
-    _addIfNotNull(
-      payload,
-      'device_active_within',
-      gateway.deviceActiveWithin,
-    );
+    _addIfNotNull(payload, 'device_active_within', gateway.deviceActiveWithin);
   }
 
-  void _addIfNotNull(
-    Map<String, dynamic> payload,
-    String key,
-    Object? value,
-  ) {
+  void _addIfNotNull(Map<String, dynamic> payload, String key, Object? value) {
     if (value != null) payload[key] = value;
   }
 
-  void _addIfNotBlank(
-    Map<String, dynamic> payload,
-    String key,
-    String? value,
-  ) {
+  void _addIfNotBlank(Map<String, dynamic> payload, String key, String? value) {
     final normalized = value?.trim();
     if (normalized != null && normalized.isNotEmpty) {
       payload[key] = normalized;

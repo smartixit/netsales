@@ -19,9 +19,9 @@ class SmsNetworkSettingsUpdateEntity {
   const SmsNetworkSettingsUpdateEntity.gateway(
     SmsGatewaySettingsUpdateEntity value,
   ) : isEnabled = null,
-       messagePreference = null,
-       messagePreferenceEnabled = null,
-       gateway = value;
+      messagePreference = null,
+      messagePreferenceEnabled = null,
+      gateway = value;
 
   final bool? isEnabled;
   final SmsMessagePreference? messagePreference;
