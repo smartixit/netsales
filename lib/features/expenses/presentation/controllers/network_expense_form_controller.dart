@@ -264,113 +264,106 @@ class NetworkExpenseFormController extends GetxController {
     }
 
     ExpenseEntity? savedExpense;
-    isSubmitting.value = true;
+
     try {
-      try {
-        await CustomAnimationOverlay.showLoading(
-          message: editing
-              ? 'جاري تحديث سند المصروف...'
-              : 'جاري تسجيل المصروف...',
+      isSubmitting.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: editing
+            ? 'جاري تحديث سند المصروف...'
+            : 'جاري تسجيل المصروف...',
+      );
+
+      final inputItems = items.toList();
+
+      if (editing) {
+        savedExpense = await updateExpenseUseCase(
+          expenseId: targetExpenseId!,
+          expenseDate: selectedDate.value,
+          items: inputItems,
+          attachments: attachments.isNotEmpty ? attachments.toList() : null,
+          deletedAttachmentIds: deletedAttachmentIds.isNotEmpty
+              ? deletedAttachmentIds.toList()
+              : null,
         );
-        final inputItems = items.toList();
-
-        if (editing) {
-          savedExpense = await updateExpenseUseCase(
-            expenseId: targetExpenseId!,
-            expenseDate: selectedDate.value,
-            items: inputItems,
-            attachments: attachments.isNotEmpty ? attachments.toList() : null,
-            deletedAttachmentIds: deletedAttachmentIds.isNotEmpty
-                ? deletedAttachmentIds.toList()
-                : null,
-          );
-        } else {
-          savedExpense = await createExpenseUseCase(
-            networkId: networkId,
-            expenseDate: selectedDate.value,
-            items: inputItems,
-            attachments: attachments.isNotEmpty ? attachments.toList() : null,
-            idempotencyKey: IdempotencyHelper.forExpense(networkId),
-          );
-        }
-
-        // Keep the loading overlay visible while refreshing dependent data.
-        // Previously these awaited requests ran after hide(), leaving a
-        // noticeable blank interval before the success overlay appeared.
-        if (savedExpense != null && !isClosed) {
-          if (editing && Get.isRegistered<ExpenseDetailsController>()) {
-            try {
-              await Get.find<ExpenseDetailsController>().loadExpenseDetails(
-                savedExpense.expenseId,
-              );
-            } catch (_) {}
-          }
-          if (Get.isRegistered<NetworkExpensesController>()) {
-            try {
-              await Get.find<NetworkExpensesController>().loadExpenses(
-                isRefresh: true,
-              );
-            } catch (_) {}
-          }
-        }
-      } on AppException catch (error) {
-        if (!isClosed) {
-          CustomSnackbar.show(
-            title: editing ? 'تعذر تحديث المصروف' : 'تعذر تسجيل المصروف',
-            message: error.message,
-            type: SnackType.error,
-          );
-        }
-      } catch (error) {
-        if (!isClosed) {
-          CustomSnackbar.show(
-            title: editing ? 'تعذر تحديث المصروف' : 'تعذر تسجيل المصروف',
-            message: AppException.sanitizeMessage(
-              error,
-              fallback: 'تعذر حفظ بيانات المصروف.',
-            ),
-            type: SnackType.error,
-          );
-        }
-      }
-
-      if (savedExpense == null || isClosed) {
-        // No success transition will replace Loading on a failed save.
-        if (CustomAnimationOverlay.isShowing) {
-          await CustomAnimationOverlay.hide();
-        }
-        return;
-      }
-
-      try {
-        // showSuccess replaces the active Loading route itself and waits
-        // for its exit transition before presenting the success animation.
-        await CustomAnimationOverlay.showSuccess(
-          message: editing
-              ? 'تم تحديث المصروف (${savedExpense.displayReference}) بنجاح.'
-              : 'تم تسجيل المصروف (${savedExpense.displayReference}) بنجاح.',
-        );
-      } catch (_) {
-        CustomSnackbar.show(
-          title: editing ? 'تم تحديث المصروف' : 'تم تسجيل المصروف',
-          message: 'تم حفظ المصروف، لكن تعذر عرض حركة النجاح.',
-          type: SnackType.info,
+      } else {
+        savedExpense = await createExpenseUseCase(
+          networkId: networkId,
+          expenseDate: selectedDate.value,
+          items: inputItems,
+          attachments: attachments.isNotEmpty ? attachments.toList() : null,
+          idempotencyKey: IdempotencyHelper.forExpense(networkId),
         );
       }
 
       if (!isClosed) {
-        try {
-          Get.back(result: true);
-        } catch (_) {
-          CustomSnackbar.show(
-            title: 'تم حفظ المصروف',
-            message: 'تم حفظ البيانات، لكن تعذر إغلاق النموذج تلقائياً.',
-            type: SnackType.info,
-          );
+        if (editing && Get.isRegistered<ExpenseDetailsController>()) {
+          try {
+            await Get.find<ExpenseDetailsController>().loadExpenseDetails(
+              savedExpense.expenseId,
+            );
+          } catch (_) {}
         }
+
+        if (Get.isRegistered<NetworkExpensesController>()) {
+          try {
+            await Get.find<NetworkExpensesController>().loadExpenses(
+              isRefresh: true,
+            );
+          } catch (_) {}
+        }
+      }
+    } on AppException catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: editing ? 'تعذر تحديث المصروف' : 'تعذر تسجيل المصروف',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: editing ? 'تعذر تحديث المصروف' : 'تعذر تسجيل المصروف',
+          message: AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر حفظ بيانات المصروف.',
+          ),
+          type: SnackType.error,
+        );
       }
     } finally {
       if (!isClosed) isSubmitting.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+    }
+
+    if (savedExpense == null || isClosed) return;
+
+    try {
+      await CustomAnimationOverlay.showSuccess(
+        message: editing
+            ? 'تم تحديث المصروف (${savedExpense.displayReference}) بنجاح.'
+            : 'تم تسجيل المصروف (${savedExpense.displayReference}) بنجاح.',
+      );
+    } catch (_) {
+      CustomSnackbar.show(
+        title: editing ? 'تم تحديث المصروف' : 'تم تسجيل المصروف',
+        message: 'تم حفظ المصروف، لكن تعذر عرض حركة النجاح.',
+        type: SnackType.info,
+      );
+    }
+
+    if (!isClosed) {
+      try {
+        Get.back(result: true);
+      } catch (_) {
+        CustomSnackbar.show(
+          title: 'تم حفظ المصروف',
+          message: 'تم حفظ البيانات، لكن تعذر إغلاق النموذج تلقائياً.',
+          type: SnackType.info,
+        );
+      }
     }
   }
 }
