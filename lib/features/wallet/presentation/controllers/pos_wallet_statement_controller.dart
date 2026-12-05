@@ -422,11 +422,7 @@ class PosWalletStatementController extends GetxController
     try {
       await CustomAnimationOverlay.showSuccess(message: successMessage);
     } catch (_) {
-      CustomSnackbar.show(
-        title: 'تمت العملية المالية',
-        message: successMessage,
-        type: SnackType.success,
-      );
+      // The success overlay is the only success feedback for this operation.
     }
 
     return true;
