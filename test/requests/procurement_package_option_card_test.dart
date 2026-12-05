@@ -189,7 +189,7 @@ void main() {
     await pumpCard(tester, hasPosCustomDiscount: true);
 
     expect(find.text('خصم خاص'), findsOneWidget);
-    expect(find.text('خصم افتراضي'), findsNothing);
+    expect(find.text('خصم تعاقدي'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -209,7 +209,7 @@ void main() {
 
     await pumpCard(tester, customDiscount: separateDiscount);
 
-    expect(find.text('خصم افتراضي'), findsOneWidget);
+    expect(find.text('خصم تعاقدي'), findsOneWidget);
     expect(find.text('خصم خاص'), findsNothing);
   });
 
