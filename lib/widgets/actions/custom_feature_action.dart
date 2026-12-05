@@ -135,9 +135,7 @@ class CustomFeatureAction extends StatelessWidget {
 
     // The surface is a translucent tint of the feature color, not an opaque
     // pastel fill. BackdropFilter below supplies the actual glass refraction.
-    final surfaceTop = iconBackground.withValues(
-      alpha: isDark ? 0.76 : 0.78,
-    );
+    final surfaceTop = iconBackground.withValues(alpha: isDark ? 0.76 : 0.78);
     final surfaceBottom = iconBackground.withValues(
       alpha: isDark ? 0.62 : 0.64,
     );
@@ -168,10 +166,7 @@ class CustomFeatureAction extends StatelessWidget {
       overflow: TextOverflow.ellipsis,
       textAlign: isWide ? TextAlign.start : TextAlign.center,
       style: (isGrid ? AppTypography.labelSmall : AppTypography.labelMedium)
-          .copyWith(
-            color: themeColors.onSurface,
-            fontWeight: FontWeight.w700,
-          ),
+          .copyWith(color: themeColors.onSurface, fontWeight: FontWeight.w700),
     );
 
     final descriptionWidget = description == null || description!.isEmpty
@@ -223,11 +218,7 @@ class CustomFeatureAction extends StatelessWidget {
             children: [
               iconBox,
               if (badge != null)
-                PositionedDirectional(
-                  top: -5.r,
-                  end: -5.r,
-                  child: badge!,
-                ),
+                PositionedDirectional(top: -5.r, end: -5.r, child: badge!),
             ],
           ),
           if (isGrid) AppSpacing.vXxs else AppSpacing.vSm,
