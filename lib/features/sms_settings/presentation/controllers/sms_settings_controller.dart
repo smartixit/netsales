@@ -28,7 +28,6 @@ class SmsSettingsController extends GetxController {
   final RxBool isRefreshingNetworks = false.obs;
   final RxBool isMutating = false.obs;
   final RxBool isUpdatingGlobal = false.obs;
-  final RxSet<int> updatingNetworkIds = <int>{}.obs;
   final RxnString errorMessage = RxnString();
 
   int _loadRevision = 0;
@@ -118,7 +117,6 @@ class SmsSettingsController extends GetxController {
 
     try {
       isMutating.value = true;
-      updatingNetworkIds.add(networkId);
       await CustomAnimationOverlay.showLoading(
         message: enabled
             ? 'جاري تفعيل الرسائل لهذه الشبكة...'
@@ -144,7 +142,6 @@ class SmsSettingsController extends GetxController {
       }
     } finally {
       if (!isClosed) {
-        updatingNetworkIds.remove(networkId);
         isMutating.value = false;
       }
       if (CustomAnimationOverlay.isShowing) {
