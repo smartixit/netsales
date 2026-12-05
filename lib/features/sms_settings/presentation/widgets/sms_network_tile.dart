@@ -131,7 +131,7 @@ class SmsNetworkTile extends StatelessWidget {
           CustomSwitch(
             value: network.isEnabled,
             enabled: !isUpdating && network.isActive,
-            onChanged: network.isActive ? onChanged : null,
+            onChanged: !isUpdating && network.isActive ? onChanged : null,
           ),
         ],
       ),
