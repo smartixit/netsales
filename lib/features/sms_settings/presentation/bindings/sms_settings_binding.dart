@@ -35,8 +35,7 @@ class SmsSettingsBinding extends Bindings {
     registerLazyIfAbsent<SmsSettingsController>(
       () => SmsSettingsController(
         getOverviewUseCase: Get.find<GetSmsSettingsOverviewUseCase>(),
-        updateProviderGlobalUseCase:
-            Get.find<UpdateSmsProviderGlobalUseCase>(),
+        updateProviderGlobalUseCase: Get.find<UpdateSmsProviderGlobalUseCase>(),
         updateNetworkSettingsUseCase:
             Get.find<UpdateSmsNetworkSettingsUseCase>(),
       ),
