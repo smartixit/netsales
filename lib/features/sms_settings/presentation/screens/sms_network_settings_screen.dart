@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_message_preference.dart';
 import 'package:netsales/features/sms_settings/presentation/controllers/sms_network_settings_controller.dart';
 import 'package:netsales/features/sms_settings/presentation/widgets/sms_settings_switch_tile.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
@@ -75,10 +76,10 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                     title: 'تفعيل الرسائل لهذه الشبكة',
                     value: settings.isEnabled,
                     icon: Icons.sms_outlined,
-                    enabled: settings.isNetworkActive,
+                    enabled: settings.isNetworkActive && !controller.isMutating.value,
                     onChanged: settings.isNetworkActive
                         ? (value) =>
-                              controller.updateSetting('is_enabled', value)
+                              controller.updateNetworkEnabled(value)
                         : null,
                   ),
                   AppSpacing.vLg,
@@ -96,10 +97,10 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                       child: SmsSettingsSwitchTile(
                         title: entry.value,
                         value: settings.messageTypes[entry.key] ?? false,
-                        enabled: settings.isNetworkActive,
+                        enabled: settings.isNetworkActive && !controller.isMutating.value,
                         onChanged: settings.isNetworkActive
                             ? (value) =>
-                                  controller.updateSetting(entry.key, value)
+                                  controller.updateMessagePreference(entry.key, value)
                             : null,
                       ),
                     ),
@@ -128,9 +129,9 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                     ),
                   ),
                   if (settings.useCustomGateway) ...[
-                    if (settings.gateway['has_api_token'] != true &&
-                        settings.gateway['has_refresh_token'] != true &&
-                        settings.gateway['has_password'] != true)
+                    if (!settings.customGateway.hasApiToken &&
+                        !settings.customGateway.hasRefreshToken &&
+                        !settings.customGateway.hasPassword)
                       Padding(
                         padding: EdgeInsets.only(bottom: AppSpacing.sm),
                         child: Text(
@@ -149,14 +150,14 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                       hint: 'https://gateway.example',
                       keyboardType: TextInputType.url,
                       isRequired: false,
-                      enabled: settings.isNetworkActive,
+                      enabled: settings.isNetworkActive && !controller.isMutating.value,
                     ),
                     AppSpacing.vSm,
                     CustomTextField(
                       controller: controller.usernameController,
                       label: 'اسم المستخدم',
                       isRequired: false,
-                      enabled: settings.isNetworkActive,
+                      enabled: settings.isNetworkActive && !controller.isMutating.value,
                     ),
                     AppSpacing.vSm,
                     CustomTextField(
@@ -164,7 +165,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                       label: 'كلمة المرور',
                       obscureText: true,
                       isRequired: false,
-                      enabled: settings.isNetworkActive,
+                      enabled: settings.isNetworkActive && !controller.isMutating.value,
                     ),
                     AppSpacing.vSm,
                     CustomTextField(
@@ -172,7 +173,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                       label: 'رمز الوصول',
                       obscureText: true,
                       isRequired: false,
-                      enabled: settings.isNetworkActive,
+                      enabled: settings.isNetworkActive && !controller.isMutating.value,
                     ),
                     AppSpacing.vSm,
                     CustomTextField(
@@ -180,21 +181,22 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                       label: 'رمز التجديد',
                       obscureText: true,
                       isRequired: false,
-                      enabled: settings.isNetworkActive,
+                      enabled: settings.isNetworkActive && !controller.isMutating.value,
                     ),
                     AppSpacing.vSm,
                     CustomTextField(
                       controller: controller.deviceIdController,
                       label: 'معرّف الجهاز',
                       isRequired: false,
-                      enabled: settings.isNetworkActive,
+                      enabled: settings.isNetworkActive && !controller.isMutating.value,
                     ),
                     AppSpacing.vMd,
                     CustomButton.primary(
                       text: 'حفظ إعدادات البوابة',
-                      onPressed: settings.isNetworkActive
-                          ? controller.saveGateway
-                          : null,
+                      onPressed:
+                    settings.isNetworkActive && !controller.isMutating.value
+                    ? controller.saveGateway
+                    : null,
                       loading: controller.isSaving.value,
                       width: double.infinity,
                     ),
@@ -238,19 +240,21 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                       FilteringTextInputFormatter.allow(RegExp(r'[0-9+ ]')),
                     ],
                     enabled:
-                        settings.platformSmsEnabled &&
-                        settings.isNetworkActive &&
-                        settings.isEnabled,
+                    settings.platformSmsEnabled &&
+                    settings.isNetworkActive &&
+                    settings.isEnabled &&
+                    !controller.isMutating.value,
                   ),
                   AppSpacing.vSm,
                   CustomButton.secondary(
                     text: 'إرسال رسالة تجريبية',
                     onPressed:
-                        settings.platformSmsEnabled &&
-                            settings.isNetworkActive &&
-                            settings.isEnabled
-                        ? controller.testGateway
-                        : null,
+                    settings.platformSmsEnabled &&
+                        settings.isNetworkActive &&
+                        settings.isEnabled &&
+                        !controller.isMutating.value
+                    ? controller.testGateway
+                    : null,
                     loading: controller.isTesting.value,
                     width: double.infinity,
                   ),
@@ -263,16 +267,16 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
     );
   }
 
-  static const Map<String, String> _messageTypes = {
-    'notify_receipt': 'سندات القبض',
-    'notify_payment': 'سندات الدفع',
-    'notify_pos_withdraw': 'سحب نقطة البيع',
-    'notify_expense': 'المصروفات',
-    'notify_sale_invoice': 'فواتير المبيعات',
-    'notify_voucher_request': 'طلبات الباقات',
-    'notify_low_balance': 'انخفاض الرصيد',
-    'notify_daily_summary': 'الملخص اليومي',
-    'notify_monthly_summary': 'الملخص الشهري',
+  static const Map<SmsMessagePreference, String> _messageTypes = {
+    SmsMessagePreference.receipt: 'سندات القبض',
+    SmsMessagePreference.payment: 'سندات الدفع',
+    SmsMessagePreference.posWithdraw: 'سحب نقطة البيع',
+    SmsMessagePreference.expense: 'المصروفات',
+    SmsMessagePreference.saleInvoice: 'فواتير المبيعات',
+    SmsMessagePreference.voucherRequest: 'طلبات الباقات',
+    SmsMessagePreference.lowBalance: 'انخفاض الرصيد',
+    SmsMessagePreference.dailySummary: 'الملخص اليومي',
+    SmsMessagePreference.monthlySummary: 'الملخص الشهري',
   };
 }
 
