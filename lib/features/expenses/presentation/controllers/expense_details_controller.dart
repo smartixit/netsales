@@ -337,4 +337,5 @@ class ExpenseDetailsController extends GetxController {
         );
       }
     }
-  }}
+  }
+}
