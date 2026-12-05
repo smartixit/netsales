@@ -411,10 +411,13 @@ class PosWalletStatementController extends GetxController
       );
       return false;
     } finally {
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
+      try {
+        if (CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+      } finally {
+        if (!isClosed) isSubmittingRecord.value = false;
       }
-      if (!isClosed) isSubmittingRecord.value = false;
     }
   }
 }
