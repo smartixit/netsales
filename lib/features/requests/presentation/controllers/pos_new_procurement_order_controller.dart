@@ -1433,7 +1433,7 @@ class PosNewProcurementOrderController extends GetxController {
     _refreshProcurementPresentation();
   }
 
-  /// إرسال تحديثات الطلب المعلق إلى الخادم
+  /// إرسال تحديثات الطلب المعلق إلى الخادم.
   Future<void> updateOrder() async {
     if (!canEditOrder || isSubmitting.value || isClosed) return;
 
@@ -1458,6 +1458,7 @@ class PosNewProcurementOrderController extends GetxController {
     }
 
     var updated = false;
+
     try {
       isSubmitting.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -1479,15 +1480,16 @@ class PosNewProcurementOrderController extends GetxController {
       };
 
       await updateUseCase(requestId, payload);
-      if (isClosed) return;
-
-      isEditing.value = false;
-      editingRequestId.value = null;
-      clearProcurementCart();
-      clearVoucherQuantity();
       updated = true;
-    } on AppException catch (error) {
+
       if (!isClosed) {
+        isEditing.value = false;
+        editingRequestId.value = null;
+        clearProcurementCart();
+        clearVoucherQuantity();
+      }
+    } on AppException catch (error) {
+      if (!updated && !isClosed) {
         CustomSnackbar.show(
           title: 'فشل تعديل الطلب',
           message: error.message,
@@ -1495,7 +1497,7 @@ class PosNewProcurementOrderController extends GetxController {
         );
       }
     } catch (error) {
-      if (!isClosed) {
+      if (!updated && !isClosed) {
         CustomSnackbar.show(
           title: 'فشل تعديل الطلب',
           message: AppException.sanitizeMessage(
@@ -1507,26 +1509,22 @@ class PosNewProcurementOrderController extends GetxController {
       }
     } finally {
       if (!isClosed) isSubmitting.value = false;
+
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-    }
 
-    if (!updated || isClosed) return;
+      if (updated && !isClosed) {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم حفظ تعديلات طلب التوريد بنجاح.',
+        );
 
-    try {
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم حفظ تعديلات طلب التوريد بنجاح.',
-      );
-    } catch (_) {}
-
-    if (!isClosed) {
-      try {
-        Get.back<void>();
-      } catch (_) {}
+        if (!isClosed) Get.back<void>();
+      }
     }
   }
 
+  /// إرسال طلب توريد جديد إلى الشبكة.
   Future<void> submitOrder() async {
     if (!canCreateOrder || isSubmitting.value || isClosed) return;
     if (formKey.currentState != null && !formKey.currentState!.validate()) {
@@ -1534,6 +1532,7 @@ class PosNewProcurementOrderController extends GetxController {
     }
 
     var submitted = false;
+
     try {
       isSubmitting.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -1616,9 +1615,8 @@ class PosNewProcurementOrderController extends GetxController {
         }
 
         if (priceChanges.isNotEmpty && Get.context != null) {
-          if (CustomAnimationOverlay.isShowing) {
-            await CustomAnimationOverlay.hide();
-          }
+          // The dialog is pushed above the loading route, so the loading
+          // overlay remains owned by this operation's finally block.
           final accepted =
               await ProcurementActionDialogs.showPriceChangeNoticeDialog(
                 context: Get.context!,
@@ -1628,10 +1626,6 @@ class PosNewProcurementOrderController extends GetxController {
                 currency: checkoutCurrency,
               );
           if (!accepted) return;
-
-          await CustomAnimationOverlay.showLoading(
-            message: 'جاري تقديم طلب التوريد بالتعرفة المعتمدة...',
-          );
         }
       }
 
@@ -1657,15 +1651,16 @@ class PosNewProcurementOrderController extends GetxController {
         payload,
         idempotencyKey: _resolveCreateIdempotencyKey(payload),
       );
-      if (isClosed) return;
-
-      _clearPendingCreateIdempotencyKey();
-      RequestStatusChangeNotifier.instance.notifyChanged();
-      clearProcurementCart();
-      clearVoucherQuantity();
       submitted = true;
-    } on AppException catch (error) {
+
       if (!isClosed) {
+        _clearPendingCreateIdempotencyKey();
+        RequestStatusChangeNotifier.instance.notifyChanged();
+        clearProcurementCart();
+        clearVoucherQuantity();
+      }
+    } on AppException catch (error) {
+      if (!submitted && !isClosed) {
         if (error.message.contains('تعرفة') ||
             error.message.contains('pricing') ||
             error.message.contains('سعر') ||
@@ -1679,7 +1674,7 @@ class PosNewProcurementOrderController extends GetxController {
         );
       }
     } catch (error) {
-      if (!isClosed) {
+      if (!submitted && !isClosed) {
         CustomSnackbar.show(
           title: 'فشل تقديم الطلب',
           message: AppException.sanitizeMessage(
@@ -1691,27 +1686,21 @@ class PosNewProcurementOrderController extends GetxController {
       }
     } finally {
       if (!isClosed) isSubmitting.value = false;
+
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-    }
 
-    if (!submitted || isClosed) return;
+      if (submitted && !isClosed) {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم تقديم طلب الكروت بنجاح وهو قيد الانتظار.',
+        );
 
-    try {
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تقديم طلب الكروت بنجاح وهو قيد الانتظار.',
-      );
-    } catch (_) {}
-
-    if (!isClosed) {
-      try {
-        Get.back<void>();
-      } catch (_) {}
+        if (!isClosed) Get.back<void>();
+      }
     }
   }
 
   Future<void> submitOrderAndClose() async {
     isEditing.value ? await updateOrder() : await submitOrder();
   }
-}
