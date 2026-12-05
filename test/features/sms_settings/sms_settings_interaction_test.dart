@@ -292,6 +292,7 @@ void main() {
       );
 
       expect(controller.isMutating.value, isTrue);
+      await Future<void>.delayed(Duration.zero);
       expect(repository.networkUpdates, hasLength(1));
       expect(
         repository.networkUpdates.single.messagePreference,
