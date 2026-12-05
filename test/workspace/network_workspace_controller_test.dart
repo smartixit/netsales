@@ -148,6 +148,30 @@ void main() {
     expect(controller.selectedNavIndex.value, 7);
   });
 
+  test('billing entry is restricted to the active network owner role', () {
+    PermissionService.to.setWorkspaceContext(
+      scope: RoleScope.network,
+      tenantId: 10,
+      roleKey: 'NETWORK_OWNER',
+      permissions: const [],
+    );
+    final ownerController = NetworkWorkspaceController(
+      getMyNetworksUseCase: GetMyNetworksUseCase(_MultipleNetworksRepository()),
+      getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
+        _NetworkOverviewRepository(),
+      ),
+    );
+    expect(ownerController.canManageBilling, isTrue);
+
+    PermissionService.to.setWorkspaceContext(
+      scope: RoleScope.network,
+      tenantId: 10,
+      roleKey: 'NETWORK_ACCOUNTANT',
+      permissions: const [],
+    );
+    expect(ownerController.canManageBilling, isFalse);
+  });
+
   test('keeps the saved network when it is still authorized', () async {
     await WorkspaceService.instance.saveActiveNetworkId(20);
 
