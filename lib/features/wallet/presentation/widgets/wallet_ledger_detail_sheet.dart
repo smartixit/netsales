@@ -21,7 +21,7 @@ class WalletLedgerDetailSheet extends StatelessWidget {
   static Future<void> show(BuildContext context, WalletLogEntry log) =>
       CustomBottomSheet.show<void>(
         title: 'تفاصيل الحركة المالية',
-        subtitle: 'رقم القيد #' + log.logId.toString(),
+        subtitle: 'رقم القيد #${log.logId}',
         leadingIcon: Icons.receipt_long_rounded,
         scrollable: true,
         padding: EdgeInsets.zero,
@@ -65,7 +65,7 @@ class WalletLedgerDetailSheet extends StatelessWidget {
     final parsed = DateTime.tryParse(dateFormatted);
     if (parsed != null) {
       dateFormatted =
-          DateFormatter.date(parsed) + ' • ' + DateFormatter.time(parsed);
+          '${DateFormatter.date(parsed)} • ${DateFormatter.time(parsed)}';
     }
 
     return Padding(
@@ -87,7 +87,7 @@ class WalletLedgerDetailSheet extends StatelessWidget {
               ),
               const Spacer(),
               Text(
-                '#' + log.logId.toString(),
+                '#${log.logId}',
                 style: AppTypography.labelMedium.copyWith(
                   color: colors.onSurfaceVariant,
                 ),
@@ -96,7 +96,7 @@ class WalletLedgerDetailSheet extends StatelessWidget {
           ),
           SizedBox(height: AppSpacing.md),
           Text(
-            prefix + amountFormatted + ' ' + log.currencyCode,
+            '$prefix$amountFormatted ${log.currencyCode}',
             textDirection: TextDirection.ltr,
             style: AppTypography.headlineMedium.copyWith(
               color: amountColor,
@@ -138,7 +138,7 @@ class WalletLedgerDetailSheet extends StatelessWidget {
                       ),
                       SizedBox(height: 5.h),
                       Text(
-                        beforeFormatted + ' ' + log.currencyCode,
+                        '$beforeFormatted ${log.currencyCode}',
                         textDirection: TextDirection.ltr,
                         style: AppTypography.titleSmall.copyWith(
                           color: colors.onSurface,
@@ -166,7 +166,7 @@ class WalletLedgerDetailSheet extends StatelessWidget {
                       ),
                       SizedBox(height: 5.h),
                       Text(
-                        afterFormatted + ' ' + log.currencyCode,
+                        '$afterFormatted ${log.currencyCode}',
                         textDirection: TextDirection.ltr,
                         style: AppTypography.titleSmall.copyWith(
                           color: colors.primary,
@@ -201,7 +201,7 @@ class WalletLedgerDetailSheet extends StatelessWidget {
               CustomDetailInfoTile(
                 icon: Icons.tag_rounded,
                 label: 'رقم القيد',
-                value: '#' + log.logId.toString(),
+                value: '#${log.logId}',
                 onCopy: () => UrlLauncherService.copyToClipboard(
                   log.logId.toString(),
                 ),
