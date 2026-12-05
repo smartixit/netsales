@@ -181,6 +181,10 @@ class PosWalletStatementController extends GetxController
 
   /// جلب صفحة دفتر الأستاذ من الخادم باستخدام المرشحات الحالية ومؤشر الصفحة.
   Future<void> loadLogs({bool refresh = true}) async {
+    if (refresh) {
+      _searchDebounceTimer?.cancel();
+      _searchDebounceTimer = null;
+    }
     final currentWallet = wallet.value;
     if (currentWallet == null) return;
     if (!refresh && (isLoadingLogs.value || isLoadingMore.value || !hasMore.value)) {
@@ -261,6 +265,8 @@ class PosWalletStatementController extends GetxController
   @override
   void setOperationFilter(WalletOperationType? type) {
     if (selectedOperationType.value == type) return;
+    _searchDebounceTimer?.cancel();
+    _searchDebounceTimer = null;
     selectedOperationType.value = type;
     loadLogs(refresh: true);
   }
@@ -268,6 +274,8 @@ class PosWalletStatementController extends GetxController
   @override
   void setDateFilter(String? from, String? to) {
     if (fromDate.value == from && toDate.value == to) return;
+    _searchDebounceTimer?.cancel();
+    _searchDebounceTimer = null;
     fromDate.value = from;
     toDate.value = to;
     loadLogs(refresh: true);
@@ -299,6 +307,11 @@ class PosWalletStatementController extends GetxController
     final nextQuery = query.trim();
     if (searchQuery.value == nextQuery) return;
     searchQuery.value = nextQuery;
+    ++_logsRevision;
+    nextCursor.value = null;
+    hasMore.value = false;
+    isLoadingMore.value = false;
+    loadMoreError.value = null;
     _searchDebounceTimer?.cancel();
     _searchDebounceTimer = Timer(const Duration(milliseconds: 350), () {
       if (!isClosed && searchQuery.value == nextQuery) {
