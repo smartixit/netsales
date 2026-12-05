@@ -123,6 +123,36 @@ void main() {
       await tester.binding.setSurfaceSize(null);
     });
 
+    testWidgets('centers two items as a compact group without spreading', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(900, 800));
+      await tester.pumpWidget(
+        buildTestApp(
+          child: CustomGridView<int>(
+            items: const [1, 2],
+            itemBuilder: (context, item, index) => Container(
+              key: ValueKey(item),
+              height: 104,
+              color: Colors.blue,
+            ),
+          ),
+        ),
+      );
+
+      final gridRect = tester.getRect(find.byType(GridView));
+      expect(gridRect.width, 252);
+      expect(gridRect.center.dx, 450);
+
+      final firstItemRect = tester.getRect(find.byKey(const ValueKey(1)));
+      final secondItemRect = tester.getRect(find.byKey(const ValueKey(2)));
+      expect(firstItemRect.right, lessThan(secondItemRect.left));
+      expect(secondItemRect.left - firstItemRect.right, 12);
+      expect(tester.takeException(), isNull);
+
+      await tester.binding.setSurfaceSize(null);
+    });
+
     testWidgets('supports arbitrary widget types and an empty state', (
       tester,
     ) async {
