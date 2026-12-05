@@ -14,6 +14,7 @@ class NetworkWalletModel extends NetworkWalletEntity {
     super.createdAt,
     super.updatedAt,
     super.networkName,
+    super.networkLogoUrl,
   });
 
   factory NetworkWalletModel.fromJson(Map<String, dynamic> json) {
@@ -49,6 +50,7 @@ class NetworkWalletModel extends NetworkWalletEntity {
       createdAt: json['created_at']?.toString(),
       updatedAt: json['updated_at']?.toString(),
       networkName: networkJson?['network_name']?.toString(),
+      networkLogoUrl: networkJson?['network_profile_logo']?.toString(),
     );
   }
 
@@ -62,6 +64,7 @@ class NetworkWalletModel extends NetworkWalletEntity {
       'opening_balance': openingBalance,
       'opening_balance_source': openingBalanceSource,
       'currency_code': currencyCode,
+      'network_profile_logo': networkLogoUrl,
       'status': status,
       'created_at': createdAt,
       'updated_at': updatedAt,
