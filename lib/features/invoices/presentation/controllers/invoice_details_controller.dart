@@ -3,6 +3,7 @@ import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/features/invoices/domain/entities/invoice_entity.dart';
 import 'package:netsales/features/invoices/domain/usecases/get_invoice_details_use_case.dart';
 import 'package:netsales/features/invoices/domain/usecases/invoice_document_use_case.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 /// متحكم شاشة تفاصيل فاتورة المبيعات والمشتريات (InvoiceDetailsController)
@@ -115,24 +116,46 @@ class InvoiceDetailsController extends GetxController {
 
   Future<void> exportAndSaveCurrentInvoice() async {
     final currentInvoice = invoice.value;
-    if (currentInvoice == null) return;
+    if (currentInvoice == null || isExporting.value || isClosed) return;
 
-    isExporting.value = true;
+    var exported = false;
+
     try {
-      await invoiceDocumentUseCase.exportAndSaveInvoice(currentInvoice);
-      CustomSnackbar.show(
-        title: 'تم التصدير بنجاح',
-        message: 'تم حفظ نسخة رسمية من الفاتورة كملف PDF.',
-        type: SnackType.success,
+      isExporting.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جارٍ تجهيز نسخة PDF وحفظها...',
       );
-    } catch (e) {
-      CustomSnackbar.show(
-        title: 'تعذر التصدير',
-        message: AppException.sanitizeMessage(e),
-        type: SnackType.error,
+
+      exported = await invoiceDocumentUseCase.exportAndSaveInvoice(
+        currentInvoice,
       );
+
+      if (!exported && !isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر التصدير',
+          message: 'لم يتم حفظ ملف الفاتورة.',
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر التصدير',
+          message: AppException.sanitizeMessage(error),
+          type: SnackType.error,
+        );
+      }
     } finally {
-      isExporting.value = false;
+      if (!isClosed) isExporting.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
     }
+
+    if (!exported || isClosed) return;
+
+    await CustomAnimationOverlay.showSuccess(
+      message: 'تم حفظ نسخة رسمية من الفاتورة كملف PDF.',
+    );
   }
 }

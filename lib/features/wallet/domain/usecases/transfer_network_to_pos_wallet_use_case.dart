@@ -1,4 +1,4 @@
-import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
+import 'package:netsales/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart';
 import 'package:netsales/features/wallet/domain/repositories/pos_wallet_repository.dart';
 
 /// حالة استخدام تحويل وتغذية رصيد من محفظة الشبكة إلى محفظة نقطة البيع
@@ -7,7 +7,7 @@ class TransferNetworkToPosWalletUseCase {
 
   const TransferNetworkToPosWalletUseCase(this._repository);
 
-  Future<PosWalletEntity> call({
+  Future<PosWalletOperationResultEntity> call({
     required int networkId,
     required int posId,
     required double amount,

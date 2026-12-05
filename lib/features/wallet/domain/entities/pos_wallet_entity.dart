@@ -26,6 +26,8 @@ class PosWalletEntity extends Equatable {
   final String? updatedAt;
   final String? networkName;
   final String? posName;
+  final String? networkLogoUrl;
+  final String? posLogoUrl;
 
   const PosWalletEntity({
     required this.walletId,
@@ -49,6 +51,8 @@ class PosWalletEntity extends Equatable {
     this.updatedAt,
     this.networkName,
     this.posName,
+    this.networkLogoUrl,
+    this.posLogoUrl,
   });
 
   /// التمثيل النوعي للمركز المحاسبي المعتمد
@@ -96,5 +100,7 @@ class PosWalletEntity extends Equatable {
     updatedAt,
     networkName,
     posName,
+    networkLogoUrl,
+    posLogoUrl,
   ];
 }

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/constants/app_permissions.dart';
+import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart';
@@ -9,6 +11,8 @@ import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_filter_
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_hero_card.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_ledger_tile.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_purchasing_power_gauge.dart';
+import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart';
+import 'package:netsales/features/wallet/presentation/widgets/wallet_report_sheet.dart';
 import 'package:netsales/features/wallet/presentation/widgets/wallet_info_section.dart';
 import 'package:netsales/features/wallet/presentation/widgets/wallet_kpi_grid.dart';
 import 'package:netsales/features/wallet/presentation/widgets/wallet_ledger_detail_sheet.dart';
@@ -59,43 +63,62 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
 
         final isTableView = controller.isTableView.value;
 
-        return NotificationListener<ScrollNotification>(
-          onNotification: (ScrollNotification scrollInfo) {
-            if (scrollInfo.metrics.pixels >=
-                    scrollInfo.metrics.maxScrollExtent - 200 &&
-                controller.hasMore.value &&
-                !controller.isLoadingMore.value) {
-              controller.loadMoreLogs();
-            }
-            return false;
-          },
-          child: CustomRefreshablePage.slivers(
-            onRefresh: () => controller.loadWalletAndLogs(isRefresh: true),
-            maxContentWidth: 760,
-            padding: EdgeInsets.all(AppSpacing.screenPadding),
-            slivers: [
+        return CustomRefreshablePage.slivers(
+          onLoadMore: controller.loadMoreLogs,
+          hasMorePredicate: () =>
+              controller.hasMore.value &&
+              !controller.isLoadingMore.value &&
+              controller.loadMoreError.value == null,
+          onRefresh: () => controller.loadWalletAndLogs(isRefresh: true),
+          maxContentWidth: 760,
+          padding: EdgeInsets.all(AppSpacing.screenPadding),
+          slivers: [
+              if (controller.errorMessage.value != null)
+                SliverToBoxAdapter(
+                  child: CustomStateView.error(
+                    title: 'تعذر تحديث بيانات المحفظة',
+                    subtitle: controller.errorMessage.value,
+                    actionLabel: 'إعادة المحاولة',
+                    onAction: () => controller.loadWalletAndLogs(isRefresh: true),
+                  ),
+                ),
               SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    PosWalletHeroCard(wallet: wallet),
+                    PosWalletHeroCard(
+                      wallet: wallet,
+                      isBalanceHidden: controller.isBalanceHidden.value,
+                      onToggleVisibility: controller.toggleBalanceVisibility,
+                      onRefresh: () =>
+                          controller.loadWalletAndLogs(isRefresh: true),
+                      isRefreshing: controller.isRefreshingWallet.value,
+                      onReport: PermissionService.to.can(
+                        AppPermissions.posWalletsReport,
+                      )
+                          ? () => WalletReportSheet.showPos(context, wallet)
+                          : null,
+                      onAddRecord: (
+                        PermissionService.to.can(AppPermissions.posWalletsDeposit) ||
+                        PermissionService.to.can(AppPermissions.posWalletsWithdraw) ||
+                        PermissionService.to.can(
+                          AppPermissions.posWalletsTransferFromNetwork,
+                        )
+                      )
+                          ? () => PosWalletRecordSheet.show(context, controller)
+                          : null,
+                    ),
                     AppSpacing.vMd,
                     WalletKpiGrid(
                       items: [
-                        WalletKpiItem(
-                          label: 'إجمالي الإيداعات',
-                          amount: controller.totalDeposits,
-                          currency: wallet.currencyCode,
-                          icon: Icons.north_east_rounded,
-                          accentColor: colors.success,
-                        ),
-                        WalletKpiItem(
-                          label: 'إجمالي السحوبات',
-                          amount: controller.totalWithdrawals,
-                          currency: wallet.currencyCode,
-                          icon: Icons.south_west_rounded,
-                          accentColor: colors.error,
-                        ),
+                        if (wallet.creditLimit != null)
+                          WalletKpiItem(
+                            label: 'السقف الائتماني',
+                            amount: wallet.creditLimit!,
+                            currency: wallet.currencyCode,
+                            icon: Icons.credit_score_rounded,
+                            accentColor: colors.secondary,
+                          ),
                         WalletKpiItem(
                           label: 'القدرة الشرائية',
                           amount: wallet.totalPurchasingPower,
@@ -153,7 +176,37 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                   ],
                 ),
               ),
-              if (controller.logs.isEmpty)
+              if (controller.isLoadingLogs.value)
+                const SliverToBoxAdapter(
+                  child: CustomStateView.loading(
+                    presentation: CustomStatePresentation.skeletonOnly,
+                    skeleton: CustomStateSkeleton(
+                      layout: CustomStateSkeletonLayout.list,
+                      itemCount: 3,
+                      cardHeight: 76,
+                    ),
+                  ),
+                )
+              else if (controller.logsError.value != null &&
+                  controller.logs.isEmpty)
+                SliverToBoxAdapter(
+                  child: CustomStateView.error(
+                    title: 'تعذر تحميل سجلات المحفظة',
+                    subtitle: controller.logsError.value,
+                    actionLabel: 'إعادة المحاولة',
+                    onAction: () => controller.loadLogs(refresh: true),
+                  ),
+                )
+              else if (controller.logsError.value != null)
+                SliverToBoxAdapter(
+                  child: CustomStateView.error(
+                    title: 'تعذر تحديث نتائج دفتر الأستاذ',
+                    subtitle: controller.logsError.value,
+                    actionLabel: 'إعادة المحاولة',
+                    onAction: () => controller.loadLogs(refresh: true),
+                  ),
+                )
+              else if (controller.logs.isEmpty)
                 const SliverToBoxAdapter(
                   child: CustomStateView.empty(
                     title: 'لا توجد حركات مسجلة',
@@ -189,13 +242,12 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                     child: CustomCursorLoadMore(
                       hasMore: controller.hasMore.value,
                       isLoading: controller.isLoadingMore.value,
-                      error: null,
+                      error: controller.loadMoreError.value,
                       onPressed: controller.loadMoreLogs,
                     ),
                   ),
                 ),
             ],
-          ),
         );
       }),
     );

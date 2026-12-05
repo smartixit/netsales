@@ -4,63 +4,89 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/constants/app_permissions.dart';
+import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/models/paginated_list.dart';
+import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_log_entity.dart';
+import 'package:netsales/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/wallet_log_entry.dart';
+import 'package:netsales/features/wallet/domain/usecases/deposit_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_by_network_and_pos_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_logs_use_case.dart';
+import 'package:netsales/features/wallet/domain/usecases/transfer_network_to_pos_wallet_use_case.dart';
+import 'package:netsales/features/wallet/domain/usecases/withdraw_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/presentation/controllers/wallet_filter_controller.dart';
 import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
+import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
-/// متحكم كشف حساب ودفتر أستاذ محفظة نقطة البيع (POS Wallet Statement Controller)
+enum PosWalletRecordAction { deposit, withdraw, transferFromNetwork }
+
+/// متحكم كشف حساب ودفتر أستاذ محفظة نقطة البيع.
 class PosWalletStatementController extends GetxController
     implements WalletFilterController {
   PosWalletStatementController({
     required this.getPosWalletByNetworkAndPosUseCase,
     required this.getPosWalletLogsUseCase,
+    required this.depositPosWalletUseCase,
+    required this.withdrawPosWalletUseCase,
+    required this.transferNetworkToPosWalletUseCase,
     this.initialNetworkId,
     this.initialPosId,
   });
 
   final GetPosWalletByNetworkAndPosUseCase getPosWalletByNetworkAndPosUseCase;
   final GetPosWalletLogsUseCase getPosWalletLogsUseCase;
+  final DepositPosWalletUseCase depositPosWalletUseCase;
+  final WithdrawPosWalletUseCase withdrawPosWalletUseCase;
+  final TransferNetworkToPosWalletUseCase transferNetworkToPosWalletUseCase;
   final int? initialNetworkId;
   final int? initialPosId;
 
-  // الحالات التفاعلية
   final Rxn<PosWalletEntity> wallet = Rxn<PosWalletEntity>();
   final RxList<PosWalletLogEntity> logs = <PosWalletLogEntity>[].obs;
   final RxBool isLoading = true.obs;
+  final RxBool isRefreshingWallet = false.obs;
+  final RxBool isLoadingLogs = true.obs;
   final RxBool isLoadingMore = false.obs;
+  final RxBool isSubmittingRecord = false.obs;
+  final RxBool isBalanceHidden = false.obs;
   final RxnString errorMessage = RxnString();
+  final RxnString logsError = RxnString();
+  final RxnString loadMoreError = RxnString();
 
-  // الفلاتر
   @override
   final Rxn<WalletOperationType> selectedOperationType =
       Rxn<WalletOperationType>();
   @override
   final RxString searchQuery = ''.obs;
+  @override
   final RxnString fromDate = RxnString();
+  @override
   final RxnString toDate = RxnString();
   @override
   final TextEditingController searchController = TextEditingController();
 
-  // الترقيم التدريجي بالمؤشر
+  final TextEditingController recordAmountController = TextEditingController();
+  final TextEditingController recordStatementController =
+      TextEditingController();
+  final GlobalKey<FormState> recordFormKey = GlobalKey<FormState>();
+
   final RxnString nextCursor = RxnString();
   final RxBool hasMore = false.obs;
   final RxBool isTableView = false.obs;
 
+  Timer? _searchDebounceTimer;
+  int _walletRevision = 0;
+  int _logsRevision = 0;
+  int? _resolvedNetworkId;
+  int? _resolvedPosId;
+
   void setTableView(bool value) => isTableView.value = value;
-
-  double get totalDeposits => logs
-      .where((log) => log.isDeposit)
-      .fold<double>(0, (sum, log) => sum + log.amount);
-
-  double get totalWithdrawals => logs
-      .where((log) => log.isWithdraw)
-      .fold<double>(0, (sum, log) => sum + log.amount);
+  void toggleBalanceVisibility() => isBalanceHidden.toggle();
 
   Map<String, List<WalletLogEntry>> get groupedLogs {
     final grouped = <String, List<WalletLogEntry>>{};
@@ -73,11 +99,11 @@ class PosWalletStatementController extends GetxController
     return grouped;
   }
 
-  Timer? _searchDebounceTimer;
-  int _requestRevision = 0;
-
-  int? _resolvedNetworkId;
-  int? _resolvedPosId;
+  bool get hasActiveFilters =>
+      searchQuery.value.trim().isNotEmpty ||
+      selectedOperationType.value != null ||
+      fromDate.value != null ||
+      toDate.value != null;
 
   @override
   void onInit() {
@@ -87,14 +113,16 @@ class PosWalletStatementController extends GetxController
 
   @override
   void onClose() {
-    _requestRevision++;
+    ++_walletRevision;
+    ++_logsRevision;
     _searchDebounceTimer?.cancel();
     searchController.dispose();
+    recordAmountController.dispose();
+    recordStatementController.dispose();
     super.onClose();
   }
 
   void _resolveContextAndLoad() {
-    // 1. محاولة أخذ المعرفات من الـ arguments
     final args = Get.arguments;
     if (args is Map<String, dynamic>) {
       _resolvedNetworkId = args['network_id'] as int?;
@@ -104,7 +132,6 @@ class PosWalletStatementController extends GetxController
     _resolvedNetworkId ??= initialNetworkId;
     _resolvedPosId ??= initialPosId;
 
-    // 2. إذا لم تتوافر، نأخذها من متحكم مساحة العمل الحالية
     if ((_resolvedPosId == null || _resolvedNetworkId == null) &&
         Get.isRegistered<PosWorkspaceController>()) {
       final posController = Get.find<PosWorkspaceController>();
@@ -115,133 +142,145 @@ class PosWalletStatementController extends GetxController
     loadWalletAndLogs();
   }
 
-  /// تحميل بيانات المحفظة والسجلات الأولية
+  /// تحديث بيانات المحفظة ثم طلب السجلات بشكل مستقل عن حالة تحميل البطاقة.
   Future<void> loadWalletAndLogs({bool isRefresh = false}) async {
-    final revision = ++_requestRevision;
-    if (!isRefresh) isLoading.value = true;
-    isLoadingMore.value = false;
-    nextCursor.value = null;
-    hasMore.value = false;
+    final revision = ++_walletRevision;
+    if (isRefresh && wallet.value != null) {
+      isRefreshingWallet.value = true;
+    } else {
+      isLoading.value = true;
+    }
     errorMessage.value = null;
 
-    final netId = _resolvedNetworkId ?? 0;
-    final pId = _resolvedPosId ?? 0;
-
-    if (netId <= 0 || pId <= 0) {
+    final networkId = _resolvedNetworkId ?? 0;
+    final posId = _resolvedPosId ?? 0;
+    if (networkId <= 0 || posId <= 0) {
+      errorMessage.value =
+          'يرجى اختيار نقطة البيع والشبكة المزودة لاستعراض المحفظة.';
       isLoading.value = false;
-      errorMessage.value = 'يرجى اختيار نقطة البيع والشبكة المزودة لاستعراض المحفظة.';
+      isRefreshingWallet.value = false;
       return;
     }
 
     try {
-      final walletData = await getPosWalletByNetworkAndPosUseCase(
-        networkId: netId,
-        posId: pId,
+      final result = await getPosWalletByNetworkAndPosUseCase(
+        networkId: networkId,
+        posId: posId,
       );
-      if (isClosed || revision != _requestRevision) return;
-      wallet.value = walletData;
-      await _fetchLogsPage(isInitial: true, revision: revision);
-    } catch (e) {
-      if (isClosed || revision != _requestRevision) return;
-      
-      errorMessage.value = AppException.sanitizeMessage(e);
+      if (isClosed || revision != _walletRevision) return;
+      wallet.value = result;
+      await loadLogs(refresh: true);
+    } catch (error) {
+      if (isClosed || revision != _walletRevision) return;
+      errorMessage.value = AppException.sanitizeMessage(error);
     } finally {
-      if (!isClosed && revision == _requestRevision) {
+      if (!isClosed && revision == _walletRevision) {
         isLoading.value = false;
+        isRefreshingWallet.value = false;
       }
     }
   }
 
-  /// تحميل المزيد من السجلات (Cursor Pagination)
-  Future<void> loadMoreLogs() async {
-    if (isLoading.value || isLoadingMore.value || !hasMore.value || wallet.value == null) {
-      return;
+  /// جلب صفحة دفتر الأستاذ من الخادم باستخدام المرشحات الحالية ومؤشر الصفحة.
+  Future<void> loadLogs({bool refresh = true}) async {
+    if (refresh) {
+      _searchDebounceTimer?.cancel();
+      _searchDebounceTimer = null;
     }
-
-    final revision = _requestRevision;
-    isLoadingMore.value = true;
-    try {
-      await _fetchLogsPage(isInitial: false, revision: revision);
-    } catch (_) {
-      // Keep previously loaded ledger rows intact after a transient page failure.
-    } finally {
-      if (!isClosed && revision == _requestRevision) {
-        isLoadingMore.value = false;
-      }
-    }
-  }
-
-  Future<void> _fetchLogsPage({
-    required bool isInitial,
-    required int revision,
-  }) async {
     final currentWallet = wallet.value;
     if (currentWallet == null) return;
+    if (!refresh && (isLoadingLogs.value || isLoadingMore.value || !hasMore.value)) {
+      return;
+    }
 
+    final revision = ++_logsRevision;
     final walletId = currentWallet.walletId;
     final operationType = selectedOperationType.value;
     final from = fromDate.value;
     final to = toDate.value;
     final search = searchQuery.value.trim();
-    final cursor = isInitial ? null : nextCursor.value;
-    final PaginatedList<PosWalletLogEntity> pageResult =
-        await getPosWalletLogsUseCase(
-          walletId: walletId,
-          operationType: operationType,
-          fromDate: from,
-          toDate: to,
-          search: search.isEmpty ? null : search,
-          cursor: cursor,
-          perPage: 15,
-        );
+    final cursor = refresh ? null : nextCursor.value;
 
-    if (isClosed ||
-        revision != _requestRevision ||
-        wallet.value?.walletId != walletId ||
-        operationType != selectedOperationType.value ||
-        from != fromDate.value ||
-        to != toDate.value ||
-        search != searchQuery.value.trim() ||
-        cursor != (isInitial ? null : nextCursor.value)) {
-      return;
-    }
-
-    if (isInitial) {
-      logs.assignAll(pageResult.items);
+    if (refresh) {
+      isLoadingLogs.value = true;
+      isLoadingMore.value = false;
+      logsError.value = null;
+      loadMoreError.value = null;
+      nextCursor.value = null;
+      hasMore.value = false;
     } else {
-      final knownIds = logs.map((entry) => entry.logId).toSet();
-      logs.addAll(
-        pageResult.items.where((entry) => knownIds.add(entry.logId)),
-      );
+      isLoadingMore.value = true;
+      loadMoreError.value = null;
     }
 
-    nextCursor.value = pageResult.nextCursor;
-    hasMore.value = pageResult.hasMore;
+    try {
+      final PaginatedList<PosWalletLogEntity> page =
+          await getPosWalletLogsUseCase(
+        walletId: walletId,
+        operationType: operationType,
+        fromDate: from,
+        toDate: to,
+        search: search.isEmpty ? null : search,
+        cursor: cursor,
+        perPage: 15,
+      );
+
+      if (isClosed ||
+          revision != _logsRevision ||
+          wallet.value?.walletId != walletId ||
+          operationType != selectedOperationType.value ||
+          from != fromDate.value ||
+          to != toDate.value ||
+          search != searchQuery.value.trim() ||
+          cursor != (refresh ? null : nextCursor.value)) {
+        return;
+      }
+
+      if (refresh) {
+        logs.assignAll(page.items);
+      } else {
+        final knownIds = logs.map((entry) => entry.logId).toSet();
+        logs.addAll(page.items.where((entry) => knownIds.add(entry.logId)));
+      }
+      nextCursor.value = page.nextCursor;
+      hasMore.value = page.hasMore;
+      logsError.value = null;
+      loadMoreError.value = null;
+    } catch (error) {
+      if (isClosed || revision != _logsRevision) return;
+      final message = AppException.sanitizeMessage(error);
+      if (refresh) {
+        logsError.value = message;
+      } else {
+        loadMoreError.value = message;
+      }
+    } finally {
+      if (!isClosed && revision == _logsRevision) {
+        isLoadingLogs.value = false;
+        isLoadingMore.value = false;
+      }
+    }
   }
 
-  /// تغيير فلتر نوع الحركة (الكل / إيداع / سحب)
+  Future<void> loadMoreLogs() => loadLogs(refresh: false);
+
   @override
   void setOperationFilter(WalletOperationType? type) {
     if (selectedOperationType.value == type) return;
+    _searchDebounceTimer?.cancel();
+    _searchDebounceTimer = null;
     selectedOperationType.value = type;
-    nextCursor.value = null;
-    loadWalletAndLogs(isRefresh: true);
+    loadLogs(refresh: true);
   }
 
-  /// تعيين فلاتر التاريخ
+  @override
   void setDateFilter(String? from, String? to) {
+    if (fromDate.value == from && toDate.value == to) return;
+    _searchDebounceTimer?.cancel();
+    _searchDebounceTimer = null;
     fromDate.value = from;
     toDate.value = to;
-    nextCursor.value = null;
-    loadWalletAndLogs(isRefresh: true);
-  }
-
-  /// مسح فلاتر التاريخ
-  void clearDateFilter() {
-    fromDate.value = null;
-    toDate.value = null;
-    nextCursor.value = null;
-    loadWalletAndLogs(isRefresh: true);
+    loadLogs(refresh: true);
   }
 
   @override
@@ -250,35 +289,140 @@ class PosWalletStatementController extends GetxController
     if (searchController.text.isEmpty && searchQuery.value.isEmpty) return;
     searchController.clear();
     searchQuery.value = '';
-    loadWalletAndLogs(isRefresh: true);
+    loadLogs(refresh: true);
   }
 
   @override
   void clearFilters() {
     _searchDebounceTimer?.cancel();
-    final changed = searchController.text.isNotEmpty ||
-        searchQuery.value.isNotEmpty ||
-        selectedOperationType.value != null;
+    final changed = hasActiveFilters || searchController.text.isNotEmpty;
     searchController.clear();
     searchQuery.value = '';
     selectedOperationType.value = null;
-    if (changed) loadWalletAndLogs(isRefresh: true);
+    fromDate.value = null;
+    toDate.value = null;
+    if (changed) loadLogs(refresh: true);
   }
 
-  /// البحث المؤجل (Debounced Search)
   @override
   void onSearchChanged(String query) {
     final nextQuery = query.trim();
     if (searchQuery.value == nextQuery) return;
-
     searchQuery.value = nextQuery;
+    ++_logsRevision;
     nextCursor.value = null;
     hasMore.value = false;
+    isLoadingMore.value = false;
+    loadMoreError.value = null;
     _searchDebounceTimer?.cancel();
     _searchDebounceTimer = Timer(const Duration(milliseconds: 350), () {
-      if (searchQuery.value == nextQuery) {
-        loadWalletAndLogs(isRefresh: true);
+      if (!isClosed && searchQuery.value == nextQuery) {
+        loadLogs(refresh: true);
       }
     });
+  }
+
+  /// تنفيذ الإيداع أو السحب أو التغذية الذرية من خزينة الشبكة.
+  Future<bool> submitRecord(PosWalletRecordAction action) async {
+    final requiredPermission = switch (action) {
+      PosWalletRecordAction.deposit => AppPermissions.posWalletsDeposit,
+      PosWalletRecordAction.withdraw => AppPermissions.posWalletsWithdraw,
+      PosWalletRecordAction.transferFromNetwork =>
+        AppPermissions.posWalletsTransferFromNetwork,
+    };
+
+    if (!PermissionService.to.can(requiredPermission)) {
+      CustomSnackbar.show(
+        title: 'لا تملك الصلاحية',
+        message: 'لا تملك صلاحية تنفيذ هذه الحركة المالية.',
+        type: SnackType.warning,
+      );
+      return false;
+    }
+
+    if (isSubmittingRecord.value ||
+        wallet.value == null ||
+        recordFormKey.currentState?.validate() != true) {
+      return false;
+    }
+
+    final amount = double.tryParse(
+      AmountFormatter.clean(recordAmountController.text),
+    );
+    if (amount == null || !amount.isFinite || amount <= 0) return false;
+
+    final currentWallet = wallet.value!;
+    final statement = recordStatementController.text.trim();
+    var submitted = false;
+    var successMessage = '';
+
+    try {
+      isSubmittingRecord.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جارٍ تنفيذ الحركة المالية وتحديث دفتر الأستاذ...',
+      );
+
+      final PosWalletOperationResultEntity result = switch (action) {
+        PosWalletRecordAction.deposit => await depositPosWalletUseCase(
+            walletId: currentWallet.walletId,
+            amount: amount,
+            statement: statement,
+          ),
+        PosWalletRecordAction.withdraw => await withdrawPosWalletUseCase(
+            walletId: currentWallet.walletId,
+            amount: amount,
+            statement: statement,
+          ),
+        PosWalletRecordAction.transferFromNetwork =>
+          await transferNetworkToPosWalletUseCase(
+            networkId: currentWallet.networkId,
+            posId: currentWallet.posId,
+            amount: amount,
+            statement: statement,
+          ),
+      };
+
+      submitted = true;
+      successMessage = result.message;
+
+      if (!isClosed) {
+        wallet.value = result.wallet;
+        recordAmountController.clear();
+        recordStatementController.clear();
+
+        // A ledger refresh failure is handled by loadLogs and must not
+        // invalidate the completed financial operation.
+        await loadLogs(refresh: true);
+      }
+    } on AppException catch (error) {
+      if (!submitted && !isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر تنفيذ الحركة المالية',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!submitted && !isClosed) {
+        CustomSnackbar.show(
+          title: 'خطأ غير متوقع',
+          message: AppException.sanitizeMessage(error),
+          type: SnackType.error,
+        );
+      }
+    } finally {
+      if (!isClosed) isSubmittingRecord.value = false;
+
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+
+    }
+
+    if (submitted && !isClosed) {
+      await CustomAnimationOverlay.showSuccess(message: successMessage);
+    }
+
+    return submitted;
   }
 }

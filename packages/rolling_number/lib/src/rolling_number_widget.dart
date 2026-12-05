@@ -379,7 +379,6 @@ class _RollingNumberState extends State<RollingNumber> {
 
 class _RollingDigit extends StatefulWidget {
   const _RollingDigit({
-    super.key,
     required this.digit,
     required this.initialDigit,
     required this.zeroCodePoint,

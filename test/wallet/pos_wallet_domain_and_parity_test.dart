@@ -1,21 +1,42 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/accounting_status.dart';
+import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_log_model.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_model.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_log_entity.dart';
+import 'package:netsales/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart';
 import 'package:netsales/features/wallet/domain/repositories/pos_wallet_repository.dart';
+import 'package:netsales/features/wallet/domain/usecases/deposit_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_by_network_and_pos_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_logs_use_case.dart';
+import 'package:netsales/features/wallet/domain/usecases/transfer_network_to_pos_wallet_use_case.dart';
+import 'package:netsales/features/wallet/domain/usecases/withdraw_pos_wallet_use_case.dart';
+import 'package:netsales/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart';
 
 class MockPosWalletRepository implements PosWalletRepository {
   PosWalletEntity? stubbedWallet;
   PaginatedList<PosWalletLogEntity>? stubbedLogs;
   WalletOperationType? capturedOperationType;
+  final List<String?> requestedSearches = [];
+  final List<String?> requestedCursors = [];
+  final List<Completer<PaginatedList<PosWalletLogEntity>>> pendingLogRequests = [];
+  final List<PaginatedList<PosWalletLogEntity>> queuedLogPages = [];
+  bool deferLogRequests = false;
+  Completer<PosWalletOperationResultEntity>? pendingDeposit;
+  PosWalletOperationResultEntity? depositResult;
+  int depositCalls = 0;
+  int withdrawCalls = 0;
+  int transferCalls = 0;
 
   @override
   Future<PosWalletEntity> getWalletByNetworkAndPos({
@@ -41,37 +62,59 @@ class MockPosWalletRepository implements PosWalletRepository {
     int? perPage,
   }) async {
     capturedOperationType = operationType;
+    requestedSearches.add(search);
+    requestedCursors.add(cursor);
+    if (deferLogRequests) {
+      final completer = Completer<PaginatedList<PosWalletLogEntity>>();
+      pendingLogRequests.add(completer);
+      return completer.future;
+    }
+    if (queuedLogPages.isNotEmpty) return queuedLogPages.removeAt(0);
     return stubbedLogs!;
   }
 
   @override
-  Future<PosWalletEntity> transferFromNetwork({
+  Future<PosWalletOperationResultEntity> transferFromNetwork({
     required int networkId,
     required int posId,
     required double amount,
     String? statement,
   }) async {
-    return stubbedWallet!;
+    transferCalls++;
+    return PosWalletOperationResultEntity(
+      wallet: stubbedWallet!,
+      message: 'تمت العملية بنجاح.',
+    );
   }
 
   @override
-  Future<PosWalletEntity> deposit({
+  Future<PosWalletOperationResultEntity> deposit({
     required int walletId,
     required double amount,
     required String statement,
     String? logDate,
   }) async {
-    return stubbedWallet!;
+    depositCalls++;
+    if (pendingDeposit != null) return pendingDeposit!.future;
+    return depositResult ??
+        PosWalletOperationResultEntity(
+          wallet: stubbedWallet!,
+          message: 'تمت العملية بنجاح.',
+        );
   }
 
   @override
-  Future<PosWalletEntity> withdraw({
+  Future<PosWalletOperationResultEntity> withdraw({
     required int walletId,
     required double amount,
     required String statement,
     String? logDate,
   }) async {
-    return stubbedWallet!;
+    withdrawCalls++;
+    return PosWalletOperationResultEntity(
+      wallet: stubbedWallet!,
+      message: 'تمت العملية بنجاح.',
+    );
   }
 
   @override
@@ -81,6 +124,57 @@ class MockPosWalletRepository implements PosWalletRepository {
   }) async {
     return stubbedWallet!;
   }
+}
+
+
+PosWalletEntity _wallet({required double balance}) => PosWalletEntity(
+  walletId: 1,
+  networkId: 10,
+  posId: 20,
+  walletUuid: 'WAL-1',
+  walletBalance: balance,
+  openingBalance: 0,
+  currencyCode: 'YER',
+  availableOverdraftCapacity: 0,
+  totalPurchasingPower: balance,
+  status: true,
+  isOverdrawn: false,
+  debitAmount: 0,
+  creditAmount: balance > 0 ? balance : 0,
+);
+
+PosWalletLogEntity _log(int id) => PosWalletLogEntity(
+  logId: id,
+  walletId: 1,
+  operationTypeRaw: 'DEPOSIT',
+  amount: 100,
+  balanceBefore: 0,
+  balanceAfter: 100,
+  balanceSnapshotSource: 'LIVE',
+  currencyCode: 'YER',
+  statement: 'اختبار حركة $id',
+);
+
+PosWalletStatementController _controller(MockPosWalletRepository repository) =>
+    PosWalletStatementController(
+      getPosWalletByNetworkAndPosUseCase:
+          GetPosWalletByNetworkAndPosUseCase(repository),
+      getPosWalletLogsUseCase: GetPosWalletLogsUseCase(repository),
+      depositPosWalletUseCase: DepositPosWalletUseCase(repository),
+      withdrawPosWalletUseCase: WithdrawPosWalletUseCase(repository),
+      transferNetworkToPosWalletUseCase:
+          TransferNetworkToPosWalletUseCase(repository),
+      initialNetworkId: 10,
+      initialPosId: 20,
+    );
+
+void _grantPosPermissions(Iterable<String> permissions) {
+  PermissionService.to.setWorkspaceContext(
+    scope: RoleScope.pos,
+    tenantId: 20,
+    roleKey: 'POS_AGENT',
+    permissions: permissions,
+  );
 }
 
 void main() {
@@ -211,8 +305,16 @@ void main() {
         'is_overdrawn': false,
         'debit_amount': '0.00',
         'credit_amount': '50000.00',
-        'network': {'id': 10, 'network_name': 'شبكة الأمانة'},
-        'pos': {'id': 20, 'pos_name': 'نقطة الأمل'},
+        'network': {
+          'id': 10,
+          'network_name': 'شبكة الأمانة',
+          'network_profile_logo': 'https://example.com/network.png',
+        },
+        'pos': {
+          'id': 20,
+          'pos_name': 'نقطة الأمل',
+          'pos_profile_logo': 'https://example.com/pos.png',
+        },
       };
 
       final model = PosWalletModel.fromJson(json);
@@ -223,6 +325,8 @@ void main() {
       expect(model.creditLimit, equals(20000.0));
       expect(model.networkName, equals('شبكة الأمانة'));
       expect(model.posName, equals('نقطة الأمل'));
+      expect(model.networkLogoUrl, equals('https://example.com/network.png'));
+      expect(model.posLogoUrl, equals('https://example.com/pos.png'));
       expect(model.typedAccountingStatus, equals(AccountingStatus.credit));
 
       final serialized = model.toJson();
@@ -295,5 +399,210 @@ void main() {
         equals(WalletOperationType.deposit),
       );
     });
+  });
+
+  group('POS Wallet Statement Controller behavior', () {
+    late MockPosWalletRepository repository;
+    late PosWalletStatementController controller;
+
+    setUp(() {
+      repository = MockPosWalletRepository();
+      repository.stubbedWallet = _wallet(balance: 1000);
+      repository.stubbedLogs = PaginatedList<PosWalletLogEntity>(items: []);
+      controller = _controller(repository);
+      controller.wallet.value = repository.stubbedWallet;
+      PermissionService.to.clear();
+    });
+
+    tearDown(() {
+      controller.searchController.dispose();
+      controller.recordAmountController.dispose();
+      controller.recordStatementController.dispose();
+      PermissionService.instance.clear();
+    });
+
+    testWidgets(
+      'rejects duplicate concurrent record submissions while first request is pending',
+      (tester) async {
+        _grantPosPermissions([AppPermissions.posWalletsDeposit]);
+        final pending = Completer<PosWalletOperationResultEntity>();
+        repository.pendingDeposit = pending;
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Form(
+              key: controller.recordFormKey,
+              child: const SizedBox(),
+            ),
+          ),
+        );
+        controller.recordAmountController.text = '100';
+        controller.recordStatementController.text = 'إيداع اختباري';
+
+        final firstSubmission = controller.submitRecord(
+          PosWalletRecordAction.deposit,
+        );
+        await tester.pump();
+
+        expect(controller.isSubmittingRecord.value, isTrue);
+        expect(repository.depositCalls, 1);
+
+        final secondSubmission = await controller.submitRecord(
+          PosWalletRecordAction.deposit,
+        );
+        expect(secondSubmission, isFalse);
+        expect(repository.depositCalls, 1);
+
+        pending.complete(
+          PosWalletOperationResultEntity(
+            wallet: _wallet(balance: 1100),
+            message: 'تم الإيداع.',
+          ),
+        );
+        expect(await firstSubmission, isTrue);
+        expect(controller.isSubmittingRecord.value, isFalse);
+        expect(repository.depositCalls, 1);
+      },
+    );
+
+    testWidgets(
+      'a newer search response wins when an older search request is still pending',
+      (tester) async {
+        repository.deferLogRequests = true;
+
+        controller.onSearchChanged('قديم');
+        await tester.pump(const Duration(milliseconds: 351));
+        expect(repository.pendingLogRequests, hasLength(1));
+        expect(repository.requestedSearches, ['قديم']);
+
+        controller.onSearchChanged('حديث');
+        await tester.pump(const Duration(milliseconds: 351));
+        expect(repository.pendingLogRequests, hasLength(2));
+        expect(repository.requestedSearches, ['قديم', 'حديث']);
+
+        repository.pendingLogRequests[1].complete(
+          PaginatedList<PosWalletLogEntity>(items: [_log(2)]),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(controller.logs.map((entry) => entry.logId), [2]);
+
+        repository.pendingLogRequests[0].complete(
+          PaginatedList<PosWalletLogEntity>(items: [_log(1)]),
+        );
+        await tester.pump();
+        await tester.pump();
+
+        expect(controller.logs.map((entry) => entry.logId), [2]);
+        expect(controller.searchQuery.value, 'حديث');
+      },
+    );
+
+    test(
+      'cursor pagination appends unique rows and advances the cursor',
+      () async {
+      repository.queuedLogPages
+        ..add(
+          PaginatedList<PosWalletLogEntity>(
+            items: [_log(1), _log(2)],
+            nextCursor: 'cursor-page-2',
+          ),
+        )
+        ..add(
+          PaginatedList<PosWalletLogEntity>(
+            items: [_log(2), _log(3)],
+          ),
+        );
+
+      await controller.loadLogs(refresh: true);
+      expect(repository.requestedCursors, [null]);
+      expect(controller.nextCursor.value, 'cursor-page-2');
+      expect(controller.hasMore.value, isTrue);
+      expect(controller.logs.map((entry) => entry.logId), [1, 2]);
+
+      await controller.loadMoreLogs();
+
+      expect(repository.requestedCursors, [null, 'cursor-page-2']);
+      expect(controller.logs.map((entry) => entry.logId), [1, 2, 3]);
+      expect(controller.nextCursor.value, isNull);
+      expect(controller.hasMore.value, isFalse);
+      expect(controller.isLoadingMore.value, isFalse);
+    });
+
+
+    test(
+      'does not issue duplicate concurrent requests for the same cursor',
+      () async {
+      repository.deferLogRequests = true;
+      controller.nextCursor.value = 'cursor-page-2';
+      controller.hasMore.value = true;
+
+      final firstRequest = controller.loadMoreLogs();
+      final secondRequest = controller.loadMoreLogs();
+
+      expect(repository.pendingLogRequests, hasLength(1));
+      expect(repository.requestedCursors, ['cursor-page-2']);
+      expect(controller.isLoadingMore.value, isTrue);
+
+      repository.pendingLogRequests.single.complete(
+        PaginatedList<PosWalletLogEntity>(items: [_log(2)]),
+      );
+      await Future.wait([firstRequest, secondRequest]);
+
+      expect(controller.logs.map((entry) => entry.logId), [2]);
+      expect(controller.isLoadingMore.value, isFalse);
+    });
+
+    testWidgets(
+      'updates the authoritative wallet balance after a successful record',
+      (tester) async {
+        _grantPosPermissions([AppPermissions.posWalletsDeposit]);
+        repository.depositResult = PosWalletOperationResultEntity(
+          wallet: _wallet(balance: 1250),
+          message: 'تم تحديث الرصيد من الخادم.',
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Form(
+              key: controller.recordFormKey,
+              child: const SizedBox(),
+            ),
+          ),
+        );
+        controller.recordAmountController.text = '250';
+        controller.recordStatementController.text = 'تغذية المحفظة';
+
+        final success = await controller.submitRecord(
+          PosWalletRecordAction.deposit,
+        );
+
+        expect(success, isTrue);
+        expect(controller.wallet.value?.walletBalance, 1250);
+        expect(repository.depositCalls, 1);
+        expect(repository.requestedCursors, [null]);
+      },
+    );
+
+    test(
+      'does not call a wallet mutation when its permission is missing',
+      () async {
+      PermissionService.instance.clear();
+
+      final deposit = await controller.submitRecord(
+        PosWalletRecordAction.deposit,
+      );
+      final withdraw = await controller.submitRecord(
+        PosWalletRecordAction.withdraw,
+      );
+      final transfer = await controller.submitRecord(
+        PosWalletRecordAction.transferFromNetwork,
+      );
+
+      expect([deposit, withdraw, transfer], everyElement(isFalse));
+      expect(repository.depositCalls, 0);
+      expect(repository.withdrawCalls, 0);
+      expect(repository.transferCalls, 0);
+    });
+  });
   });
 }

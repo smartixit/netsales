@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/reports/presentation/controllers/operational_reports_controller.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_actions_bar.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_active_filters_strip.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_records_list.dart';
@@ -23,6 +24,8 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
     this.organizationName,
     this.logoUrl,
     this.embedded = false,
+    this.showHeroCard = true,
+    this.initialReportType,
     super.key,
   });
 
@@ -32,6 +35,8 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
   final String? logoUrl;
   final bool isNetworkWorkspace;
   final bool embedded;
+  final bool showHeroCard;
+  final OperationalReportType? initialReportType;
 
   @override
   Widget build(BuildContext context) {
@@ -43,6 +48,7 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
           isNetworkWorkspace: isNetworkWorkspace,
           organizationName: organizationName,
           logoUrl: logoUrl,
+          preferredType: initialReportType,
         ),
       );
     });
@@ -55,14 +61,16 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              CustomPageHeroCard(
-                title: 'التقارير التشغيلية',
-                subtitle: organizationName?.trim().isNotEmpty == true
-                    ? '${organizationName!} • بيانات موثقة من الخادم مع تقارير PDF تنفيذية'
-                    : 'بيانات موثقة من الخادم، مع تصفية وتصدير PDF و CSV حسب الصلاحيات.',
-                icon: Icons.analytics_rounded,
-              ),
-              AppSpacing.vMd,
+              if (showHeroCard) ...[
+                CustomPageHeroCard(
+                  title: 'التقارير التشغيلية',
+                  subtitle: organizationName?.trim().isNotEmpty == true
+                      ? '${organizationName!} • بيانات موثقة من الخادم مع تقارير PDF تنفيذية'
+                      : 'بيانات موثقة من الخادم، مع تصفية وتصدير PDF و CSV حسب الصلاحيات.',
+                  icon: Icons.analytics_rounded,
+                ),
+                AppSpacing.vMd,
+              ],
               Expanded(
                 child: Obx(() {
                   final types = controller.availableTypes;

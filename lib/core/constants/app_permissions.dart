@@ -126,6 +126,10 @@ abstract final class AppPermissions {
   static const String posWalletsReport = 'pos_wallets.report';
   static const String posWalletsExport = 'pos_wallets.export';
   static const String posWalletsManage = 'pos_wallets.manage';
+  static const String posWalletsDeposit = 'pos_wallets.deposit';
+  static const String posWalletsWithdraw = 'pos_wallets.withdraw';
+  static const String posWalletsTransferFromNetwork =
+      'pos_wallets.transfer_from_network';
 
   // 9. باقات الكروت (voucher_packages)
   static const String voucherPackagesView = 'voucher_packages.view';

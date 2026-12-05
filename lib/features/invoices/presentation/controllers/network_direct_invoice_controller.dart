@@ -901,17 +901,9 @@ class NetworkDirectInvoiceController extends GetxController {
 
     if (createdInvoice == null || isClosed) return;
 
-    try {
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تسجيل الفاتورة رقم ${createdInvoice.displayReference}',
-      );
-    } catch (_) {
-      CustomSnackbar.show(
-        title: 'تم إصدار الفاتورة بنجاح',
-        message: 'تم الحفظ، لكن تعذر عرض حركة النجاح.',
-        type: SnackType.info,
-      );
-    }
+    await CustomAnimationOverlay.showSuccess(
+      message: 'تم تسجيل الفاتورة رقم ${createdInvoice.displayReference}',
+    );
 
     if (isClosed) return;
     try {
