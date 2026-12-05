@@ -19,13 +19,13 @@ class SmsNetworkSettingsBinding extends Bindings {
       fenix: true,
     );
     registerLazyIfAbsent<SmsNetworkSettingsController>(
-      tag: Get.parameters['id'],
       () => SmsNetworkSettingsController(
         networkId: int.tryParse(Get.parameters['id'] ?? '') ?? 0,
         getSettingsUseCase: Get.find<GetSmsNetworkSettingsUseCase>(),
         updateSettingsUseCase: Get.find<UpdateSmsNetworkSettingsUseCase>(),
         testGatewayUseCase: Get.find<TestSmsNetworkGatewayUseCase>(),
       ),
+      tag: Get.parameters['id'],
     );
   }
 }
