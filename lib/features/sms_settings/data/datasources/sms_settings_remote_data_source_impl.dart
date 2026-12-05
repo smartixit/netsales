@@ -1,103 +1,78 @@
 import 'package:netsales/core/constants/api_constants.dart';
-import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/api_response.dart';
 import 'package:netsales/core/services/api_service.dart';
 import 'package:netsales/features/sms_settings/data/datasources/sms_settings_remote_data_source.dart';
-import 'package:netsales/features/sms_settings/domain/entities/sms_network_settings_entity.dart';
-import 'package:netsales/features/sms_settings/domain/entities/sms_settings_overview_entity.dart';
+import 'package:netsales/features/sms_settings/data/models/sms_gateway_test_result_model.dart';
+import 'package:netsales/features/sms_settings/data/models/sms_network_settings_model.dart';
+import 'package:netsales/features/sms_settings/data/models/sms_provider_global_update_model.dart';
+import 'package:netsales/features/sms_settings/data/models/sms_settings_overview_model.dart';
+import 'package:netsales/features/sms_settings/data/models/test_sms_network_gateway_request_model.dart';
+import 'package:netsales/features/sms_settings/data/models/update_sms_network_settings_request_model.dart';
+import 'package:netsales/features/sms_settings/data/models/update_sms_provider_global_request_model.dart';
 
 class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
   const SmsSettingsRemoteDataSourceImpl();
 
   @override
-  Future<SmsSettingsOverviewEntity> getOverview() async {
-    final ApiResponse<SmsSettingsOverviewEntity> response = await ApiService
-        .instance
-        .get<SmsSettingsOverviewEntity>(
-          ApiConstants.smsSettingsOverview,
-          fromJson: (json) => SmsSettingsOverviewEntity.fromJson(
-            Map<String, dynamic>.from(json as Map),
-          ),
-        );
-    if (!response.success || response.data == null) {
-      throw AppException(
-        response.message.isEmpty
-            ? 'تعذر تحميل إعدادات الرسائل.'
-            : response.message,
-      );
-    }
-    return response.data!;
+  Future<ApiResponse<SmsSettingsOverviewModel>> getOverview() {
+    return ApiService.instance.get<SmsSettingsOverviewModel>(
+      ApiConstants.smsSettingsOverview,
+      fromJson: (json) => SmsSettingsOverviewModel.fromJson(
+        Map<String, dynamic>.from(json as Map),
+      ),
+    );
   }
 
   @override
-  Future<void> updateProviderGlobal(bool enabled) async {
-    final response = await ApiService.instance.put<Map<String, dynamic>>(
+  Future<ApiResponse<SmsProviderGlobalUpdateModel>> updateProviderGlobal(
+    UpdateSmsProviderGlobalRequestModel request,
+  ) {
+    return ApiService.instance.put<SmsProviderGlobalUpdateModel>(
       ApiConstants.smsSettingsUpdateGlobal,
-      data: {'enabled': enabled},
-      fromJson: (json) => Map<String, dynamic>.from(json as Map),
-    );
-    if (!response.success) {
-      throw AppException(
-        response.message.isEmpty
-            ? 'تعذر تحديث إعدادات جميع الشبكات.'
-            : response.message,
-      );
-    }
-  }
-
-  @override
-  Future<SmsNetworkSettingsEntity> getNetworkSettings(int networkId) async {
-    final response = await ApiService.instance.get<SmsNetworkSettingsEntity>(
-      ApiConstants.smsSettingsNetwork(networkId),
-      fromJson: (dynamic json) => SmsNetworkSettingsEntity.fromJson(
+      data: request.toJson(),
+      fromJson: (json) => SmsProviderGlobalUpdateModel.fromJson(
         Map<String, dynamic>.from(json as Map),
       ),
     );
-    if (!response.success || response.data == null) {
-      throw AppException(
-        response.message.isEmpty
-            ? 'تعذر تحميل إعدادات الشبكة.'
-            : response.message,
-      );
-    }
-    return response.data!;
   }
 
   @override
-  Future<SmsNetworkSettingsEntity> updateNetworkSettings(
+  Future<ApiResponse<SmsNetworkSettingsModel>> getNetworkSettings(
     int networkId,
-    Map<String, dynamic> changes,
-  ) async {
-    final response = await ApiService.instance.put<SmsNetworkSettingsEntity>(
-      ApiConstants.smsSettingsUpdateNetwork(networkId),
-      data: changes,
-      fromJson: (json) => SmsNetworkSettingsEntity.fromJson(
+  ) {
+    return ApiService.instance.get<SmsNetworkSettingsModel>(
+      ApiConstants.smsSettingsNetwork(networkId),
+      fromJson: (json) => SmsNetworkSettingsModel.fromJson(
         Map<String, dynamic>.from(json as Map),
       ),
     );
-    if (!response.success || response.data == null) {
-      throw AppException(
-        response.message.isEmpty
-            ? 'تعذر حفظ إعدادات الشبكة.'
-            : response.message,
-      );
-    }
-    return response.data!;
   }
 
   @override
-  Future<void> testGateway(int networkId, String phoneNumber) async {
-    final response = await ApiService.instance.post<Map<String, dynamic>>(
-      ApiConstants.smsSettingsTest(networkId),
-      data: {'phone_number': phoneNumber},
-      fromJson: (json) => Map<String, dynamic>.from(json as Map),
+  Future<ApiResponse<SmsNetworkSettingsModel>> updateNetworkSettings(
+    int networkId,
+    UpdateSmsNetworkSettingsRequestModel request,
+  ) {
+    return ApiService.instance.put<SmsNetworkSettingsModel>(
+      ApiConstants.smsSettingsUpdateNetwork(networkId),
+      data: request.toJson(),
+      fromJson: (json) => SmsNetworkSettingsModel.fromJson(
+        Map<String, dynamic>.from(json as Map),
+      ),
     );
-    if (!response.success) {
-      throw AppException(
-        response.message.isEmpty
-            ? 'تعذر اختبار بوابة الرسائل.'
-            : response.message,
-      );
-    }
+  }
+
+  @override
+  Future<ApiResponse<SmsGatewayTestResultModel>> testGateway(
+    int networkId,
+    TestSmsNetworkGatewayRequestModel request,
+  ) {
+    return ApiService.instance.post<SmsGatewayTestResultModel>(
+      ApiConstants.smsSettingsTest(networkId),
+      data: request.toJson(),
+      fromJson: (json) => SmsGatewayTestResultModel.fromJson(
+        Map<String, dynamic>.from(json as Map),
+      ),
+    );
   }
 }
