@@ -246,11 +246,13 @@ void main() {
       expect(find.byType(ClipRRect), findsOneWidget);
       expect(find.byType(BackdropFilter), findsOneWidget);
 
-      final surface = tester.widgetList<Container>(find.byType(Container)).where(
-        (container) =>
-            container.decoration is BoxDecoration &&
-            (container.decoration! as BoxDecoration).gradient != null,
-      );
+      final surface = tester
+          .widgetList<Container>(find.byType(Container))
+          .where(
+            (container) =>
+                container.decoration is BoxDecoration &&
+                (container.decoration! as BoxDecoration).gradient != null,
+          );
       expect(surface, isNotEmpty);
 
       final decoration = surface.first.decoration! as BoxDecoration;
