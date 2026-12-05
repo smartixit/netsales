@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
-import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
@@ -153,7 +152,7 @@ class PosWalletRecordSheet extends StatelessWidget {
                   enabled: !controller.isSubmittingRecord.value,
                   onPressed: () async {
                     final success = await controller.submitRecord(action);
-                    if (success && Get.isBottomSheetOpen == true) {
+                    if (success) {
                       Get.back<void>();
                     }
                   },
