@@ -415,7 +415,7 @@ class _AuditRowWidget extends StatelessWidget {
               Text(
                 row.label,
                 style: row.isTotal
-                    ? AppTypography.labelMedium.copyWith(
+                    ? AppTypography.labelSmall.copyWith(
                         color: colors.onSurface,
                         fontWeight: FontWeight.w800,
                       )
