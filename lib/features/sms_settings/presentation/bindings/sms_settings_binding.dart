@@ -32,16 +32,13 @@ class SmsSettingsBinding extends Bindings {
       () => UpdateSmsNetworkSettingsUseCase(Get.find<SmsSettingsRepository>()),
       fenix: true,
     );
-    if (!Get.isRegistered<SmsSettingsController>()) {
-      Get.lazyPut<SmsSettingsController>(
-        () => SmsSettingsController(
-          getOverviewUseCase: Get.find<GetSmsSettingsOverviewUseCase>(),
-          updateProviderGlobalUseCase:
-              Get.find<UpdateSmsProviderGlobalUseCase>(),
-          updateNetworkSettingsUseCase:
-              Get.find<UpdateSmsNetworkSettingsUseCase>(),
-        ),
-      );
-    }
+    registerLazyIfAbsent<SmsSettingsController>(
+      () => SmsSettingsController(
+        getOverviewUseCase: Get.find<GetSmsSettingsOverviewUseCase>(),
+        updateProviderGlobalUseCase: Get.find<UpdateSmsProviderGlobalUseCase>(),
+        updateNetworkSettingsUseCase:
+            Get.find<UpdateSmsNetworkSettingsUseCase>(),
+      ),
+    );
   }
 }

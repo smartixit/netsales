@@ -45,25 +45,22 @@ class NetworkWorkspaceBinding extends Bindings {
     ProfileBinding().dependencies();
     ProcurementRequestBinding().dependencies();
 
-    if (!Get.isRegistered<NetworkWorkspaceRemoteDataSource>()) {
-      Get.lazyPut<NetworkWorkspaceRemoteDataSource>(
-        () => const NetworkWorkspaceRemoteDataSourceImpl(),
-      );
-    }
-    if (!Get.isRegistered<NetworkWorkspaceRepository>()) {
-      Get.lazyPut<NetworkWorkspaceRepository>(
-        () => NetworkWorkspaceRepositoryImpl(
-          Get.find<NetworkWorkspaceRemoteDataSource>(),
-        ),
-      );
-    }
-    if (!Get.isRegistered<GetNetworkWorkspaceOverviewUseCase>()) {
-      Get.lazyPut<GetNetworkWorkspaceOverviewUseCase>(
-        () => GetNetworkWorkspaceOverviewUseCase(
-          Get.find<NetworkWorkspaceRepository>(),
-        ),
-      );
-    }
+    registerLazyIfAbsent<NetworkWorkspaceRemoteDataSource>(
+      () => const NetworkWorkspaceRemoteDataSourceImpl(),
+      fenix: true,
+    );
+    registerLazyIfAbsent<NetworkWorkspaceRepository>(
+      () => NetworkWorkspaceRepositoryImpl(
+        Get.find<NetworkWorkspaceRemoteDataSource>(),
+      ),
+      fenix: true,
+    );
+    registerLazyIfAbsent<GetNetworkWorkspaceOverviewUseCase>(
+      () => GetNetworkWorkspaceOverviewUseCase(
+        Get.find<NetworkWorkspaceRepository>(),
+      ),
+      fenix: true,
+    );
     registerLazyIfAbsent<NetworkWorkspaceController>(
       () => NetworkWorkspaceController(
         getMyNetworksUseCase: Get.find<GetMyNetworksUseCase>(),

@@ -184,6 +184,9 @@ class MyApp extends StatelessWidget {
             darkTheme: AppThemes.dark,
             themeMode: themeService.themeMode,
             initialBinding: InitialBinding(),
+            // Keep lazy factories after route disposal so every feature can
+            // rebuild its dependency graph when its route is entered again.
+            smartManagement: SmartManagement.keepFactory,
             initialRoute: AppPages.initial,
             getPages: AppPages.routes,
             unknownRoute: GetPage(
