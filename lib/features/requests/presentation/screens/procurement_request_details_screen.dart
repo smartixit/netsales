@@ -41,6 +41,7 @@ class ProcurementRequestDetailsScreen
       // 1. حالة التحميل الهيكلي (Skeleton State)
       if (controller.isLoading.value && controller.request.value == null) {
         return CustomAppScaffold(
+          applyDefaultContentPadding: true,
           appBarTitle: 'تفاصيل طلب التوريد',
           body: Padding(
             padding: EdgeInsets.all(AppSpacing.cardPadding),
@@ -61,6 +62,7 @@ class ProcurementRequestDetailsScreen
       // 2. حالة عدم العثور على الطلب
       if (request == null) {
         return CustomAppScaffold(
+          applyDefaultContentPadding: true,
           appBarTitle: 'تفاصيل طلب التوريد',
           body: Center(
             child: CustomEmptyState(
@@ -93,7 +95,7 @@ class ProcurementRequestDetailsScreen
       // 3. عرض صفحة التفاصيل المتكاملة
       return CustomAppScaffold(
         appBarTitle: displayUuid,
-        showBackButton: true,
+        applyDefaultContentPadding: true,
         bottomNavigationBar: (hasPendingActions || hasInvoiceAction)
             ? CustomDocumentActionBar(
                 child: ProcurementDetailsActionRow(
@@ -105,13 +107,7 @@ class ProcurementRequestDetailsScreen
             : null,
         body: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.cardPadding,
-            AppSpacing.appBarHeight + AppSpacing.md,
-            AppSpacing.cardPadding,
 
-            AppSpacing.xl,
-          ),
           child: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(

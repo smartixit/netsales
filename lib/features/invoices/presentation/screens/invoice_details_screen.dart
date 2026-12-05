@@ -38,6 +38,7 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
       // 1. حالة التحميل الهيكلي (Skeleton State)
       if (controller.isLoading.value && controller.invoice.value == null) {
         return CustomAppScaffold(
+          applyDefaultContentPadding: true,
           appBarTitle: 'تفاصيل الفاتورة',
           body: Padding(
             padding: EdgeInsets.all(AppSpacing.cardPadding),
@@ -59,6 +60,7 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
       if (invoice == null) {
         return CustomAppScaffold(
           appBarTitle: 'تفاصيل الفاتورة',
+          applyDefaultContentPadding: true,
           body: Center(
             child: CustomEmptyState(
               icon: Icons.receipt_long_outlined,
@@ -83,6 +85,7 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
 
       // 3. عرض صفحة التفاصيل المتكاملة
       return CustomAppScaffold(
+        applyDefaultContentPadding: true,
         appBarTitle: displayReference,
         bottomNavigationBar: CustomDocumentActionBar(
           child: Row(
@@ -113,12 +116,7 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
         ),
         body: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.cardPadding,
-            AppSpacing.appBarHeight + AppSpacing.md,
-            AppSpacing.cardPadding,
-            AppSpacing.xl,
-          ),
+          
           child: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(

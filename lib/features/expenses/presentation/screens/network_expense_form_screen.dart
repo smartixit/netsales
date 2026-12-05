@@ -58,11 +58,7 @@ class NetworkExpenseFormScreen extends GetView<NetworkExpenseFormController> {
         ),
         body: LayoutBuilder(
           builder: (context, constraints) {
-            final horizontalPadding =
-                constraints.maxWidth < AppBreakpoints.mobileSmallMax
-                ? AppSpacing.sm
-                : AppSpacing.cardPadding;
-
+           
             return Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
