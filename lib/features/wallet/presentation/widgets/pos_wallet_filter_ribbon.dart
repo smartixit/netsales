@@ -84,10 +84,12 @@ class PosWalletFilterRibbon extends StatelessWidget {
                   prefix: const Icon(Icons.date_range_rounded, size: 18),
                   size: AppButtonSize.small,
                   onPressed: () async {
-                    final initialRange = <DateTime?>[
-                      if (from != null) DateTime.tryParse(from),
-                      if (to != null) DateTime.tryParse(to),
-                    ];
+                    final initialRange = from == null && to == null
+                        ? const <DateTime?>[]
+                        : <DateTime?>[
+                            from == null ? null : DateTime.tryParse(from),
+                            to == null ? null : DateTime.tryParse(to),
+                          ];
                     final selected = await CustomDatePickerModal.showBottomSheet(
                       context: context,
                       initialValue: initialRange,
@@ -96,11 +98,12 @@ class PosWalletFilterRibbon extends StatelessWidget {
                       showQuickPresets: true,
                     );
                     if (selected == null) return;
-                    final values = selected.whereType<DateTime>().toList();
+                    final start = selected.isNotEmpty ? selected.first : null;
+                    final end = selected.length > 1 ? selected[1] : null;
                     final formatter = DateFormat('yyyy-MM-dd');
                     controller.setDateFilter(
-                      values.isNotEmpty ? formatter.format(values.first) : null,
-                      values.length > 1 ? formatter.format(values.last) : null,
+                      start == null ? null : formatter.format(start),
+                      end == null ? null : formatter.format(end),
                     );
                   },
                 ),
