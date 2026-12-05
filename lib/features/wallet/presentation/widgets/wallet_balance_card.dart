@@ -162,6 +162,7 @@ class WalletBalanceCard extends StatelessWidget {
                         child: Text(
                           walletUuid.isEmpty ? 'معرف المحفظة غير متاح' : walletUuid,
                           maxLines: 1,
+                          textDirection: TextDirection.ltr,
                           overflow: TextOverflow.ellipsis,
                           style: AppTypography.labelSmall.copyWith(
                             color: Colors.white.withValues(alpha: 0.9),
@@ -243,13 +244,20 @@ class WalletBalanceCard extends StatelessWidget {
                   SizedBox(height: AppSpacing.sm),
                   Row(
                     children: [
-                      if (onAddRecord != null) ...[
-                        Expanded(
-                          child: _WalletGlassActionButton(
-                            label: 'إضافة سجل',
-                            icon: Icons.add_rounded,
-                            onTap: onAddRecord!,
-                          ),
+                      if (onReport != null) ...[
+                        _WalletGlassIconButton(
+                          icon: Icons.receipt_long_rounded,
+                          tooltip: 'كشف حساب المحفظة',
+                          onTap: onReport,
+                        ),
+                        SizedBox(width: AppSpacing.xs),
+                      ],
+                      if (onRefresh != null) ...[
+                        _WalletGlassIconButton(
+                          icon: Icons.sync_rounded,
+                          tooltip: 'تحديث المحفظة',
+                          onTap: isRefreshing ? null : onRefresh,
+                          spinning: isRefreshing,
                         ),
                         SizedBox(width: AppSpacing.xs),
                       ],
@@ -260,21 +268,14 @@ class WalletBalanceCard extends StatelessWidget {
                         tooltip: isBalanceHidden ? 'إظهار الرصيد' : 'إخفاء الرصيد',
                         onTap: onToggleVisibility,
                       ),
-                      if (onRefresh != null) ...[
+                      if (onAddRecord != null) ...[
                         SizedBox(width: AppSpacing.xs),
-                        _WalletGlassIconButton(
-                          icon: Icons.sync_rounded,
-                          tooltip: 'تحديث المحفظة',
-                          onTap: isRefreshing ? null : onRefresh,
-                          spinning: isRefreshing,
-                        ),
-                      ],
-                      if (onReport != null) ...[
-                        SizedBox(width: AppSpacing.xs),
-                        _WalletGlassIconButton(
-                          icon: Icons.receipt_long_rounded,
-                          tooltip: 'كشف حساب المحفظة',
-                          onTap: onReport,
+                        Expanded(
+                          child: _WalletGlassActionButton(
+                            label: 'إضافة سجل',
+                            icon: Icons.add_rounded,
+                            onTap: onAddRecord!,
+                          ),
                         ),
                       ],
                     ],
