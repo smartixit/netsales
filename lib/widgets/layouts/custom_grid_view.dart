@@ -106,7 +106,7 @@ class CustomGridView<T> extends StatelessWidget {
         final gridWidth = gridContentWidth + resolvedPadding.horizontal;
 
         return Align(
-          alignment: Alignment.topCenter,
+          alignment: AlignmentDirectional.topStart,
           child: SizedBox(
             width: gridWidth,
             child: GridView.builder(
