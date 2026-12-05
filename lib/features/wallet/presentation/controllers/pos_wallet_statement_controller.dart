@@ -5,7 +5,6 @@ import 'package:get/get.dart';
 import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
-import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
@@ -333,28 +332,25 @@ class PosWalletStatementController extends GetxController
         );
       }
 
-      late final PosWalletOperationResultEntity result;
-      switch (action) {
-        case PosWalletRecordAction.deposit:
-          result = await depositPosWalletUseCase(
+      final PosWalletOperationResultEntity result = switch (action) {
+        PosWalletRecordAction.deposit => await depositPosWalletUseCase(
             walletId: currentWallet.walletId,
             amount: amount,
             statement: statement,
-          );
-        case PosWalletRecordAction.withdraw:
-          result = await withdrawPosWalletUseCase(
+          ),
+        PosWalletRecordAction.withdraw => await withdrawPosWalletUseCase(
             walletId: currentWallet.walletId,
             amount: amount,
             statement: statement,
-          );
-        case PosWalletRecordAction.transferFromNetwork:
-          result = await transferNetworkToPosWalletUseCase(
+          ),
+        PosWalletRecordAction.transferFromNetwork =>
+          await transferNetworkToPosWalletUseCase(
             networkId: currentWallet.networkId,
             posId: currentWallet.posId,
             amount: amount,
             statement: statement,
-          );
-      }
+          ),
+      };
 
       wallet.value = result.wallet;
       recordAmountController.clear();
