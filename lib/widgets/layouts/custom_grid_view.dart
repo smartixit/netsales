@@ -98,10 +98,11 @@ class CustomGridView<T> extends StatelessWidget {
                   .clamp(1, maximumColumnCount)
                   .toInt();
         final gridContentWidth = maxItemWidth == null
-            ? usableWidth
+            ? usableWidth.toDouble()
             : (preferredColumnCount * maxItemWidth! +
                       (preferredColumnCount - 1) * crossAxisSpacing)
-                  .clamp(0.0, usableWidth);
+                  .clamp(0.0, usableWidth)
+                  .toDouble();
         final gridWidth = gridContentWidth + resolvedPadding.horizontal;
 
         return Align(
