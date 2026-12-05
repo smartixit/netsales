@@ -122,7 +122,9 @@ void main() {
       final button = tester.widget<CustomButton>(
         find.byType(CustomButton),
       );
+      final buttonSize = tester.getSize(find.byType(AnimatedOpacity));
       expect(button.variant, AppButtonVariant.glass);
+      expect(buttonSize.width, greaterThan(buttonSize.height));
     });
   });
 }
