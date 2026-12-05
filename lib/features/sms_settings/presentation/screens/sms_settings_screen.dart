@@ -17,6 +17,7 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
   Widget build(BuildContext context) {
     return CustomAppScaffold(
       appBarTitle: 'إعدادات الرسائل النصية',
+      applyDefaultContentPadding: true,
       body: CustomRefreshablePage.slivers(
         maxContentWidth: 720,
         scrollKey: const PageStorageKey<String>('sms-settings-scroll'),
@@ -92,6 +93,7 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                   )
                 else
                   SliverList.separated(
+                    
                     itemCount: overview.networks.length,
                     separatorBuilder: (_, _) => AppSpacing.vSm,
                     itemBuilder: (context, index) {
