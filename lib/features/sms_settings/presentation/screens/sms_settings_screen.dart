@@ -104,10 +104,8 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                           network.networkId,
                         ),
                         onTap: () => controller.openNetwork(network.networkId),
-                        onChanged: (value) => controller.toggleNetwork(
-                          network.networkId,
-                          value,
-                        ),
+                        onChanged: (value) =>
+                            controller.toggleNetwork(network.networkId, value),
                       );
                     },
                   ),
