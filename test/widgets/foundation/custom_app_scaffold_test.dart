@@ -18,11 +18,7 @@ void main() {
           applyDefaultPadding: true,
           embedded: false,
         ),
-        (
-          name: 'in embedded mode',
-          applyDefaultPadding: false,
-          embedded: true,
-        ),
+        (name: 'in embedded mode', applyDefaultPadding: false, embedded: true),
         (
           name: 'with default content padding in embedded mode',
           applyDefaultPadding: true,
@@ -48,8 +44,7 @@ void main() {
                 appBarTitle: 'Scaffold test',
                 showBackButton: false,
                 useSurfaceMesh: false,
-                applyDefaultContentPadding:
-                    configuration.applyDefaultPadding,
+                applyDefaultContentPadding: configuration.applyDefaultPadding,
                 embedded: configuration.embedded,
                 body: const SizedBox(
                   height: 1200,
@@ -236,7 +231,6 @@ void main() {
     expect(scaffold.extendBodyBehindAppBar, isFalse);
   });
 
-
   testWidgets(
     'scaffold passes default padding to refreshable slivers without nesting scroll views',
     (tester) async {
@@ -262,10 +256,8 @@ void main() {
                   SliverList.separated(
                     itemCount: 24,
                     separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (context, index) => SizedBox(
-                      height: 64,
-                      child: Text('SMS row $index'),
-                    ),
+                    itemBuilder: (context, index) =>
+                        SizedBox(height: 64, child: Text('SMS row $index')),
                   ),
                 ],
               ),
@@ -296,5 +288,4 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
-
 }

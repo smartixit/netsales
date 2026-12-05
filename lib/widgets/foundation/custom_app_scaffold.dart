@@ -39,7 +39,6 @@ class CustomScaffoldManagedPadding extends InheritedWidget {
   }
 }
 
-
 /// الهيكل القياسي الموحد لكافة شاشات نظام NetSales (CustomAppScaffold)
 ///
 /// يعالج المشكلات البصرية ويزيل تكرار الأكواد:

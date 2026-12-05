@@ -93,7 +93,6 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                   )
                 else
                   SliverList.separated(
-                    
                     itemCount: overview.networks.length,
                     separatorBuilder: (_, _) => AppSpacing.vSm,
                     itemBuilder: (context, index) {

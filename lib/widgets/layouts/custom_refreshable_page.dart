@@ -79,8 +79,9 @@ class CustomRefreshablePage extends StatelessWidget
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    final scaffoldManagedPadding =
-        CustomScaffoldManagedPadding.maybeOf(context);
+    final scaffoldManagedPadding = CustomScaffoldManagedPadding.maybeOf(
+      context,
+    );
     final effectivePadding =
         padding?.resolve(Directionality.of(context)) ??
         scaffoldManagedPadding?.resolve(Directionality.of(context)) ??
