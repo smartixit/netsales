@@ -25,7 +25,7 @@ class SmsSettingsOverviewModel extends SmsSettingsOverviewEntity {
       providerEnabled: provider['enabled'] == true,
       networks: rawNetworks is List
           ? rawNetworks
-                .whereType<Map>()
+                .whereType<Map<String, dynamic>>()
                 .map(
                   (row) =>
                       SmsNetworkModel.fromJson(Map<String, dynamic>.from(row)),
