@@ -9,6 +9,8 @@ import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_filter_
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_hero_card.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_ledger_tile.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_purchasing_power_gauge.dart';
+import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart';
+import 'package:netsales/features/wallet/presentation/widgets/wallet_report_sheet.dart';
 import 'package:netsales/features/wallet/presentation/widgets/wallet_info_section.dart';
 import 'package:netsales/features/wallet/presentation/widgets/wallet_kpi_grid.dart';
 import 'package:netsales/features/wallet/presentation/widgets/wallet_ledger_detail_sheet.dart';
@@ -64,7 +66,8 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
             if (scrollInfo.metrics.pixels >=
                     scrollInfo.metrics.maxScrollExtent - 200 &&
                 controller.hasMore.value &&
-                !controller.isLoadingMore.value) {
+                !controller.isLoadingMore.value &&
+                controller.loadMoreError.value == null) {
               controller.loadMoreLogs();
             }
             return false;
@@ -78,24 +81,28 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    PosWalletHeroCard(wallet: wallet),
+                    PosWalletHeroCard(
+                      wallet: wallet,
+                      isBalanceHidden: controller.isBalanceHidden.value,
+                      onToggleVisibility: controller.toggleBalanceVisibility,
+                      onRefresh: () =>
+                          controller.loadWalletAndLogs(isRefresh: true),
+                      isRefreshing: controller.isRefreshingWallet.value,
+                      onReport: () => WalletReportSheet.showPos(context, wallet),
+                      onAddRecord: () =>
+                          PosWalletRecordSheet.show(context, controller),
+                    ),
                     AppSpacing.vMd,
                     WalletKpiGrid(
                       items: [
-                        WalletKpiItem(
-                          label: 'إجمالي الإيداعات',
-                          amount: controller.totalDeposits,
-                          currency: wallet.currencyCode,
-                          icon: Icons.north_east_rounded,
-                          accentColor: colors.success,
-                        ),
-                        WalletKpiItem(
-                          label: 'إجمالي السحوبات',
-                          amount: controller.totalWithdrawals,
-                          currency: wallet.currencyCode,
-                          icon: Icons.south_west_rounded,
-                          accentColor: colors.error,
-                        ),
+                        if (wallet.creditLimit != null)
+                          WalletKpiItem(
+                            label: 'السقف الائتماني',
+                            amount: wallet.creditLimit!,
+                            currency: wallet.currencyCode,
+                            icon: Icons.credit_score_rounded,
+                            accentColor: colors.secondary,
+                          ),
                         WalletKpiItem(
                           label: 'القدرة الشرائية',
                           amount: wallet.totalPurchasingPower,
@@ -153,7 +160,28 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                   ],
                 ),
               ),
-              if (controller.logs.isEmpty)
+              if (controller.isLoadingLogs.value)
+                const SliverToBoxAdapter(
+                  child: CustomStateView.loading(
+                    presentation: CustomStatePresentation.skeletonOnly,
+                    skeleton: CustomStateSkeleton(
+                      layout: CustomStateSkeletonLayout.list,
+                      itemCount: 3,
+                      cardHeight: 76,
+                    ),
+                  ),
+                )
+              else if (controller.logsError.value != null &&
+                  controller.logs.isEmpty)
+                SliverToBoxAdapter(
+                  child: CustomStateView.error(
+                    title: 'تعذر تحميل سجلات المحفظة',
+                    subtitle: controller.logsError.value,
+                    actionLabel: 'إعادة المحاولة',
+                    onAction: () => controller.loadLogs(refresh: true),
+                  ),
+                )
+              else if (controller.logs.isEmpty)
                 const SliverToBoxAdapter(
                   child: CustomStateView.empty(
                     title: 'لا توجد حركات مسجلة',
@@ -189,7 +217,7 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                     child: CustomCursorLoadMore(
                       hasMore: controller.hasMore.value,
                       isLoading: controller.isLoadingMore.value,
-                      error: null,
+                      error: controller.loadMoreError.value,
                       onPressed: controller.loadMoreLogs,
                     ),
                   ),
