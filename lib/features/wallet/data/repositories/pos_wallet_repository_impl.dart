@@ -3,6 +3,7 @@ import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/wallet/data/datasources/pos_wallet_remote_data_source.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_model.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
+import 'package:netsales/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_log_entity.dart';
 import 'package:netsales/features/wallet/domain/repositories/pos_wallet_repository.dart';
 
@@ -65,7 +66,7 @@ class PosWalletRepositoryImpl implements PosWalletRepository {
   }
 
   @override
-  Future<PosWalletEntity> transferFromNetwork({
+  Future<PosWalletOperationResultEntity> transferFromNetwork({
     required int networkId,
     required int posId,
     required double amount,
@@ -81,11 +82,14 @@ class PosWalletRepositoryImpl implements PosWalletRepository {
     final response = await _remoteDataSource.transferFromNetwork(payload);
     final data = response.data ?? {};
     final walletJson = data['pos_wallet'] as Map<String, dynamic>? ?? data;
-    return PosWalletModel.fromJson(walletJson);
+    return PosWalletOperationResultEntity(
+      wallet: PosWalletModel.fromJson(walletJson),
+      message: response.message,
+    );
   }
 
   @override
-  Future<PosWalletEntity> deposit({
+  Future<PosWalletOperationResultEntity> deposit({
     required int walletId,
     required double amount,
     required String statement,
@@ -100,11 +104,14 @@ class PosWalletRepositoryImpl implements PosWalletRepository {
     final response = await _remoteDataSource.deposit(walletId, payload);
     final data = response.data ?? {};
     final walletJson = data['wallet'] as Map<String, dynamic>? ?? data;
-    return PosWalletModel.fromJson(walletJson);
+    return PosWalletOperationResultEntity(
+      wallet: PosWalletModel.fromJson(walletJson),
+      message: response.message,
+    );
   }
 
   @override
-  Future<PosWalletEntity> withdraw({
+  Future<PosWalletOperationResultEntity> withdraw({
     required int walletId,
     required double amount,
     required String statement,
@@ -119,7 +126,10 @@ class PosWalletRepositoryImpl implements PosWalletRepository {
     final response = await _remoteDataSource.withdraw(walletId, payload);
     final data = response.data ?? {};
     final walletJson = data['wallet'] as Map<String, dynamic>? ?? data;
-    return PosWalletModel.fromJson(walletJson);
+    return PosWalletOperationResultEntity(
+      wallet: PosWalletModel.fromJson(walletJson),
+      message: response.message,
+    );
   }
 
   @override
