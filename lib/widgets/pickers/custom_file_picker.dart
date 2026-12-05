@@ -417,10 +417,12 @@ class _CustomFilePickerState extends State<CustomFilePicker> {
                   ],
                 ),
               ],
+              AppSpacing.vSm,
               if (hasAnyFiles) ...[
                 CustomButton.outline(
                   text: 'إضافة مرفق',
                   icon: Icons.add_rounded,
+                  size: AppButtonSize.small,
                   loading: _isPicking,
                   enabled: _canAddMore && !_isPicking,
                   onPressed: _canAddMore && !_isPicking ? _onPickPressed : null,
