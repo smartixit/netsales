@@ -139,17 +139,23 @@ class SmsNetworkSettingsController extends GetxController {
         );
       }
     } finally {
-      if (!isClosed) {
-        isSaving.value = false;
-        isMutating.value = false;
-      }
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
     }
 
     if (updated && !isClosed) {
-      await CustomAnimationOverlay.showSuccess(message: successMessage);
+      try {
+        await CustomAnimationOverlay.showSuccess(message: successMessage);
+      } finally {
+        if (!isClosed) {
+          isSaving.value = false;
+          isMutating.value = false;
+        }
+      }
+    } else if (!isClosed) {
+      isSaving.value = false;
+      isMutating.value = false;
     }
     return updated;
   }
@@ -235,17 +241,23 @@ class SmsNetworkSettingsController extends GetxController {
         );
       }
     } finally {
-      if (!isClosed) {
-        isTesting.value = false;
-        isMutating.value = false;
-      }
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
     }
 
     if (sent && !isClosed) {
-      await CustomAnimationOverlay.showSuccess(message: successMessage);
+      try {
+        await CustomAnimationOverlay.showSuccess(message: successMessage);
+      } finally {
+        if (!isClosed) {
+          isTesting.value = false;
+          isMutating.value = false;
+        }
+      }
+    } else if (!isClosed) {
+      isTesting.value = false;
+      isMutating.value = false;
     }
   }
 
