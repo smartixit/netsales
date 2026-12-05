@@ -36,7 +36,7 @@ class PosWalletHeroCard extends StatelessWidget {
           ? wallet.posName!
           : 'محفظة نقطة البيع',
       subtitle: wallet.networkName?.trim().isNotEmpty == true
-          ? 'ضمن ' + wallet.networkName!
+          ? 'ضمن ${wallet.networkName!}'
           : 'حساب نقطة البيع',
       logoUrl: wallet.posLogoUrl,
       secondaryLogoUrl: wallet.networkLogoUrl,
