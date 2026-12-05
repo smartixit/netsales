@@ -7,8 +7,8 @@ import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 /// 1. استهلاك حواشي Scaffold القياسية عند إدراجها مباشرة داخل CustomAppScaffold،
 ///    أو حساب الحواشي المشتركة عند استخدامها بصورة مستقلة.
 /// 2. حساب الهوامش والمسافات الآمنة (Padding) للهواتف والأجهزة اللوحية
-/// 2. إدارة التمرير اللانهائي الذكي (Smart Infinite Scroll) عبر عتبة استباقية (280px) لجلب البيانات تلقائياً قبل وصول المستخدم للنهاية
-/// 3. دعم بناء ودجت مفرد (Box Child) أو قائمة شرائح متعددة (Slivers Pipeline) مع الحفاظ الكامل على Virtualization.
+/// 3. إدارة التمرير اللانهائي الذكي (Smart Infinite Scroll) عبر عتبة استباقية (280px) لجلب البيانات تلقائياً قبل وصول المستخدم للنهاية
+/// 4. دعم بناء ودجت مفرد (Box Child) أو قائمة شرائح متعددة (Slivers Pipeline) مع الحفاظ الكامل على Virtualization.
 class CustomRefreshablePage extends StatelessWidget
     implements CustomScaffoldScrollable {
   const CustomRefreshablePage({
