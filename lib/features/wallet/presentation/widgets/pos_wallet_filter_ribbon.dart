@@ -50,7 +50,7 @@ class PosWalletFilterRibbon extends StatelessWidget {
           CustomSearchFilterBar<WalletOperationType?>(
             searchController: controller.searchController,
             searchQuery: controller.searchQuery.value,
-            searchHint: 'ابحث في البيان أو رقم الحركة أو المنفذ...',
+            searchHint: 'ابحث في بيان الحركة...',
             onSearchChanged: controller.onSearchChanged,
             onClearSearch: controller.clearSearch,
             selectedFilter: controller.selectedOperationType.value,
