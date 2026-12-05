@@ -1518,24 +1518,12 @@ class PosNewProcurementOrderController extends GetxController {
       await CustomAnimationOverlay.showSuccess(
         message: 'تم حفظ تعديلات طلب التوريد بنجاح.',
       );
-    } catch (_) {
-      CustomSnackbar.show(
-        title: 'تم حفظ التعديلات',
-        message: 'تم تحديث الطلب، لكن تعذر عرض حركة النجاح.',
-        type: SnackType.info,
-      );
-    }
+    } catch (_) {}
 
     if (!isClosed) {
       try {
         Get.back<void>();
-      } catch (_) {
-        CustomSnackbar.show(
-          title: 'تم تحديث الطلب',
-          message: 'تم حفظ التعديلات، لكن تعذر إغلاق شاشة التعديل تلقائياً.',
-          type: SnackType.info,
-        );
-      }
+      } catch (_) {}
     }
   }
 
@@ -1714,24 +1702,12 @@ class PosNewProcurementOrderController extends GetxController {
       await CustomAnimationOverlay.showSuccess(
         message: 'تم تقديم طلب الكروت بنجاح وهو قيد الانتظار.',
       );
-    } catch (_) {
-      CustomSnackbar.show(
-        title: 'تم تقديم الطلب',
-        message: 'تم حفظ الطلب، لكن تعذر عرض حركة النجاح.',
-        type: SnackType.info,
-      );
-    }
+    } catch (_) {}
 
     if (!isClosed) {
       try {
         Get.back<void>();
-      } catch (_) {
-        CustomSnackbar.show(
-          title: 'تم تقديم الطلب',
-          message: 'تم إنشاء الطلب، لكن تعذر إغلاق الشاشة تلقائياً.',
-          type: SnackType.info,
-        );
-      }
+      } catch (_) {}
     }
   }
 
