@@ -1,3 +1,5 @@
+import 'package:netsales/features/sms_settings/domain/entities/sms_message_preference.dart';
+
 class SmsNetworkEntity {
   const SmsNetworkEntity({
     required this.networkId,
@@ -8,6 +10,7 @@ class SmsNetworkEntity {
     required this.hasEnabledTypes,
     required this.effectiveEnabled,
     required this.useCustomGateway,
+    this.messageTypes = const {},
   });
 
   final int networkId;
@@ -18,17 +21,5 @@ class SmsNetworkEntity {
   final bool hasEnabledTypes;
   final bool effectiveEnabled;
   final bool useCustomGateway;
-
-  factory SmsNetworkEntity.fromJson(Map<String, dynamic> json) {
-    return SmsNetworkEntity(
-      networkId: (json['network_id'] as num?)?.toInt() ?? 0,
-      name: json['name']?.toString() ?? '',
-      status: json['status']?.toString() ?? '',
-      isActive: json['status']?.toString().toUpperCase() == 'ACTIVE',
-      isEnabled: json['is_enabled'] == true,
-      hasEnabledTypes: json['has_enabled_types'] == true,
-      effectiveEnabled: json['effective_enabled'] == true,
-      useCustomGateway: json['use_custom_gateway'] == true,
-    );
-  }
+  final Map<SmsMessagePreference, bool> messageTypes;
 }
