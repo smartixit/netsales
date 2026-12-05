@@ -169,7 +169,7 @@ PosWalletStatementController _controller(MockPosWalletRepository repository) =>
     );
 
 void _grantPosPermissions(Iterable<String> permissions) {
-  PermissionService.instance.setWorkspaceContext(
+  PermissionService.to.setWorkspaceContext(
     scope: RoleScope.pos,
     tenantId: 20,
     roleKey: 'POS_AGENT',
@@ -411,7 +411,7 @@ void main() {
       repository.stubbedLogs = PaginatedList<PosWalletLogEntity>(items: []);
       controller = _controller(repository);
       controller.wallet.value = repository.stubbedWallet;
-      PermissionService.instance.clear();
+      PermissionService.to.clear();
     });
 
     tearDown(() {
@@ -498,7 +498,9 @@ void main() {
       },
     );
 
-    test('cursor pagination appends unique rows and advances the cursor', () async {
+    test(
+      'cursor pagination appends unique rows and advances the cursor',
+      () async {
       repository.queuedLogPages
         ..add(
           PaginatedList<PosWalletLogEntity>(
@@ -528,7 +530,9 @@ void main() {
     });
 
 
-    test('does not issue duplicate concurrent requests for the same cursor', () async {
+    test(
+      'does not issue duplicate concurrent requests for the same cursor',
+      () async {
       repository.deferLogRequests = true;
       controller.nextCursor.value = 'cursor-page-2';
       controller.hasMore.value = true;
@@ -579,7 +583,9 @@ void main() {
       },
     );
 
-    test('does not call a wallet mutation when its permission is missing', () async {
+    test(
+      'does not call a wallet mutation when its permission is missing',
+      () async {
       PermissionService.instance.clear();
 
       final deposit = await controller.submitRecord(
