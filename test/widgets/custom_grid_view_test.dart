@@ -133,11 +133,8 @@ void main() {
             textDirection: TextDirection.rtl,
             child: CustomGridView<int>(
               items: const [1, 2],
-              itemBuilder: (context, item, index) => Container(
-                key: ValueKey(item),
-                height: 104,
-                color: Colors.blue,
-              ),
+              itemBuilder: (context, item, index) =>
+                  Container(key: ValueKey(item), height: 104, color: Colors.blue),
             ),
           ),
         ),
