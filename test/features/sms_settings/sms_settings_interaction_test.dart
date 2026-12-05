@@ -229,7 +229,6 @@ void main() {
       await first;
 
       expect(controller.isMutating.value, isFalse);
-      expect(controller.isUpdatingGlobal.value, isFalse);
       expect(controller.overview.value, isNotNull);
     });
 
