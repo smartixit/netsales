@@ -72,7 +72,6 @@ class SmsSettingsRemoteDataSourceImpl implements SmsSettingsRemoteDataSource {
       data: request.toJson(),
       fromJson: (json) => SmsGatewayTestResultModel.fromJson(
         Map<String, dynamic>.from(json as Map),
-        responseMessage: '',
       ),
     );
   }
