@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/constants/app_permissions.dart';
+import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart';
@@ -77,6 +79,15 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
             maxContentWidth: 760,
             padding: EdgeInsets.all(AppSpacing.screenPadding),
             slivers: [
+              if (controller.errorMessage.value != null)
+                SliverToBoxAdapter(
+                  child: CustomStateView.error(
+                    title: 'تعذر تحديث بيانات المحفظة',
+                    subtitle: controller.errorMessage.value,
+                    actionLabel: 'إعادة المحاولة',
+                    onAction: () => controller.loadWalletAndLogs(isRefresh: true),
+                  ),
+                ),
               SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -88,9 +99,20 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                       onRefresh: () =>
                           controller.loadWalletAndLogs(isRefresh: true),
                       isRefreshing: controller.isRefreshingWallet.value,
-                      onReport: () => WalletReportSheet.showPos(context, wallet),
-                      onAddRecord: () =>
-                          PosWalletRecordSheet.show(context, controller),
+                      onReport: PermissionService.to.can(
+                        AppPermissions.posWalletsReport,
+                      )
+                          ? () => WalletReportSheet.showPos(context, wallet)
+                          : null,
+                      onAddRecord: (
+                        PermissionService.to.can(AppPermissions.posWalletsDeposit) ||
+                        PermissionService.to.can(AppPermissions.posWalletsWithdraw) ||
+                        PermissionService.to.can(
+                          AppPermissions.posWalletsTransferFromNetwork,
+                        )
+                      )
+                          ? () => PosWalletRecordSheet.show(context, controller)
+                          : null,
                     ),
                     AppSpacing.vMd,
                     WalletKpiGrid(
@@ -176,6 +198,15 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                 SliverToBoxAdapter(
                   child: CustomStateView.error(
                     title: 'تعذر تحميل سجلات المحفظة',
+                    subtitle: controller.logsError.value,
+                    actionLabel: 'إعادة المحاولة',
+                    onAction: () => controller.loadLogs(refresh: true),
+                  ),
+                )
+              else if (controller.logsError.value != null)
+                SliverToBoxAdapter(
+                  child: CustomStateView.error(
+                    title: 'تعذر تحديث نتائج دفتر الأستاذ',
                     subtitle: controller.logsError.value,
                     actionLabel: 'إعادة المحاولة',
                     onAction: () => controller.loadLogs(refresh: true),
