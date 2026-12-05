@@ -114,6 +114,7 @@ class CustomFeatureAction extends StatelessWidget {
   final Widget? badge;
   final bool enabled;
   final String? semanticLabel;
+  // ignore: library_private_types_in_public_api
   final _FeatureActionLayout layout;
 
   @override

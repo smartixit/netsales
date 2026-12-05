@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 
 /// A width-aware grid that can lay out any widget without knowing its type.
 ///
@@ -60,7 +61,7 @@ class CustomGridView<T> extends StatelessWidget {
   final ScrollController? controller;
   final bool? primary;
   final bool reverse;
-  final double? cacheExtent;
+  final ScrollCacheExtent? cacheExtent;
   final Clip clipBehavior;
   final WidgetBuilder? emptyBuilder;
 
@@ -100,7 +101,7 @@ class CustomGridView<T> extends StatelessWidget {
           physics: physics,
           shrinkWrap: shrinkWrap,
           reverse: reverse,
-          cacheExtent: cacheExtent,
+          scrollCacheExtent: cacheExtent,
           clipBehavior: clipBehavior,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: preferredColumnCount,
