@@ -1531,6 +1531,67 @@ class PosNewProcurementOrderController extends GetxController {
       return;
     }
 
+        final posId = selectedPosId.value;
+    if (posId == null) {
+      CustomSnackbar.show(
+        title: 'نقطة البيع مفقودة',
+        message: 'يرجى اختيار نقطة البيع النشطة لتنفيذ الطلب باسمها.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
+    final isAuthorizedPos = myPosList.any((pos) => pos.posId == posId);
+    if (!isAuthorizedPos) {
+      CustomSnackbar.show(
+        title: 'نقطة البيع غير صالحة',
+        message: 'نقطة البيع المحددة لم تعد متاحة أو سارية في حسابك.',
+        type: SnackType.error,
+      );
+      return;
+    }
+
+    final networkId = selectedNetworkId.value;
+    if (networkId == null) {
+      CustomSnackbar.show(
+        title: 'تحديد الشبكة مطلوب',
+        message: 'يرجى اختيار شبكة الإنترنت الموردة للكروت.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
+    final isLinkedNetwork = linkedNetworks.any(
+      (link) => link.networkId == networkId,
+    );
+    if (!isLinkedNetwork) {
+      CustomSnackbar.show(
+        title: 'تعارض في الشبكة الموردة',
+        message: 'الشبكة المحددة غير مرتبطة بنقطة البيع الحالية.',
+        type: SnackType.error,
+      );
+      return;
+    }
+
+    if (procurementCart.isEmpty) {
+      CustomSnackbar.show(
+        title: 'سلة التوريد فارغة',
+        message: 'أضف باقة واحدة على الأقل إلى الطلب قبل إرساله.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
+    if (procurementCart.any((line) => line.package.networkId != networkId)) {
+      CustomSnackbar.show(
+        title: 'تعارض في الشبكة الموردة',
+        message: 'تحتوي السلة على باقات لا تنتمي إلى الشبكة المحددة.',
+        type: SnackType.error,
+      );
+      return;
+    }
+
+
     var submitted = false;
 
     try {
@@ -1538,66 +1599,6 @@ class PosNewProcurementOrderController extends GetxController {
       await CustomAnimationOverlay.showLoading(
         message: 'جاري تقديم طلب التوريد للشبكة...',
       );
-
-      final posId = selectedPosId.value;
-      if (posId == null) {
-        CustomSnackbar.show(
-          title: 'نقطة البيع مفقودة',
-          message: 'يرجى اختيار نقطة البيع النشطة لتنفيذ الطلب باسمها.',
-          type: SnackType.warning,
-        );
-        return;
-      }
-
-      final isAuthorizedPos = myPosList.any((pos) => pos.posId == posId);
-      if (!isAuthorizedPos) {
-        CustomSnackbar.show(
-          title: 'نقطة البيع غير صالحة',
-          message: 'نقطة البيع المحددة لم تعد متاحة أو سارية في حسابك.',
-          type: SnackType.error,
-        );
-        return;
-      }
-
-      final networkId = selectedNetworkId.value;
-      if (networkId == null) {
-        CustomSnackbar.show(
-          title: 'تحديد الشبكة مطلوب',
-          message: 'يرجى اختيار شبكة الإنترنت الموردة للكروت.',
-          type: SnackType.warning,
-        );
-        return;
-      }
-
-      final isLinkedNetwork = linkedNetworks.any(
-        (link) => link.networkId == networkId,
-      );
-      if (!isLinkedNetwork) {
-        CustomSnackbar.show(
-          title: 'تعارض في الشبكة الموردة',
-          message: 'الشبكة المحددة غير مرتبطة بنقطة البيع الحالية.',
-          type: SnackType.error,
-        );
-        return;
-      }
-
-      if (procurementCart.isEmpty) {
-        CustomSnackbar.show(
-          title: 'سلة التوريد فارغة',
-          message: 'أضف باقة واحدة على الأقل إلى الطلب قبل إرساله.',
-          type: SnackType.warning,
-        );
-        return;
-      }
-
-      if (procurementCart.any((line) => line.package.networkId != networkId)) {
-        CustomSnackbar.show(
-          title: 'تعارض في الشبكة الموردة',
-          message: 'تحتوي السلة على باقات لا تنتمي إلى الشبكة المحددة.',
-          type: SnackType.error,
-        );
-        return;
-      }
 
       if (!hasCurrentProcurementSnapshots) {
         final preRefreshTotal = checkoutNetAmount;
