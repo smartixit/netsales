@@ -11,13 +11,13 @@ class CustomGridView<T> extends StatelessWidget {
     super.key,
     required this.items,
     required this.itemBuilder,
-    this.minItemWidth = 148,
-    this.maxItemWidth = 240,
+    this.minItemWidth = 80,
+    this.maxItemWidth = 120,
     this.mainAxisSpacing = 12,
     this.crossAxisSpacing = 12,
     this.padding = EdgeInsets.zero,
     this.childAspectRatio = 1,
-    this.mainAxisExtent,
+    this.mainAxisExtent = 104,
     this.shrinkWrap = false,
     this.physics,
     this.controller,
@@ -53,7 +53,8 @@ class CustomGridView<T> extends StatelessWidget {
   /// Used when [mainAxisExtent] is not supplied.
   final double childAspectRatio;
 
-  /// Optional fixed main-axis extent. Leave null to size cells by aspect ratio.
+  /// Fixed tile height. Defaults to a compact 104 logical pixels; set null to
+  /// size cells from [childAspectRatio] instead.
   final double? mainAxisExtent;
 
   final bool shrinkWrap;
