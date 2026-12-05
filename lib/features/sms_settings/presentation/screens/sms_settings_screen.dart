@@ -17,101 +17,101 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
   Widget build(BuildContext context) {
     return CustomAppScaffold(
       appBarTitle: 'إعدادات الرسائل النصية',
-      applyDefaultContentPadding: true,
       body: CustomRefreshablePage.slivers(
         maxContentWidth: 720,
         scrollKey: const PageStorageKey<String>('sms-settings-scroll'),
         onRefresh: controller.loadOverview,
         slivers: [
-          SliverToBoxAdapter(
-            child: _PlatformSmsStatus(enabled: overview.platformSmsEnabled),
-          ),
           Obx(() {
             final overview = controller.overview.value;
-          SliverToBoxAdapter(child: AppSpacing.vMd),
-            if (controller.isLoading.value && overview == null) {
-              return const SliverToBoxAdapter(
-                child: CustomStateView.loading(
-                  presentation: CustomStatePresentation.skeletonOnly,
-                  skeleton: CustomStateSkeleton(
-                    layout: CustomStateSkeletonLayout.list,
-                    itemCount: 3,
-                    cardHeight: 118,
-                    hasLeading: true,
-                  ),
-                ),
-              );
-            }
 
-            if (controller.errorMessage.value != null && overview == null) {
+            if (overview == null) {
+              if (controller.isLoading.value) {
+                return const SliverToBoxAdapter(
+                  child: CustomStateView.loading(
+                    presentation: CustomStatePresentation.skeletonOnly,
+                    skeleton: CustomStateSkeleton(
+                      layout: CustomStateSkeletonLayout.list,
+                      itemCount: 3,
+                      cardHeight: 118,
+                      hasLeading: true,
+                    ),
+                  ),
+                );
+              }
+
               return SliverToBoxAdapter(
-                child: CustomErrorState(
-                  title: 'تعذر تحميل جلسات الدخول',
-                  subtitle: controller.errorMessage.value,
+                child: CustomErrorState.boxed(
+                  title: 'تعذر تحميل إعدادات الرسائل النصية',
+                  subtitle:
+                      controller.errorMessage.value ??
+                      'لم يتم تحميل بيانات إعدادات الرسائل. حاول مرة أخرى.',
                   onRetry: controller.loadOverview,
                 ),
               );
             }
-            if (overview!.networks.isEmpty) {
-              SliverToBoxAdapter(
-                child: CustomStateView.empty(
-                  title: 'لا توجد شبكات',
-                  subtitle: 'لا توجد شبكات مملوكة لحسابك حالياً.',
-                  icon: Icons.cell_tower_rounded,
+
+            return SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: _PlatformSmsStatus(
+                    enabled: overview.platformSmsEnabled,
+                  ),
                 ),
-              );
-            }
-          }),
-         SliverToBoxAdapter(
-              child: SmsSettingsSwitchTile(
-                title: 'تفعيل الرسائل لجميع شبكاتك',
-                subtitle: 'تغيير حالة الإرسال لكل شبكاتك دفعة واحدة',
-                icon: Icons.sms_outlined,
-                value: overview.providerEnabled,
-                enabled:
-                    !controller.isUpdatingGlobal.value &&
-                    overview.networks.isNotEmpty,
-                onChanged: controller.toggleProviderGlobal,
-              ),
-            ),
-            SliverToBoxAdapter(child: AppSpacing.vXl),
-            SliverToBoxAdapter(
-              child: Text(
-                'الشبكات',
-                style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                  color: context.colors.onSurface,
-                  fontWeight: FontWeight.w800,
+                SliverToBoxAdapter(child: AppSpacing.vMd),
+                SliverToBoxAdapter(
+                  child: SmsSettingsSwitchTile(
+                    title: 'تفعيل الرسائل لجميع شبكاتك',
+                    subtitle: 'تغيير حالة الإرسال لكل شبكاتك دفعة واحدة',
+                    icon: Icons.sms_outlined,
+                    value: overview.providerEnabled,
+                    enabled:
+                        !controller.isUpdatingGlobal.value &&
+                        overview.networks.isNotEmpty,
+                    onChanged: controller.toggleProviderGlobal,
+                  ),
                 ),
-              ),
-            ),
-            SliverToBoxAdapter(child: AppSpacing.vSm),
-            if (overview.networks.isEmpty)
-              const SliverToBoxAdapter(
-                child: CustomStateView.empty(
-                  title: 'لا توجد شبكات',
-                  subtitle: 'لا توجد شبكات مملوكة لحسابك حالياً.',
-                  icon: Icons.cell_tower_rounded,
-                ),
-              )
-            else
-              SliverList(
-                delegate: SliverChildBuilderDelegate((context, index) {
-                  final network = overview.networks[index];
-                  return Padding(
-                    padding: EdgeInsets.only(bottom: AppSpacing.sm),
-                    child: SmsNetworkTile(
-                      network: network,
-                      platformSmsEnabled: overview.platformSmsEnabled,
-                      isUpdating: controller.updatingNetworkIds.contains(
-                        network.networkId,
-                      ),
-                      onTap: () => controller.openNetwork(network.networkId),
-                      onChanged: (value) =>
-                          controller.toggleNetwork(network.networkId, value),
+                SliverToBoxAdapter(child: AppSpacing.vXl),
+                SliverToBoxAdapter(
+                  child: Text(
+                    'الشبكات',
+                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      color: context.colors.onSurface,
+                      fontWeight: FontWeight.w800,
                     ),
-                  );
-                }, childCount: overview.networks.length),
-              ),
+                  ),
+                ),
+                SliverToBoxAdapter(child: AppSpacing.vSm),
+                if (overview.networks.isEmpty)
+                  const SliverToBoxAdapter(
+                    child: CustomStateView.empty(
+                      title: 'لا توجد شبكات',
+                      subtitle: 'لا توجد شبكات مملوكة لحسابك حالياً.',
+                      icon: Icons.cell_tower_rounded,
+                    ),
+                  )
+                else
+                  SliverList.separated(
+                    itemCount: overview.networks.length,
+                    separatorBuilder: (_, _) => AppSpacing.vSm,
+                    itemBuilder: (context, index) {
+                      final network = overview.networks[index];
+
+                      return SmsNetworkTile(
+                        network: network,
+                        platformSmsEnabled: overview.platformSmsEnabled,
+                        isUpdating: controller.updatingNetworkIds.contains(
+                          network.networkId,
+                        ),
+                        onTap: () => controller.openNetwork(network.networkId),
+                        onChanged: (value) =>
+                            controller.toggleNetwork(network.networkId, value),
+                      );
+                    },
+                  ),
+              ],
+            );
+          }),
         ],
       ),
     );
