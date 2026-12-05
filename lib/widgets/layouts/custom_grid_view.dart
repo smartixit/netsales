@@ -82,14 +82,16 @@ class CustomGridView<T> extends StatelessWidget {
         final columnsByMinimum = ((usableWidth + crossAxisSpacing) /
                 (minItemWidth + crossAxisSpacing))
             .floor()
-            .clamp(1, items.length);
+            .clamp(1, items.length)
+            .toInt();
 
         final columnsByMaximum = maxItemWidth == null
             ? 1
             : ((usableWidth + crossAxisSpacing) /
                     (maxItemWidth! + crossAxisSpacing))
                 .ceil()
-                .clamp(1, items.length);
+                .clamp(1, items.length)
+                .toInt();
 
         final columnCount = columnsByMinimum > columnsByMaximum
             ? columnsByMinimum
