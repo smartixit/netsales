@@ -41,8 +41,8 @@ class PosNewProcurementOrderScreen
       final currency = controller.checkoutCurrency;
 
       return CustomAppScaffold(
-      appBarTitle: 
-            title,
+        applyDefaultContentPadding: true,
+        appBarTitle: title,
         bottomNavigationBar: CustomCheckoutBar(
           warningWidget: controller.needsPricingRefresh
               ? CustomStateView.pricingExpired(
@@ -94,11 +94,6 @@ class PosNewProcurementOrderScreen
         ),
         body: LayoutBuilder(
           builder: (context, constraints) {
-            final horizontalPadding =
-                constraints.maxWidth < AppBreakpoints.mobileSmallMax
-                ? AppSpacing.sm
-                : AppSpacing.cardPadding;
-
             return Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
@@ -108,12 +103,7 @@ class PosNewProcurementOrderScreen
                 child: SingleChildScrollView(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.fromLTRB(
-                    horizontalPadding,
-                    AppSpacing.appBarHeight + AppSpacing.md,
-                    horizontalPadding,
-                    AppSpacing.xl,
-                  ),
+
                   child: Form(
                     key: controller.formKey,
                     child: Column(

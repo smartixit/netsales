@@ -33,6 +33,7 @@ class NetworkExpenseFormScreen extends GetView<NetworkExpenseFormController> {
       final itemsCount = controller.items.length;
 
       return CustomAppScaffold(
+        applyDefaultContentPadding: true,
         appBarTitle: controller.isEditMode
             ? 'تعديل المصروف التشغيلي'
             : 'تسجيل مصروف تشغيلي جديد',
@@ -71,12 +72,7 @@ class NetworkExpenseFormScreen extends GetView<NetworkExpenseFormController> {
                 child: SingleChildScrollView(
                   keyboardDismissBehavior:
                       ScrollViewKeyboardDismissBehavior.onDrag,
-                  padding: EdgeInsets.fromLTRB(
-                    horizontalPadding,
-                    AppSpacing.appBarHeight + AppSpacing.md,
-                    horizontalPadding,
-                    AppSpacing.xl,
-                  ),
+
                   child: Form(
                     key: controller.formKey,
                     child: Column(

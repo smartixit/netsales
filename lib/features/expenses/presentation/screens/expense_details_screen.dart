@@ -83,7 +83,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
 
       return CustomAppScaffold(
         appBarTitle: displayReference,
-        showBackButton: true,
+        applyDefaultContentPadding: true,
         bottomNavigationBar: CustomDocumentActionBar(
           child: Row(
             children: [
@@ -98,6 +98,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                   ),
                 ),
               ],
+              AppSpacing.hSm,
               CustomButton.icon(
                 tooltip: 'طباعة السند',
                 icon: Icons.print_rounded,
@@ -125,7 +126,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                 onPressed: controller.saveCurrentExpense,
               ),
               if (controller.canDeleteExpense) ...[
-                AppSpacing.hXs,
+                AppSpacing.hSm,
                 CustomButton.icon(
                   icon: Icons.delete_outline_rounded,
                   size: AppButtonSize.medium,
@@ -142,12 +143,6 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
         ),
         body: SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: EdgeInsets.fromLTRB(
-            AppSpacing.cardPadding,
-            AppSpacing.appBarHeight + AppSpacing.md,
-            AppSpacing.cardPadding,
-            AppSpacing.xl,
-          ),
           child: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
