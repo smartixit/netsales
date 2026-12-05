@@ -102,7 +102,7 @@ class DirectInvoicePackageOptionCard extends StatelessWidget {
         (isCustomDiscount
             ? 'خصم خاص'
             : activeDiscount > 0
-            ? 'خصم افتراضي'
+            ? 'خصم تعاقدي'
             : 'باقة الشبكة');
 
     final specs = <PackageTariffSpecificationItem>[

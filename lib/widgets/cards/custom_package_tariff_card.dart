@@ -203,7 +203,7 @@ class _TariffHero extends StatelessWidget {
         (isCustomDiscount
             ? 'خصم خاص'
             : discount > 0
-            ? 'خصم افتراضي'
+            ? 'خصم تعاقدي'
             : 'باقة الشبكة');
 
     return LayoutBuilder(
