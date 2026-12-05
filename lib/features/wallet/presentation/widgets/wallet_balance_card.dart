@@ -89,7 +89,7 @@ class WalletBalanceCard extends StatelessWidget {
                   colors: [
                     Colors.black.withValues(alpha: 0.08),
                     Colors.transparent,
-                    const Color(0xFF24105E).withValues(alpha: 0.15),
+                    Colors.black.withValues(alpha: 0.16),
                   ],
                 ),
               ),
