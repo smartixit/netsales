@@ -390,12 +390,12 @@ class PosWalletStatementController extends GetxController
         recordAmountController.clear();
         recordStatementController.clear();
 
-        // loadLogs handles its own errors; a ledger refresh failure must not
-        // turn a successfully completed financial operation into a failure.
+        // A ledger refresh failure is handled by loadLogs and must not
+        // invalidate the completed financial operation.
         await loadLogs(refresh: true);
       }
     } on AppException catch (error) {
-      if (!isClosed) {
+      if (!submitted && !isClosed) {
         CustomSnackbar.show(
           title: 'تعذر تنفيذ الحركة المالية',
           message: error.message,
@@ -403,7 +403,7 @@ class PosWalletStatementController extends GetxController
         );
       }
     } catch (error) {
-      if (!isClosed) {
+      if (!submitted && !isClosed) {
         CustomSnackbar.show(
           title: 'خطأ غير متوقع',
           message: AppException.sanitizeMessage(error),
@@ -412,19 +412,17 @@ class PosWalletStatementController extends GetxController
       }
     } finally {
       if (!isClosed) isSubmittingRecord.value = false;
+
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
+
+      if (submitted && !isClosed) {
+        await CustomAnimationOverlay.showSuccess(message: successMessage);
+      }
     }
 
-    if (!submitted || isClosed) return submitted;
-
-    try {
-      await CustomAnimationOverlay.showSuccess(message: successMessage);
-    } catch (_) {
-      // The success overlay is the only success feedback for this operation.
-    }
-
-    return true;
+    return submitted;
   }
+}
 }
