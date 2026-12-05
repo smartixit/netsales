@@ -380,6 +380,7 @@ class NetworkExpensesController extends GetxController {
       );
     }
   }
+
   List<CustomKpiCardData> buildKpiCards(BuildContext context) {
     final colors = context.colors;
     final s = summary.value;
