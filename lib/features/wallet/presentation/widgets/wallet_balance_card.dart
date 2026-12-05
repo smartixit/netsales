@@ -53,7 +53,7 @@ class WalletBalanceCard extends StatelessWidget {
         : balance < 0
         ? '−'
         : '';
-    return '$sign\${AmountFormatter.format(balance.abs().toStringAsFixed(2))}';
+    return sign + AmountFormatter.format(balance.abs().toStringAsFixed(2));
   }
 
   @override
