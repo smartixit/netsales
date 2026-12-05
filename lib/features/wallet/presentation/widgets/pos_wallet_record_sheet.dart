@@ -28,48 +28,17 @@ class PosWalletRecordSheet extends StatelessWidget {
     BuildContext context,
     PosWalletStatementController controller,
   ) async {
-    final actions = <CustomBottomSheetActionItem>[];
-
-    if (PermissionService.to.can(AppPermissions.posWalletsDeposit)) {
-      actions.add(
-        CustomBottomSheetActionItem(
-          title: 'إيداع مباشر',
-          subtitle: 'إضافة رصيد إلى محفظة نقطة البيع',
-          icon: Icons.south_west_rounded,
-          iconColor: context.colors.success,
-          onTap: () => _showForm(controller, PosWalletRecordAction.deposit),
-        ),
-      );
-    }
-    if (PermissionService.to.can(AppPermissions.posWalletsWithdraw)) {
-      actions.add(
-        CustomBottomSheetActionItem(
-          title: 'سحب مباشر',
-          subtitle: 'خصم مبلغ من محفظة نقطة البيع',
-          icon: Icons.north_east_rounded,
-          iconColor: context.colors.error,
-          onTap: () => _showForm(controller, PosWalletRecordAction.withdraw),
-        ),
-      );
-    }
-    if (PermissionService.to.can(
+    final canDeposit = PermissionService.to.can(
+      AppPermissions.posWalletsDeposit,
+    );
+    final canWithdraw = PermissionService.to.can(
+      AppPermissions.posWalletsWithdraw,
+    );
+    final canTransfer = PermissionService.to.can(
       AppPermissions.posWalletsTransferFromNetwork,
-    )) {
-      actions.add(
-        CustomBottomSheetActionItem(
-          title: 'تغذية من خزينة الشبكة',
-          subtitle: 'تحويل ذري يسجل الحركة في دفتر المحفظتين',
-          icon: Icons.account_balance_rounded,
-          iconColor: context.colors.primary,
-          onTap: () => _showForm(
-            controller,
-            PosWalletRecordAction.transferFromNetwork,
-          ),
-        ),
-      );
-    }
+    );
 
-    if (actions.isEmpty) {
+    if (!canDeposit && !canWithdraw && !canTransfer) {
       CustomBottomSheet.show<void>(
         title: 'إضافة سجل مالي',
         leadingIcon: Icons.lock_outline_rounded,
@@ -87,12 +56,61 @@ class PosWalletRecordSheet extends StatelessWidget {
       return;
     }
 
-    await CustomBottomSheet.showActions<void>(
+    final selectedAction = await CustomBottomSheet.show<PosWalletRecordAction>(
       title: 'إضافة سجل مالي',
       subtitle: 'اختر نوع الحركة التي تريد تسجيلها',
       leadingIcon: Icons.add_card_rounded,
-      items: actions,
+      scrollable: true,
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          AppSpacing.cardPadding,
+          AppSpacing.md,
+          AppSpacing.cardPadding,
+          AppSpacing.md,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (canDeposit)
+              CustomButton.secondary(
+                text: 'إيداع مباشر',
+                prefix: Icons.south_west_rounded,
+                width: double.infinity,
+                onPressed: () => Get.back<PosWalletRecordAction>(
+                  result: PosWalletRecordAction.deposit,
+                ),
+              ),
+            if (canWithdraw) ...[
+              SizedBox(height: AppSpacing.sm),
+              CustomButton.secondary(
+                text: 'سحب مباشر',
+                prefix: Icons.north_east_rounded,
+                width: double.infinity,
+                onPressed: () => Get.back<PosWalletRecordAction>(
+                  result: PosWalletRecordAction.withdraw,
+                ),
+              ),
+            ],
+            if (canTransfer) ...[
+              SizedBox(height: AppSpacing.sm),
+              CustomButton.secondary(
+                text: 'تغذية من خزينة الشبكة',
+                prefix: Icons.account_balance_rounded,
+                width: double.infinity,
+                onPressed: () => Get.back<PosWalletRecordAction>(
+                  result: PosWalletRecordAction.transferFromNetwork,
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
     );
+
+    if (selectedAction != null) {
+      await _showForm(controller, selectedAction);
+    }
   }
 
   static Future<void> _showForm(
