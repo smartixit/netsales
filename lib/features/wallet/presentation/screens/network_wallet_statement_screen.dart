@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/constants/app_permissions.dart';
+import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/wallet/presentation/controllers/network_wallet_statement_controller.dart';
@@ -76,6 +78,15 @@ class NetworkWalletStatementScreen
             maxContentWidth: 760,
             padding: EdgeInsets.all(AppSpacing.screenPadding),
             slivers: [
+              if (controller.errorMessage.value != null)
+                SliverToBoxAdapter(
+                  child: CustomStateView.error(
+                    title: 'تعذر تحديث بيانات الخزينة',
+                    subtitle: controller.errorMessage.value,
+                    actionLabel: 'إعادة المحاولة',
+                    onAction: () => controller.loadWalletAndLogs(isRefresh: true),
+                  ),
+                ),
               SliverToBoxAdapter(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -87,8 +98,11 @@ class NetworkWalletStatementScreen
                       onRefresh: () =>
                           controller.loadWalletAndLogs(isRefresh: true),
                       isRefreshing: controller.isRefreshingWallet.value,
-                      onExportStatement: () =>
-                          WalletReportSheet.showNetwork(context, wallet),
+                      onExportStatement: PermissionService.to.can(
+                        AppPermissions.networkWalletsReport,
+                      )
+                          ? () => WalletReportSheet.showNetwork(context, wallet)
+                          : null,
                     ),
                     AppSpacing.vMd,
                     WalletKpiGrid(
@@ -165,6 +179,15 @@ class NetworkWalletStatementScreen
                 SliverToBoxAdapter(
                   child: CustomStateView.error(
                     title: 'تعذر تحميل سجلات الخزينة',
+                    subtitle: controller.logsError.value,
+                    actionLabel: 'إعادة المحاولة',
+                    onAction: () => controller.loadLogs(refresh: true),
+                  ),
+                )
+              else if (controller.logsError.value != null)
+                SliverToBoxAdapter(
+                  child: CustomStateView.error(
+                    title: 'تعذر تحديث نتائج دفتر الأستاذ',
                     subtitle: controller.logsError.value,
                     actionLabel: 'إعادة المحاولة',
                     onAction: () => controller.loadLogs(refresh: true),
