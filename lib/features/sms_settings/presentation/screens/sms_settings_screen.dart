@@ -47,9 +47,7 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
             maxContentWidth: 720,
             scrollKey: const PageStorageKey<String>('sms-settings-scroll'),
             onRefresh: controller.loadOverview,
-            slivers: [
-              SliverToBoxAdapter(child: stateView),
-            ],
+            slivers: [SliverToBoxAdapter(child: stateView)],
           );
         }
 
@@ -59,9 +57,7 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
           onRefresh: controller.loadOverview,
           slivers: [
             SliverToBoxAdapter(
-              child: _PlatformSmsStatus(
-                enabled: overview.platformSmsEnabled,
-              ),
+              child: _PlatformSmsStatus(enabled: overview.platformSmsEnabled),
             ),
             SliverToBoxAdapter(child: AppSpacing.vMd),
             SliverToBoxAdapter(
