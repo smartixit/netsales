@@ -24,16 +24,10 @@ class UserDevicesScreen extends GetView<UserDevicesController> {
     final colors = context.colors;
 
     return CustomAppScaffold(
-      showBackButton: true,
+      applyDefaultContentPadding: true,
       appBarTitle: 'الأجهزة المقترنة',
       body: CustomRefreshablePage.slivers(
         onRefresh: controller.loadDevices,
-        padding: EdgeInsetsDirectional.fromSTEB(
-          AppSpacing.cardPadding,
-          AppSpacing.appBarHeight + AppSpacing.md,
-          AppSpacing.cardPadding,
-          AppSpacing.xl,
-        ),
         maxContentWidth: 720,
         scrollKey: const PageStorageKey<String>('user-devices-scroll'),
         slivers: [
@@ -43,7 +37,8 @@ class UserDevicesScreen extends GetView<UserDevicesController> {
               children: [
                 CustomPageHeroCard(
                   title: 'الأجهزة المقترنة',
-                  subtitle: 'أدر أجهزتك المقترنة وقم بفصل الأجهزة غير المعروفة.',
+                  subtitle:
+                      'أدر أجهزتك المقترنة وقم بفصل الأجهزة غير المعروفة.',
                   icon: Icons.devices_rounded,
                 ),
                 Obx(() {
@@ -58,7 +53,8 @@ class UserDevicesScreen extends GetView<UserDevicesController> {
                         isKpiLoading:
                             controller.isLoading.value &&
                             controller.allDevices.isEmpty,
-                        selectedKpiKey: controller.statusFilter.value?.wireValue,
+                        selectedKpiKey:
+                            controller.statusFilter.value?.wireValue,
                         onKpiSelected: controller.onKpiSelected,
                         searchController: controller.searchController,
                         searchQuery: controller.searchQuery.value,
@@ -166,7 +162,7 @@ class UserDevicesScreen extends GetView<UserDevicesController> {
                   device: device,
                   isCurrent: isCurrent,
                   onTap: () => controller.openDeviceDetails(device),
-                  
+
                   onDisconnect: isCurrent
                       ? null
                       : () => controller.disconnectDevice(device),

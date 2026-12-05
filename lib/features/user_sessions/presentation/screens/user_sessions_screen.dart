@@ -19,15 +19,9 @@ class UserSessionsScreen extends GetView<UserSessionsController> {
   @override
   Widget build(BuildContext context) {
     return CustomAppScaffold(
-      showBackButton: true,
+      applyDefaultContentPadding: true,
       appBarTitle: 'جلسات تسجيل الدخول',
       body: CustomRefreshablePage.slivers(
-        padding: EdgeInsetsDirectional.fromSTEB(
-          AppSpacing.cardPadding,
-          AppSpacing.appBarHeight + AppSpacing.md,
-          AppSpacing.cardPadding,
-          AppSpacing.xl,
-        ),
         onRefresh: controller.loadSessions,
         maxContentWidth: 720,
         scrollKey: const PageStorageKey<String>('user-sessions-scroll'),

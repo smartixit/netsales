@@ -6,6 +6,7 @@ import 'package:netsales/features/sms_settings/presentation/controllers/sms_sett
 import 'package:netsales/features/sms_settings/presentation/widgets/sms_network_tile.dart';
 import 'package:netsales/features/sms_settings/presentation/widgets/sms_settings_switch_tile.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
+import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 
@@ -16,26 +17,52 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
   Widget build(BuildContext context) {
     return CustomAppScaffold(
       appBarTitle: 'إعدادات الرسائل النصية',
-      body: Obx(() {
-        final overview = controller.overview.value;
-        if (controller.isLoading.value && overview == null) {
-          return const CustomStateView.loading();
-        }
-        if (overview == null) {
-          return CustomStateView.error(
-            subtitle: controller.errorMessage.value ?? 'تعذر تحميل البيانات.',
-            onAction: controller.loadOverview,
-          );
-        }
+      applyDefaultContentPadding: true,
+      body: CustomRefreshablePage.slivers(
+        maxContentWidth: 720,
+        scrollKey: const PageStorageKey<String>('sms-settings-scroll'),
+        onRefresh: controller.loadOverview,
+        slivers: [
+          SliverToBoxAdapter(
+            child: _PlatformSmsStatus(enabled: overview.platformSmsEnabled),
+          ),
+          Obx(() {
+            final overview = controller.overview.value;
+          SliverToBoxAdapter(child: AppSpacing.vMd),
+            if (controller.isLoading.value && overview == null) {
+              return const SliverToBoxAdapter(
+                child: CustomStateView.loading(
+                  presentation: CustomStatePresentation.skeletonOnly,
+                  skeleton: CustomStateSkeleton(
+                    layout: CustomStateSkeletonLayout.list,
+                    itemCount: 3,
+                    cardHeight: 118,
+                    hasLeading: true,
+                  ),
+                ),
+              );
+            }
 
-        return CustomRefreshablePage.slivers(
-          onRefresh: controller.loadOverview,
-          slivers: [
-            SliverToBoxAdapter(
-              child: _PlatformSmsStatus(enabled: overview.platformSmsEnabled),
-            ),
-            SliverToBoxAdapter(child: AppSpacing.vMd),
-            SliverToBoxAdapter(
+            if (controller.errorMessage.value != null && overview == null) {
+              return SliverToBoxAdapter(
+                child: CustomErrorState(
+                  title: 'تعذر تحميل جلسات الدخول',
+                  subtitle: controller.errorMessage.value,
+                  onRetry: controller.loadOverview,
+                ),
+              );
+            }
+            if (overview!.networks.isEmpty) {
+              SliverToBoxAdapter(
+                child: CustomStateView.empty(
+                  title: 'لا توجد شبكات',
+                  subtitle: 'لا توجد شبكات مملوكة لحسابك حالياً.',
+                  icon: Icons.cell_tower_rounded,
+                ),
+              );
+            }
+          }),
+         SliverToBoxAdapter(
               child: SmsSettingsSwitchTile(
                 title: 'تفعيل الرسائل لجميع شبكاتك',
                 subtitle: 'تغيير حالة الإرسال لكل شبكاتك دفعة واحدة',
@@ -85,9 +112,8 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                   );
                 }, childCount: overview.networks.length),
               ),
-          ],
-        );
-      }),
+        ],
+      ),
     );
   }
 }
