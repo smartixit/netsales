@@ -604,5 +604,4 @@ void main() {
       expect(repository.transferCalls, 0);
     });
   });
-  });
 }

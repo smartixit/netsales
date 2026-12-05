@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
-import 'package:netsales/features/wallet/presentation/widgets/wallet_balance_card.dart';
+import 'package:netsales/widgets/cards/custom_wallet_balance_card.dart';
 
 /// بطاقة الرصيد الرئيسية لمحفظة نقطة البيع.
 class PosWalletHeroCard extends StatelessWidget {
@@ -31,7 +31,7 @@ class PosWalletHeroCard extends StatelessWidget {
         ? 'الرصيد المتاح (دائن)'
         : 'الرصيد الحالي';
 
-    return WalletBalanceCard(
+    return CustomWalletBalanceCard(
       title: wallet.posName?.trim().isNotEmpty == true
           ? wallet.posName!
           : 'محفظة نقطة البيع',

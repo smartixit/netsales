@@ -1,5 +1,3 @@
-import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -9,11 +7,12 @@ import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
+import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:rolling_number/rolling_number.dart';
 
 /// بطاقة حساب موحدة لمحفظة الشبكة ومحفظة نقطة البيع.
-class WalletBalanceCard extends StatelessWidget {
-  const WalletBalanceCard({
+class CustomWalletBalanceCard extends StatelessWidget {
+  const CustomWalletBalanceCard({
     required this.title,
     required this.subtitle,
     required this.logoUrl,
@@ -172,11 +171,13 @@ class WalletBalanceCard extends StatelessWidget {
                         ),
                       ),
                       if (walletUuid.isNotEmpty)
-                        _WalletGlassIconButton(
+                        CustomButton.glass(
                           icon: Icons.copy_rounded,
+                          iconSize: 14.r,
+                          width: 28.r,
+                          height: 28.r,
                           tooltip: 'نسخ رقم المحفظة',
-                          compact: true,
-                          onTap: () {
+                          onPressed: () {
                             HapticFeedback.selectionClick();
                             UrlLauncherService.copyToClipboard(walletUuid);
                           },
@@ -245,36 +246,36 @@ class WalletBalanceCard extends StatelessWidget {
                   Row(
                     children: [
                       if (onReport != null) ...[
-                        _WalletGlassIconButton(
+                        CustomButton.glass(
                           icon: Icons.receipt_long_rounded,
                           tooltip: 'كشف حساب المحفظة',
-                          onTap: onReport,
+                          onPressed: onReport,
                         ),
                         SizedBox(width: AppSpacing.xs),
                       ],
                       if (onRefresh != null) ...[
-                        _WalletGlassIconButton(
+                        CustomButton.glass(
                           icon: Icons.sync_rounded,
                           tooltip: 'تحديث المحفظة',
-                          onTap: isRefreshing ? null : onRefresh,
-                          spinning: isRefreshing,
+                          onPressed: isRefreshing ? null : onRefresh,
+                          loading: isRefreshing,
                         ),
                         SizedBox(width: AppSpacing.xs),
                       ],
-                      _WalletGlassIconButton(
+                      CustomButton.glass(
                         icon: isBalanceHidden
                             ? Icons.visibility_rounded
                             : Icons.visibility_off_rounded,
                         tooltip: isBalanceHidden ? 'إظهار الرصيد' : 'إخفاء الرصيد',
-                        onTap: onToggleVisibility,
+                        onPressed: onToggleVisibility,
                       ),
                       if (onAddRecord != null) ...[
                         SizedBox(width: AppSpacing.xs),
                         Expanded(
-                          child: _WalletGlassActionButton(
-                            label: 'إضافة سجل',
-                            icon: Icons.add_rounded,
-                            onTap: onAddRecord!,
+                          child: CustomButton.glass(
+                            text: 'إضافة سجل',
+                            prefix: Icons.add_rounded,
+                            onPressed: onAddRecord,
                           ),
                         ),
                       ],
@@ -333,159 +334,6 @@ class _WalletBrandAvatar extends StatelessWidget {
                   ),
                 ),
               ),
-      ),
-    );
-  }
-}
-
-class _WalletGlassIconButton extends StatefulWidget {
-  const _WalletGlassIconButton({
-    required this.icon,
-    required this.tooltip,
-    required this.onTap,
-    this.spinning = false,
-    this.compact = false,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final VoidCallback? onTap;
-  final bool spinning;
-  final bool compact;
-
-  @override
-  State<_WalletGlassIconButton> createState() => _WalletGlassIconButtonState();
-}
-
-class _WalletGlassIconButtonState extends State<_WalletGlassIconButton>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _rotationController = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 900),
-  );
-
-  @override
-  void initState() {
-    super.initState();
-    _syncRotation();
-  }
-
-  @override
-  void didUpdateWidget(covariant _WalletGlassIconButton oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (oldWidget.spinning != widget.spinning) _syncRotation();
-  }
-
-  void _syncRotation() {
-    if (widget.spinning) {
-      _rotationController.repeat();
-    } else {
-      _rotationController
-        ..stop()
-        ..reset();
-    }
-  }
-
-  @override
-  void dispose() {
-    _rotationController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final dimension = widget.compact ? 28.r : 38.r;
-    return Tooltip(
-      message: widget.tooltip,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(widget.compact ? 10.r : 14.r),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-          child: Material(
-            color: Colors.white.withValues(alpha: 0.17),
-            child: InkWell(
-              onTap: widget.onTap,
-              child: Container(
-                width: dimension,
-                height: dimension,
-                decoration: BoxDecoration(
-                  border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.35),
-                  ),
-                  borderRadius: BorderRadius.circular(
-                    widget.compact ? 10.r : 14.r,
-                  ),
-                ),
-                child: Center(
-                  child: RotationTransition(
-                    turns: _rotationController,
-                    child: Icon(
-                      widget.icon,
-                      size: widget.compact ? 14.r : 19.r,
-                      color: Colors.white,
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _WalletGlassActionButton extends StatelessWidget {
-  const _WalletGlassActionButton({
-    required this.label,
-    required this.icon,
-    required this.onTap,
-  });
-
-  final String label;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(16.r),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: Material(
-          color: Colors.white.withValues(alpha: 0.19),
-          child: InkWell(
-            onTap: onTap,
-            child: Container(
-              height: 38.r,
-              padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(16.r),
-                border: Border.all(
-                  color: Colors.white.withValues(alpha: 0.38),
-                ),
-              ),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Icon(icon, size: 19.r, color: Colors.white),
-                  SizedBox(width: 5.w),
-                  Flexible(
-                    child: Text(
-                      label,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTypography.labelMedium.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
       ),
     );
   }

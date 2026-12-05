@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/features/wallet/domain/entities/network_wallet_entity.dart';
-import 'package:netsales/features/wallet/presentation/widgets/wallet_balance_card.dart';
+import 'package:netsales/widgets/cards/custom_wallet_balance_card.dart';
 
 /// بطاقة الرصيد الرئيسية لخزينة الشبكة.
 class NetworkWalletHeroCard extends StatelessWidget {
@@ -23,7 +23,7 @@ class NetworkWalletHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return WalletBalanceCard(
+    return CustomWalletBalanceCard(
       title: wallet.networkName?.trim().isNotEmpty == true
           ? wallet.networkName!
           : 'محفظة خزينة الشبكة',

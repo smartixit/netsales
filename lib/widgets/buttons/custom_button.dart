@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -19,6 +21,7 @@ enum AppButtonVariant {
   danger,
   icon,
   floating,
+  glass,
   custom,
 }
 
@@ -419,7 +422,53 @@ class CustomButton extends StatelessWidget {
     shadow: shadow,
   );
 
-  /// 7. زر عائم دائري (Floating Action Button)
+  /// زر زجاجي جاهز للاستخدام فوق الخلفيات والصور.
+  factory CustomButton.glass({
+    Key? key,
+    String? text,
+    Widget? child,
+    required VoidCallback? onPressed,
+    dynamic prefix,
+    dynamic suffix,
+    dynamic icon,
+    AppButtonIconPosition iconPosition = AppButtonIconPosition.start,
+    double? iconSize,
+    AppButtonSize size = AppButtonSize.small,
+    AppButtonShape shape = AppButtonShape.rounded,
+    bool loading = false,
+    bool enabled = true,
+    bool enableFeedback = true,
+    bool enableScaleAnimation = true,
+    double? width,
+    double? height,
+    EdgeInsetsGeometry? padding,
+    EdgeInsetsGeometry? margin,
+    String? tooltip,
+  }) => _create(
+    key: key,
+    text: text,
+    child: child,
+    onPressed: onPressed,
+    variant: AppButtonVariant.glass,
+    prefix: prefix,
+    suffix: suffix,
+    icon: icon,
+    iconPosition: iconPosition,
+    iconSize: iconSize,
+    size: size,
+    shape: shape,
+    loading: loading,
+    enabled: enabled,
+    enableFeedback: enableFeedback,
+    enableScaleAnimation: enableScaleAnimation,
+    width: width,
+    height: height,
+    padding: padding,
+    margin: margin,
+    tooltip: tooltip,
+  );
+
+  /// 8. زر عائم دائري (Floating Action Button)
   factory CustomButton.floating({
     Key? key,
     required dynamic icon,
@@ -527,6 +576,9 @@ class CustomButton extends StatelessWidget {
   double get _effectiveHeight {
     if (height != null) return height!;
     if (variant == AppButtonVariant.floating) return 56.r;
+    if (variant == AppButtonVariant.glass && size == AppButtonSize.small) {
+      return 38.r;
+    }
     if (variant == AppButtonVariant.icon) {
       return switch (size) {
         AppButtonSize.small => 40.h,
@@ -656,6 +708,15 @@ class CustomButton extends StatelessWidget {
         resolvedShadow ??= AppElevation.level4(context);
         break;
 
+      case AppButtonVariant.glass:
+        resolvedBgColor = Colors.white.withValues(alpha: 0.17);
+        resolvedFgColor = Colors.white;
+        resolvedBorder = Border.all(
+          color: Colors.white.withValues(alpha: 0.38),
+          width: 1.w,
+        );
+        break;
+
       case AppButtonVariant.custom:
         resolvedBgColor = backgroundColor ?? colors.primary;
         resolvedFgColor = foregroundColor ?? colors.onPrimary;
@@ -744,7 +805,10 @@ class CustomButton extends StatelessWidget {
     double? effectiveWidth = width;
     if (effectiveWidth == null) {
       if (variant == AppButtonVariant.icon ||
-          variant == AppButtonVariant.floating) {
+          variant == AppButtonVariant.floating ||
+          (variant == AppButtonVariant.glass &&
+              text == null &&
+              child == null)) {
         effectiveWidth = _effectiveHeight;
       } else if (variant == AppButtonVariant.text ||
           size == AppButtonSize.small ||
@@ -757,7 +821,7 @@ class CustomButton extends StatelessWidget {
 
     // 4. بناء هيكل الزر مع الحواف والظلال والتأثيرات والحماية من الانهيار في القيود اللانهائية
     Widget buildBody(double? resolvedWidth) {
-      return AnimatedOpacity(
+      final button = AnimatedOpacity(
         opacity: isDisabled ? 0.55 : 1.0,
         duration: AppMotion.fast,
         curve: AppMotion.emphasized,
@@ -780,23 +844,34 @@ class CustomButton extends StatelessWidget {
                   ? null
                   : (isDisabled ? null : _handleTap),
               child: Padding(
-                padding:
-                    padding ??
+                padding: padding ??
                     (variant == AppButtonVariant.icon ||
-                            variant == AppButtonVariant.floating
+                            variant == AppButtonVariant.floating ||
+                            (variant == AppButtonVariant.glass &&
+                                text == null &&
+                                child == null)
                         ? EdgeInsets.zero
                         : (variant == AppButtonVariant.text
-                              ? EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.sm,
-                                  vertical: AppSpacing.xs,
-                                )
-                              : EdgeInsets.symmetric(
-                                  horizontal: AppSpacing.buttonPaddingH / 1.5,
-                                ))),
+                            ? EdgeInsets.symmetric(
+                                horizontal: AppSpacing.sm,
+                                vertical: AppSpacing.xs,
+                              )
+                            : EdgeInsets.symmetric(
+                                horizontal: AppSpacing.buttonPaddingH / 1.5,
+                              ))),
                 child: content,
               ),
             ),
           ),
+        ),
+      );
+
+      if (variant != AppButtonVariant.glass) return button;
+      return ClipRRect(
+        borderRadius: _effectiveBorderRadius,
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+          child: button,
         ),
       );
     }
