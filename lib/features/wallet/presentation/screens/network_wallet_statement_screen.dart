@@ -12,6 +12,7 @@ import 'package:netsales/features/wallet/presentation/widgets/wallet_info_sectio
 import 'package:netsales/features/wallet/presentation/widgets/wallet_kpi_grid.dart';
 import 'package:netsales/features/wallet/presentation/widgets/wallet_ledger_detail_sheet.dart';
 import 'package:netsales/features/wallet/presentation/widgets/wallet_ledger_table.dart';
+import 'package:netsales/features/wallet/presentation/widgets/wallet_report_sheet.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
@@ -64,7 +65,8 @@ class NetworkWalletStatementScreen
             if (scrollInfo.metrics.pixels >=
                     scrollInfo.metrics.maxScrollExtent - 200 &&
                 controller.hasMore.value &&
-                !controller.isLoadingMore.value) {
+                !controller.isLoadingMore.value &&
+                controller.loadMoreError.value == null) {
               controller.loadMoreLogs();
             }
             return false;
@@ -80,26 +82,18 @@ class NetworkWalletStatementScreen
                   children: [
                     NetworkWalletHeroCard(
                       wallet: wallet,
+                      isBalanceHidden: controller.isBalanceHidden.value,
+                      onToggleVisibility: controller.toggleBalanceVisibility,
                       onRefresh: () =>
                           controller.loadWalletAndLogs(isRefresh: true),
+                      isRefreshing: controller.isRefreshingWallet.value,
+                      onExportStatement: () =>
+                          WalletReportSheet.showNetwork(context, wallet),
                     ),
                     AppSpacing.vMd,
                     WalletKpiGrid(
                       items: [
-                        WalletKpiItem(
-                          label: 'إجمالي الإيداعات',
-                          amount: controller.totalDeposits,
-                          currency: wallet.currencyCode,
-                          icon: Icons.north_east_rounded,
-                          accentColor: colors.success,
-                        ),
-                        WalletKpiItem(
-                          label: 'إجمالي السحوبات',
-                          amount: controller.totalWithdrawals,
-                          currency: wallet.currencyCode,
-                          icon: Icons.south_west_rounded,
-                          accentColor: colors.error,
-                        ),
+
                         WalletKpiItem(
                           label: 'الرصيد الافتتاحي',
                           amount: wallet.openingBalance,
@@ -155,7 +149,28 @@ class NetworkWalletStatementScreen
                   ],
                 ),
               ),
-              if (controller.logs.isEmpty)
+              if (controller.isLoadingLogs.value)
+                const SliverToBoxAdapter(
+                  child: CustomStateView.loading(
+                    presentation: CustomStatePresentation.skeletonOnly,
+                    skeleton: CustomStateSkeleton(
+                      layout: CustomStateSkeletonLayout.list,
+                      itemCount: 3,
+                      cardHeight: 76,
+                    ),
+                  ),
+                )
+              else if (controller.logsError.value != null &&
+                  controller.logs.isEmpty)
+                SliverToBoxAdapter(
+                  child: CustomStateView.error(
+                    title: 'تعذر تحميل سجلات الخزينة',
+                    subtitle: controller.logsError.value,
+                    actionLabel: 'إعادة المحاولة',
+                    onAction: () => controller.loadLogs(refresh: true),
+                  ),
+                )
+              else if (controller.logs.isEmpty)
                 const SliverToBoxAdapter(
                   child: CustomStateView.empty(
                     title: 'لا توجد قيود مالية مسجلة',
@@ -191,7 +206,7 @@ class NetworkWalletStatementScreen
                     child: CustomCursorLoadMore(
                       hasMore: controller.hasMore.value,
                       isLoading: controller.isLoadingMore.value,
-                      error: null,
+                      error: controller.loadMoreError.value,
                       onPressed: controller.loadMoreLogs,
                     ),
                   ),
