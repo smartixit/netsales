@@ -1,18 +1,20 @@
+import 'dart:ui';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/core/themes/app_elevation.dart';
 import 'package:netsales/core/themes/app_feature_colors.dart';
+import 'package:netsales/core/themes/app_motion.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
 
 enum _FeatureActionLayout { compact, grid, wide }
 
-/// A reusable, theme-aware action that represents a feature or destination.
-///
-/// The three named constructors provide ready-made layouts. Colors are
-/// selected deterministically from [AppFeatureColors] unless explicitly
-/// overridden.
+/// A reusable, theme-aware glass action that represents a feature or
+/// destination. Its tint is selected deterministically from AppFeatureColors.
 class CustomFeatureAction extends StatelessWidget {
   const CustomFeatureAction._({
     super.key,
@@ -119,6 +121,7 @@ class CustomFeatureAction extends StatelessWidget {
     final themeColors = context.colors;
     final featureColor = color ?? AppFeatureColors.at(colorIndex);
     final brightness = Theme.of(context).brightness;
+    final isDark = brightness == Brightness.dark;
     final iconBackground = featureColor.backgroundFor(brightness);
     final iconForeground = featureColor.foregroundFor(brightness);
     final isEnabled = enabled && onPressed != null;
@@ -126,14 +129,30 @@ class CustomFeatureAction extends StatelessWidget {
     final isCompact = layout == _FeatureActionLayout.compact;
     final iconSize = isCompact ? 20.r : 24.r;
     final iconBoxSize = isCompact ? 42.r : 52.r;
+    final radius = AppRadius.lgRadius;
+
+    // The surface is a translucent tint of the feature color, not an opaque
+    // pastel fill. BackdropFilter below supplies the actual glass refraction.
+    final surfaceTop = iconBackground.withValues(
+      alpha: isDark ? 0.76 : 0.78,
+    );
+    final surfaceBottom = iconBackground.withValues(
+      alpha: isDark ? 0.62 : 0.64,
+    );
+    final borderColor = isDark
+        ? iconForeground.withValues(alpha: 0.34)
+        : iconForeground.withValues(alpha: 0.22);
 
     final iconBox = SizedBox(
       width: iconBoxSize,
       height: iconBoxSize,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: iconBackground,
+          color: iconBackground.withValues(alpha: isDark ? 0.72 : 0.82),
           borderRadius: AppRadius.mdRadius,
+          border: Border.all(
+            color: iconForeground.withValues(alpha: isDark ? 0.26 : 0.14),
+          ),
         ),
         child: Center(
           child: Icon(icon, size: iconSize, color: iconForeground),
@@ -218,32 +237,54 @@ class CustomFeatureAction extends StatelessWidget {
       );
     }
 
+    final surface = ClipRRect(
+      borderRadius: radius,
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
+        child: Container(
+          constraints: BoxConstraints(
+            minHeight: isWide ? 76.h : (isCompact ? 96.h : 112.h),
+          ),
+          padding: EdgeInsets.all(AppSpacing.sm),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [surfaceTop, surfaceBottom],
+            ),
+            borderRadius: radius,
+            border: Border.all(color: borderColor, width: 1.0),
+            boxShadow: [
+              ...AppElevation.tinted(
+                context,
+                iconForeground,
+                alpha: isDark ? 0.10 : 0.075,
+                blur: 18,
+                dy: 5,
+              ),
+              BoxShadow(
+                color: Colors.white.withValues(alpha: isDark ? 0.035 : 0.62),
+                blurRadius: 0,
+                spreadRadius: 0,
+                offset: const Offset(0, 0),
+              ),
+            ],
+          ),
+          child: Center(child: content),
+        ),
+      ),
+    );
+
     return Semantics(
       button: true,
       enabled: isEnabled,
       label: semanticLabel ?? title,
       child: Opacity(
         opacity: isEnabled ? 1 : 0.48,
-        child: Material(
-          color: themeColors.surfaceContainerLow,
-          borderRadius: AppRadius.lgRadius,
-          child: InkWell(
-            onTap: isEnabled ? onPressed : null,
-            borderRadius: AppRadius.lgRadius,
-            child: Container(
-              constraints: BoxConstraints(
-                minHeight: isWide ? 76.h : (isCompact ? 96.h : 112.h),
-              ),
-              padding: EdgeInsets.all(AppSpacing.sm),
-              decoration: BoxDecoration(
-                borderRadius: AppRadius.lgRadius,
-                border: Border.all(
-                  color: themeColors.outlineVariant.withValues(alpha: 0.65),
-                ),
-              ),
-              child: Center(child: content),
-            ),
-          ),
+        child: CustomInteractiveBounce(
+          onTap: isEnabled ? onPressed : null,
+          duration: AppMotion.fast,
+          child: surface,
         ),
       ),
     );

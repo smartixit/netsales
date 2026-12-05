@@ -192,6 +192,35 @@ void main() {
       expect(tapped, isTrue);
     });
 
+    testWidgets('renders the feature action as a tinted glass surface', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestApp(
+          child: CustomFeatureAction.grid(
+            title: 'إدارة الباقات',
+            icon: Icons.inventory_2_outlined,
+            colorIndex: 3,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      expect(find.byType(ClipRRect), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsOneWidget);
+
+      final surface = tester.widgetList<Container>(find.byType(Container)).where(
+        (container) =>
+            container.decoration is BoxDecoration &&
+            (container.decoration! as BoxDecoration).gradient != null,
+      );
+      expect(surface, isNotEmpty);
+
+      final decoration = surface.first.decoration! as BoxDecoration;
+      expect(decoration.border, isA<Border>());
+      expect(decoration.gradient, isA<LinearGradient>());
+    });
+
     testWidgets('wide variant supports a description', (tester) async {
       await tester.pumpWidget(
         buildTestApp(
