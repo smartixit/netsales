@@ -39,7 +39,7 @@ class PosWalletRecordSheet extends StatelessWidget {
     );
 
     if (!canDeposit && !canWithdraw && !canTransfer) {
-      CustomBottomSheet.show<void>(
+      await CustomBottomSheet.show<void>(
         title: 'إضافة سجل مالي',
         leadingIcon: Icons.lock_outline_rounded,
         child: Padding(
