@@ -117,17 +117,6 @@ jobs:
           lib/widgets/dashboard_metrics/src/widgets/dashboard_metric_content.dart
           test/widgets/dashboard_metrics/dashboard_metric_card_test.dart
 
-      - name: Report workspace grid formatter differences
-        if: failure()
-        run: |
-          for file in \
-            test/widgets/custom_grid_view_test.dart; do
-            formatted_file="$(mktemp)"
-            dart format --output=show "$file" > "$formatted_file"
-            diff -u "$file" "$formatted_file" || true
-            rm "$formatted_file"
-          done
-
       - name: Synchronize generated lockfile and formatting
         id: synchronize
         if: github.event_name == 'push' && github.ref_name != 'chore/pub-dependency-maintenance'
