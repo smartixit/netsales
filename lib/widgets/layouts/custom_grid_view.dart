@@ -41,8 +41,8 @@ class CustomGridView<T> extends StatelessWidget {
 
   /// Largest preferred width for a grid item, in logical pixels.
   ///
-  /// When the available width would make items wider than this value, the
-  /// grid adds columns rather than stretching the items.
+  /// The grid uses this value to avoid excessively wide cells. Set it to null
+  /// to let items grow up to the limit imposed by [minItemWidth].
   final double? maxItemWidth;
 
   final double mainAxisSpacing;
@@ -79,23 +79,19 @@ class CustomGridView<T> extends StatelessWidget {
         final usableWidth = (availableWidth - resolvedPadding.horizontal)
             .clamp(0.0, double.infinity);
 
-        final columnsByMinimum = ((usableWidth + crossAxisSpacing) /
+        final maximumColumnCount = ((usableWidth + crossAxisSpacing) /
                 (minItemWidth + crossAxisSpacing))
             .floor()
             .clamp(1, items.length)
             .toInt();
 
-        final columnsByMaximum = maxItemWidth == null
-            ? 1
+        final preferredColumnCount = maxItemWidth == null
+            ? maximumColumnCount
             : ((usableWidth + crossAxisSpacing) /
                     (maxItemWidth! + crossAxisSpacing))
                 .ceil()
-                .clamp(1, items.length)
+                .clamp(1, maximumColumnCount)
                 .toInt();
-
-        final columnCount = columnsByMinimum > columnsByMaximum
-            ? columnsByMinimum
-            : columnsByMaximum;
 
         return GridView.builder(
           padding: padding,
@@ -107,7 +103,7 @@ class CustomGridView<T> extends StatelessWidget {
           cacheExtent: cacheExtent,
           clipBehavior: clipBehavior,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: columnCount,
+            crossAxisCount: preferredColumnCount,
             mainAxisSpacing: mainAxisSpacing,
             crossAxisSpacing: crossAxisSpacing,
             childAspectRatio: childAspectRatio,

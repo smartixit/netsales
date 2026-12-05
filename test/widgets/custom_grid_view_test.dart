@@ -83,7 +83,7 @@ void main() {
         (tester.widget<GridView>(find.byType(GridView)).gridDelegate
                 as SliverGridDelegateWithFixedCrossAxisCount)
             .crossAxisCount,
-        5,
+        4,
       );
 
       await tester.binding.setSurfaceSize(null);
