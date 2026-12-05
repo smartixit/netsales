@@ -109,7 +109,11 @@ class SmsNetworkSettingsController extends GetxController {
     SmsNetworkSettingsUpdateEntity update, {
     required String loadingMessage,
   }) async {
-    if (isClosed || isMutating.value) return false;
+    if (isClosed ||
+        isMutating.value ||
+        settings.value?.isNetworkActive != true) {
+      return false;
+    }
 
     var updated = false;
     var successMessage = '';
