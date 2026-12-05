@@ -248,7 +248,6 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                   ),
                 ),
             ],
-          ),
         );
       }),
     );
