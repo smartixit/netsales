@@ -54,11 +54,6 @@ class WorkspaceFunctionAccessSection extends StatelessWidget {
         AppSpacing.vSm,
         CustomGridView<WorkspaceFunctionAccessItem>(
           items: items,
-          minItemWidth: 148,
-          maxItemWidth: 220,
-          mainAxisSpacing: AppSpacing.sm,
-          crossAxisSpacing: AppSpacing.sm,
-          mainAxisExtent: 128,
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemBuilder: (context, item, index) => CustomFeatureAction.grid(
