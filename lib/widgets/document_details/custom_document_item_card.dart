@@ -31,8 +31,8 @@ class CustomDocumentItemCard extends StatelessWidget {
     this.isExpanded = false,
     this.onToggleExpand,
     this.auditRows,
-    this.expandLabel = 'عرض تفاصيل الحسبة والتدقيق المالي للبند',
-    this.collapseLabel = 'إخفاء تفاصيل التدقيق المالي',
+    this.expandLabel = 'عرض التفاصيل المالية',
+    this.collapseLabel = 'إخفاء التفاصيل المالية',
   });
 
   final int index;
@@ -299,7 +299,7 @@ class CustomDocumentItemCard extends StatelessWidget {
                                       ),
                                       SizedBox(width: 5.w),
                                       Text(
-                                        'تفاصيل الحسبة والتدقيق المالي للبند',
+                                        'التفاصيل المالية للبند',
                                         style: AppTypography.labelMedium
                                             .copyWith(
                                               color: colors.onSurface,
