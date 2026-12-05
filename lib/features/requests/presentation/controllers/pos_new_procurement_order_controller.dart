@@ -1514,13 +1514,13 @@ class PosNewProcurementOrderController extends GetxController {
         await CustomAnimationOverlay.hide();
       }
 
-      if (updated && !isClosed) {
-        await CustomAnimationOverlay.showSuccess(
-          message: 'تم حفظ تعديلات طلب التوريد بنجاح.',
-        );
+    }
 
-        if (!isClosed) Get.back<void>();
-      }
+    if (updated && !isClosed) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حفظ تعديلات طلب التوريد بنجاح.',
+      );
+      if (!isClosed) Get.back<void>();
     }
   }
 
@@ -1691,13 +1691,13 @@ class PosNewProcurementOrderController extends GetxController {
         await CustomAnimationOverlay.hide();
       }
 
-      if (submitted && !isClosed) {
-        await CustomAnimationOverlay.showSuccess(
-          message: 'تم تقديم طلب الكروت بنجاح وهو قيد الانتظار.',
-        );
+    }
 
-        if (!isClosed) Get.back<void>();
-      }
+    if (submitted && !isClosed) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تقديم طلب الكروت بنجاح وهو قيد الانتظار.',
+      );
+      if (!isClosed) Get.back<void>();
     }
   }
 
