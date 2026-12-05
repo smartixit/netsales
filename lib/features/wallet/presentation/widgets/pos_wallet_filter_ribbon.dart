@@ -8,7 +8,6 @@ import 'package:netsales/core/services/date_picker_service.dart';
 import 'package:netsales/features/wallet/presentation/controllers/wallet_filter_controller.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_bar.dart';
-import 'package:netsales/widgets/pickers/custom_date_picker_modal.dart';
 
 /// البحث والتصفية الخادمية لسجلات دفاتر المحافظ.
 class PosWalletFilterRibbon extends StatelessWidget {
@@ -41,7 +40,7 @@ class PosWalletFilterRibbon extends StatelessWidget {
           controller.selectedOperationType.value != null ||
           hasDateFilter;
       final dateLabel = hasDateFilter
-          ? (from ?? 'البداية') + '  —  ' + (to ?? 'حتى الآن')
+          ? '${from ?? 'البداية'}  —  ${to ?? 'حتى الآن'}'
           : 'الفترة الزمنية';
 
       return Column(
