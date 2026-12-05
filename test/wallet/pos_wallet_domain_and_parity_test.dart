@@ -399,6 +399,7 @@ void main() {
         equals(WalletOperationType.deposit),
       );
     });
+  });
 
   group('POS Wallet Statement Controller behavior', () {
     late MockPosWalletRepository repository;
@@ -414,7 +415,9 @@ void main() {
     });
 
     tearDown(() {
-      controller.onClose();
+      controller.searchController.dispose();
+      controller.recordAmountController.dispose();
+      controller.recordStatementController.dispose();
       PermissionService.instance.clear();
     });
 
@@ -521,6 +524,28 @@ void main() {
       expect(controller.logs.map((entry) => entry.logId), [1, 2, 3]);
       expect(controller.nextCursor.value, isNull);
       expect(controller.hasMore.value, isFalse);
+      expect(controller.isLoadingMore.value, isFalse);
+    });
+
+
+    test('does not issue duplicate concurrent requests for the same cursor', () async {
+      repository.deferLogRequests = true;
+      controller.nextCursor.value = 'cursor-page-2';
+      controller.hasMore.value = true;
+
+      final firstRequest = controller.loadMoreLogs();
+      final secondRequest = controller.loadMoreLogs();
+
+      expect(repository.pendingLogRequests, hasLength(1));
+      expect(repository.requestedCursors, ['cursor-page-2']);
+      expect(controller.isLoadingMore.value, isTrue);
+
+      repository.pendingLogRequests.single.complete(
+        PaginatedList<PosWalletLogEntity>(items: [_log(2)]),
+      );
+      await Future.wait([firstRequest, secondRequest]);
+
+      expect(controller.logs.map((entry) => entry.logId), [2]);
       expect(controller.isLoadingMore.value, isFalse);
     });
 
