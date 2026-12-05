@@ -15,6 +15,7 @@ class NetworkWalletEntity extends Equatable {
   final String? createdAt;
   final String? updatedAt;
   final String? networkName;
+  final String? networkLogoUrl;
 
   const NetworkWalletEntity({
     required this.walletId,
@@ -28,6 +29,7 @@ class NetworkWalletEntity extends Equatable {
     this.createdAt,
     this.updatedAt,
     this.networkName,
+    this.networkLogoUrl,
   });
 
   @override
@@ -43,5 +45,6 @@ class NetworkWalletEntity extends Equatable {
     createdAt,
     updatedAt,
     networkName,
+    networkLogoUrl,
   ];
 }
