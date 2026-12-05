@@ -397,6 +397,7 @@ class OperationalReportsController extends GetxController {
     required bool isNetworkWorkspace,
     String? organizationName,
     String? logoUrl,
+    OperationalReportType? preferredType,
   }) async {
     if (!needsScope(
       networkId: networkId,
@@ -405,6 +406,11 @@ class OperationalReportsController extends GetxController {
       organizationName: organizationName,
       logoUrl: logoUrl,
     )) {
+      if (preferredType != null &&
+          selectedType.value != preferredType &&
+          availableTypes.contains(preferredType)) {
+        await selectType(preferredType);
+      }
       return;
     }
 
@@ -479,9 +485,12 @@ class OperationalReportsController extends GetxController {
       isLoading.value = false;
       return;
     }
-    if (!types.contains(selectedType.value)) {
-      selectedType.value = types.first;
-    }
+    final initialType = preferredType != null && types.contains(preferredType)
+        ? preferredType
+        : types.contains(selectedType.value)
+        ? selectedType.value
+        : types.first;
+    selectedType.value = initialType;
     await loadReport(refresh: true);
     if (scopeRevision != _scopeRevision) return;
     await loadSavedPresets();
