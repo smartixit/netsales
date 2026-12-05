@@ -7,6 +7,7 @@ import 'package:netsales/features/sms_settings/presentation/controllers/sms_netw
 import 'package:netsales/features/sms_settings/presentation/widgets/sms_settings_switch_tile.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
+import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
@@ -22,21 +23,42 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
     return CustomAppScaffold(
       applyDefaultContentPadding: true,
       appBarTitle: 'إعدادات الشبكة',
-      body: Obx(() {
-        final settings = controller.settings.value;
-        if (controller.isLoading.value && settings == null) {
-          return const CustomStateView.loading();
-        }
-        if (settings == null) {
-          return CustomStateView.error(
-            subtitle: controller.errorMessage.value ?? 'تعذر تحميل الإعدادات.',
-            onAction: controller.loadSettings,
-          );
-        }
+      body: CustomRefreshablePage.slivers(
+        maxContentWidth: 720,
+        scrollKey: PageStorageKey<String>(
+          'sms-network-settings-${controller.networkId}',
+        ),
+        onRefresh: controller.loadSettings,
+        slivers: [
+          Obx(() {
+            final settings = controller.settings.value;
+            if (settings == null) {
+              if (controller.isLoading.value) {
+                return const SliverToBoxAdapter(
+                  child: CustomStateView.loading(
+                    presentation: CustomStatePresentation.skeletonOnly,
+                    skeleton: CustomStateSkeleton(
+                      layout: CustomStateSkeletonLayout.list,
+                      itemCount: 4,
+                      cardHeight: 118,
+                      hasLeading: true,
+                    ),
+                  ),
+                );
+              }
 
-        return CustomRefreshablePage(
-          onRefresh: controller.loadSettings,
-          child: Column(
+              return SliverToBoxAdapter(
+                child: CustomErrorState.boxed(
+                  title: 'تعذر تحميل إعدادات الشبكة',
+                  subtitle:
+                      controller.errorMessage.value ?? 'تعذر تحميل الإعدادات.',
+                  onRetry: controller.loadSettings,
+                ),
+              );
+            }
+
+            return SliverToBoxAdapter(
+              child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
@@ -233,6 +255,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
           ),
         );
       }),
+        ],
+      ),
     );
   }
 
