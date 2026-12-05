@@ -20,6 +20,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
   @override
   Widget build(BuildContext context) {
     return CustomAppScaffold(
+      applyDefaultContentPadding: true,
       appBarTitle: 'إعدادات الشبكة',
       body: Obx(() {
         final settings = controller.settings.value;
