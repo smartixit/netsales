@@ -3,7 +3,11 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_gateway_settings_update_entity.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_message_preference.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_network_settings_entity.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_network_settings_update_entity.dart';
+import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 import 'package:netsales/features/sms_settings/domain/usecases/get_sms_network_settings_use_case.dart';
 import 'package:netsales/features/sms_settings/domain/usecases/test_sms_network_gateway_use_case.dart';
@@ -27,6 +31,7 @@ class SmsNetworkSettingsController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxBool isSaving = false.obs;
   final RxBool isTesting = false.obs;
+  final RxBool isMutating = false.obs;
   final RxnString errorMessage = RxnString();
   final phoneController = TextEditingController();
   final baseUrlController = TextEditingController();
@@ -64,9 +69,7 @@ class SmsNetworkSettingsController extends GetxController {
       final result = await getSettingsUseCase(networkId);
       if (isClosed || revision != _revision) return;
       settings.value = result;
-      baseUrlController.text = result.gateway['base_url']?.toString() ?? '';
-      usernameController.text = result.gateway['username']?.toString() ?? '';
-      deviceIdController.text = result.gateway['device_id']?.toString() ?? '';
+      _syncGatewayControllers(result);
     } catch (error) {
       if (isClosed || revision != _revision) return;
       errorMessage.value = AppException.sanitizeMessage(
@@ -78,74 +81,126 @@ class SmsNetworkSettingsController extends GetxController {
     }
   }
 
-  Future<void> updateSetting(String key, dynamic value) async {
-    if (isSaving.value) return;
-    isSaving.value = true;
-    try {
-      settings.value = await updateSettingsUseCase(networkId, {key: value});
-    } catch (error) {
-      CustomSnackbar.show(
-        title: 'تعذر حفظ الإعداد',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
-    } finally {
-      isSaving.value = false;
+  Future<bool> updateNetworkEnabled(bool enabled) {
+    return _updateSettings(
+      SmsNetworkSettingsUpdateEntity.networkEnabled(enabled),
+      loadingMessage: enabled
+          ? 'جاري تفعيل الرسائل لهذه الشبكة...'
+          : 'جاري إيقاف الرسائل لهذه الشبكة...',
+    );
+  }
+
+  Future<bool> updateMessagePreference(
+    SmsMessagePreference preference,
+    bool enabled,
+  ) {
+    return _updateSettings(
+      SmsNetworkSettingsUpdateEntity.messagePreference(
+        preference: preference,
+        enabled: enabled,
+      ),
+      loadingMessage: enabled
+          ? 'جاري تفعيل نوع الإشعار...'
+          : 'جاري إيقاف نوع الإشعار...',
+    );
+  }
+
+  Future<bool> _updateSettings(
+    SmsNetworkSettingsUpdateEntity update, {
+    required String loadingMessage,
+  }) async {
+    if (isClosed ||
+        isMutating.value ||
+        settings.value?.isNetworkActive != true) {
+      return false;
     }
+
+    var updated = false;
+    var successMessage = '';
+
+    try {
+      isMutating.value = true;
+      isSaving.value = true;
+      await CustomAnimationOverlay.showLoading(message: loadingMessage);
+
+      final result = await updateSettingsUseCase(networkId, update);
+      if (isClosed) return false;
+
+      settings.value = result.settings;
+      _syncGatewayControllers(result.settings);
+      successMessage = result.message;
+      updated = true;
+    } catch (error) {
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر حفظ إعداد الرسائل',
+          message: AppException.sanitizeMessage(error),
+          type: SnackType.error,
+        );
+      }
+    } finally {
+      if (!isClosed) {
+        isSaving.value = false;
+        isMutating.value = false;
+      }
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+    }
+
+    if (updated && !isClosed) {
+      await CustomAnimationOverlay.showSuccess(message: successMessage);
+    }
+    return updated;
   }
 
   Future<void> saveGateway() async {
-    if (isSaving.value) return;
-    isSaving.value = true;
-    final changes = <String, dynamic>{
-      'base_url': baseUrlController.text.trim(),
-      'username': usernameController.text.trim(),
-      'device_id': deviceIdController.text.trim(),
-      'auth_type':
-          usernameController.text.trim().isNotEmpty &&
-              passwordController.text.isNotEmpty
-          ? 'basic'
-          : 'bearer',
-    };
-    if (passwordController.text.isNotEmpty) {
-      changes['password'] = passwordController.text;
-    }
-    if (apiTokenController.text.isNotEmpty) {
-      changes['api_token'] = apiTokenController.text;
-    }
-    if (refreshTokenController.text.isNotEmpty) {
-      changes['refresh_token'] = refreshTokenController.text;
-    }
-    try {
-      settings.value = await updateSettingsUseCase(networkId, changes);
+    if (isMutating.value) return;
+
+    final username = usernameController.text.trim();
+    final password = passwordController.text;
+    final result = await _updateSettings(
+      SmsNetworkSettingsUpdateEntity.gateway(
+        SmsGatewaySettingsUpdateEntity(
+          baseUrl: baseUrlController.text.trim(),
+          username: username,
+          deviceId: deviceIdController.text.trim(),
+          authType: username.isNotEmpty && password.isNotEmpty
+              ? 'basic'
+              : 'bearer',
+          password: password.isEmpty ? null : password,
+          apiToken: apiTokenController.text.trim().isEmpty
+              ? null
+              : apiTokenController.text.trim(),
+          refreshToken: refreshTokenController.text.trim().isEmpty
+              ? null
+              : refreshTokenController.text.trim(),
+        ),
+      ),
+      loadingMessage: 'جاري حفظ إعدادات بوابة الرسائل...',
+    );
+
+    if (result && !isClosed) {
       passwordController.clear();
       apiTokenController.clear();
       refreshTokenController.clear();
-      CustomSnackbar.show(
-        title: 'تم الحفظ',
-        message: 'تم تحديث إعدادات البوابة.',
-        type: SnackType.success,
-      );
-    } catch (error) {
-      CustomSnackbar.show(
-        title: 'تعذر حفظ البوابة',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
-    } finally {
-      isSaving.value = false;
     }
   }
 
   Future<void> testGateway() async {
-    if (settings.value?.isEnabled != true) {
+    final currentSettings = settings.value;
+    if (currentSettings == null ||
+        !currentSettings.platformSmsEnabled ||
+        !currentSettings.isNetworkActive ||
+        !currentSettings.isEnabled) {
       CustomSnackbar.show(
-        title: 'الرسائل معطّلة',
-        message: 'فعّل الرسائل لهذه الشبكة قبل اختبار البوابة.',
+        title: 'الرسائل غير متاحة',
+        message: 'تأكد من تفعيل الرسائل على مستوى المنصة والشبكة أولاً.',
         type: SnackType.warning,
       );
       return;
     }
+
     final phone = phoneController.text.trim();
     if (phone.isEmpty) {
       CustomSnackbar.show(
@@ -155,23 +210,48 @@ class SmsNetworkSettingsController extends GetxController {
       );
       return;
     }
-    if (isTesting.value) return;
-    isTesting.value = true;
+    if (isClosed || isMutating.value) return;
+
+    var sent = false;
+    var successMessage = '';
+
     try {
-      await testGatewayUseCase(networkId, phone);
-      CustomSnackbar.show(
-        title: 'نجح الاختبار',
-        message: 'تم إرسال الرسالة عبر البوابة المحددة.',
-        type: SnackType.success,
+      isMutating.value = true;
+      isTesting.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جاري اختبار بوابة الرسائل...',
       );
+
+      final result = await testGatewayUseCase(networkId, phone);
+      if (isClosed) return;
+      sent = result.sent;
+      successMessage = result.message;
     } catch (error) {
-      CustomSnackbar.show(
-        title: 'فشل الاختبار',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'فشل اختبار البوابة',
+          message: AppException.sanitizeMessage(error),
+          type: SnackType.error,
+        );
+      }
     } finally {
-      isTesting.value = false;
+      if (!isClosed) {
+        isTesting.value = false;
+        isMutating.value = false;
+      }
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
     }
+
+    if (sent && !isClosed) {
+      await CustomAnimationOverlay.showSuccess(message: successMessage);
+    }
+  }
+
+  void _syncGatewayControllers(SmsNetworkSettingsEntity value) {
+    baseUrlController.text = value.customGateway.baseUrl;
+    usernameController.text = value.customGateway.username ?? '';
+    deviceIdController.text = value.customGateway.deviceId ?? '';
   }
 }
