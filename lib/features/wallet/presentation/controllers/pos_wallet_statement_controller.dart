@@ -367,7 +367,11 @@ class PosWalletStatementController extends GetxController
       recordStatementController.clear();
       await loadLogs(refresh: true);
 
-      await CustomAnimationOverlay.showSuccess(message: result.message);
+      try {
+        await CustomAnimationOverlay.showSuccess(message: result.message);
+      } catch (_) {
+        // لا نحول فشل عرض الحركة المرئية إلى فشل في العملية المالية المنفذة.
+      }
       CustomSnackbar.show(
         title: 'تمت العملية المالية',
         message: result.message,
