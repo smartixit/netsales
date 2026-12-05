@@ -18,51 +18,54 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
     return CustomAppScaffold(
       appBarTitle: 'إعدادات الرسائل النصية',
       applyDefaultContentPadding: true,
-      body: CustomRefreshablePage.slivers(
-        maxContentWidth: 720,
-        scrollKey: const PageStorageKey<String>('sms-settings-scroll'),
-        onRefresh: controller.loadOverview,
-        slivers: [
-          SliverToBoxAdapter(
-            child: _PlatformSmsStatus(enabled: overview.platformSmsEnabled),
-          ),
-          Obx(() {
-            final overview = controller.overview.value;
-          SliverToBoxAdapter(child: AppSpacing.vMd),
-            if (controller.isLoading.value && overview == null) {
-              return const SliverToBoxAdapter(
-                child: CustomStateView.loading(
-                  presentation: CustomStatePresentation.skeletonOnly,
-                  skeleton: CustomStateSkeleton(
-                    layout: CustomStateSkeletonLayout.list,
-                    itemCount: 3,
-                    cardHeight: 118,
-                    hasLeading: true,
-                  ),
-                ),
-              );
-            }
+      body: Obx(() {
+        final overview = controller.overview.value;
 
-            if (controller.errorMessage.value != null && overview == null) {
-              return SliverToBoxAdapter(
-                child: CustomErrorState(
-                  title: 'تعذر تحميل جلسات الدخول',
-                  subtitle: controller.errorMessage.value,
-                  onRetry: controller.loadOverview,
-                ),
-              );
-            }
-            if (overview!.networks.isEmpty) {
-              SliverToBoxAdapter(
-                child: CustomStateView.empty(
-                  title: 'لا توجد شبكات',
-                  subtitle: 'لا توجد شبكات مملوكة لحسابك حالياً.',
-                  icon: Icons.cell_tower_rounded,
-                ),
-              );
-            }
-          }),
-         SliverToBoxAdapter(
+        if (overview == null) {
+          final Widget stateView;
+
+          if (controller.isLoading.value) {
+            stateView = const CustomStateView.loading(
+              presentation: CustomStatePresentation.skeletonOnly,
+              skeleton: CustomStateSkeleton(
+                layout: CustomStateSkeletonLayout.list,
+                itemCount: 3,
+                cardHeight: 118,
+                hasLeading: true,
+              ),
+            );
+          } else {
+            stateView = CustomErrorState.boxed(
+              title: 'تعذر تحميل إعدادات الرسائل النصية',
+              subtitle:
+                  controller.errorMessage.value ??
+                  'لم يتم تحميل بيانات إعدادات الرسائل. حاول مرة أخرى.',
+              onRetry: controller.loadOverview,
+            );
+          }
+
+          return CustomRefreshablePage.slivers(
+            maxContentWidth: 720,
+            scrollKey: const PageStorageKey<String>('sms-settings-scroll'),
+            onRefresh: controller.loadOverview,
+            slivers: [
+              SliverToBoxAdapter(child: stateView),
+            ],
+          );
+        }
+
+        return CustomRefreshablePage.slivers(
+          maxContentWidth: 720,
+          scrollKey: const PageStorageKey<String>('sms-settings-scroll'),
+          onRefresh: controller.loadOverview,
+          slivers: [
+            SliverToBoxAdapter(
+              child: _PlatformSmsStatus(
+                enabled: overview.platformSmsEnabled,
+              ),
+            ),
+            SliverToBoxAdapter(child: AppSpacing.vMd),
+            SliverToBoxAdapter(
               child: SmsSettingsSwitchTile(
                 title: 'تفعيل الرسائل لجميع شبكاتك',
                 subtitle: 'تغيير حالة الإرسال لكل شبكاتك دفعة واحدة',
@@ -97,6 +100,7 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
               SliverList(
                 delegate: SliverChildBuilderDelegate((context, index) {
                   final network = overview.networks[index];
+
                   return Padding(
                     padding: EdgeInsets.only(bottom: AppSpacing.sm),
                     child: SmsNetworkTile(
@@ -112,8 +116,9 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                   );
                 }, childCount: overview.networks.length),
               ),
-        ],
-      ),
+          ],
+        );
+      }),
     );
   }
 }
