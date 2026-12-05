@@ -17,7 +17,6 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
   Widget build(BuildContext context) {
     return CustomAppScaffold(
       appBarTitle: 'إعدادات الرسائل النصية',
-      applyDefaultContentPadding: true,
       body: Obx(() {
         final overview = controller.overview.value;
 
