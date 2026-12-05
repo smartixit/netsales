@@ -149,6 +149,13 @@ class NetworkExpensesController extends GetxController {
     isLoading.value = true;
     errorMessage.value = null;
 
+    // Match the list-refresh behavior used by other directory screens:
+    // replace stale rows with the shared skeleton while the first page reloads.
+    if (isRefresh) {
+      expenses.clear();
+      expandedExpenseId.value = null;
+    }
+
     try {
       final result = await getExpensesUseCase(
         networkId: networkId,
