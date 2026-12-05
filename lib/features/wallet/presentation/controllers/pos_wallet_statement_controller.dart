@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/constants/app_permissions.dart';
+import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
@@ -322,6 +324,22 @@ class PosWalletStatementController extends GetxController
 
   /// تنفيذ الإيداع أو السحب أو التغذية الذرية من خزينة الشبكة.
   Future<bool> submitRecord(PosWalletRecordAction action) async {
+    final requiredPermission = switch (action) {
+      PosWalletRecordAction.deposit => AppPermissions.posWalletsDeposit,
+      PosWalletRecordAction.withdraw => AppPermissions.posWalletsWithdraw,
+      PosWalletRecordAction.transferFromNetwork =>
+        AppPermissions.posWalletsTransferFromNetwork,
+    };
+
+    if (!PermissionService.to.can(requiredPermission)) {
+      CustomSnackbar.show(
+        title: 'لا تملك الصلاحية',
+        message: 'لا تملك صلاحية تنفيذ هذه الحركة المالية.',
+        type: SnackType.warning,
+      );
+      return false;
+    }
+
     if (isSubmittingRecord.value ||
         wallet.value == null ||
         recordFormKey.currentState?.validate() != true) {
