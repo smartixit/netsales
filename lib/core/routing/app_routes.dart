@@ -50,6 +50,7 @@ abstract final class AppRoutes {
   static const String wholesaleInvoices = '/network/wholesale-invoices';
   static const String networkCreateSaleInvoice = '/network/create-sale-invoice';
   static const String networkWalletStatement = '/network/wallet-statement';
+  static const String networkBillingWorkspace = '/network/billing';
   static const String posDirectory = '/network/pos-directory';
   static const String networkEntityDirectory = '/network/entities';
   static const String posEntityDirectory = '/pos/entities';
