@@ -1,3 +1,5 @@
+import 'dart:developer';
+
 import 'package:netsales/features/expenses/data/models/expense_attachment_model.dart';
 import 'package:netsales/features/expenses/data/models/expense_item_model.dart';
 import 'package:netsales/features/expenses/domain/entities/expense_entity.dart';
@@ -48,6 +50,8 @@ class ExpenseModel extends ExpenseEntity {
         ? json['created_by_user'] as Map<String, dynamic>
         : null;
 
+    log(json.toString());
+
     final networkName =
         network?['name']?.toString() ?? network?['network_name']?.toString();
     final networkLogo =
@@ -55,10 +59,7 @@ class ExpenseModel extends ExpenseEntity {
     final networkPhoneNumber =
         network?['phone']?.toString() ?? network?['phone_number']?.toString();
 
-    final createdByName =
-        createdByUser?['full_name']?.toString() ??
-        createdByUser?['name']?.toString();
-
+    final createdByName = createdByUser?['user_full_name']?.toString();
     return ExpenseModel(
       expenseId: json['expense_id'] is int
           ? json['expense_id'] as int
