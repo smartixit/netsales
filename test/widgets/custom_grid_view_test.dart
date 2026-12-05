@@ -153,9 +153,10 @@ void main() {
     testWidgets('uses one responsive grid with compact glass action cards', (
       tester,
     ) async {
-      await tester.binding.setSurfaceSize(const Size(900, 800));
+      await tester.binding.setSurfaceSize(const Size(320, 800));
       await tester.pumpWidget(
         buildTestApp(
+          size: const Size(320, 800),
           child: Align(
             alignment: Alignment.topLeft,
             child: SizedBox(
