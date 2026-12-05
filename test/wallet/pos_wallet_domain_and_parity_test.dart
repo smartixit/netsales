@@ -8,6 +8,7 @@ import 'package:netsales/features/wallet/data/models/pos_wallet_log_model.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_model.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_log_entity.dart';
+import 'package:netsales/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart';
 import 'package:netsales/features/wallet/domain/repositories/pos_wallet_repository.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_by_network_and_pos_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_logs_use_case.dart';
@@ -45,33 +46,42 @@ class MockPosWalletRepository implements PosWalletRepository {
   }
 
   @override
-  Future<PosWalletEntity> transferFromNetwork({
+  Future<PosWalletOperationResultEntity> transferFromNetwork({
     required int networkId,
     required int posId,
     required double amount,
     String? statement,
   }) async {
-    return stubbedWallet!;
+    return PosWalletOperationResultEntity(
+      wallet: stubbedWallet!,
+      message: 'تمت العملية بنجاح.',
+    );
   }
 
   @override
-  Future<PosWalletEntity> deposit({
+  Future<PosWalletOperationResultEntity> deposit({
     required int walletId,
     required double amount,
     required String statement,
     String? logDate,
   }) async {
-    return stubbedWallet!;
+    return PosWalletOperationResultEntity(
+      wallet: stubbedWallet!,
+      message: 'تمت العملية بنجاح.',
+    );
   }
 
   @override
-  Future<PosWalletEntity> withdraw({
+  Future<PosWalletOperationResultEntity> withdraw({
     required int walletId,
     required double amount,
     required String statement,
     String? logDate,
   }) async {
-    return stubbedWallet!;
+    return PosWalletOperationResultEntity(
+      wallet: stubbedWallet!,
+      message: 'تمت العملية بنجاح.',
+    );
   }
 
   @override
@@ -211,8 +221,16 @@ void main() {
         'is_overdrawn': false,
         'debit_amount': '0.00',
         'credit_amount': '50000.00',
-        'network': {'id': 10, 'network_name': 'شبكة الأمانة'},
-        'pos': {'id': 20, 'pos_name': 'نقطة الأمل'},
+        'network': {
+          'id': 10,
+          'network_name': 'شبكة الأمانة',
+          'network_profile_logo': 'https://example.com/network.png',
+        },
+        'pos': {
+          'id': 20,
+          'pos_name': 'نقطة الأمل',
+          'pos_profile_logo': 'https://example.com/pos.png',
+        },
       };
 
       final model = PosWalletModel.fromJson(json);
@@ -223,6 +241,8 @@ void main() {
       expect(model.creditLimit, equals(20000.0));
       expect(model.networkName, equals('شبكة الأمانة'));
       expect(model.posName, equals('نقطة الأمل'));
+      expect(model.networkLogoUrl, equals('https://example.com/network.png'));
+      expect(model.posLogoUrl, equals('https://example.com/pos.png'));
       expect(model.typedAccountingStatus, equals(AccountingStatus.credit));
 
       final serialized = model.toJson();
