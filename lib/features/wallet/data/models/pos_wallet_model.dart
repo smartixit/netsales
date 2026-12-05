@@ -26,6 +26,8 @@ class PosWalletModel extends PosWalletEntity {
     super.updatedAt,
     super.networkName,
     super.posName,
+    super.networkLogoUrl,
+    super.posLogoUrl,
   });
 
   factory PosWalletModel.fromJson(Map<String, dynamic> json) {
@@ -93,6 +95,8 @@ class PosWalletModel extends PosWalletEntity {
       updatedAt: json['updated_at']?.toString(),
       networkName: networkJson?['network_name']?.toString(),
       posName: posJson?['pos_name']?.toString(),
+      networkLogoUrl: networkJson?['network_profile_logo']?.toString(),
+      posLogoUrl: posJson?['pos_profile_logo']?.toString(),
     );
   }
 
@@ -107,6 +111,8 @@ class PosWalletModel extends PosWalletEntity {
       'opening_balance': openingBalance,
       'opening_balance_source': openingBalanceSource,
       'currency_code': currencyCode,
+      'network_profile_logo': networkLogoUrl,
+      'pos_profile_logo': posLogoUrl,
       'credit_limit': creditLimit,
       'available_overdraft_capacity': availableOverdraftCapacity,
       'total_purchasing_power': totalPurchasingPower,
