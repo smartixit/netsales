@@ -100,8 +100,6 @@ abstract final class AppPermissions {
   static const String networkWalletsReport = 'network_wallets.report';
   static const String networkWalletsExport = 'network_wallets.export';
   static const String networkWalletsManage = 'network_wallets.manage';
-  static const String networkWalletsDeposit = 'network_wallets.deposit';
-  static const String networkWalletsWithdraw = 'network_wallets.withdraw';
 
   // 7. نقاط البيع (pos)
   static const String posView = 'pos.view';
@@ -132,8 +130,6 @@ abstract final class AppPermissions {
   static const String posWalletsWithdraw = 'pos_wallets.withdraw';
   static const String posWalletsTransferFromNetwork =
       'pos_wallets.transfer_from_network';
-  static const String posWalletsTransferToNetwork =
-      'pos_wallets.transfer_to_network';
 
   // 9. باقات الكروت (voucher_packages)
   static const String voucherPackagesView = 'voucher_packages.view';
