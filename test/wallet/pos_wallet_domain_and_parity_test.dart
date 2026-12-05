@@ -3,24 +3,24 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
-import 'package:netsales/core/enums/role_scope.dart';
-import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/enums/accounting_status.dart';
+import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_log_model.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_model.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_log_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart';
 import 'package:netsales/features/wallet/domain/repositories/pos_wallet_repository.dart';
+import 'package:netsales/features/wallet/domain/usecases/deposit_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_by_network_and_pos_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_logs_use_case.dart';
-import 'package:netsales/features/wallet/domain/usecases/deposit_pos_wallet_use_case.dart';
-import 'package:netsales/features/wallet/domain/usecases/withdraw_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/transfer_network_to_pos_wallet_use_case.dart';
+import 'package:netsales/features/wallet/domain/usecases/withdraw_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart';
 
 class MockPosWalletRepository implements PosWalletRepository {
