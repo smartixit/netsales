@@ -417,9 +417,10 @@ class PosWalletStatementController extends GetxController
         await CustomAnimationOverlay.hide();
       }
 
-      if (submitted && !isClosed) {
-        await CustomAnimationOverlay.showSuccess(message: successMessage);
-      }
+    }
+
+    if (submitted && !isClosed) {
+      await CustomAnimationOverlay.showSuccess(message: successMessage);
     }
 
     return submitted;
