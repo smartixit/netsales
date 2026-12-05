@@ -322,7 +322,8 @@ class PosWalletStatementController extends GetxController
 
   /// تنفيذ الإيداع أو السحب أو التغذية الذرية من خزينة الشبكة.
   Future<bool> submitRecord(PosWalletRecordAction action) async {
-    if (wallet.value == null ||
+    if (isSubmittingRecord.value ||
+        wallet.value == null ||
         recordFormKey.currentState?.validate() != true) {
       return false;
     }
@@ -335,15 +336,11 @@ class PosWalletStatementController extends GetxController
     final currentWallet = wallet.value!;
     final statement = recordStatementController.text.trim();
     isSubmittingRecord.value = true;
-    var ownsLoadingOverlay = false;
 
     try {
-      if (!CustomAnimationOverlay.isShowing) {
-        ownsLoadingOverlay = true;
-        await CustomAnimationOverlay.showLoading(
-          message: 'جارٍ تنفيذ الحركة المالية وتحديث دفتر الأستاذ...',
-        );
-      }
+      await CustomAnimationOverlay.showLoading(
+        message: 'جارٍ تنفيذ الحركة المالية وتحديث دفتر الأستاذ...',
+      );
 
       final PosWalletOperationResultEntity result = switch (action) {
         PosWalletRecordAction.deposit => await depositPosWalletUseCase(
@@ -369,22 +366,33 @@ class PosWalletStatementController extends GetxController
       recordAmountController.clear();
       recordStatementController.clear();
       await loadLogs(refresh: true);
+
+      await CustomAnimationOverlay.showSuccess(message: result.message);
       CustomSnackbar.show(
         title: 'تمت العملية المالية',
         message: result.message,
         type: SnackType.success,
       );
       return true;
-    } catch (error) {
+    } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر تنفيذ الحركة المالية',
+        message: error.message,
+        type: SnackType.error,
+      );
+      return false;
+    } catch (error) {
+      CustomSnackbar.show(
+        title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(error),
         type: SnackType.error,
       );
       return false;
     } finally {
-      if (ownsLoadingOverlay) await CustomAnimationOverlay.hide();
-      isSubmittingRecord.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+      if (!isClosed) isSubmittingRecord.value = false;
     }
   }
 }
