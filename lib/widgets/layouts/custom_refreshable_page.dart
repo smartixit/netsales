@@ -4,10 +4,13 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 
 /// ودجت الصفحة القابلة للتحديث الموحدة والمسؤولة مركزياً عن:
-/// 1. حساب الهوامش والمسافات الآمنة (Padding) للهواتف والأجهزة اللوحية
+/// 1. استهلاك حواشي Scaffold القياسية عند إدراجها مباشرة داخل CustomAppScaffold،
+///    أو حساب الحواشي المشتركة عند استخدامها بصورة مستقلة.
+/// 2. حساب الهوامش والمسافات الآمنة (Padding) للهواتف والأجهزة اللوحية
 /// 2. إدارة التمرير اللانهائي الذكي (Smart Infinite Scroll) عبر عتبة استباقية (280px) لجلب البيانات تلقائياً قبل وصول المستخدم للنهاية
 /// 3. دعم بناء ودجت مفرد (Box Child) أو قائمة شرائح متعددة (Slivers Pipeline) مع الحفاظ الكامل على Virtualization.
-class CustomRefreshablePage extends StatelessWidget {
+class CustomRefreshablePage extends StatelessWidget
+    implements CustomScaffoldScrollable {
   const CustomRefreshablePage({
     super.key,
     required this.onRefresh,
@@ -76,8 +79,11 @@ class CustomRefreshablePage extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
+    final scaffoldManagedPadding =
+        CustomScaffoldManagedPadding.maybeOf(context);
     final effectivePadding =
         padding?.resolve(Directionality.of(context)) ??
+        scaffoldManagedPadding?.resolve(Directionality.of(context)) ??
         resolvePagePadding(context, embedded: embedded);
 
     final effectiveEdgeOffset =
