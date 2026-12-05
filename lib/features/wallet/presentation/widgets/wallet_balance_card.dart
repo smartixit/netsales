@@ -338,7 +338,7 @@ class _WalletBrandAvatar extends StatelessWidget {
   }
 }
 
-class _WalletGlassIconButton extends StatelessWidget {
+class _WalletGlassIconButton extends StatefulWidget {
   const _WalletGlassIconButton({
     required this.icon,
     required this.tooltip,
@@ -354,18 +354,57 @@ class _WalletGlassIconButton extends StatelessWidget {
   final bool compact;
 
   @override
+  State<_WalletGlassIconButton> createState() => _WalletGlassIconButtonState();
+}
+
+class _WalletGlassIconButtonState extends State<_WalletGlassIconButton>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _rotationController = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    _syncRotation();
+  }
+
+  @override
+  void didUpdateWidget(covariant _WalletGlassIconButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.spinning != widget.spinning) _syncRotation();
+  }
+
+  void _syncRotation() {
+    if (widget.spinning) {
+      _rotationController.repeat();
+    } else {
+      _rotationController
+        ..stop()
+        ..reset();
+    }
+  }
+
+  @override
+  void dispose() {
+    _rotationController.dispose();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final dimension = compact ? 28.r : 38.r;
+    final dimension = widget.compact ? 28.r : 38.r;
     return Tooltip(
-      message: tooltip,
+      message: widget.tooltip,
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(compact ? 10.r : 14.r),
+        borderRadius: BorderRadius.circular(widget.compact ? 10.r : 14.r),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
           child: Material(
             color: Colors.white.withValues(alpha: 0.17),
             child: InkWell(
-              onTap: onTap,
+              onTap: widget.onTap,
               child: Container(
                 width: dimension,
                 height: dimension,
@@ -373,16 +412,16 @@ class _WalletGlassIconButton extends StatelessWidget {
                   border: Border.all(
                     color: Colors.white.withValues(alpha: 0.35),
                   ),
-                  borderRadius: BorderRadius.circular(compact ? 10.r : 14.r),
+                  borderRadius: BorderRadius.circular(
+                    widget.compact ? 10.r : 14.r,
+                  ),
                 ),
                 child: Center(
-                  child: AnimatedRotation(
-                    turns: spinning ? 1 : 0,
-                    duration: const Duration(milliseconds: 650),
-                    curve: Curves.easeInOutCubic,
+                  child: RotationTransition(
+                    turns: _rotationController,
                     child: Icon(
-                      icon,
-                      size: compact ? 14.r : 19.r,
+                      widget.icon,
+                      size: widget.compact ? 14.r : 19.r,
                       color: Colors.white,
                     ),
                   ),
