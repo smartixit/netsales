@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:developer';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
@@ -15,9 +14,7 @@ import 'package:netsales/features/wallet/domain/usecases/get_network_wallet_use_
 import 'package:netsales/features/wallet/presentation/controllers/wallet_filter_controller.dart';
 import 'package:netsales/features/workspace/presentation/controllers/network_workspace_controller.dart';
 
-/// متحكم كشف حساب ودفتر أستاذ محفظة مزود الشبكة (Network Wallet Statement Controller)
-///
-/// متحكم تنفيذي للقراءة والتدقيق فقط خالٍ من أي دوال للتعديل أو الحذف اليدوي.
+/// متحكم كشف حساب ودفتر أستاذ خزينة الشبكة.
 class NetworkWalletStatementController extends GetxController
     implements WalletFilterController {
   NetworkWalletStatementController({
@@ -30,38 +27,40 @@ class NetworkWalletStatementController extends GetxController
   final GetNetworkWalletLogsUseCase getNetworkWalletLogsUseCase;
   final int? initialNetworkId;
 
-  // الحالات التفاعلية
   final Rxn<NetworkWalletEntity> wallet = Rxn<NetworkWalletEntity>();
   final RxList<NetworkWalletLogEntity> logs = <NetworkWalletLogEntity>[].obs;
   final RxBool isLoading = true.obs;
+  final RxBool isRefreshingWallet = false.obs;
+  final RxBool isLoadingLogs = true.obs;
   final RxBool isLoadingMore = false.obs;
+  final RxBool isBalanceHidden = false.obs;
   final RxnString errorMessage = RxnString();
+  final RxnString logsError = RxnString();
+  final RxnString loadMoreError = RxnString();
 
-  // الفلاتر
   @override
   final Rxn<WalletOperationType> selectedOperationType =
       Rxn<WalletOperationType>();
   @override
   final RxString searchQuery = ''.obs;
+  @override
   final RxnString fromDate = RxnString();
+  @override
   final RxnString toDate = RxnString();
   @override
   final TextEditingController searchController = TextEditingController();
 
-  // الترقيم التدريجي بالمؤشر
   final RxnString nextCursor = RxnString();
   final RxBool hasMore = false.obs;
   final RxBool isTableView = false.obs;
 
+  Timer? _searchDebounceTimer;
+  int _walletRevision = 0;
+  int _logsRevision = 0;
+  int? _resolvedNetworkId;
+
   void setTableView(bool value) => isTableView.value = value;
-
-  double get totalDeposits => logs
-      .where((log) => log.isDeposit)
-      .fold<double>(0, (sum, log) => sum + log.amount);
-
-  double get totalWithdrawals => logs
-      .where((log) => log.isWithdraw)
-      .fold<double>(0, (sum, log) => sum + log.amount);
+  void toggleBalanceVisibility() => isBalanceHidden.toggle();
 
   Map<String, List<WalletLogEntry>> get groupedLogs {
     final grouped = <String, List<WalletLogEntry>>{};
@@ -74,9 +73,11 @@ class NetworkWalletStatementController extends GetxController
     return grouped;
   }
 
-  Timer? _searchDebounceTimer;
-  int _requestRevision = 0;
-  int? _resolvedNetworkId;
+  bool get hasActiveFilters =>
+      searchQuery.value.trim().isNotEmpty ||
+      selectedOperationType.value != null ||
+      fromDate.value != null ||
+      toDate.value != null;
 
   @override
   void onInit() {
@@ -86,22 +87,20 @@ class NetworkWalletStatementController extends GetxController
 
   @override
   void onClose() {
-    _requestRevision++;
+    ++_walletRevision;
+    ++_logsRevision;
     _searchDebounceTimer?.cancel();
     searchController.dispose();
     super.onClose();
   }
 
   void _resolveContextAndLoad() {
-    // 1. استخراج معرف الشبكة من arguments
     final args = Get.arguments;
     if (args is Map<String, dynamic>) {
       _resolvedNetworkId = args['network_id'] as int?;
     }
-
     _resolvedNetworkId ??= initialNetworkId;
 
-    // 2. إذا لم يتوفر، استخراجه من متحكم مساحة عمل الشبكة النشط
     if (_resolvedNetworkId == null &&
         Get.isRegistered<NetworkWorkspaceController>()) {
       final networkController = Get.find<NetworkWorkspaceController>();
@@ -111,130 +110,130 @@ class NetworkWalletStatementController extends GetxController
     loadWalletAndLogs();
   }
 
-  /// تحميل بيانات محفظة الشبكة والسجلات الأولية
   Future<void> loadWalletAndLogs({bool isRefresh = false}) async {
-    final revision = ++_requestRevision;
-    if (!isRefresh) isLoading.value = true;
-    isLoadingMore.value = false;
-    nextCursor.value = null;
-    hasMore.value = false;
+    final revision = ++_walletRevision;
+    if (isRefresh && wallet.value != null) {
+      isRefreshingWallet.value = true;
+    } else {
+      isLoading.value = true;
+    }
     errorMessage.value = null;
 
-    final netId = _resolvedNetworkId ?? 0;
-    
-
-    if (netId <= 0) {
-      isLoading.value = false;
+    final networkId = _resolvedNetworkId ?? 0;
+    if (networkId <= 0) {
       errorMessage.value = 'يرجى اختيار الشبكة المزودة لاستعراض دفتر الأستاذ.';
+      isLoading.value = false;
+      isRefreshingWallet.value = false;
       return;
     }
 
     try {
-      final walletData = await getNetworkWalletUseCase(netId);
-      if (isClosed || revision != _requestRevision) return;
-      wallet.value = walletData;
-      await _fetchLogsPage(isInitial: true, revision: revision);
-    } catch (e) {
-      if (isClosed || revision != _requestRevision) return;
-      log(e.toString());
-      errorMessage.value = AppException.sanitizeMessage(e);
+      final result = await getNetworkWalletUseCase(networkId);
+      if (isClosed || revision != _walletRevision) return;
+      wallet.value = result;
+      await loadLogs(refresh: true);
+    } catch (error) {
+      if (isClosed || revision != _walletRevision) return;
+      errorMessage.value = AppException.sanitizeMessage(error);
     } finally {
-      if (!isClosed && revision == _requestRevision) {
+      if (!isClosed && revision == _walletRevision) {
         isLoading.value = false;
+        isRefreshingWallet.value = false;
       }
     }
   }
 
-  /// تحميل المزيد من السجلات عبر المؤشر (Cursor Pagination)
-  Future<void> loadMoreLogs() async {
-    if (isLoading.value || isLoadingMore.value || !hasMore.value || wallet.value == null) {
-      return;
-    }
-
-    final revision = _requestRevision;
-    isLoadingMore.value = true;
-    try {
-      await _fetchLogsPage(isInitial: false, revision: revision);
-    } catch (_) {
-      // Keep previously loaded ledger rows intact after a transient page failure.
-    } finally {
-      if (!isClosed && revision == _requestRevision) {
-        isLoadingMore.value = false;
-      }
-    }
-  }
-
-  Future<void> _fetchLogsPage({
-    required bool isInitial,
-    required int revision,
-  }) async {
+  Future<void> loadLogs({bool refresh = true}) async {
     final currentWallet = wallet.value;
     if (currentWallet == null) return;
+    if (!refresh && (isLoadingLogs.value || isLoadingMore.value || !hasMore.value)) {
+      return;
+    }
 
+    final revision = ++_logsRevision;
     final walletId = currentWallet.walletId;
     final operationType = selectedOperationType.value;
     final from = fromDate.value;
     final to = toDate.value;
     final search = searchQuery.value.trim();
-    final cursor = isInitial ? null : nextCursor.value;
-    final PaginatedList<NetworkWalletLogEntity> pageResult =
-        await getNetworkWalletLogsUseCase(
-          walletId: walletId,
-          operationType: operationType,
-          fromDate: from,
-          toDate: to,
-          search: search.isEmpty ? null : search,
-          cursor: cursor,
-          perPage: 15,
-        );
+    final cursor = refresh ? null : nextCursor.value;
 
-    if (isClosed ||
-        revision != _requestRevision ||
-        wallet.value?.walletId != walletId ||
-        operationType != selectedOperationType.value ||
-        from != fromDate.value ||
-        to != toDate.value ||
-        search != searchQuery.value.trim() ||
-        cursor != (isInitial ? null : nextCursor.value)) {
-      return;
-    }
-
-    if (isInitial) {
-      logs.assignAll(pageResult.items);
+    if (refresh) {
+      isLoadingLogs.value = true;
+      isLoadingMore.value = false;
+      logsError.value = null;
+      loadMoreError.value = null;
+      nextCursor.value = null;
+      hasMore.value = false;
     } else {
-      final knownIds = logs.map((entry) => entry.logId).toSet();
-      logs.addAll(
-        pageResult.items.where((entry) => knownIds.add(entry.logId)),
-      );
+      isLoadingMore.value = true;
+      loadMoreError.value = null;
     }
 
-    nextCursor.value = pageResult.nextCursor;
-    hasMore.value = pageResult.hasMore;
+    try {
+      final PaginatedList<NetworkWalletLogEntity> page =
+          await getNetworkWalletLogsUseCase(
+        walletId: walletId,
+        operationType: operationType,
+        fromDate: from,
+        toDate: to,
+        search: search.isEmpty ? null : search,
+        cursor: cursor,
+        perPage: 15,
+      );
+
+      if (isClosed ||
+          revision != _logsRevision ||
+          wallet.value?.walletId != walletId ||
+          operationType != selectedOperationType.value ||
+          from != fromDate.value ||
+          to != toDate.value ||
+          search != searchQuery.value.trim() ||
+          cursor != (refresh ? null : nextCursor.value)) {
+        return;
+      }
+
+      if (refresh) {
+        logs.assignAll(page.items);
+      } else {
+        final knownIds = logs.map((entry) => entry.logId).toSet();
+        logs.addAll(page.items.where((entry) => knownIds.add(entry.logId)));
+      }
+      nextCursor.value = page.nextCursor;
+      hasMore.value = page.hasMore;
+      logsError.value = null;
+      loadMoreError.value = null;
+    } catch (error) {
+      if (isClosed || revision != _logsRevision) return;
+      final message = AppException.sanitizeMessage(error);
+      if (refresh) {
+        logsError.value = message;
+      } else {
+        loadMoreError.value = message;
+      }
+    } finally {
+      if (!isClosed && revision == _logsRevision) {
+        isLoadingLogs.value = false;
+        isLoadingMore.value = false;
+      }
+    }
   }
 
-  /// تغيير فلتر نوع الحركة (الكل / إيداع / سحب)
+  Future<void> loadMoreLogs() => loadLogs(refresh: false);
+
   @override
   void setOperationFilter(WalletOperationType? type) {
     if (selectedOperationType.value == type) return;
     selectedOperationType.value = type;
-    nextCursor.value = null;
-    loadWalletAndLogs(isRefresh: true);
+    loadLogs(refresh: true);
   }
 
-  /// تعيين فلاتر التاريخ
+  @override
   void setDateFilter(String? from, String? to) {
+    if (fromDate.value == from && toDate.value == to) return;
     fromDate.value = from;
     toDate.value = to;
-    nextCursor.value = null;
-    loadWalletAndLogs(isRefresh: true);
-  }
-
-  /// مسح فلاتر التاريخ
-  void clearDateFilter() {
-    fromDate.value = null;
-    toDate.value = null;
-    nextCursor.value = null;
-    loadWalletAndLogs(isRefresh: true);
+    loadLogs(refresh: true);
   }
 
   @override
@@ -243,34 +242,30 @@ class NetworkWalletStatementController extends GetxController
     if (searchController.text.isEmpty && searchQuery.value.isEmpty) return;
     searchController.clear();
     searchQuery.value = '';
-    loadWalletAndLogs(isRefresh: true);
+    loadLogs(refresh: true);
   }
 
   @override
   void clearFilters() {
     _searchDebounceTimer?.cancel();
-    final changed = searchController.text.isNotEmpty ||
-        searchQuery.value.isNotEmpty ||
-        selectedOperationType.value != null;
+    final changed = hasActiveFilters || searchController.text.isNotEmpty;
     searchController.clear();
     searchQuery.value = '';
     selectedOperationType.value = null;
-    if (changed) loadWalletAndLogs(isRefresh: true);
+    fromDate.value = null;
+    toDate.value = null;
+    if (changed) loadLogs(refresh: true);
   }
 
-  /// البحث المؤجل (Debounced Search)
   @override
   void onSearchChanged(String query) {
     final nextQuery = query.trim();
     if (searchQuery.value == nextQuery) return;
-
     searchQuery.value = nextQuery;
-    nextCursor.value = null;
-    hasMore.value = false;
     _searchDebounceTimer?.cancel();
     _searchDebounceTimer = Timer(const Duration(milliseconds: 350), () {
-      if (searchQuery.value == nextQuery) {
-        loadWalletAndLogs(isRefresh: true);
+      if (!isClosed && searchQuery.value == nextQuery) {
+        loadLogs(refresh: true);
       }
     });
   }
