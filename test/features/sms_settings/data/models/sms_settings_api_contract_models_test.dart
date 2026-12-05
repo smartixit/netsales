@@ -1,6 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/features/sms_settings/data/models/sms_gateway_test_result_model.dart';
-import 'package:netsales/features/sms_settings/data/models/sms_network_model.dart';
 import 'package:netsales/features/sms_settings/data/models/sms_network_settings_model.dart';
 import 'package:netsales/features/sms_settings/data/models/sms_provider_global_update_model.dart';
 import 'package:netsales/features/sms_settings/data/models/sms_settings_overview_model.dart';
