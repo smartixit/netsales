@@ -110,8 +110,26 @@ class CustomGridView<T> extends StatelessWidget {
             mainAxisExtent: mainAxisExtent,
           ),
           itemCount: items.length,
-          itemBuilder: (context, index) =>
-              itemBuilder(context, items[index], index),
+          itemBuilder: (context, index) {
+            if (maxItemWidth == null) {
+              return itemBuilder(context, items[index], index);
+            }
+
+            return Align(
+              alignment: Alignment.topCenter,
+              child: LayoutBuilder(
+                builder: (context, itemConstraints) {
+                  final itemWidth = itemConstraints.maxWidth < maxItemWidth!
+                      ? itemConstraints.maxWidth
+                      : maxItemWidth!;
+                  return SizedBox(
+                    width: itemWidth,
+                    child: itemBuilder(context, items[index], index),
+                  );
+                },
+              ),
+            );
+          },
         );
       },
     );

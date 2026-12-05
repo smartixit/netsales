@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
-import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
-import 'package:netsales/features/workspace/presentation/widgets/pos_quick_action_card.dart';
+import 'package:netsales/widgets/actions/custom_feature_action.dart';
+import 'package:netsales/widgets/layouts/custom_grid_view.dart';
 
 /// POS dashboard quick actions, grouped and adapted as one feature section.
 class PosQuickActionsSection extends StatelessWidget {
@@ -41,33 +41,24 @@ class PosQuickActionsSection extends StatelessWidget {
           ),
         ),
         AppSpacing.vMd,
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final compact =
-                constraints.maxWidth < AppBreakpoints.mobileSmallMax;
-            final order = PosQuickActionCard(
-              icon: Icons.add_shopping_cart_rounded,
-              title: 'طلب توريد',
-              onTap: onCreateOrder,
-            );
-            final invoices = PosQuickActionCard(
-              icon: Icons.receipt_long_rounded,
-              title: 'فواتيري',
-              onTap: onOpenInvoices,
-            );
-
-            if (compact) {
-              return Column(children: [order, AppSpacing.vSm, invoices]);
-            }
-
-            return Row(
-              children: [
-                Expanded(child: order),
-                AppSpacing.hMd,
-                Expanded(child: invoices),
-              ],
-            );
-          },
+        CustomGridView<int>(
+          items: const [0, 1],
+          minItemWidth: 220,
+          maxItemWidth: 420,
+          mainAxisSpacing: AppSpacing.sm,
+          crossAxisSpacing: AppSpacing.md,
+          mainAxisExtent: 76,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemBuilder: (context, actionIndex, index) =>
+              CustomFeatureAction.wide(
+                title: actionIndex == 0 ? 'طلب توريد' : 'فواتيري',
+                icon: actionIndex == 0
+                    ? Icons.add_shopping_cart_rounded
+                    : Icons.receipt_long_rounded,
+                colorIndex: actionIndex + 4,
+                onPressed: actionIndex == 0 ? onCreateOrder : onOpenInvoices,
+              ),
         ),
       ],
     );

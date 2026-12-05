@@ -118,6 +118,32 @@ void main() {
       await tester.binding.setSurfaceSize(null);
     });
 
+    testWidgets('caps rendered item width when a wide grid has few items', (
+      tester,
+    ) async {
+      await tester.binding.setSurfaceSize(const Size(900, 800));
+      double? renderedItemWidth;
+
+      await tester.pumpWidget(
+        buildTestApp(
+          child: CustomGridView<int>(
+            items: const [1, 2],
+            minItemWidth: 148,
+            maxItemWidth: 220,
+            itemBuilder: (context, item, index) => LayoutBuilder(
+              builder: (context, constraints) {
+                renderedItemWidth = constraints.maxWidth;
+                return Text('$item');
+              },
+            ),
+          ),
+        ),
+      );
+
+      expect(renderedItemWidth, 220);
+      await tester.binding.setSurfaceSize(null);
+    });
+
     testWidgets('supports arbitrary widget types and an empty state', (
       tester,
     ) async {
@@ -125,8 +151,7 @@ void main() {
         buildTestApp(
           child: CustomGridView<String>(
             items: const ['first', 'second'],
-            itemBuilder: (context, item, index) =>
-                Chip(label: Text(item)),
+            itemBuilder: (context, item, index) => Chip(label: Text(item)),
           ),
         ),
       );
