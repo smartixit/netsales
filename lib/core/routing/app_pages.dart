@@ -85,6 +85,8 @@ import 'package:netsales/features/onboarding/presentation/screens/onboarding_scr
 import 'package:netsales/features/onboarding/presentation/screens/welcome_screen.dart';
 import 'package:netsales/features/splash/presentation/bindings/splash_binding.dart';
 import 'package:netsales/features/splash/presentation/screens/splash_screen.dart';
+import 'package:netsales/features/billing/presentation/bindings/billing_binding.dart';
+import 'package:netsales/features/billing/presentation/screens/billing_workspace_screen.dart';
 import 'package:netsales/features/workspace/presentation/bindings/network_workspace_binding.dart';
 import 'package:netsales/features/workspace/presentation/bindings/pos_workspace_binding.dart';
 import 'package:netsales/features/workspace/presentation/screens/network_workspace_shell_screen.dart';
@@ -215,6 +217,18 @@ abstract final class AppPages {
       binding: NetworkWorkspaceBinding(),
       middlewares: [
         AuthGuard(),
+        WorkspaceGuard(targetWorkspace: AppWorkspace.network),
+      ],
+    ),
+
+    // مساحة إدارة الفوترة والاشتراك الخاصة بمزود الشبكة.
+    GetPage(
+      name: AppRoutes.networkBillingWorkspace,
+      page: () => const BillingWorkspaceScreen(),
+      binding: BillingBinding(),
+      middlewares: [
+        AuthGuard(),
+        PermissionGuardMiddleware(requiredRole: AppRoles.networkOwner),
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
