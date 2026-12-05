@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
-import 'package:netsales/features/workspace/presentation/widgets/pos_quick_action_card.dart';
+import 'package:netsales/widgets/actions/custom_feature_action.dart';
+import 'package:netsales/widgets/layouts/custom_grid_view.dart';
 
 class WorkspaceFunctionAccessItem {
   const WorkspaceFunctionAccessItem({
@@ -51,31 +52,21 @@ class WorkspaceFunctionAccessSection extends StatelessWidget {
           ),
         ),
         AppSpacing.vSm,
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final columns = constraints.maxWidth >= 720 ? 3 : 2;
-
-            return GridView.builder(
-              shrinkWrap: true,
-              padding: EdgeInsets.zero,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: items.length,
-              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: columns,
-                crossAxisSpacing: AppSpacing.sm,
-                mainAxisSpacing: AppSpacing.sm,
-                mainAxisExtent: 72,
-              ),
-              itemBuilder: (context, index) {
-                final item = items[index];
-                return PosQuickActionCard(
-                  icon: item.icon,
-                  title: item.title,
-                  onTap: item.onTap,
-                );
-              },
-            );
-          },
+        CustomGridView<WorkspaceFunctionAccessItem>(
+          items: items,
+          minItemWidth: 148,
+          maxItemWidth: 220,
+          mainAxisSpacing: AppSpacing.sm,
+          crossAxisSpacing: AppSpacing.sm,
+          mainAxisExtent: 128,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemBuilder: (context, item, index) => CustomFeatureAction.grid(
+            title: item.title,
+            icon: item.icon,
+            colorIndex: index,
+            onPressed: item.onTap,
+          ),
         ),
       ],
     );
