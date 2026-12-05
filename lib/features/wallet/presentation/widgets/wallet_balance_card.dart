@@ -199,32 +199,35 @@ class WalletBalanceCard extends StatelessWidget {
                     textBaseline: TextBaseline.alphabetic,
                     children: [
                       Expanded(
-                        child: FittedBox(
-                          fit: BoxFit.scaleDown,
-                          alignment: AlignmentDirectional.centerStart,
-                          child: isBalanceHidden
-                              ? Text(
-                                  _presentedBalance,
-                                  maxLines: 1,
-                                  style: AppTypography.displaySmall.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.5,
+                        child: Directionality(
+                          textDirection: TextDirection.ltr,
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            alignment: Alignment.centerLeft,
+                            child: isBalanceHidden
+                                ? Text(
+                                    _presentedBalance,
+                                    maxLines: 1,
+                                    style: AppTypography.displaySmall.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: 0.5,
+                                    ),
+                                  )
+                                : RollingNumber(
+                                    value: _presentedBalance,
+                                    textAlign: TextAlign.start,
+                                    overflow: TextOverflow.visible,
+                                    style: AppTypography.displaySmall.copyWith(
+                                      color: Colors.white,
+                                      fontWeight: FontWeight.w900,
+                                      letterSpacing: -0.5,
+                                      shadows: const [
+                                        Shadow(color: Colors.black45, blurRadius: 7),
+                                      ],
+                                    ),
                                   ),
-                                )
-                              : RollingNumber(
-                                  value: _presentedBalance,
-                                  textAlign: TextAlign.start,
-                                  overflow: TextOverflow.visible,
-                                  style: AppTypography.displaySmall.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: -0.5,
-                                    shadows: const [
-                                      Shadow(color: Colors.black45, blurRadius: 7),
-                                    ],
-                                  ),
-                                ),
+                          ),
                         ),
                       ),
                       SizedBox(width: AppSpacing.xs),
@@ -372,20 +375,16 @@ class _WalletGlassIconButton extends StatelessWidget {
                   borderRadius: BorderRadius.circular(compact ? 10.r : 14.r),
                 ),
                 child: Center(
-                  child: spinning
-                      ? SizedBox(
-                          width: 16.r,
-                          height: 16.r,
-                          child: const CircularProgressIndicator(
-                            strokeWidth: 1.8,
-                            color: Colors.white,
-                          ),
-                        )
-                      : Icon(
-                          icon,
-                          size: compact ? 14.r : 19.r,
-                          color: Colors.white,
-                        ),
+                  child: AnimatedRotation(
+                    turns: spinning ? 1 : 0,
+                    duration: const Duration(milliseconds: 650),
+                    curve: Curves.easeInOutCubic,
+                    child: Icon(
+                      icon,
+                      size: compact ? 14.r : 19.r,
+                      color: Colors.white,
+                    ),
+                  ),
                 ),
               ),
             ),
