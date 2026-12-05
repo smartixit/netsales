@@ -97,44 +97,56 @@ class CustomGridView<T> extends StatelessWidget {
                   .ceil()
                   .clamp(1, maximumColumnCount)
                   .toInt();
+        final gridContentWidth = maxItemWidth == null
+            ? usableWidth
+            : (preferredColumnCount * maxItemWidth! +
+                      (preferredColumnCount - 1) * crossAxisSpacing)
+                  .clamp(0.0, usableWidth);
+        final gridWidth = gridContentWidth + resolvedPadding.horizontal;
 
-        return GridView.builder(
-          padding: padding,
-          controller: controller,
-          primary: primary,
-          physics: physics,
-          shrinkWrap: shrinkWrap,
-          reverse: reverse,
-          scrollCacheExtent: cacheExtent,
-          clipBehavior: clipBehavior,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: preferredColumnCount,
-            mainAxisSpacing: mainAxisSpacing,
-            crossAxisSpacing: crossAxisSpacing,
-            childAspectRatio: childAspectRatio,
-            mainAxisExtent: mainAxisExtent,
-          ),
-          itemCount: items.length,
-          itemBuilder: (context, index) {
-            if (maxItemWidth == null) {
-              return itemBuilder(context, items[index], index);
-            }
-
-            return Align(
-              alignment: Alignment.topCenter,
-              child: LayoutBuilder(
-                builder: (context, itemConstraints) {
-                  final itemWidth = itemConstraints.maxWidth < maxItemWidth!
-                      ? itemConstraints.maxWidth
-                      : maxItemWidth!;
-                  return SizedBox(
-                    width: itemWidth,
-                    child: itemBuilder(context, items[index], index),
-                  );
-                },
+        return Align(
+          alignment: Alignment.topCenter,
+          child: SizedBox(
+            width: gridWidth,
+            child: GridView.builder(
+              padding: padding,
+              controller: controller,
+              primary: primary,
+              physics: physics,
+              shrinkWrap: shrinkWrap,
+              reverse: reverse,
+              scrollCacheExtent: cacheExtent,
+              clipBehavior: clipBehavior,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: preferredColumnCount,
+                mainAxisSpacing: mainAxisSpacing,
+                crossAxisSpacing: crossAxisSpacing,
+                childAspectRatio: childAspectRatio,
+                mainAxisExtent: mainAxisExtent,
               ),
-            );
-          },
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                if (maxItemWidth == null) {
+                  return itemBuilder(context, items[index], index);
+                }
+
+                return Align(
+                  alignment: Alignment.topCenter,
+                  child: LayoutBuilder(
+                    builder: (context, itemConstraints) {
+                      final itemWidth = itemConstraints.maxWidth < maxItemWidth!
+                          ? itemConstraints.maxWidth
+                          : maxItemWidth!;
+                      return SizedBox(
+                        width: itemWidth,
+                        child: itemBuilder(context, items[index], index),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
         );
       },
     );
