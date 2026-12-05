@@ -1531,7 +1531,7 @@ class PosNewProcurementOrderController extends GetxController {
       return;
     }
 
-        final posId = selectedPosId.value;
+    final posId = selectedPosId.value;
     if (posId == null) {
       CustomSnackbar.show(
         title: 'نقطة البيع مفقودة',
@@ -1705,3 +1705,4 @@ class PosNewProcurementOrderController extends GetxController {
   Future<void> submitOrderAndClose() async {
     isEditing.value ? await updateOrder() : await submitOrder();
   }
+}
