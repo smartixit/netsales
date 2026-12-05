@@ -10,6 +10,35 @@ import 'package:netsales/core/themes/app_gradients.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 
+/// Marks a page widget that owns its own scroll viewport.
+///
+/// When [CustomAppScaffold.applyDefaultContentPadding] is enabled, the
+/// scaffold passes its resolved insets to this widget instead of wrapping it
+/// in another [SingleChildScrollView].
+abstract interface class CustomScaffoldScrollable {}
+
+/// Carries the scaffold-resolved page insets to a scaffold-managed scroll view.
+class CustomScaffoldManagedPadding extends InheritedWidget {
+  const CustomScaffoldManagedPadding({
+    super.key,
+    required this.padding,
+    required super.child,
+  });
+
+  final EdgeInsetsGeometry padding;
+
+  static EdgeInsetsGeometry? maybeOf(BuildContext context) {
+    return context
+        .dependOnInheritedWidgetOfExactType<CustomScaffoldManagedPadding>()
+        ?.padding;
+  }
+
+  @override
+  bool updateShouldNotify(CustomScaffoldManagedPadding oldWidget) {
+    return padding != oldWidget.padding;
+  }
+}
+
 /// الهيكل القياسي الموحد لكافة شاشات نظام NetSales (CustomAppScaffold)
 ///
 /// يعالج المشكلات البصرية ويزيل تكرار الأكواد:
@@ -124,9 +153,11 @@ class CustomAppScaffold extends StatelessWidget {
 
   /// تطبيق حواشي الصفحة القياسية وإدارة تمرير محتواها مركزياً.
   ///
-  /// عند التفعيل، يجب تمرير محتوى الصفحة نفسه (مثل Form أو Column)، لا ScrollView
-  /// آخر. يتولى Scaffold إنشاء منفذ التمرير وحجز المسافة أسفل AppBar داخله،
-  /// بحيث يتحرك المحتوى خلف الشريط عند التمرير دون تكرار الحواشي في الشاشات.
+  /// عند التفعيل، يدير Scaffold الحواشي المركزية للصفحة:
+  /// - محتوى الصناديق العادي يُلف داخل SingleChildScrollView.
+  /// - المحتوى الذي يطبق [CustomScaffoldScrollable] يتلقى الحواشي عبر
+  ///   [CustomScaffoldManagedPadding] ويظل مالك منفذ التمرير الخاص به.
+  /// يمنع ذلك إنشاء ScrollView متداخل مع الحفاظ على موضع المحتوى تحت AppBar.
   /// تبقى [contentPadding] المخصصة ذات أولوية كاملة.
   final bool applyDefaultContentPadding;
 
@@ -306,6 +337,20 @@ class CustomAppScaffold extends StatelessWidget {
               ? defaultPadding.top
               : AppSpacing.appBarHeight + AppSpacing.md;
           final scrollPadding = defaultPadding.copyWith(top: topContentPadding);
+
+          if (scrollableContent is CustomScaffoldScrollable) {
+            final managedScrollable = CustomScaffoldManagedPadding(
+              padding: scrollPadding,
+              child: scrollableContent,
+            );
+            if (maxWidth == null) return managedScrollable;
+            return ResponsiveContentWrapper(
+              maxWidth: maxWidth!,
+              alignment: Alignment.topCenter,
+              padding: EdgeInsets.zero,
+              child: managedScrollable,
+            );
+          }
 
           final scrollableBody = SingleChildScrollView(
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
