@@ -27,7 +27,6 @@ class SmsSettingsController extends GetxController {
   final RxBool isLoading = false.obs;
   final RxBool isRefreshingNetworks = false.obs;
   final RxBool isMutating = false.obs;
-  final RxBool isUpdatingGlobal = false.obs;
   final RxnString errorMessage = RxnString();
 
   int _loadRevision = 0;
@@ -64,7 +63,11 @@ class SmsSettingsController extends GetxController {
   }
 
   Future<void> toggleProviderGlobal(bool enabled) async {
-    if (isClosed || isMutating.value || overview.value?.networks.isEmpty != false) {
+    final currentOverview = overview.value;
+    if (isClosed ||
+        isMutating.value ||
+        currentOverview == null ||
+        currentOverview.networks.isEmpty) {
       return;
     }
 
@@ -73,7 +76,6 @@ class SmsSettingsController extends GetxController {
 
     try {
       isMutating.value = true;
-      isUpdatingGlobal.value = true;
       await CustomAnimationOverlay.showLoading(
         message: enabled
             ? 'جاري تفعيل الرسائل لجميع شبكاتك...'
@@ -96,7 +98,6 @@ class SmsSettingsController extends GetxController {
       }
     } finally {
       if (!isClosed) {
-        isUpdatingGlobal.value = false;
         isMutating.value = false;
       }
       if (CustomAnimationOverlay.isShowing) {
