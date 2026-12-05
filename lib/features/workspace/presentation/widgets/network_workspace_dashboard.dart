@@ -154,6 +154,12 @@ class NetworkWorkspaceDashboard extends StatelessWidget {
                   icon: Icons.inventory_2_rounded,
                   onTap: controller.openPackagesCatalog,
                 ),
+                if (controller.canManageBilling)
+                  WorkspaceFunctionAccessItem(
+                    title: 'الفوترة والاشتراك',
+                    icon: Icons.account_balance_wallet_outlined,
+                    onTap: controller.openBilling,
+                  ),
               ],
             ),
             AppSpacing.vLg,
