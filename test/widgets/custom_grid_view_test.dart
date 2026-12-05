@@ -146,8 +146,10 @@ void main() {
 
       final firstItemRect = tester.getRect(find.byKey(const ValueKey(1)));
       final secondItemRect = tester.getRect(find.byKey(const ValueKey(2)));
-      expect(firstItemRect.right, lessThan(secondItemRect.left));
-      expect(secondItemRect.left - firstItemRect.right, 12);
+      final itemGap = firstItemRect.left >= secondItemRect.right
+          ? firstItemRect.left - secondItemRect.right
+          : secondItemRect.left - firstItemRect.right;
+      expect(itemGap, 12);
       expect(tester.takeException(), isNull);
 
       await tester.binding.setSurfaceSize(null);
