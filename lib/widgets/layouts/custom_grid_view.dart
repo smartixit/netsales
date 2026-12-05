@@ -78,22 +78,25 @@ class CustomGridView<T> extends StatelessWidget {
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
         final resolvedPadding = padding.resolve(Directionality.of(context));
-        final usableWidth = (availableWidth - resolvedPadding.horizontal)
-            .clamp(0.0, double.infinity);
+        final usableWidth = (availableWidth - resolvedPadding.horizontal).clamp(
+          0.0,
+          double.infinity,
+        );
 
-        final maximumColumnCount = ((usableWidth + crossAxisSpacing) /
-                (minItemWidth + crossAxisSpacing))
-            .floor()
-            .clamp(1, items.length)
-            .toInt();
+        final maximumColumnCount =
+            ((usableWidth + crossAxisSpacing) /
+                    (minItemWidth + crossAxisSpacing))
+                .floor()
+                .clamp(1, items.length)
+                .toInt();
 
         final preferredColumnCount = maxItemWidth == null
             ? maximumColumnCount
             : ((usableWidth + crossAxisSpacing) /
-                    (maxItemWidth! + crossAxisSpacing))
-                .ceil()
-                .clamp(1, maximumColumnCount)
-                .toInt();
+                      (maxItemWidth! + crossAxisSpacing))
+                  .ceil()
+                  .clamp(1, maximumColumnCount)
+                  .toInt();
 
         return GridView.builder(
           padding: padding,
