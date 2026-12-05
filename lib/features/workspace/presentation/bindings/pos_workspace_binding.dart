@@ -48,9 +48,11 @@ class PosWorkspaceBinding extends Bindings {
 
     registerLazyIfAbsent<PosWalletRemoteDataSource>(
       () => const PosWalletRemoteDataSourceImpl(),
+      fenix: true,
     );
     registerLazyIfAbsent<PosWalletRepository>(
       () => PosWalletRepositoryImpl(Get.find<PosWalletRemoteDataSource>()),
+      fenix: true,
     );
     registerLazyIfAbsent<GetPosWalletByNetworkAndPosUseCase>(
       () => GetPosWalletByNetworkAndPosUseCase(Get.find<PosWalletRepository>()),
