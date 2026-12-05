@@ -1,17 +1,15 @@
-import 'package:netsales/features/sms_settings/domain/entities/sms_gateway_test_result_entity.dart';
-
-class SmsGatewayTestResultModel extends SmsGatewayTestResultEntity {
+class SmsGatewayTestResultModel {
   const SmsGatewayTestResultModel({
-    required super.networkId,
-    required super.phoneNumber,
-    required super.sent,
-    required super.message,
+    required this.networkId,
+    required this.phoneNumber,
+    required this.sent,
   });
 
-  factory SmsGatewayTestResultModel.fromJson(
-    Map<String, dynamic> json, {
-    required String responseMessage,
-  }) {
+  final int networkId;
+  final String phoneNumber;
+  final bool sent;
+
+  factory SmsGatewayTestResultModel.fromJson(Map<String, dynamic> json) {
     final rawNetworkId = json['network_id'];
     return SmsGatewayTestResultModel(
       networkId: rawNetworkId is num
@@ -19,7 +17,6 @@ class SmsGatewayTestResultModel extends SmsGatewayTestResultEntity {
           : (int.tryParse(rawNetworkId?.toString() ?? '') ?? 0),
       phoneNumber: json['phone_number']?.toString() ?? '',
       sent: json['sent'] == true,
-      message: responseMessage,
     );
   }
 }
