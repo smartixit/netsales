@@ -25,11 +25,13 @@ class CustomLedgerColumn {
 class CustomLedgerCell {
   const CustomLedgerCell({
     required this.text,
+    this.child,
     this.color,
     this.fontWeight = FontWeight.w400,
   });
 
   final String text;
+  final Widget? child;
   final Color? color;
   final FontWeight fontWeight;
 }
@@ -62,7 +64,8 @@ class CustomLedgerTable extends StatelessWidget {
   final List<CustomLedgerGroup> groups;
 
   double get _tableWidth =>
-      columns.fold<double>(0, (total, column) => total + column.width);
+      columns.fold<double>(0, (total, column) => total + column.width) +
+      (AppSpacing.sm * 2);
 
   @override
   Widget build(BuildContext context) {
@@ -177,20 +180,22 @@ class _CustomLedgerDataRow extends StatelessWidget {
             for (var index = 0; index < columns.length; index++)
               SizedBox(
                 width: columns[index].width,
-                child: Text(
-                  index < row.cells.length ? row.cells[index].text : '',
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  textAlign: columns[index].alignment,
-                  style: AppTypography.bodySmall.copyWith(
-                    color: index < row.cells.length
-                        ? row.cells[index].color ?? colors.onSurface
-                        : colors.onSurface,
-                    fontWeight: index < row.cells.length
-                        ? row.cells[index].fontWeight
-                        : FontWeight.w400,
-                  ),
-                ),
+                child: index < row.cells.length && row.cells[index].child != null
+                    ? row.cells[index].child!
+                    : Text(
+                        index < row.cells.length ? row.cells[index].text : '',
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        textAlign: columns[index].alignment,
+                        style: AppTypography.bodySmall.copyWith(
+                          color: index < row.cells.length
+                              ? row.cells[index].color ?? colors.onSurface
+                              : colors.onSurface,
+                          fontWeight: index < row.cells.length
+                              ? row.cells[index].fontWeight
+                              : FontWeight.w400,
+                        ),
+                      ),
               ),
           ],
         ),
