@@ -6,6 +6,10 @@ on:
       - main
     paths:
       - 'lib/features/sms_settings/**'
+      - 'lib/widgets/foundation/custom_app_scaffold.dart'
+      - 'lib/widgets/layouts/custom_refreshable_page.dart'
+      - 'test/widgets/foundation/custom_app_scaffold_test.dart'
+      - 'test/widgets/layouts/custom_refreshable_page_test.dart'
       - 'lib/features/profile/presentation/widgets/profile_sms_settings_card.dart'
       - 'lib/features/profile/presentation/widgets/profile_body.dart'
       - 'lib/core/routing/app_pages.dart'
@@ -45,39 +49,51 @@ jobs:
         run: flutter pub get --enforce-lockfile
 
       - name: Format Dart sources
-        run: |
-          dart format \
-            lib/features/sms_settings \
-            lib/features/profile/presentation/widgets/profile_sms_settings_card.dart \
-            lib/features/profile/presentation/widgets/profile_body.dart \
-            lib/core/routing/app_pages.dart \
-            lib/core/routing/app_routes.dart \
-            lib/core/constants/api_constants.dart \
-            lib/core/constants/app_permissions.dart \
-            test/features/sms_settings
+        run: >-
+          dart format
+          lib/features/sms_settings
+          lib/features/profile/presentation/widgets/profile_sms_settings_card.dart
+          lib/features/profile/presentation/widgets/profile_body.dart
+          lib/core/routing/app_pages.dart
+          lib/core/routing/app_routes.dart
+          lib/core/constants/api_constants.dart
+          lib/core/constants/app_permissions.dart
+          test/features/sms_settings
+          lib/widgets/foundation/custom_app_scaffold.dart
+          lib/widgets/layouts/custom_refreshable_page.dart
+          test/widgets/foundation/custom_app_scaffold_test.dart
+          test/widgets/layouts/custom_refreshable_page_test.dart
 
       - name: Commit formatter changes
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lib/features/sms_settings lib/features/profile/presentation/widgets/profile_sms_settings_card.dart lib/features/profile/presentation/widgets/profile_body.dart lib/core/routing/app_pages.dart lib/core/routing/app_routes.dart lib/core/constants/api_constants.dart lib/core/constants/app_permissions.dart test/features/sms_settings
+          git add lib/features/sms_settings lib/features/profile/presentation/widgets/profile_sms_settings_card.dart lib/features/profile/presentation/widgets/profile_body.dart lib/core/routing/app_pages.dart lib/core/routing/app_routes.dart lib/core/constants/api_constants.dart lib/core/constants/app_permissions.dart test/features/sms_settings lib/widgets/foundation/custom_app_scaffold.dart lib/widgets/layouts/custom_refreshable_page.dart test/widgets/foundation/custom_app_scaffold_test.dart test/widgets/layouts/custom_refreshable_page_test.dart
           if ! git diff --cached --quiet; then
             git commit -m "style(sms): format SMS settings implementation"
             git push origin "HEAD:${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
           fi
 
       - name: Analyze SMS settings integration
-        run: |
-          flutter analyze --no-pub \
-            lib/features/sms_settings \
-            lib/features/profile/presentation/widgets/profile_sms_settings_card.dart \
-            lib/features/profile/presentation/widgets/profile_body.dart \
-            lib/core/routing/app_pages.dart \
-            lib/core/routing/app_routes.dart \
-            lib/core/constants/api_constants.dart \
-            lib/core/constants/app_permissions.dart \
-            test/features/sms_settings
+        run: >-
+          flutter analyze --no-pub
+          lib/features/sms_settings
+          lib/features/profile/presentation/widgets/profile_sms_settings_card.dart
+          lib/features/profile/presentation/widgets/profile_body.dart
+          lib/core/routing/app_pages.dart
+          lib/core/routing/app_routes.dart
+          lib/core/constants/api_constants.dart
+          lib/core/constants/app_permissions.dart
+          test/features/sms_settings
+          lib/widgets/foundation/custom_app_scaffold.dart
+          lib/widgets/layouts/custom_refreshable_page.dart
+          test/widgets/foundation/custom_app_scaffold_test.dart
+          test/widgets/layouts/custom_refreshable_page_test.dart
 
-      - name: Run SMS settings tests
-        run: flutter test --no-pub test/features/sms_settings
+      - name: Run SMS settings and scroll-layout regression tests
+        run: >-
+          flutter test --no-pub
+          test/features/sms_settings
+          test/widgets/foundation/custom_app_scaffold_test.dart
+          test/widgets/layouts/custom_refreshable_page_test.dart

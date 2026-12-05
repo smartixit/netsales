@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
+import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 
 void main() {
   const configurations =
@@ -16,11 +18,7 @@ void main() {
           applyDefaultPadding: true,
           embedded: false,
         ),
-        (
-          name: 'in embedded mode',
-          applyDefaultPadding: false,
-          embedded: true,
-        ),
+        (name: 'in embedded mode', applyDefaultPadding: false, embedded: true),
         (
           name: 'with default content padding in embedded mode',
           applyDefaultPadding: true,
@@ -46,8 +44,7 @@ void main() {
                 appBarTitle: 'Scaffold test',
                 showBackButton: false,
                 useSurfaceMesh: false,
-                applyDefaultContentPadding:
-                    configuration.applyDefaultPadding,
+                applyDefaultContentPadding: configuration.applyDefaultPadding,
                 embedded: configuration.embedded,
                 body: const SizedBox(
                   height: 1200,
@@ -233,4 +230,62 @@ void main() {
     final scaffold = tester.widget<Scaffold>(find.byType(Scaffold));
     expect(scaffold.extendBodyBehindAppBar, isFalse);
   });
+
+  testWidgets(
+    'scaffold passes default padding to refreshable slivers without nesting scroll views',
+    (tester) async {
+      tester.view.physicalSize = const Size(750, 1624);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (context, child) => MaterialApp(
+            theme: ThemeData(useMaterial3: true),
+            home: CustomAppScaffold(
+              appBarTitle: 'SMS settings',
+              showBackButton: false,
+              useSurfaceMesh: false,
+              applyDefaultContentPadding: true,
+              body: CustomRefreshablePage.slivers(
+                onRefresh: () async {},
+                maxContentWidth: 720,
+                slivers: [
+                  SliverList.separated(
+                    itemCount: 24,
+                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    itemBuilder: (context, index) =>
+                        SizedBox(height: 64, child: Text('SMS row $index')),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.byType(SingleChildScrollView), findsNothing);
+      expect(find.byType(CustomScrollView), findsOneWidget);
+      expect(find.text('SMS row 0'), findsOneWidget);
+
+      final managedSliverPadding = tester.widget<SliverPadding>(
+        find.byType(SliverPadding).first,
+      );
+      expect(
+        managedSliverPadding.padding.resolve(TextDirection.ltr).top,
+        AppSpacing.appBarHeight + AppSpacing.md,
+      );
+      expect(tester.takeException(), isNull);
+
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -700));
+      await tester.pumpAndSettle();
+
+      expect(find.text('SMS row 0'), findsNothing);
+      expect(find.text('SMS row 12'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 }
