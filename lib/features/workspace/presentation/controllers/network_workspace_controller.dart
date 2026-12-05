@@ -213,6 +213,14 @@ class NetworkWorkspaceController extends GetxController {
     super.onClose();
   }
 
+  bool get canManageBilling =>
+      PermissionService.to.hasRole(AppRoles.networkOwner);
+
+  void openBilling() {
+    if (!canManageBilling || selectedNetworkId.value == null) return;
+    Get.toNamed<void>(AppRoutes.networkBillingWorkspace);
+  }
+
   void openPackagesCatalog() =>
       Get.toNamed<void>(AppRoutes.voucherPackagesCatalog);
 
