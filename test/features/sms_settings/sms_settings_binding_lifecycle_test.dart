@@ -19,26 +19,44 @@ void main() {
     Get.testMode = false;
   });
 
-  test('SMS bindings can be invoked repeatedly without duplicate factories', () {
-    SmsSettingsBinding().dependencies();
-    SmsNetworkSettingsBinding().dependencies();
-    SmsNetworkSettingsBinding().dependencies();
+  test(
+    'SMS bindings can be invoked repeatedly without duplicate factories',
+    () {
+      SmsSettingsBinding().dependencies();
+      SmsNetworkSettingsBinding().dependencies();
+      SmsNetworkSettingsBinding().dependencies();
 
-    expect(Get.isPrepared<SmsSettingsController>(), isTrue);
-    expect(Get.isPrepared<SmsNetworkSettingsController>(), isTrue);
-    expect(Get.isPrepared<SmsSettingsRepository>(), isTrue);
-    expect(Get.isPrepared<GetSmsSettingsOverviewUseCase>(), isTrue);
-  });
+      expect(Get.isPrepared<SmsSettingsController>(), isTrue);
+      expect(Get.isPrepared<SmsNetworkSettingsController>(), isTrue);
+      expect(Get.isPrepared<SmsSettingsRepository>(), isTrue);
+      expect(Get.isPrepared<GetSmsSettingsOverviewUseCase>(), isTrue);
+    },
+  );
 
-  test('SMS settings data source and use case factories survive instance deletion', () async {
-    SmsSettingsBinding().dependencies();
+  test(
+    'SMS settings data source and use case factories survive instance deletion',
+    () async {
+      SmsSettingsBinding().dependencies();
 
-    expect(Get.find<SmsSettingsRemoteDataSource>(), isA<SmsSettingsRemoteDataSource>());
-    expect(await Get.delete<SmsSettingsRemoteDataSource>(), isTrue);
-    expect(Get.find<SmsSettingsRemoteDataSource>(), isA<SmsSettingsRemoteDataSource>());
+      expect(
+        Get.find<SmsSettingsRemoteDataSource>(),
+        isA<SmsSettingsRemoteDataSource>(),
+      );
+      expect(await Get.delete<SmsSettingsRemoteDataSource>(), isTrue);
+      expect(
+        Get.find<SmsSettingsRemoteDataSource>(),
+        isA<SmsSettingsRemoteDataSource>(),
+      );
 
-    expect(Get.find<GetSmsSettingsOverviewUseCase>(), isA<GetSmsSettingsOverviewUseCase>());
-    expect(await Get.delete<GetSmsSettingsOverviewUseCase>(), isTrue);
-    expect(Get.find<GetSmsSettingsOverviewUseCase>(), isA<GetSmsSettingsOverviewUseCase>());
-  });
+      expect(
+        Get.find<GetSmsSettingsOverviewUseCase>(),
+        isA<GetSmsSettingsOverviewUseCase>(),
+      );
+      expect(await Get.delete<GetSmsSettingsOverviewUseCase>(), isTrue);
+      expect(
+        Get.find<GetSmsSettingsOverviewUseCase>(),
+        isA<GetSmsSettingsOverviewUseCase>(),
+      );
+    },
+  );
 }
