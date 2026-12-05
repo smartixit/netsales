@@ -21,7 +21,8 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
       body: CustomRefreshablePage.slivers(
         maxContentWidth: 720,
         scrollKey: const PageStorageKey<String>('sms-settings-scroll'),
-        onRefresh: controller.loadOverview,
+        onRefresh: () =>
+            controller.loadOverview(showNetworkSkeleton: true),
         slivers: [
           Obx(() {
             final overview = controller.overview.value;
@@ -67,7 +68,7 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                     icon: Icons.sms_outlined,
                     value: overview.providerEnabled,
                     enabled:
-                        !controller.isUpdatingGlobal.value &&
+                        !controller.isMutating.value &&
                         overview.networks.isNotEmpty,
                     onChanged: controller.toggleProviderGlobal,
                   ),
@@ -83,7 +84,20 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                   ),
                 ),
                 SliverToBoxAdapter(child: AppSpacing.vSm),
-                if (overview.networks.isEmpty)
+                if (controller.isRefreshingNetworks.value)
+                  const SliverToBoxAdapter(
+                    child: CustomStateView.loading(
+                      presentation: CustomStatePresentation.skeletonOnly,
+                      skeleton: CustomStateSkeleton(
+                        layout: CustomStateSkeletonLayout.list,
+                        itemCount: 4,
+                        cardHeight: 78,
+                        maxColumns: 1,
+                        hasLeading: true,
+                      ),
+                    ),
+                  )
+                else if (overview.networks.isEmpty)
                   const SliverToBoxAdapter(
                     child: CustomStateView.empty(
                       title: 'لا توجد شبكات',
@@ -98,15 +112,16 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                     itemBuilder: (context, index) {
                       final network = overview.networks[index];
 
-                      return SmsNetworkTile(
-                        network: network,
-                        platformSmsEnabled: overview.platformSmsEnabled,
-                        isUpdating: controller.updatingNetworkIds.contains(
-                          network.networkId,
+                      return Obx(
+                        () => SmsNetworkTile(
+                          network: network,
+                          platformSmsEnabled: overview.platformSmsEnabled,
+                          isUpdating: controller.isMutating.value,
+                          onTap: () =>
+                              controller.openNetwork(network.networkId),
+                          onChanged: (value) =>
+                              controller.toggleNetwork(network.networkId, value),
                         ),
-                        onTap: () => controller.openNetwork(network.networkId),
-                        onChanged: (value) =>
-                            controller.toggleNetwork(network.networkId, value),
                       );
                     },
                   ),
