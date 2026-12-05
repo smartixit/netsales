@@ -293,6 +293,26 @@ class NetworkExpenseFormController extends GetxController {
             idempotencyKey: IdempotencyHelper.forExpense(networkId),
           );
         }
+
+        // Keep the loading overlay visible while refreshing dependent data.
+        // Previously these awaited requests ran after hide(), leaving a
+        // noticeable blank interval before the success overlay appeared.
+        if (savedExpense != null && !isClosed) {
+          if (editing && Get.isRegistered<ExpenseDetailsController>()) {
+            try {
+              await Get.find<ExpenseDetailsController>().loadExpenseDetails(
+                savedExpense.expenseId,
+              );
+            } catch (_) {}
+          }
+          if (Get.isRegistered<NetworkExpensesController>()) {
+            try {
+              await Get.find<NetworkExpensesController>().loadExpenses(
+                isRefresh: true,
+              );
+            } catch (_) {}
+          }
+        }
       } on AppException catch (error) {
         if (!isClosed) {
           CustomSnackbar.show(
@@ -319,21 +339,6 @@ class NetworkExpenseFormController extends GetxController {
       }
 
       if (savedExpense == null || isClosed) return;
-
-      if (editing && Get.isRegistered<ExpenseDetailsController>()) {
-        try {
-          await Get.find<ExpenseDetailsController>().loadExpenseDetails(
-            savedExpense.expenseId,
-          );
-        } catch (_) {}
-      }
-      if (Get.isRegistered<NetworkExpensesController>()) {
-        try {
-          await Get.find<NetworkExpensesController>().loadExpenses(
-            isRefresh: true,
-          );
-        } catch (_) {}
-      }
 
       try {
         await CustomAnimationOverlay.showSuccess(
