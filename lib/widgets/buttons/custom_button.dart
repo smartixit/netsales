@@ -806,7 +806,9 @@ class CustomButton extends StatelessWidget {
     if (effectiveWidth == null) {
       if (variant == AppButtonVariant.icon ||
           variant == AppButtonVariant.floating ||
-          (variant == AppButtonVariant.glass && text == null)) {
+          (variant == AppButtonVariant.glass &&
+              text == null &&
+              child == null)) {
         effectiveWidth = _effectiveHeight;
       } else if (variant == AppButtonVariant.text ||
           size == AppButtonSize.small ||
@@ -845,7 +847,9 @@ class CustomButton extends StatelessWidget {
                 padding: padding ??
                     (variant == AppButtonVariant.icon ||
                             variant == AppButtonVariant.floating ||
-                            (variant == AppButtonVariant.glass && text == null)
+                            (variant == AppButtonVariant.glass &&
+                                text == null &&
+                                child == null)
                         ? EdgeInsets.zero
                         : (variant == AppButtonVariant.text
                             ? EdgeInsets.symmetric(
