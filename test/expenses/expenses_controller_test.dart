@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/role_scope.dart';
@@ -32,6 +34,7 @@ class MockExpenseRepository implements ExpenseRepository {
   );
   ExpenseEntity? dummyDetails;
   String? nextCursorValue;
+  Completer<List<ExpenseEntity>>? nextExpensesCompleter;
   bool deleteCalled = false;
   int? deletedExpenseId;
 
@@ -47,6 +50,11 @@ class MockExpenseRepository implements ExpenseRepository {
     String? cursor,
     int? perPage,
   }) async {
+    final pending = nextExpensesCompleter;
+    if (pending != null) {
+      nextExpensesCompleter = null;
+      return pending.future;
+    }
     return dummyExpenses;
   }
 
@@ -190,6 +198,50 @@ void main() {
       expect(controller.expandedExpenseId.value, 10);
       controller.toggleExpenseExpansion(10);
       expect(controller.expandedExpenseId.value, isNull);
+    });
+
+    test('Clears existing rows and restores them after a manual refresh', () async {
+      mockRepo.dummyExpenses = [
+        const ExpenseEntity(
+          expenseId: 10,
+          expenseUuid: 'EXP-10',
+          networkId: 1,
+          expenseTotalAmount: 3000.0,
+        ),
+      ];
+
+      final controller = NetworkExpensesController(
+        getExpensesUseCase: GetExpensesUseCase(mockRepo),
+        getExpenseSummaryUseCase: GetExpenseSummaryUseCase(mockRepo),
+        deleteExpenseUseCase: DeleteExpenseUseCase(mockRepo),
+      );
+
+      Get.put(controller);
+      await controller.loadExpenses();
+      expect(controller.expenses.single.expenseId, 10);
+
+      controller.toggleExpenseExpansion(10);
+      final pendingRefresh = Completer<List<ExpenseEntity>>();
+      mockRepo.nextExpensesCompleter = pendingRefresh;
+
+      final refreshFuture = controller.loadExpenses(isRefresh: true);
+
+      expect(controller.isLoading.value, isTrue);
+      expect(controller.expenses, isEmpty);
+      expect(controller.expandedExpenseId.value, isNull);
+
+      pendingRefresh.complete([
+        const ExpenseEntity(
+          expenseId: 11,
+          expenseUuid: 'EXP-11',
+          networkId: 1,
+          expenseTotalAmount: 4500.0,
+        ),
+      ]);
+      await refreshFuture;
+
+      expect(controller.isLoading.value, isFalse);
+      expect(controller.expenses.single.expenseId, 11);
     });
 
     test('Loads more expenses via cursor pagination', () async {
