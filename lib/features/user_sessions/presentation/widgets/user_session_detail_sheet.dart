@@ -114,8 +114,7 @@ class UserSessionDetailSheet extends StatelessWidget {
               CustomDetailInfoTile(
                 icon: Icons.fingerprint_rounded,
                 label: 'معرف الجهاز (UUID)',
-                value: session.deviceUuid!,
-                onCopy: () => onCopyValue('معرف الجهاز', session.deviceUuid!),
+                value: session.shortDeviceUuid,
               ),
             ],
           ],
