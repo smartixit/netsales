@@ -1,0 +1,319 @@
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_effective_gateway_entity.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_gateway_test_result_entity.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_gateway_settings_entity.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_message_preference.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_network_entity.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_network_settings_entity.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_network_settings_update_entity.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_network_settings_update_result_entity.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_provider_global_update_result_entity.dart';
+import 'package:netsales/features/sms_settings/domain/entities/sms_settings_overview_entity.dart';
+import 'package:netsales/features/sms_settings/domain/repositories/sms_settings_repository.dart';
+import 'package:netsales/features/sms_settings/domain/usecases/get_sms_network_settings_use_case.dart';
+import 'package:netsales/features/sms_settings/domain/usecases/get_sms_settings_overview_use_case.dart';
+import 'package:netsales/features/sms_settings/domain/usecases/test_sms_network_gateway_use_case.dart';
+import 'package:netsales/features/sms_settings/domain/usecases/update_sms_network_settings_use_case.dart';
+import 'package:netsales/features/sms_settings/domain/usecases/update_sms_provider_global_use_case.dart';
+import 'package:netsales/features/sms_settings/presentation/controllers/sms_network_settings_controller.dart';
+import 'package:netsales/features/sms_settings/presentation/controllers/sms_settings_controller.dart';
+
+class _SmsSettingsRepository implements SmsSettingsRepository {
+  SmsSettingsOverviewEntity overview = _overview();
+  SmsNetworkSettingsEntity settings = _networkSettings();
+
+  Completer<SmsSettingsOverviewEntity>? nextOverview;
+  Completer<SmsProviderGlobalUpdateResultEntity>? nextGlobalUpdate;
+  Completer<SmsNetworkSettingsUpdateResultEntity>? nextNetworkUpdate;
+
+  int globalUpdateCalls = 0;
+  final List<SmsNetworkSettingsUpdateEntity> networkUpdates = [];
+
+  @override
+  Future<SmsSettingsOverviewEntity> getOverview() {
+    final pending = nextOverview;
+    if (pending != null) {
+      nextOverview = null;
+      return pending.future;
+    }
+    return Future.value(overview);
+  }
+
+  @override
+  Future<SmsProviderGlobalUpdateResultEntity> updateProviderGlobal(
+    bool enabled,
+  ) {
+    globalUpdateCalls++;
+    final pending = nextGlobalUpdate;
+    if (pending != null) {
+      nextGlobalUpdate = null;
+      return pending.future;
+    }
+    return Future.value(
+      SmsProviderGlobalUpdateResultEntity(
+        enabled: enabled,
+        updatedNetworks: 1,
+        message: 'global update completed',
+      ),
+    );
+  }
+
+  @override
+  Future<SmsNetworkSettingsEntity> getNetworkSettings(int networkId) {
+    return Future.value(settings);
+  }
+
+  @override
+  Future<SmsNetworkSettingsUpdateResultEntity> updateNetworkSettings(
+    int networkId,
+    SmsNetworkSettingsUpdateEntity update,
+  ) {
+    networkUpdates.add(update);
+    final pending = nextNetworkUpdate;
+    if (pending != null) {
+      nextNetworkUpdate = null;
+      return pending.future;
+    }
+    return Future.value(
+      SmsNetworkSettingsUpdateResultEntity(
+        settings: settings,
+        message: 'network settings updated',
+      ),
+    );
+  }
+
+  @override
+  Future<SmsGatewayTestResultEntity> testGateway(
+    int networkId,
+    String phoneNumber,
+  ) {
+    return Future.value(
+      SmsGatewayTestResultEntity(
+        networkId: networkId,
+        phoneNumber: phoneNumber,
+        sent: true,
+        message: 'test message sent',
+      ),
+    );
+  }
+}
+
+SmsSettingsOverviewEntity _overview() => const SmsSettingsOverviewEntity(
+  platformSmsEnabled: true,
+  providerEnabled: true,
+  networks: [
+    SmsNetworkEntity(
+      networkId: 7,
+      name: 'Network 7',
+      status: 'ACTIVE',
+      isActive: true,
+      isEnabled: true,
+      hasEnabledTypes: true,
+      effectiveEnabled: true,
+      useCustomGateway: true,
+    ),
+  ],
+);
+
+SmsNetworkSettingsEntity _networkSettings({
+  bool expenseNotifications = true,
+}) => SmsNetworkSettingsEntity(
+  networkId: 7,
+  networkName: 'Network 7',
+  status: 'ACTIVE',
+  isNetworkActive: true,
+  platformSmsEnabled: true,
+  effectiveEnabled: true,
+  isEnabled: true,
+  useCustomGateway: true,
+  messageTypes: {
+    SmsMessagePreference.receipt: true,
+    SmsMessagePreference.payment: true,
+    SmsMessagePreference.posWithdraw: false,
+    SmsMessagePreference.expense: expenseNotifications,
+    SmsMessagePreference.saleInvoice: false,
+    SmsMessagePreference.voucherRequest: false,
+    SmsMessagePreference.lowBalance: false,
+    SmsMessagePreference.dailySummary: false,
+    SmsMessagePreference.monthlySummary: false,
+  },
+  customGateway: const SmsGatewaySettingsEntity(
+    serverType: 'cloud',
+    baseUrl: 'https://gateway.example',
+    authType: 'bearer',
+    hasApiToken: true,
+    hasRefreshToken: false,
+    username: null,
+    hasPassword: false,
+    deviceId: 'device-7',
+    simNumber: 1,
+    skipPhoneValidation: false,
+    deviceActiveWithin: 0,
+  ),
+  effectiveGateway: const SmsEffectiveGatewayEntity(
+    serverType: 'cloud',
+    baseUrl: 'https://gateway.example',
+    authType: 'bearer',
+    deviceId: 'device-7',
+    simNumber: 1,
+    isCustom: true,
+  ),
+);
+
+void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('SmsSettingsController', () {
+    late _SmsSettingsRepository repository;
+    late SmsSettingsController controller;
+
+    setUp(() {
+      repository = _SmsSettingsRepository();
+      controller = SmsSettingsController(
+        getOverviewUseCase: GetSmsSettingsOverviewUseCase(repository),
+        updateProviderGlobalUseCase:
+            UpdateSmsProviderGlobalUseCase(repository),
+        updateNetworkSettingsUseCase:
+            UpdateSmsNetworkSettingsUseCase(repository),
+      );
+    });
+
+    tearDown(() {
+      controller.onClose();
+    });
+
+    test('enables only the network section shimmer during pull-to-refresh', () async {
+      await controller.loadOverview();
+      expect(controller.overview.value, isNotNull);
+      expect(controller.isRefreshingNetworks.value, isFalse);
+
+      final pendingRefresh = Completer<SmsSettingsOverviewEntity>();
+      repository.nextOverview = pendingRefresh;
+
+      final refresh = controller.loadOverview(showNetworkSkeleton: true);
+
+      expect(controller.isLoading.value, isTrue);
+      expect(controller.isRefreshingNetworks.value, isTrue);
+      expect(controller.overview.value, isNotNull);
+
+      pendingRefresh.complete(_overview());
+      await refresh;
+
+      expect(controller.isRefreshingNetworks.value, isFalse);
+      expect(controller.isLoading.value, isFalse);
+      expect(controller.overview.value?.networks, hasLength(1));
+    });
+
+    test('locks provider-wide switches until the mutation finishes', () async {
+      await controller.loadOverview();
+      final pendingUpdate =
+          Completer<SmsProviderGlobalUpdateResultEntity>();
+      repository.nextGlobalUpdate = pendingUpdate;
+
+      final first = controller.toggleProviderGlobal(false);
+      expect(controller.isMutating.value, isTrue);
+
+      await controller.toggleProviderGlobal(true);
+      await Future<void>.delayed(Duration.zero);
+      expect(repository.globalUpdateCalls, 1);
+
+      pendingUpdate.complete(
+        const SmsProviderGlobalUpdateResultEntity(
+          enabled: false,
+          updatedNetworks: 1,
+          message: 'API global update message',
+        ),
+      );
+      await first;
+
+      expect(controller.isMutating.value, isFalse);
+      expect(controller.isUpdatingGlobal.value, isFalse);
+      expect(controller.overview.value, isNotNull);
+    });
+
+    test('locks network-row mutations with one shared operation guard', () async {
+      await controller.loadOverview();
+      final pendingUpdate = Completer<SmsNetworkSettingsUpdateResultEntity>();
+      repository.nextNetworkUpdate = pendingUpdate;
+
+      final first = controller.toggleNetwork(7, false);
+      expect(controller.isMutating.value, isTrue);
+
+      await controller.toggleNetwork(7, true);
+      await Future<void>.delayed(Duration.zero);
+
+      expect(repository.networkUpdates, hasLength(1));
+      expect(repository.networkUpdates.single.isEnabled, isFalse);
+
+      pendingUpdate.complete(
+        SmsNetworkSettingsUpdateResultEntity(
+          settings: _networkSettings(),
+          message: 'API row update message',
+        ),
+      );
+      await first;
+
+      expect(controller.isMutating.value, isFalse);
+      expect(repository.networkUpdates, hasLength(1));
+    });
+  });
+
+  group('SmsNetworkSettingsController', () {
+    late _SmsSettingsRepository repository;
+    late SmsNetworkSettingsController controller;
+
+    setUp(() {
+      repository = _SmsSettingsRepository();
+      controller = SmsNetworkSettingsController(
+        networkId: 7,
+        getSettingsUseCase: GetSmsNetworkSettingsUseCase(repository),
+        updateSettingsUseCase: UpdateSmsNetworkSettingsUseCase(repository),
+        testGatewayUseCase: TestSmsNetworkGatewayUseCase(repository),
+      );
+    });
+
+    tearDown(() {
+      controller.onClose();
+    });
+
+    test('uses typed preferences and rejects repeated mutations', () async {
+      await controller.loadSettings();
+      final pendingUpdate = Completer<SmsNetworkSettingsUpdateResultEntity>();
+      repository.nextNetworkUpdate = pendingUpdate;
+
+      final first = controller.updateMessagePreference(
+        SmsMessagePreference.expense,
+        false,
+      );
+
+      expect(controller.isMutating.value, isTrue);
+      expect(repository.networkUpdates, hasLength(1));
+      expect(
+        repository.networkUpdates.single.messagePreference,
+        SmsMessagePreference.expense,
+      );
+      expect(repository.networkUpdates.single.messagePreferenceEnabled, isFalse);
+
+      final duplicate = await controller.updateNetworkEnabled(false);
+      expect(duplicate, isFalse);
+      expect(repository.networkUpdates, hasLength(1));
+
+      pendingUpdate.complete(
+        SmsNetworkSettingsUpdateResultEntity(
+          settings: _networkSettings(expenseNotifications: false),
+          message: 'API network update message',
+        ),
+      );
+
+      expect(await first, isTrue);
+      expect(controller.isMutating.value, isFalse);
+      expect(controller.isSaving.value, isFalse);
+      expect(
+        controller.settings.value?.messageTypes[SmsMessagePreference.expense],
+        isFalse,
+      );
+    });
+  });
+}
