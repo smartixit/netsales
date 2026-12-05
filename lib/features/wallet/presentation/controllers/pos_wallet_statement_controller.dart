@@ -353,9 +353,11 @@ class PosWalletStatementController extends GetxController
 
     final currentWallet = wallet.value!;
     final statement = recordStatementController.text.trim();
-    isSubmittingRecord.value = true;
+    var submitted = false;
+    var successMessage = '';
 
     try {
+      isSubmittingRecord.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جارٍ تنفيذ الحركة المالية وتحديث دفتر الأستاذ...',
       );
@@ -380,44 +382,53 @@ class PosWalletStatementController extends GetxController
           ),
       };
 
-      wallet.value = result.wallet;
-      recordAmountController.clear();
-      recordStatementController.clear();
-      await loadLogs(refresh: true);
+      submitted = true;
+      successMessage = result.message;
 
-      try {
-        await CustomAnimationOverlay.showSuccess(message: result.message);
-      } catch (_) {
-        // لا نحول فشل عرض الحركة المرئية إلى فشل في العملية المالية المنفذة.
+      if (!isClosed) {
+        wallet.value = result.wallet;
+        recordAmountController.clear();
+        recordStatementController.clear();
+
+        // loadLogs handles its own errors; a ledger refresh failure must not
+        // turn a successfully completed financial operation into a failure.
+        await loadLogs(refresh: true);
       }
-      CustomSnackbar.show(
-        title: 'تمت العملية المالية',
-        message: result.message,
-        type: SnackType.success,
-      );
-      return true;
     } on AppException catch (error) {
-      CustomSnackbar.show(
-        title: 'تعذر تنفيذ الحركة المالية',
-        message: error.message,
-        type: SnackType.error,
-      );
-      return false;
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر تنفيذ الحركة المالية',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
     } catch (error) {
-      CustomSnackbar.show(
-        title: 'خطأ غير متوقع',
-        message: AppException.sanitizeMessage(error),
-        type: SnackType.error,
-      );
-      return false;
+      if (!isClosed) {
+        CustomSnackbar.show(
+          title: 'خطأ غير متوقع',
+          message: AppException.sanitizeMessage(error),
+          type: SnackType.error,
+        );
+      }
     } finally {
-      try {
-        if (CustomAnimationOverlay.isShowing) {
-          await CustomAnimationOverlay.hide();
-        }
-      } finally {
-        if (!isClosed) isSubmittingRecord.value = false;
+      if (!isClosed) isSubmittingRecord.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
       }
     }
+
+    if (!submitted || isClosed) return submitted;
+
+    try {
+      await CustomAnimationOverlay.showSuccess(message: successMessage);
+    } catch (_) {
+      CustomSnackbar.show(
+        title: 'تمت العملية المالية',
+        message: successMessage,
+        type: SnackType.success,
+      );
+    }
+
+    return true;
   }
 }
