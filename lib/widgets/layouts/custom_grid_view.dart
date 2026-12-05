@@ -11,13 +11,13 @@ class CustomGridView<T> extends StatelessWidget {
     super.key,
     required this.items,
     required this.itemBuilder,
-    this.minItemWidth = 148,
-    this.maxItemWidth = 240,
+    this.minItemWidth = 80,
+    this.maxItemWidth = 120,
     this.mainAxisSpacing = 12,
     this.crossAxisSpacing = 12,
     this.padding = EdgeInsets.zero,
     this.childAspectRatio = 1,
-    this.mainAxisExtent,
+    this.mainAxisExtent = 104,
     this.shrinkWrap = false,
     this.physics,
     this.controller,
@@ -53,7 +53,8 @@ class CustomGridView<T> extends StatelessWidget {
   /// Used when [mainAxisExtent] is not supplied.
   final double childAspectRatio;
 
-  /// Optional fixed main-axis extent. Leave null to size cells by aspect ratio.
+  /// Fixed tile height. Defaults to a compact 104 logical pixels; set null to
+  /// size cells from [childAspectRatio] instead.
   final double? mainAxisExtent;
 
   final bool shrinkWrap;
@@ -77,60 +78,76 @@ class CustomGridView<T> extends StatelessWidget {
             ? constraints.maxWidth
             : MediaQuery.sizeOf(context).width;
         final resolvedPadding = padding.resolve(Directionality.of(context));
-        final usableWidth = (availableWidth - resolvedPadding.horizontal)
-            .clamp(0.0, double.infinity);
+        final usableWidth = (availableWidth - resolvedPadding.horizontal).clamp(
+          0.0,
+          double.infinity,
+        );
 
-        final maximumColumnCount = ((usableWidth + crossAxisSpacing) /
-                (minItemWidth + crossAxisSpacing))
-            .floor()
-            .clamp(1, items.length)
-            .toInt();
+        final maximumColumnCount =
+            ((usableWidth + crossAxisSpacing) /
+                    (minItemWidth + crossAxisSpacing))
+                .floor()
+                .clamp(1, items.length)
+                .toInt();
 
         final preferredColumnCount = maxItemWidth == null
             ? maximumColumnCount
             : ((usableWidth + crossAxisSpacing) /
-                    (maxItemWidth! + crossAxisSpacing))
-                .ceil()
-                .clamp(1, maximumColumnCount)
-                .toInt();
+                      (maxItemWidth! + crossAxisSpacing))
+                  .ceil()
+                  .clamp(1, maximumColumnCount)
+                  .toInt();
+        final gridContentWidth = maxItemWidth == null
+            ? usableWidth.toDouble()
+            : (preferredColumnCount * maxItemWidth! +
+                      (preferredColumnCount - 1) * crossAxisSpacing)
+                  .clamp(0.0, usableWidth)
+                  .toDouble();
+        final gridWidth = gridContentWidth + resolvedPadding.horizontal;
 
-        return GridView.builder(
-          padding: padding,
-          controller: controller,
-          primary: primary,
-          physics: physics,
-          shrinkWrap: shrinkWrap,
-          reverse: reverse,
-          scrollCacheExtent: cacheExtent,
-          clipBehavior: clipBehavior,
-          gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: preferredColumnCount,
-            mainAxisSpacing: mainAxisSpacing,
-            crossAxisSpacing: crossAxisSpacing,
-            childAspectRatio: childAspectRatio,
-            mainAxisExtent: mainAxisExtent,
-          ),
-          itemCount: items.length,
-          itemBuilder: (context, index) {
-            if (maxItemWidth == null) {
-              return itemBuilder(context, items[index], index);
-            }
-
-            return Align(
-              alignment: Alignment.topCenter,
-              child: LayoutBuilder(
-                builder: (context, itemConstraints) {
-                  final itemWidth = itemConstraints.maxWidth < maxItemWidth!
-                      ? itemConstraints.maxWidth
-                      : maxItemWidth!;
-                  return SizedBox(
-                    width: itemWidth,
-                    child: itemBuilder(context, items[index], index),
-                  );
-                },
+        return Align(
+          alignment: AlignmentDirectional.topStart,
+          child: SizedBox(
+            width: gridWidth,
+            child: GridView.builder(
+              padding: padding,
+              controller: controller,
+              primary: primary,
+              physics: physics,
+              shrinkWrap: shrinkWrap,
+              reverse: reverse,
+              scrollCacheExtent: cacheExtent,
+              clipBehavior: clipBehavior,
+              gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: preferredColumnCount,
+                mainAxisSpacing: mainAxisSpacing,
+                crossAxisSpacing: crossAxisSpacing,
+                childAspectRatio: childAspectRatio,
+                mainAxisExtent: mainAxisExtent,
               ),
-            );
-          },
+              itemCount: items.length,
+              itemBuilder: (context, index) {
+                if (maxItemWidth == null) {
+                  return itemBuilder(context, items[index], index);
+                }
+
+                return Align(
+                  alignment: Alignment.topCenter,
+                  child: LayoutBuilder(
+                    builder: (context, itemConstraints) {
+                      final itemWidth = itemConstraints.maxWidth < maxItemWidth!
+                          ? itemConstraints.maxWidth
+                          : maxItemWidth!;
+                      return SizedBox(
+                        width: itemWidth,
+                        child: itemBuilder(context, items[index], index),
+                      );
+                    },
+                  ),
+                );
+              },
+            ),
+          ),
         );
       },
     );

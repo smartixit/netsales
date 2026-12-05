@@ -128,15 +128,14 @@ class CustomFeatureAction extends StatelessWidget {
     final isEnabled = enabled && onPressed != null;
     final isWide = layout == _FeatureActionLayout.wide;
     final isCompact = layout == _FeatureActionLayout.compact;
-    final iconSize = isCompact ? 20.r : 24.r;
-    final iconBoxSize = isCompact ? 42.r : 52.r;
+    final isGrid = layout == _FeatureActionLayout.grid;
+    final iconSize = isCompact ? 20.r : (isGrid ? 18.r : 24.r);
+    final iconBoxSize = isCompact ? 42.r : (isGrid ? 36.r : 52.r);
     final radius = AppRadius.lgRadius;
 
     // The surface is a translucent tint of the feature color, not an opaque
     // pastel fill. BackdropFilter below supplies the actual glass refraction.
-    final surfaceTop = iconBackground.withValues(
-      alpha: isDark ? 0.76 : 0.78,
-    );
+    final surfaceTop = iconBackground.withValues(alpha: isDark ? 0.76 : 0.78);
     final surfaceBottom = iconBackground.withValues(
       alpha: isDark ? 0.62 : 0.64,
     );
@@ -166,10 +165,8 @@ class CustomFeatureAction extends StatelessWidget {
       maxLines: isWide ? 1 : 2,
       overflow: TextOverflow.ellipsis,
       textAlign: isWide ? TextAlign.start : TextAlign.center,
-      style: AppTypography.labelMedium.copyWith(
-        color: themeColors.onSurface,
-        fontWeight: FontWeight.w700,
-      ),
+      style: (isGrid ? AppTypography.labelSmall : AppTypography.labelMedium)
+          .copyWith(color: themeColors.onSurface, fontWeight: FontWeight.w700),
     );
 
     final descriptionWidget = description == null || description!.isEmpty
@@ -221,14 +218,10 @@ class CustomFeatureAction extends StatelessWidget {
             children: [
               iconBox,
               if (badge != null)
-                PositionedDirectional(
-                  top: -5.r,
-                  end: -5.r,
-                  child: badge!,
-                ),
+                PositionedDirectional(top: -5.r, end: -5.r, child: badge!),
             ],
           ),
-          AppSpacing.vSm,
+          if (isGrid) AppSpacing.vXxs else AppSpacing.vSm,
           titleWidget,
           if (descriptionWidget != null) ...[
             AppSpacing.vXxs,
@@ -244,9 +237,11 @@ class CustomFeatureAction extends StatelessWidget {
         filter: ImageFilter.blur(sigmaX: 9, sigmaY: 9),
         child: Container(
           constraints: BoxConstraints(
-            minHeight: isWide ? 76.h : (isCompact ? 96.h : 112.h),
+            minHeight: isWide
+                ? 76.h
+                : (isCompact ? 96.h : (isGrid ? 88.h : 112.h)),
           ),
-          padding: EdgeInsets.all(AppSpacing.sm),
+          padding: EdgeInsets.all(isGrid ? AppSpacing.xs : AppSpacing.sm),
           decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topLeft,
