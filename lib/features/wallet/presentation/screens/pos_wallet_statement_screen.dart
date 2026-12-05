@@ -63,19 +63,13 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
 
         final isTableView = controller.isTableView.value;
 
-        return NotificationListener<ScrollNotification>(
-          onNotification: (ScrollNotification scrollInfo) {
-            if (scrollInfo.metrics.pixels >=
-                    scrollInfo.metrics.maxScrollExtent - 200 &&
-                controller.hasMore.value &&
-                !controller.isLoadingMore.value &&
-                controller.loadMoreError.value == null) {
-              controller.loadMoreLogs();
-            }
-            return false;
-          },
-          child: CustomRefreshablePage.slivers(
-            onRefresh: () => controller.loadWalletAndLogs(isRefresh: true),
+        return CustomRefreshablePage.slivers(
+          onLoadMore: controller.loadMoreLogs,
+          hasMorePredicate: () =>
+              controller.hasMore.value &&
+              !controller.isLoadingMore.value &&
+              controller.loadMoreError.value == null,
+          onRefresh: () => controller.loadWalletAndLogs(isRefresh: true),
             maxContentWidth: 760,
             padding: EdgeInsets.all(AppSpacing.screenPadding),
             slivers: [
