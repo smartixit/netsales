@@ -332,15 +332,19 @@ class NetworkExpenseFormController extends GetxController {
             type: SnackType.error,
           );
         }
-      } finally {
+      }
+
+      if (savedExpense == null || isClosed) {
+        // No success transition will replace Loading on a failed save.
         if (CustomAnimationOverlay.isShowing) {
           await CustomAnimationOverlay.hide();
         }
+        return;
       }
 
-      if (savedExpense == null || isClosed) return;
-
       try {
+        // showSuccess replaces the active Loading route itself and waits
+        // for its exit transition before presenting the success animation.
         await CustomAnimationOverlay.showSuccess(
           message: editing
               ? 'تم تحديث المصروف (${savedExpense.displayReference}) بنجاح.'
