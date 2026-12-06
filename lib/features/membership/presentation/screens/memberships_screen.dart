@@ -199,7 +199,9 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
                 member: member,
                 actions: MembershipCardActionBar(
                   onDetails: () => actions.openMemberDetails(member),
-                  onMoreActions: () => actions.showMemberActions(member),
+                  onMoreActions: member.isOwner
+                      ? null
+                      : () => actions.showMemberActions(member),
                 ),
               );
             }, childCount: memberCount == 0 ? 0 : memberCount * 2 - 1),
