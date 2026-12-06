@@ -157,16 +157,9 @@ class CommercialDirectoryScreen
                 isNetworkView: controller.isNetworkView,
                 onTap: () => presentation.openPartnerDetails(link),
                 actions: CommercialPartnerCardActions(
-                  link: link,
                   isNetworkView: controller.isNetworkView,
                   onViewDetails: () => presentation.openPartnerDetails(link),
                   onMoreActions: () => presentation.showPartnerActions(link),
-                  onToggleStatus: controller.canTogglePartnerLink
-                      ? () => presentation.togglePartnerStatus(link)
-                      : null,
-                  onDelete: controller.canDeletePartnerLink
-                      ? () => presentation.unlinkPartner(link)
-                      : null,
                 ),
               );
             }, childCount: linkCount == 0 ? 0 : (linkCount * 2) - 1),
