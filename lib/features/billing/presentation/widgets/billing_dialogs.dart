@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/core/enums/billing_subscription_event_type.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/services/file_picker_service.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
@@ -657,7 +658,9 @@ class BillingDialogs {
                 nodes: List.generate(controller.eventRows.length, (index) {
                   final event = controller.eventRows[index];
                   final eventType =
-                      event['event_type']?.toString() ?? 'حدث اشتراك';
+                      event['event_type']?.toString() ?? '';
+                  final eventKind =
+                      BillingSubscriptionEventType.fromWire(eventType);
                   final fromStatus =
                       event['from_status']?.toString().trim();
                   final toStatus = event['to_status']?.toString().trim();
@@ -666,12 +669,16 @@ class BillingDialogs {
                       fromStatus,
                     if (toStatus != null && toStatus.isNotEmpty) toStatus,
                   ].join('  ←  ');
-                  final isCancellation = eventType.contains('CANCEL');
+                  final isCancellation =
+                      eventKind == BillingSubscriptionEventType.cancellationScheduled ||
+                      eventKind == BillingSubscriptionEventType.subscriptionCanceled ||
+                      eventKind ==
+                          BillingSubscriptionEventType.subscriptionCanceledAtPeriodEnd;
                   final isActivation = toStatus == 'ACTIVE' ||
                       toStatus == 'TRIALING';
 
                   return DocumentTimelineNodeData(
-                    title: eventType.replaceAll('_', ' '),
+                    title: BillingSubscriptionEventType.displayLabel(eventType),
                     subtitle: transition,
                     timestamp: event['occurred_at']?.toString(),
                     icon: isCancellation
