@@ -3,7 +3,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_message_preference.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_network_settings_entity.dart';
-import 'package:netsales/widgets/inputs/custom_switch.dart';
+import 'package:netsales/features/sms_settings/presentation/widgets/sms_settings_switch_tile.dart';
 
 class SmsNetworkIdentityCard extends StatelessWidget {
   const SmsNetworkIdentityCard({
@@ -270,12 +270,14 @@ class SmsNotificationPreferencesSection extends StatelessWidget {
                 title: group.key,
                 children: group.value
                     .map(
-                      (preference) => _SmsPreferenceRow(
+                      (preference) => SmsSettingsSwitchTile(
                         title: _labels[preference]!,
-                        value:
-                            settings.messageTypes[preference] ?? false,
+                        compact: true,
+                        value: settings.messageTypes[preference] ?? false,
                         enabled: enabled,
-                        onChanged: (value) => onChanged(preference, value),
+                        onChanged: enabled
+                            ? (value) => onChanged(preference, value)
+                            : null,
                       ),
                     )
                     .toList(),
@@ -338,51 +340,6 @@ class _SmsPreferenceGroup extends StatelessWidget {
             children[index],
           ],
           AppSpacing.vXs,
-        ],
-      ),
-    );
-  }
-}
-
-class _SmsPreferenceRow extends StatelessWidget {
-  const _SmsPreferenceRow({
-    required this.title,
-    required this.value,
-    required this.enabled,
-    required this.onChanged,
-  });
-
-  final String title;
-  final bool value;
-  final bool enabled;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-
-    return Padding(
-      padding: EdgeInsetsDirectional.symmetric(
-        horizontal: AppSpacing.md,
-        vertical: AppSpacing.sm,
-      ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              title,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                color: enabled ? colors.onSurface : colors.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          AppSpacing.hSm,
-          CustomSwitch(
-            value: value,
-            enabled: enabled,
-            onChanged: enabled ? onChanged : null,
-          ),
         ],
       ),
     );
