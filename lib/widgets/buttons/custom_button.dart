@@ -3,7 +3,6 @@ import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_elevation.dart';
@@ -322,7 +321,7 @@ class CustomButton extends StatelessWidget {
     height: height,
     padding: padding,
     margin: margin,
-    foregroundColor: foregroundColor ?? Get.context!.colors.primary,
+    foregroundColor: foregroundColor,
     textStyle: textStyle,
     child: child,
   );
