@@ -210,6 +210,8 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
     if (embedded) return content;
     return CustomAppScaffold(
       appBarTitle: 'إدارة الشبكات',
+      applyDefaultContentPadding: true,
+      embedded: embedded,
       body: content,
     );
   }
