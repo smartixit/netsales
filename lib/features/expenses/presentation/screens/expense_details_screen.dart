@@ -141,9 +141,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
             ],
           ),
         ),
-        body: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Align(
+        body: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
@@ -314,7 +312,6 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
               ),
             ),
           ),
-        ),
       );
     });
   }
