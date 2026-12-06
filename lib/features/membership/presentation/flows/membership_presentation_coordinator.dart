@@ -202,11 +202,6 @@ class MembershipPresentationCoordinator {
 
   void showMemberActions(WorkspaceMemberEntity member) {
     final items = <CustomBottomSheetActionItem>[
-      CustomBottomSheetActionItem(
-        title: 'عرض الملف التعريفي',
-        icon: Icons.person_outline_rounded,
-        onTap: () => openMemberDetails(member),
-      ),
       if (controller.canChangeMemberRole && !member.isOwner)
         CustomBottomSheetActionItem(
           title: 'تغيير الدور الوظيفي',
