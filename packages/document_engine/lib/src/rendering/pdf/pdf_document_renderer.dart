@@ -629,7 +629,10 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           final chart = section.nodes[++nodeIndex] as DocumentChart;
           widgets.add(
             pw.NewPage(
-              freeSpace: _chartOpeningSpace(template.theme, hasSectionTitle: true),
+              freeSpace: _chartOpeningSpace(
+                template.theme,
+                hasSectionTitle: true,
+              ),
             ),
           );
           widgets.addAll(
