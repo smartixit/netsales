@@ -64,9 +64,7 @@ void main() {
       return DocumentTableRow(
         id: 'transaction-$rowNumber',
         cells: [
-          DocumentTableCell(
-            value: DocumentTextValue('INV-2026-$rowNumber'),
-          ),
+          DocumentTableCell(value: DocumentTextValue('INV-2026-$rowNumber')),
           DocumentTableCell(
             value: DocumentTextValue(
               index.isEven ? 'اشتراك شبكة' : 'تجديد خدمة',
@@ -74,9 +72,7 @@ void main() {
           ),
           DocumentTableCell(value: DocumentDecimalValue('$amount.00')),
           DocumentTableCell(
-            value: DocumentTextValue(
-              index % 3 == 0 ? 'مدفوع' : 'قيد التسوية',
-            ),
+            value: DocumentTextValue(index % 3 == 0 ? 'مدفوع' : 'قيد التسوية'),
           ),
         ],
       );
@@ -101,8 +97,7 @@ void main() {
           title: 'الملخص التنفيذي',
           nodes: [
             const DocumentParagraph(
-              text:
-                  'يعرض هذا المستند بيانات التقرير كما وردت من التطبيق المستهلك، دون إعادة احتساب أي قيمة مالية داخل محرك المستندات.',
+              text: 'يعرض هذا المستند بيانات التقرير كما وردت من التطبيق المستهلك، دون إعادة احتساب أي قيمة مالية داخل محرك المستندات.',
               direction: DocumentTextDirection.rightToLeft,
             ),
             DocumentStatusBanner(
@@ -218,8 +213,7 @@ void main() {
             ),
             DocumentCallout(
               title: 'ملاحظة للمراجعة',
-              body:
-                  'تعكس القيم والأوصاف الواردة في المستند البيانات التي زوّد بها التطبيق المستهلك. لا يجري محرك المستندات أي تسوية أو تجميع مالي.',
+              body: 'تعكس القيم والأوصاف الواردة في المستند البيانات التي زوّد بها التطبيق المستهلك. لا يجري محرك المستندات أي تسوية أو تجميع مالي.',
               tone: DocumentStatusTone.info,
             ),
             DocumentDivider(),
