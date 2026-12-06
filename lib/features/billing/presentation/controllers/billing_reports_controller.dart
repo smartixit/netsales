@@ -6,16 +6,17 @@ import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
-import 'package:netsales/core/services/file_export_service.dart';
-import 'package:netsales/features/billing/data/services/billing_report_document_service.dart';
+import 'package:netsales/features/billing/domain/services/billing_report_document_exporter.dart';
 
 class BillingReportsController extends GetxController {
   BillingReportsController({
     required this.useCases,
+    required this.documentExporter,
     required this.networkId,
     this.networkIdSignal,
   });
   final BillingUseCases useCases;
+  final BillingReportDocumentExporter documentExporter;
   final int? Function() networkId;
   final RxnInt? networkIdSignal;
   Worker? _networkWorker;
@@ -580,12 +581,9 @@ class BillingReportsController extends GetxController {
         return;
       }
 
-      final result = await FileExportService.instance.saveFile(
+      final result = await documentExporter.saveCsv(
         bytes: bytes,
-        fileName: 'Billing-$type',
-        extension: 'csv',
-        namingStrategy: FileNamingStrategy.report,
-        autoOpen: false,
+        reportType: type,
       );
       if (revision != _revision ||
           network != networkId() ||
@@ -747,7 +745,7 @@ class BillingReportsController extends GetxController {
           identical(criteria.value, criteriaStateSnapshot) &&
           identical(presentation.value, presentationSnapshot);
 
-      final result = await BillingReportDocumentService.instance.exportSummary(
+      final result = await documentExporter.exportSummary(
         reportType: type,
         reportLabel: label,
         summary: metrics,
