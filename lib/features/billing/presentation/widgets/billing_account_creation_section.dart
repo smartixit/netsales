@@ -38,7 +38,8 @@ class BillingAccountCreationSection extends StatelessWidget {
           text: 'إنشاء حساب الفوترة',
           prefix: Icons.add_business_outlined,
           loading: controller.isMutating.value,
-          onPressed: controller.selectedCurrencyId.value == null
+          onPressed: controller.selectedCurrencyId.value == null ||
+                  controller.isMutating.value
               ? null
               : controller.createAccount,
         ),
