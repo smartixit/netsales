@@ -157,6 +157,10 @@ class ExpensesScreen extends GetView<NetworkExpensesController> {
 
     if (embedded) return content;
 
-    return CustomAppScaffold(appBarTitle: controller.pageTitle, body: content);
+    return CustomAppScaffold(
+      appBarTitle: controller.pageTitle,
+      applyDefaultContentPadding: true,
+      body: content,
+    );
   }
 }
