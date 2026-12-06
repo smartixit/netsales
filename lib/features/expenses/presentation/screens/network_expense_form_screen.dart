@@ -56,20 +56,13 @@ class NetworkExpenseFormScreen extends GetView<NetworkExpenseFormController> {
           isActionEnabled: controller.canSubmit,
           onAction: controller.canSubmit ? controller.submitExpense : null,
         ),
-        body: LayoutBuilder(
-          builder: (context, constraints) {
-           
-            return Align(
+        body: Align(
               alignment: Alignment.topCenter,
               child: ConstrainedBox(
                 constraints: const BoxConstraints(
                   maxWidth: AppBreakpoints.maxFormWidth,
                 ),
-                child: SingleChildScrollView(
-                  keyboardDismissBehavior:
-                      ScrollViewKeyboardDismissBehavior.onDrag,
-
-                  child: Form(
+                child: Form(
                     key: controller.formKey,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -146,11 +139,8 @@ class NetworkExpenseFormScreen extends GetView<NetworkExpenseFormController> {
                       ],
                     ),
                   ),
-                ),
               ),
-            );
-          },
-        ),
+            ),
       );
     });
   }

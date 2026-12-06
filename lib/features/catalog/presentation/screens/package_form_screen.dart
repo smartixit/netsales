@@ -27,6 +27,7 @@ class PackageFormScreen extends GetView<PackageFormController> {
 
       return CustomAppScaffold(
         appBarTitle: isEditing ? 'تعديل باقة الكروت' : 'إنشاء باقة كروت',
+        applyDefaultContentPadding: true,
         body: LayoutBuilder(
           builder: (context, constraints) {
             final isWideLayout = constraints.maxWidth >= 920;
@@ -49,15 +50,7 @@ class PackageFormScreen extends GetView<PackageFormController> {
               ),
             );
 
-            return SingleChildScrollView(
-              keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-              padding: EdgeInsetsDirectional.fromSTEB(
-                AppSpacing.cardPadding,
-                AppSpacing.appBarHeight + AppSpacing.md,
-                AppSpacing.cardPadding,
-                AppSpacing.xl,
-              ),
-              child: Center(
+            return Center(
                 child: ConstrainedBox(
                   constraints: BoxConstraints(
                     maxWidth: isWideLayout ? 1440 : 760,
@@ -79,7 +72,6 @@ class PackageFormScreen extends GetView<PackageFormController> {
                         )
                       : content,
                 ),
-              ),
             );
           },
         ),

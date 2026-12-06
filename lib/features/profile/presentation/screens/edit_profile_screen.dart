@@ -17,8 +17,7 @@ class EditProfileScreen extends GetView<ProfileEditFormController> {
     return CustomAppScaffold(
       appBarTitle: 'تعديل الملف الشخصي',
       applyDefaultContentPadding: true,
-      body: SingleChildScrollView(
-        child: Form(
+      body: Form(
           key: controller.formKey,
           child: CustomSectionContainer(
             icon: Icons.person,
@@ -71,7 +70,6 @@ class EditProfileScreen extends GetView<ProfileEditFormController> {
               ],
             ),
           ),
-        ),
       ),
     );
   }

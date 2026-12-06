@@ -18,15 +18,8 @@ class ProfileTwoFactorVerificationScreen extends GetView<Profile2faController> {
       showBackButton: true,
       onBackPressed: () => Get.back<void>(),
       maxWidth: AppBreakpoints.maxFormWidth,
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.appBarHeight + AppSpacing.md,
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.md,
-        ),
-        child: Column(
+      applyDefaultContentPadding: true,
+      body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             OtpVerificationHeader(
@@ -57,7 +50,6 @@ class ProfileTwoFactorVerificationScreen extends GetView<Profile2faController> {
             ),
           ],
         ),
-      ),
     );
   }
 }
