@@ -142,176 +142,176 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
           ),
         ),
         body: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // 1. الترويسة القيادية
-                CustomDocumentDetailsHero(
-                  reference: displayReference,
-                  statusPresentation: statusPres,
-                  dateLabel: expense.formattedExpenseDate,
-                  heroTitle: 'سند صرف معتمد',
-                  actorLabel:
-                      expense.createdByName != null &&
-                          expense.createdByName!.trim().isNotEmpty
-                      ? 'سُجل بواسطة: ${expense.createdByName!.trim()}'
-                      : null,
-                  actorIcon: Icons.verified_user_outlined,
-                  actorColor: colors.primary,
-                ),
-                AppSpacing.vMd,
-
-                // 2. شريط المؤشرات المالية والتفقيط
-                CustomDocumentMetricsStrip(
-                  amountForWords: expense.expenseTotalAmount,
-                  metrics: [
-                    CustomMetricCardData(
-                      label: 'إجمالي المصروف',
-                      value: AmountFormatter.formatValue(
-                        expense.expenseTotalAmount,
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // 1. الترويسة القيادية
+                  CustomDocumentDetailsHero(
+                    reference: displayReference,
+                    statusPresentation: statusPres,
+                    dateLabel: expense.formattedExpenseDate,
+                    heroTitle: 'سند صرف معتمد',
+                    actorLabel:
+                        expense.createdByName != null &&
+                            expense.createdByName!.trim().isNotEmpty
+                        ? 'سُجل بواسطة: ${expense.createdByName!.trim()}'
+                        : null,
+                    actorIcon: Icons.verified_user_outlined,
+                    actorColor: colors.primary,
+                  ),
+                  AppSpacing.vMd,
+  
+                  // 2. شريط المؤشرات المالية والتفقيط
+                  CustomDocumentMetricsStrip(
+                    amountForWords: expense.expenseTotalAmount,
+                    metrics: [
+                      CustomMetricCardData(
+                        label: 'إجمالي المصروف',
+                        value: AmountFormatter.formatValue(
+                          expense.expenseTotalAmount,
+                        ),
+                        unit: 'ر.ي',
+                        icon: Icons.account_balance_wallet_rounded,
+                        accentColor: colors.primary,
+                        isPrimary: true,
+                        caption: 'مخصوم من المحفظة',
                       ),
-                      unit: 'ر.ي',
-                      icon: Icons.account_balance_wallet_rounded,
+                      CustomMetricCardData(
+                        label: 'عدد البنود',
+                        value: '${expense.items.length}',
+                        unit: 'بند',
+                        icon: Icons.format_list_bulleted_rounded,
+                        accentColor: colors.secondary,
+                        caption: 'بيانات الصرف',
+                      ),
+                      CustomMetricCardData(
+                        label: 'المرفقات',
+                        value: '${expense.attachments.length}',
+                        unit: 'ملف',
+                        icon: Icons.attach_file_rounded,
+                        accentColor: colors.primary,
+                        caption: 'إيصالات ومستندات',
+                      ),
+                    ],
+                  ),
+                  AppSpacing.vMd,
+  
+                  // 3. بطاقة أطراف السند والاعتماد
+                  CustomDocumentPartiesCard(
+                    title: 'بيانات الصرف والاعتماد',
+                    firstParty: DocumentPartyData(
+                      roleLabel: 'الجهة المصدرة للسند (الشبكة)',
+                      name: expense.networkName ?? 'الشبكة',
+                      phoneNumber: expense.networkPhoneNumber,
+                      logoUrl: expense.networkLogo,
                       accentColor: colors.primary,
-                      isPrimary: true,
-                      caption: 'مخصوم من المحفظة',
                     ),
-                    CustomMetricCardData(
-                      label: 'عدد البنود',
-                      value: '${expense.items.length}',
-                      unit: 'بند',
-                      icon: Icons.format_list_bulleted_rounded,
+                    flowLabel: 'صرف نفقات تشغيلية معتمدة',
+                    secondParty: DocumentPartyData(
+                      roleLabel: 'المسؤول عن تسجيل الصرف',
+                      name: expense.createdByName ?? 'مستخدم النظام',
                       accentColor: colors.secondary,
-                      caption: 'بيانات الصرف',
                     ),
-                    CustomMetricCardData(
-                      label: 'المرفقات',
-                      value: '${expense.attachments.length}',
-                      unit: 'ملف',
+                  ),
+                  AppSpacing.vLg,
+  
+                  // 4. بنود المصروف التفصيلية داخل CustomSectionContainer
+                  CustomSectionContainer(
+                    icon: Icons.list_alt_rounded,
+                    title: 'بنود المصروف (${expense.items.length})',
+                    trailing: Text(
+                      '${AmountFormatter.formatValue(expense.expenseTotalAmount)} ر.ي',
+                      style: AppTypography.titleSmall.copyWith(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (int i = 0; i < expense.items.length; i++) ...[
+                          if (i > 0)
+                            Divider(
+                              height: 1,
+                              thickness: 0.8,
+                              color: colors.outlineVariant.withValues(
+                                alpha: 0.35,
+                              ),
+                            ),
+                          ExpenseDetailItemRow(
+                            index: i,
+                            item: expense.items[i],
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+  
+                  // 5. المرفقات والمستندات داخل CustomSectionContainer
+                  if (expense.attachments.isNotEmpty) ...[
+                    AppSpacing.vLg,
+                    CustomSectionContainer(
                       icon: Icons.attach_file_rounded,
-                      accentColor: colors.primary,
-                      caption: 'إيصالات ومستندات',
+                      title:
+                          'المستندات والمرفقات (${expense.attachments.length})',
+                      trailing: Text(
+                        'اضغط للمعاينة',
+                        style: AppTypography.bodySmall.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                      child: SizedBox(
+                        height: 72.w,
+                        child: ListView.separated(
+                          scrollDirection: Axis.horizontal,
+                          physics: const BouncingScrollPhysics(),
+                          itemCount: expense.attachments.length,
+                          separatorBuilder: (_, _) => AppSpacing.hSm,
+                          itemBuilder: (context, index) =>
+                              ExpenseAttachmentTile(
+                                attachment: expense.attachments[index],
+                                onTap: () =>
+                                    controller.openAttachment(context, index),
+                              ),
+                        ),
+                      ),
                     ),
                   ],
-                ),
-                AppSpacing.vMd,
-
-                // 3. بطاقة أطراف السند والاعتماد
-                CustomDocumentPartiesCard(
-                  title: 'بيانات الصرف والاعتماد',
-                  firstParty: DocumentPartyData(
-                    roleLabel: 'الجهة المصدرة للسند (الشبكة)',
-                    name: expense.networkName ?? 'الشبكة',
-                    phoneNumber: expense.networkPhoneNumber,
-                    logoUrl: expense.networkLogo,
-                    accentColor: colors.primary,
-                  ),
-                  flowLabel: 'صرف نفقات تشغيلية معتمدة',
-                  secondParty: DocumentPartyData(
-                    roleLabel: 'المسؤول عن تسجيل الصرف',
-                    name: expense.createdByName ?? 'مستخدم النظام',
-                    accentColor: colors.secondary,
-                  ),
-                ),
-                AppSpacing.vLg,
-
-                // 4. بنود المصروف التفصيلية داخل CustomSectionContainer
-                CustomSectionContainer(
-                  icon: Icons.list_alt_rounded,
-                  title: 'بنود المصروف (${expense.items.length})',
-                  trailing: Text(
-                    '${AmountFormatter.formatValue(expense.expenseTotalAmount)} ر.ي',
-                    style: AppTypography.titleSmall.copyWith(
-                      color: colors.primary,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      for (int i = 0; i < expense.items.length; i++) ...[
-                        if (i > 0)
-                          Divider(
-                            height: 1,
-                            thickness: 0.8,
-                            color: colors.outlineVariant.withValues(
-                              alpha: 0.35,
-                            ),
+  
+                  if (expense.expenseDate != null ||
+                      expense.createdAt != null ||
+                      expense.updatedAt != null) ...[
+                    // 6. سجل التواريخ والتدقيق الموحد للمستندات
+                    AppSpacing.vLg,
+                    CustomDocumentAuditSection(
+                      entries: [
+                        if (expense.expenseDate != null)
+                          CustomDocumentAuditEntry(
+                            label: 'تاريخ المصروف',
+                            value: expense.formattedExpenseDate,
+                            icon: Icons.event_available_rounded,
                           ),
-                        ExpenseDetailItemRow(
-                          index: i,
-                          item: expense.items[i],
-                        ),
+  
+                        if (expense.updatedAt != null)
+                          CustomDocumentAuditEntry(
+                            label: 'آخر تحديث',
+                            value: DateFormatter.dateTime(expense.updatedAt!),
+                            icon: Icons.update_rounded,
+                          ),
                       ],
-                    ],
-                  ),
-                ),
-
-                // 5. المرفقات والمستندات داخل CustomSectionContainer
-                if (expense.attachments.isNotEmpty) ...[
-                  AppSpacing.vLg,
-                  CustomSectionContainer(
-                    icon: Icons.attach_file_rounded,
-                    title:
-                        'المستندات والمرفقات (${expense.attachments.length})',
-                    trailing: Text(
-                      'اضغط للمعاينة',
-                      style: AppTypography.bodySmall.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
+                      isExpanded: controller.isAuditExpanded.value,
+                      onToggle: controller.toggleAuditExpanded,
                     ),
-                    child: SizedBox(
-                      height: 72.w,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        physics: const BouncingScrollPhysics(),
-                        itemCount: expense.attachments.length,
-                        separatorBuilder: (_, _) => AppSpacing.hSm,
-                        itemBuilder: (context, index) =>
-                            ExpenseAttachmentTile(
-                              attachment: expense.attachments[index],
-                              onTap: () =>
-                                  controller.openAttachment(context, index),
-                            ),
-                      ),
-                    ),
-                  ),
+                  ],
+  
+                  AppSpacing.vGiant,
                 ],
-
-                if (expense.expenseDate != null ||
-                    expense.createdAt != null ||
-                    expense.updatedAt != null) ...[
-                  // 6. سجل التواريخ والتدقيق الموحد للمستندات
-                  AppSpacing.vLg,
-                  CustomDocumentAuditSection(
-                    entries: [
-                      if (expense.expenseDate != null)
-                        CustomDocumentAuditEntry(
-                          label: 'تاريخ المصروف',
-                          value: expense.formattedExpenseDate,
-                          icon: Icons.event_available_rounded,
-                        ),
-
-                      if (expense.updatedAt != null)
-                        CustomDocumentAuditEntry(
-                          label: 'آخر تحديث',
-                          value: DateFormatter.dateTime(expense.updatedAt!),
-                          icon: Icons.update_rounded,
-                        ),
-                    ],
-                    isExpanded: controller.isAuditExpanded.value,
-                    onToggle: controller.toggleAuditExpanded,
-                  ),
-                ],
-
-                AppSpacing.vGiant,
-              ],
+              ),
             ),
           ),
-        ),
       );
     });
   }
