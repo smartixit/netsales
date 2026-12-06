@@ -34,7 +34,6 @@ class MembershipCard extends StatelessWidget {
     );
 
     return CustomExecutiveCard(
-      onTap: onDetails,
       header: ExecutiveCardHeader(
         leading: CustomAvatarBadge(
           imageUrl: member.user?.profilePictureUrl,
