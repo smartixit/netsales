@@ -612,6 +612,7 @@ class NetworkPosLifecycleController extends GetxController {
       return;
     }
 
+    var succeeded = false;
     try {
       isSavingDiscount.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -640,18 +641,9 @@ class NetworkPosLifecycleController extends GetxController {
       } else {
         await updatePackagePosDiscountUseCase(discount.discountId, payload);
       }
-      // Close the loading route before dismissing the editor dialog.
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
-      Get.back<void>();
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(
-        message: discount == null
-            ? 'تم إنشاء خصم الباقة بنجاح.'
-            : 'تم تحديث خصم الباقة بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر حفظ خصم الباقة',
@@ -669,6 +661,15 @@ class NetworkPosLifecycleController extends GetxController {
         await CustomAnimationOverlay.hide();
       }
       isSavingDiscount.value = false;
+    }
+
+    if (succeeded) {
+      Get.back<void>();
+      await CustomAnimationOverlay.showSuccess(
+        message: discount == null
+            ? 'تم إنشاء خصم الباقة بنجاح.'
+            : 'تم تحديث خصم الباقة بنجاح.',
+      );
     }
   }
 
@@ -956,6 +957,7 @@ class NetworkPosLifecycleController extends GetxController {
       return;
     }
 
+    var succeeded = false;
     try {
       isSaving.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -985,18 +987,9 @@ class NetworkPosLifecycleController extends GetxController {
           payload: payload,
         );
       }
-      // Close the loading route before dismissing the agreement editor.
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
-      Get.back<void>();
       await loadAgreements(refresh: true);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(
-        message: agreement == null
-            ? 'تم إنشاء مسودة الاتفاقية بنجاح.'
-            : 'تم تحديث مسودة الاتفاقية بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر حفظ مسودة الاتفاقية',
@@ -1014,6 +1007,15 @@ class NetworkPosLifecycleController extends GetxController {
         await CustomAnimationOverlay.hide();
       }
       isSaving.value = false;
+    }
+
+    if (succeeded) {
+      Get.back<void>();
+      await CustomAnimationOverlay.showSuccess(
+        message: agreement == null
+            ? 'تم إنشاء مسودة الاتفاقية بنجاح.'
+            : 'تم تحديث مسودة الاتفاقية بنجاح.',
+      );
     }
   }
 
