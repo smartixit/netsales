@@ -27,6 +27,7 @@ class NotificationCenterScreen extends GetView<NotificationController> {
 
     return CustomAppScaffold(
       showBackButton: true,
+      applyDefaultContentPadding: true,
       appBarTitleWidget: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -89,7 +90,6 @@ class NotificationCenterScreen extends GetView<NotificationController> {
         onLoadMore: controller.loadMoreNotifications,
         hasMorePredicate: () =>
             controller.hasMore && !controller.isLoadingMore.value,
-        embedded: true,
         maxContentWidth: 720,
         scrollKey: const PageStorageKey<String>('notifications-center-scroll'),
         slivers: [
