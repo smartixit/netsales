@@ -37,10 +37,7 @@ final Expando<Map<DocumentFontRole, pw.Font>> _brandingFontFaces =
 /// RTL and mixed-direction text require an explicitly injected, licensed
 /// OpenType shaping provider. The default configuration remains fail-closed.
 final class PdfDocumentRenderer implements DocumentRenderer {
-  const PdfDocumentRenderer({
-    this.textShapingProvider,
-    this.onRenderError,
-  });
+  const PdfDocumentRenderer({this.textShapingProvider, this.onRenderError});
 
   /// OpenType/BiDi provider injected by the host after loading a licensed font.
   /// It is deliberately injected rather than loading Flutter assets here.
