@@ -528,8 +528,6 @@ class NetworkPosLifecycleController extends GetxController {
     return packageId == null ? 'باقة غير محددة' : 'باقة #$packageId';
   }
 
-
-
   Future<void> saveDiscount({PackagePosDiscountEntity? discount}) async {
     if (isSavingDiscount.value ||
         (discount == null && !canCreateDiscount) ||
@@ -666,7 +664,6 @@ class NetworkPosLifecycleController extends GetxController {
 
   Future<void> deleteDiscount(PackagePosDiscountEntity discount) async {
     if (!canDeleteDiscount || isSavingDiscount.value) return;
-
 
     var succeeded = false;
     try {
@@ -833,8 +830,6 @@ class NetworkPosLifecycleController extends GetxController {
     }
   }
 
-
-
   Future<void> saveDraft({NetworkPosAgreementEntity? agreement}) async {
     if (isSaving.value || !canManageAgreements) return;
     final title = titleController.text.trim();
@@ -909,8 +904,6 @@ class NetworkPosLifecycleController extends GetxController {
       );
     }
   }
-
-
 
   Future<void> runAgreementAction(
     Future<NetworkPosAgreementEntity> Function() action,
