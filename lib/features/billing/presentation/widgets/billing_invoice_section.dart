@@ -49,6 +49,7 @@ class BillingInvoiceSection extends StatelessWidget {
     final canPay = invoice['can_submit_payment'] == true &&
         availableMinor > 0 &&
         invoiceId != null;
+    final hasPaymentMethods = controller.paymentMethods.isNotEmpty;
 
     return CustomSurfaceCard(
       margin: const EdgeInsets.all(4),
@@ -108,11 +109,15 @@ class BillingInvoiceSection extends StatelessWidget {
                         onPressed: () =>
                             BillingDialogs.invoiceDetails(controller, invoiceId),
                       ),
-                    if (canPay)
+                    if (canPay && hasPaymentMethods)
                       CustomButton.primary(
                         text: 'تسجيل دفعة',
                         onPressed: () =>
                             BillingDialogs.payInvoice(controller, invoice),
+                      )
+                    else if (canPay)
+                      const Text(
+                        'لا توجد وسيلة دفع متاحة بهذه العملة حالياً.',
                       ),
                   ],
                 ),
