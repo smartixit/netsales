@@ -1191,7 +1191,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         ),
       if (node.approvedAt != null)
         _text(
-          'Approved at: ${node.approvedAt!.toIso8601String()}',
+          'Approved at: ${formatDocumentTimestamp(node.approvedAt!)}',
           fontWeight: DocumentFontWeight.regular,
         ),
     ];
@@ -1869,7 +1869,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     DocumentTextValue(:final value) => value,
     DocumentIntegerValue(:final value) => value.toString(),
     DocumentDecimalValue(:final value) => value,
-    DocumentDateTimeValue(:final value) => value.toIso8601String(),
+    DocumentDateTimeValue(:final displayValue) => displayValue,
     DocumentBooleanValue(:final value) => value.toString(),
   };
 }

@@ -76,6 +76,7 @@ void _validateDocumentTextBudget({
   void addValue(DocumentValue value) {
     if (value is DocumentTextValue) add(value.value);
     if (value is DocumentDecimalValue) add(value.value);
+    if (value is DocumentDateTimeValue) add(value.displayValue);
   }
 
   add(metadata.title);

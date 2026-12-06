@@ -4,6 +4,29 @@ import 'package:document_engine/document_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+
+  group('DocumentDateTimeValue', () {
+    test('retains its typed value and explicit host display label', () {
+      final value = DocumentDateTimeValue(
+        DateTime.utc(2026, 12, 6),
+        displayValue: '6 ديسمبر 2026',
+      );
+
+      expect(value.value, DateTime.utc(2026, 12, 6));
+      expect(value.displayValue, '6 ديسمبر 2026');
+    });
+
+    test('rejects an empty display label', () {
+      expect(
+        () => DocumentDateTimeValue(
+          DateTime.utc(2026, 12, 6),
+          displayValue: '  ',
+        ),
+        throwsArgumentError,
+      );
+    });
+  });
+
   group('Stable identifiers', () {
     test('accept valid identifiers and preserve value equality', () {
       expect(DocumentId('doc:2026-001'), DocumentId('doc:2026-001'));

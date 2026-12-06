@@ -333,7 +333,7 @@ class _DocumentPreviewFooter extends StatelessWidget {
               ),
               if (metadata.createdAt != null)
                 Text(
-                  metadata.createdAt!.toIso8601String(),
+                  formatDocumentTimestamp(metadata.createdAt!),
                   textAlign: TextAlign.end,
                   style: _documentTextStyle(
                     theme: theme,
@@ -1469,7 +1469,7 @@ class _DocumentSignatureView extends StatelessWidget {
             ),
           if (signature.approvedAt != null)
             Text(
-              signature.approvedAt!.toIso8601String(),
+              formatDocumentTimestamp(signature.approvedAt!),
               style: _documentTextStyle(
                 theme: theme,
                 size: theme.typography.captionSize * scale,
@@ -1899,7 +1899,7 @@ String _documentValueText(DocumentValue value) => switch (value) {
   DocumentTextValue(:final value) => value,
   DocumentIntegerValue(:final value) => value.toString(),
   DocumentDecimalValue(:final value) => value,
-  DocumentDateTimeValue(:final value) => value.toIso8601String(),
+  DocumentDateTimeValue(:final displayValue) => displayValue,
   DocumentBooleanValue(:final value) => value ? 'True' : 'False',
 };
 

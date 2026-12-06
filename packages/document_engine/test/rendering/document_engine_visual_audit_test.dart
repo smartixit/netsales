@@ -118,7 +118,7 @@ void main() {
                 ),
                 DocumentInfoItem(
                   label: 'تاريخ الإصدار',
-                  value: DocumentDateTimeValue(DateTime.utc(2026, 12, 6)),
+                  value: DocumentDateTimeValue(\n                    DateTime.utc(2026, 12, 6),\n                    displayValue: '6 ديسمبر 2026',\n                  ),
                 ),
                 DocumentInfoItem(
                   label: 'النطاق',
