@@ -38,6 +38,9 @@ class BillingSubscriptionSection extends StatelessWidget {
   Widget _tile(Map<String, dynamic> subscription) {
     final id = (subscription['billing_subscription_id'] as num?)?.toInt();
     final status = BillingStatus.fromWire(subscription['status']?.toString());
+    final cancellationScheduled = subscription['cancel_at_period_end'] == true;
+    final gracePeriodEnd = subscription['grace_period_ends_at']?.toString();
+    final trialEnd = subscription['trial_end']?.toString();
     final rawPlan = subscription['plan'];
     final plan = rawPlan is Map
         ? Map<String, dynamic>.from(rawPlan)
@@ -61,6 +64,12 @@ class BillingSubscriptionSection extends StatelessWidget {
                 Text(
                   'نهاية الفترة: ${subscription['current_period_end']?.toString() ?? '—'}',
                 ),
+                if (status == BillingStatus.trialing && trialEnd != null)
+                  Text('نهاية التجربة: $trialEnd'),
+                if (gracePeriodEnd != null && gracePeriodEnd.isNotEmpty)
+                  Text('نهاية مهلة السماح: $gracePeriodEnd'),
+                if (cancellationScheduled)
+                  const Text('الإلغاء مجدول عند نهاية الفترة الحالية.'),
               ],
             ),
           ),
@@ -80,14 +89,16 @@ class BillingSubscriptionSection extends StatelessWidget {
                 ),
                 if (status.canCancelSubscription)
                   CustomButton.outline(
-                    text: 'إلغاء',
+                    text: cancellationScheduled ? 'إنهاء الآن' : 'إلغاء',
                     onPressed: id == null
                         ? null
                         : () => BillingDialogs.cancelSubscription(
                             controller,
                             id,
                             allowPeriodEnd:
-                                status.canScheduleSubscriptionCancellation,
+                                status.canScheduleSubscriptionCancellation &&
+                                !cancellationScheduled,
+                            alreadyScheduled: cancellationScheduled,
                           ),
                   ),
               ],
