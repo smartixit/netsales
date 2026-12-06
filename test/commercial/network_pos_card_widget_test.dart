@@ -46,11 +46,8 @@ void main() {
             isNetworkView: true,
             onTap: () {},
             actions: CommercialPartnerCardActions(
-              link: link,
               isNetworkView: true,
               onViewDetails: () {},
-              onToggleStatus: () {},
-              onDelete: () {},
               onMoreActions: () {},
             ),
           ),
@@ -76,11 +73,8 @@ void main() {
             isNetworkView: true,
             onTap: () {},
             actions: CommercialPartnerCardActions(
-              link: link,
               isNetworkView: true,
               onViewDetails: () => detailsTapped = true,
-              onToggleStatus: () {},
-              onDelete: () {},
               onMoreActions: () {},
             ),
           ),
