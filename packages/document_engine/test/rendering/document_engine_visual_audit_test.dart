@@ -296,7 +296,7 @@ void main() {
       '${outputDirectory.path}/netsales-arabic-executive-report.metadata.txt',
     );
     await metadataFile.writeAsString(
-      'pdf_sha256=${artifact.sha256}\\npdf_page_count=${artifact.pageCount}\\n',
+      'pdf_sha256=${artifact.sha256}\npdf_page_count=${artifact.pageCount}\n',
       flush: true,
     );
     // These stable details make it possible to identify the exact PDF reviewed.

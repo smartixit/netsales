@@ -134,11 +134,20 @@ jobs:
           declared_pages="$(sed -n 's/^pdf_page_count=//p' "$manifest")"
           test -n "$actual_pages"
           test "$declared_pages" = "$actual_pages"
+          printf 'PDF pages: actual=%s declared=%s\\n' "$actual_pages" "$declared_pages"
           for page in $(seq 2 "$actual_pages"); do
-            pdftotext -f "$page" -l "$page" "$pdf_path" - |
-              grep -Fq "$page/$actual_pages"
+            page_text="$(pdftotext -f "$page" -l "$page" "$pdf_path" - | tr -d '[:space:]')"
+            expected_label="$(printf '%s/%s' "$page" "$actual_pages")"
+            if ! grep -Fq "$expected_label" <<< "$page_text"; then
+              printf 'Missing page label %s on PDF page %s. Extracted text: %s\\n' "$expected_label" "$page" "$page_text"
+              exit 1
+            fi
           done
-          pdftotext -f 2 -l 2 "$pdf_path" - | grep -Fq "FIRST CONTENT PAGE"
+          first_page_text="$(pdftotext -f 2 -l 2 "$pdf_path" -)"
+          if ! grep -Fq "FIRST CONTENT PAGE" <<< "$first_page_text"; then
+            printf 'First content page footer marker is missing. Extracted text: %s\\n' "$first_page_text"
+            exit 1
+          fi
 
       - name: Upload rendered PDF and page images
         uses: actions/upload-artifact@v4
