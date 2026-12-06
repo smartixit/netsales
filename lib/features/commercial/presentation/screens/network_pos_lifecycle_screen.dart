@@ -1067,7 +1067,8 @@ class _LifecycleArchiveTab extends StatelessWidget {
                       CustomButton.secondary(
                         text: 'استعادة العلاقة',
                         prefix: Icons.restore_rounded,
-                        onPressed: controller.isSaving.value
+                        onPressed:
+                            controller.restoringLinkIds.contains(link.networkPosId)
                             ? null
                             : () => controller.restoreLink(link),
                       ),
@@ -1141,10 +1142,10 @@ class _LifecycleArchiveTab extends StatelessWidget {
                         CustomButton.secondary(
                           text: 'استعادة الخصم',
                           prefix: Icons.restore_rounded,
-                          onPressed: controller.isSavingDiscount.value
+                          onPressed:
+                              controller.restoringDiscountIds.contains(discount.discountId)
                               ? null
-                              : () =>
-                                    controller.restorePackageDiscount(discount),
+                              : () => controller.restorePackageDiscount(discount),
                         ),
                       ],
                     ],
