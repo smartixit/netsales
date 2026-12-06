@@ -49,6 +49,7 @@ class ProfileTwoFactorVerificationScreen extends GetView<Profile2faController> {
               ),
             ),
           ],
+        ),
     );
   }
 }
