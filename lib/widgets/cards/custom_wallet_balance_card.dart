@@ -217,7 +217,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                               ? Text(
                                   _presentedBalance,
                                   maxLines: 1,
-                                  style: AppTypography.displaySmall.copyWith(
+                                  style: AppTypography.currencyHero.copyWith(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w900,
                                     letterSpacing: 0.5,
@@ -227,7 +227,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                                   value: _presentedBalance,
                                   textAlign: TextAlign.start,
                                   overflow: TextOverflow.visible,
-                                  style: AppTypography.displaySmall.copyWith(
+                                  style: AppTypography.currencyHero.copyWith(
                                     color: Colors.white,
                                     fontWeight: FontWeight.w900,
                                     letterSpacing: -0.5,
