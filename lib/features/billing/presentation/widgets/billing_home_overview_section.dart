@@ -46,18 +46,10 @@ class BillingHomeOverviewSection extends StatelessWidget {
           invoiceCurrency['code']?.toString() ?? accountCurrencyCode;
       final invoiceDecimalPlaces =
           (invoiceCurrency['decimal_places'] as num?)?.toInt() ?? 2;
-      final availableMinor = invoice == null
-          ? 0
-          : int.tryParse(
-                  invoice['available_to_submit_minor']?.toString() ?? '0',
-                ) ??
-                0;
       final canSubmitPayment =
-          invoice?['can_submit_payment'] == true && availableMinor > 0;
-      final pendingPaymentMinor = invoice == null
-          ? 0
-          : int.tryParse(invoice['pending_payment_minor']?.toString() ?? '0') ??
-                0;
+          controller.canSubmitOutstandingInvoicePayment;
+      final hasPendingPayment =
+          controller.hasPendingPaymentForOutstandingInvoice;
       final quotaFeatures = controller.resourceQuotaFeatures;
 
       return Column(
@@ -242,7 +234,7 @@ class BillingHomeOverviewSection extends StatelessWidget {
                       ),
                     ],
                   ),
-                  if (pendingPaymentMinor > 0) ...[
+                  if (hasPendingPayment) ...[
                     const CustomDivider(extent: 1),
                     CustomInfoListTile(
                       padding: EdgeInsets.zero,
