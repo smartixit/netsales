@@ -190,7 +190,12 @@ class CommercialDirectoryScreen
     if (embedded) return content;
 
     return Obx(
-      () => CustomAppScaffold(appBarTitle: controller.pageTitle, body: content),
+      () => CustomAppScaffold(
+        appBarTitle: controller.pageTitle,
+        applyDefaultContentPadding: true,
+        embedded: embedded,
+        body: content,
+      ),
     );
   }
 }
