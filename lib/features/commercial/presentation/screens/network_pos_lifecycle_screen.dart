@@ -492,7 +492,9 @@ class _LifecycleAgreementCard extends StatelessWidget {
                     text: 'تعديل المسودة',
                     prefix: Icons.edit_outlined,
                     onPressed: () =>
-                        lifecyclePresentation.openDraftEditor(agreement: agreement),
+                        lifecyclePresentation.openDraftEditor(
+                          agreement: agreement,
+                        ),
                   ),
                   CustomButton.primary(
                     text: 'اعتماد',
@@ -975,7 +977,9 @@ class _LifecycleCatalogTab extends StatelessWidget {
                                 prefix: Icons.delete_outline,
                                 onPressed: controller.isSavingDiscount.value
                                     ? null
-                                    : () => lifecyclePresentation.deleteDiscount(discount),
+                                    : () => lifecyclePresentation.deleteDiscount(
+                                      discount,
+                                    ),
                               ),
                           ],
                         ),
@@ -1079,7 +1083,9 @@ class _LifecycleArchiveTab extends StatelessWidget {
                         text: 'استعادة العلاقة',
                         prefix: Icons.restore_rounded,
                         onPressed:
-                            controller.restoringLinkIds.contains(link.networkPosId)
+                            controller.restoringLinkIds.contains(
+                              link.networkPosId,
+                            )
                             ? null
                             : () => controller.restoreLink(link),
                       ),
@@ -1154,7 +1160,9 @@ class _LifecycleArchiveTab extends StatelessWidget {
                           text: 'استعادة الخصم',
                           prefix: Icons.restore_rounded,
                           onPressed:
-                              controller.restoringDiscountIds.contains(discount.discountId)
+                              controller.restoringDiscountIds.contains(
+                                discount.discountId,
+                              )
                               ? null
                               : () => controller.restorePackageDiscount(discount),
                         ),
