@@ -26,127 +26,120 @@ class WelcomeScreen extends GetView<WelcomeController> {
     return CustomAppScaffold(
       showBackButton: false,
       maxWidth: AppBreakpoints.maxFormWidth,
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.appBarHeight + AppSpacing.md,
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.md,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            AppSpacing.vLg,
+      applyDefaultContentPadding: true,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          AppSpacing.appBarHeight,
+          AppSpacing.vLg,
 
-            // 1. الشعار المركزي الموحد (CustomBrandLogo)
-            const CustomBrandLogo.md()
-                .animate()
-                .scale(
-                  begin: const Offset(0.85, 0.85),
-                  end: const Offset(1.0, 1.0),
-                  duration: AppMotion.slow,
-                  curve: AppMotion.springy,
-                )
-                .fadeIn(duration: AppMotion.normal),
+          // 1. الشعار المركزي الموحد (CustomBrandLogo)
+          const CustomBrandLogo.md()
+              .animate()
+              .scale(
+                begin: const Offset(0.85, 0.85),
+                end: const Offset(1.0, 1.0),
+                duration: AppMotion.slow,
+                curve: AppMotion.springy,
+              )
+              .fadeIn(duration: AppMotion.normal),
 
-            AppSpacing.vMd,
+          AppSpacing.vMd,
 
-            // 2. العنوان الترحيبي الرئيسي
-            Text(
-                  'مرحباً بك في NetSales',
-                  style: AppTypography.headlineMedium.copyWith(
-                    color: colors.onSurface,
-                    fontWeight: FontWeight.w700,
+          // 2. العنوان الترحيبي الرئيسي
+          Text(
+                'مرحباً بك في NetSales',
+                style: AppTypography.headlineMedium.copyWith(
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
+                textAlign: TextAlign.center,
+              )
+              .animate()
+              .fadeIn(duration: AppMotion.normal)
+              .slideY(
+                begin: 0.15,
+                end: 0,
+                duration: AppMotion.normal,
+                curve: AppMotion.emphasized,
+              ),
+
+          AppSpacing.vXs,
+
+          // 3. النص الفرعي الإرشادي
+          Padding(
+                padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
+                child: Text(
+                  'المنظومة الذكية لإدارة مبيعات الشبكات ونقاط البيع. اختر صفة حسابك وابدأ رحلة التحول الرقمي.',
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: colors.onSurfaceVariant,
+                    height: 1.45,
                   ),
                   textAlign: TextAlign.center,
-                )
-                .animate()
-                .fadeIn(duration: AppMotion.normal)
-                .slideY(
-                  begin: 0.15,
-                  end: 0,
-                  duration: AppMotion.normal,
-                  curve: AppMotion.emphasized,
                 ),
+              )
+              .animate()
+              .fadeIn(duration: AppMotion.normal)
+              .slideY(
+                begin: 0.15,
+                end: 0,
+                duration: AppMotion.normal,
+                curve: AppMotion.emphasized,
+              ),
 
-            AppSpacing.vXs,
+          AppSpacing.vXl,
 
-            // 3. النص الفرعي الإرشادي
-            Padding(
-                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                  child: Text(
-                    'المنظومة الذكية لإدارة مبيعات الشبكات ونقاط البيع. اختر صفة حسابك وابدأ رحلة التحول الرقمي.',
-                    style: AppTypography.bodyMedium.copyWith(
-                      color: colors.onSurfaceVariant,
-                      height: 1.45,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                )
-                .animate()
-                .fadeIn(duration: AppMotion.normal)
-                .slideY(
-                  begin: 0.15,
-                  end: 0,
-                  duration: AppMotion.normal,
-                  curve: AppMotion.emphasized,
-                ),
+          // 4. بطاقات اختيار الدور الموحدة (CustomActionCard)
+          CustomActionCard(
+                title: 'مزود شبكة',
+                description: 'تحكم متكامل في مبيعات الشبكة، باقات الخدمة، ربط نقاط البيع، وإدارة الأرصدة والتقارير المالية.',
+                icon: Icons.router_rounded,
+                accentColor: colors.primary,
+                onTap: controller.goToRegisterNetwork,
+              )
+              .animate()
+              .fadeIn(duration: AppMotion.normal)
+              .slideY(
+                begin: 0.15,
+                end: 0,
+                duration: AppMotion.normal,
+                curve: AppMotion.emphasized,
+              ),
 
-            AppSpacing.vXl,
+          AppSpacing.vMd,
 
-            // 4. بطاقات اختيار الدور الموحدة (CustomActionCard)
-            CustomActionCard(
-                  title: 'مزود شبكة',
-                  description: 'تحكم متكامل في مبيعات الشبكة، باقات الخدمة، ربط نقاط البيع، وإدارة الأرصدة والتقارير المالية.',
-                  icon: Icons.router_rounded,
-                  accentColor: colors.primary,
-                  onTap: controller.goToRegisterNetwork,
-                )
-                .animate()
-                .fadeIn(duration: AppMotion.normal)
-                .slideY(
-                  begin: 0.15,
-                  end: 0,
-                  duration: AppMotion.normal,
-                  curve: AppMotion.emphasized,
-                ),
+          CustomActionCard(
+                title: 'وكيل نقطة بيع',
+                description: 'إدارة ذكية لمبيعات النقطة، إرسال طلبات التزويد، إصدار الفواتير وطباعة كشوفات الحساب بكل سهولة.',
+                icon: Icons.storefront_rounded,
+                accentColor: colors.secondary,
+                onTap: controller.goToRegisterPos,
+              )
+              .animate()
+              .fadeIn(duration: AppMotion.normal)
+              .slideY(
+                begin: 0.15,
+                end: 0,
+                duration: AppMotion.normal,
+                curve: AppMotion.emphasized,
+              ),
 
-            AppSpacing.vMd,
+          AppSpacing.vLg,
 
-            CustomActionCard(
-                  title: 'وكيل نقطة بيع',
-                  description: 'إدارة ذكية لمبيعات النقطة، إرسال طلبات التزويد، إصدار الفواتير وطباعة كشوفات الحساب بكل سهولة.',
-                  icon: Icons.storefront_rounded,
-                  accentColor: colors.secondary,
-                  onTap: controller.goToRegisterPos,
-                )
-                .animate()
-                .fadeIn(duration: AppMotion.normal)
-                .slideY(
-                  begin: 0.15,
-                  end: 0,
-                  duration: AppMotion.normal,
-                  curve: AppMotion.emphasized,
-                ),
+          // 5. الفاصل الأنيق الموحد (CustomLabeledDivider)
+          const CustomLabeledDivider(label: 'لديك حساب بالفعل؟'),
 
-            AppSpacing.vLg,
+          AppSpacing.vMd,
 
-            // 5. الفاصل الأنيق الموحد (CustomLabeledDivider)
-            const CustomLabeledDivider(label: 'لديك حساب بالفعل؟'),
+          // 6. زر تسجيل الدخول الرئيسي
+          CustomButton.primary(
+            text: 'تسجيل الدخول إلى حسابك',
+            icon: Icons.login_rounded,
+            onPressed: controller.goToLogin,
+          ),
 
-            AppSpacing.vMd,
-
-            // 6. زر تسجيل الدخول الرئيسي
-            CustomButton.primary(
-              text: 'تسجيل الدخول إلى حسابك',
-              icon: Icons.login_rounded,
-              onPressed: controller.goToLogin,
-            ),
-
-            AppSpacing.vMd,
-          ],
-        ),
+          AppSpacing.vMd,
+        ],
       ),
     );
   }

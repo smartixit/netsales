@@ -23,58 +23,50 @@ class TwoFactorAuthScreen extends GetView<TwoFactorAuthController> {
       showBackButton: true,
       onBackPressed: controller.cancelAndGoBack,
       maxWidth: AppBreakpoints.maxFormWidth,
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.appBarHeight + AppSpacing.md,
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.md,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            OtpVerificationHeader(
-              icon: Icons.security_rounded,
-              title: 'التحقق بخطوتين (2FA)',
-              description: 'تم إرسال رمز الأمان المكون من 6 أرقام إلى',
-              maskedPhone: controller.maskedPhone,
+      applyDefaultContentPadding: true,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OtpVerificationHeader(
+            icon: Icons.security_rounded,
+            title: 'التحقق بخطوتين (2FA)',
+            description: 'تم إرسال رمز الأمان المكون من 6 أرقام إلى',
+            maskedPhone: controller.maskedPhone,
+          ),
+
+          AppSpacing.vLg,
+
+          TwoFactorDeviceCard(
+            displayDeviceName: controller.displayDeviceName,
+          ),
+
+          AppSpacing.vLg,
+
+          Obx(
+            () => OtpVerificationFormCard(
+              formKey: controller.formKey,
+              otpController: controller.otpController,
+              validator: (value) => FormValidators.otpValidator(
+                fieldName: 'رمز الأمان',
+                length: 6,
+              )(value),
+              onCompleted: (pin) => controller.submitOtp(pin),
+              onSubmit: () => controller.submitOtp(),
+              onResend: controller.resendOtp,
+              canResend: controller.canResend.value,
+              cooldownLabel: 'إعادة إرسال الرمز بعد ${controller.cooldownSeconds.value} ثانية',
+              resendLabel: 'إعادة إرسال رمز الأمان',
+              isResending: controller.isResending.value,
+              submitLabel: 'تأكيد الجهاز والدخول',
+              submitIcon: Icons.lock_open_rounded,
+              isLoading: controller.isLoading.value,
+              onCancel: controller.cancelAndGoBack,
+              cancelLabel: 'إلغاء والعودة لتسجيل الدخول',
             ),
+          ),
 
-            AppSpacing.vLg,
-
-            TwoFactorDeviceCard(
-              displayDeviceName: controller.displayDeviceName,
-            ),
-
-            AppSpacing.vLg,
-
-            Obx(
-              () => OtpVerificationFormCard(
-                formKey: controller.formKey,
-                otpController: controller.otpController,
-                validator: (value) => FormValidators.otpValidator(
-                  fieldName: 'رمز الأمان',
-                  length: 6,
-                )(value),
-                onCompleted: (pin) => controller.submitOtp(pin),
-                onSubmit: () => controller.submitOtp(),
-                onResend: controller.resendOtp,
-                canResend: controller.canResend.value,
-                cooldownLabel: 'إعادة إرسال الرمز بعد ${controller.cooldownSeconds.value} ثانية',
-                resendLabel: 'إعادة إرسال رمز الأمان',
-                isResending: controller.isResending.value,
-                submitLabel: 'تأكيد الجهاز والدخول',
-                submitIcon: Icons.lock_open_rounded,
-                isLoading: controller.isLoading.value,
-                onCancel: controller.cancelAndGoBack,
-                cancelLabel: 'إلغاء والعودة لتسجيل الدخول',
-              ),
-            ),
-
-            AppSpacing.vLg,
-          ],
-        ),
+          AppSpacing.vLg,
+        ],
       ),
     );
   }

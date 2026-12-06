@@ -20,35 +20,27 @@ class LoginScreen extends GetView<LoginController> {
     return CustomAppScaffold(
       useSurfaceMesh: true,
       maxWidth: AppBreakpoints.maxFormWidth,
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.appBarHeight + AppSpacing.md,
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.md,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppSpacing.vMd,
+      applyDefaultContentPadding: true,
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSpacing.vMd,
 
-            // 1. قسم الشعار والعنوان والترحيب
-            LoginHeaderSection(),
+          // 1. قسم الشعار والعنوان والترحيب
+          LoginHeaderSection(),
 
-            AppSpacing.vXl,
+          AppSpacing.vXl,
 
-            // 2. بطاقة نموذج تسجيل الدخول
-            LoginFormCard(),
+          // 2. بطاقة نموذج تسجيل الدخول
+          LoginFormCard(),
 
-            AppSpacing.vXl,
+          AppSpacing.vXl,
 
-            // 3. روابط التذييل والأمان
-            LoginFooterLinks(),
+          // 3. روابط التذييل والأمان
+          LoginFooterLinks(),
 
-            AppSpacing.vMd,
-          ],
-        ),
+          AppSpacing.vMd,
+        ],
       ),
     );
   }

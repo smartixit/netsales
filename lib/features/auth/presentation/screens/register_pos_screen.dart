@@ -23,40 +23,32 @@ class RegisterPosScreen extends GetView<RegisterPosController> {
       showBackButton: true,
       onBackPressed: controller.goToLogin,
       maxWidth: AppBreakpoints.maxFormWidth,
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.appBarHeight + AppSpacing.md,
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.md,
-        ),
-        child: Form(
-          key: controller.formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // 1. ترويسة الشاشة المستقلة (RegisterPosHeaderSection)
-              RegisterPosHeaderSection(),
+      applyDefaultContentPadding: true,
+      body: Form(
+        key: controller.formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 1. ترويسة الشاشة المستقلة (RegisterPosHeaderSection)
+            RegisterPosHeaderSection(),
 
-              AppSpacing.vLg,
+            AppSpacing.vLg,
 
-              // 2. بطاقة بيانات نقطة البيع والشعار والموقع (PosInfoCard)
-              PosInfoCard(),
+            // 2. بطاقة بيانات نقطة البيع والشعار والموقع (PosInfoCard)
+            PosInfoCard(),
 
-              AppSpacing.vLg,
+            AppSpacing.vLg,
 
-              // 3. بطاقة بيانات وكيل ومسؤول نقطة البيع والصورة الشخصية (PosAgentInfoCard)
-              PosAgentInfoCard(),
+            // 3. بطاقة بيانات وكيل ومسؤول نقطة البيع والصورة الشخصية (PosAgentInfoCard)
+            PosAgentInfoCard(),
 
-              AppSpacing.vXl,
+            AppSpacing.vXl,
 
-              // 4. أزرار إرسال الطلب والتوجيه الموحدة (RegisterPosSubmitSection)
-              RegisterPosSubmitSection(),
+            // 4. أزرار إرسال الطلب والتوجيه الموحدة (RegisterPosSubmitSection)
+            RegisterPosSubmitSection(),
 
-              AppSpacing.vLg,
-            ],
-          ),
+            AppSpacing.vLg,
+          ],
         ),
       ),
     );
