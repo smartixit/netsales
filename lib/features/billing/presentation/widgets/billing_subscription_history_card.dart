@@ -3,7 +3,6 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/enums/billing_status.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
-import 'package:netsales/features/billing/domain/services/billing_subscription_cancellation_policy.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
@@ -27,12 +26,6 @@ class BillingSubscriptionHistoryCard extends StatelessWidget {
     final status = BillingStatus.fromWire(subscription['status']?.toString());
     final cancellationScheduled =
         subscription['cancel_at_period_end'] == true;
-    final canSchedulePeriodEnd =
-        BillingSubscriptionCancellationPolicy.canScheduleAtPeriodEnd(
-          status: status,
-          currentPeriodEnd: subscription['current_period_end']?.toString(),
-          serverNow: subscription['server_now']?.toString(),
-        );
     final rawPlan = subscription['plan'];
     final plan = rawPlan is Map
         ? Map<String, dynamic>.from(rawPlan)
