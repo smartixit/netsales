@@ -106,293 +106,293 @@ class ProcurementRequestDetailsScreen
               )
             : null,
         body: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 760),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                // 1. الترويسة القيادية بالعمق اللوني المتكيف
-                CustomDocumentDetailsHero(
-                  reference: displayUuid,
-                  statusPresentation: statusPres,
-                  typePresentation: saleTypePres,
-                  dateLabel: request.formattedRequestDate,
-                  heroTitle: 'طلب توريد كروت شبكة',
-                  actorLabel:
-                      request.isApproved &&
-                          request.reviewedByName != null &&
-                          request.reviewedByName!.isNotEmpty
-                      ? 'اعتمد بواسطة: ${request.reviewedByName!.trim()}'
-                      : (request.isRejected &&
-                                request.reviewedByName != null &&
-                                request.reviewedByName!.isNotEmpty
-                            ? 'رُفض بواسطة: ${request.reviewedByName!.trim()}'
-                            : (request.isCancelled
-                                  ? 'أُلغي بواسطة: ${request.createdByName?.trim() ?? request.posName ?? 'نقطة البيع'}'
-                                  : null)),
-                  actorIcon: request.isApproved
-                      ? Icons.verified_user_outlined
-                      : (request.isRejected
-                            ? Icons.cancel_outlined
-                            : Icons.block_rounded),
-                  actorColor: request.isApproved
-                      ? colors.emeraldDark
-                      : (request.isRejected
-                            ? colors.error
-                            : colors.onSurfaceVariant),
-                  extraBadge:
-                      request.modificationSummary?.hasModifications == true
-                      ? Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 6.w,
-                            vertical: 2.h,
-                          ),
-                          decoration: BoxDecoration(
-                            color: colors.primary.withValues(alpha: 0.12),
-                            borderRadius: BorderRadius.circular(6.r),
-                            border: Border.all(
-                              color: colors.primary.withValues(alpha: 0.3),
-                              width: 0.5,
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 760),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // 1. الترويسة القيادية بالعمق اللوني المتكيف
+                  CustomDocumentDetailsHero(
+                    reference: displayUuid,
+                    statusPresentation: statusPres,
+                    typePresentation: saleTypePres,
+                    dateLabel: request.formattedRequestDate,
+                    heroTitle: 'طلب توريد كروت شبكة',
+                    actorLabel:
+                        request.isApproved &&
+                            request.reviewedByName != null &&
+                            request.reviewedByName!.isNotEmpty
+                        ? 'اعتمد بواسطة: ${request.reviewedByName!.trim()}'
+                        : (request.isRejected &&
+                                  request.reviewedByName != null &&
+                                  request.reviewedByName!.isNotEmpty
+                              ? 'رُفض بواسطة: ${request.reviewedByName!.trim()}'
+                              : (request.isCancelled
+                                    ? 'أُلغي بواسطة: ${request.createdByName?.trim() ?? request.posName ?? 'نقطة البيع'}'
+                                    : null)),
+                    actorIcon: request.isApproved
+                        ? Icons.verified_user_outlined
+                        : (request.isRejected
+                              ? Icons.cancel_outlined
+                              : Icons.block_rounded),
+                    actorColor: request.isApproved
+                        ? colors.emeraldDark
+                        : (request.isRejected
+                              ? colors.error
+                              : colors.onSurfaceVariant),
+                    extraBadge:
+                        request.modificationSummary?.hasModifications == true
+                        ? Container(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: 6.w,
+                              vertical: 2.h,
                             ),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(
-                                Icons.published_with_changes_rounded,
-                                size: 10.r,
-                                color: colors.primary,
+                            decoration: BoxDecoration(
+                              color: colors.primary.withValues(alpha: 0.12),
+                              borderRadius: BorderRadius.circular(6.r),
+                              border: Border.all(
+                                color: colors.primary.withValues(alpha: 0.3),
+                                width: 0.5,
                               ),
-                              SizedBox(width: 3.w),
-                              Text(
-                                'معدل بعد المراجعة',
-                                style: AppTypography.caption.copyWith(
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.published_with_changes_rounded,
+                                  size: 10.r,
                                   color: colors.primary,
-                                  fontWeight: FontWeight.w700,
-                                  fontSize: 9.5.sp,
                                 ),
-                              ),
-                            ],
-                          ),
-                        )
-                      : null,
-                ),
-                AppSpacing.vMd,
-
-                // 2. شريط المؤشرات المالية والتشغيلية
-                CustomDocumentMetricsStrip(
-                  metrics: [
-                    CustomMetricCardData(
-                      label: 'إجمالي الطلب',
-                      value: AmountFormatter.formatValue(
-                        request.requestTotalAmount,
-                      ),
-                      unit: 'ر.ي',
-                      icon: Icons.account_balance_wallet_rounded,
-                      accentColor: colors.primary,
-                      isPrimary: true,
-                      caption: request.items.isNotEmpty ? 'صافي الطلب' : null,
-                    ),
-                    CustomMetricCardData(
-                      label: 'عدد الكروت',
-                      value: '${request.totalVouchers}',
-                      unit: 'كرت',
-                      icon: Icons.confirmation_number_rounded,
-                      accentColor: colors.skyAccent,
-                      caption: 'رصيد إجمالي',
-                    ),
-                    CustomMetricCardData(
-                      label: 'إجمالي الأوراق',
-                      value: request.formattedTotalSheets,
-                      unit: 'ورقة',
-                      icon: Icons.layers_rounded,
-                      accentColor: colors.purpleAccent,
-                      caption: 'أوراق A4',
-                    ),
-                    CustomMetricCardData(
-                      label: 'الباقات المطلوبة',
-                      value: '${request.items.length}',
-                      unit: 'باقات',
-                      icon: Icons.widgets_rounded,
-                      accentColor: colors.warning,
-                      caption: 'فئات مختلفة',
-                    ),
-                  ],
-                ),
-
-                // 3. ملخص المقارنة في حالة وجود تعديلات بعد المراجعة
-                if (request.hasModificationSummary) ...[
+                                SizedBox(width: 3.w),
+                                Text(
+                                  'معدل بعد المراجعة',
+                                  style: AppTypography.caption.copyWith(
+                                    color: colors.primary,
+                                    fontWeight: FontWeight.w700,
+                                    fontSize: 9.5.sp,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          )
+                        : null,
+                  ),
                   AppSpacing.vMd,
-                  RequestModificationSummaryPanel(
-                    summary: request.modificationSummary!,
-                  ),
-                ],
-
-                // 4. بطاقة التنبيه للفاتورة المعتمدة
-                if (request.hasInvoice) ...[
-                  AppSpacing.vMd,
-                  ProcurementRequestInvoiceCallout(
-                    onOpenInvoice: controller.openLinkedInvoice,
-                  ),
-                ],
-                AppSpacing.vMd,
-
-                // 5. مسار التدقيق والتسلسل الزمني لمراحل الطلب
-                CustomDocumentTimeline(
-                  title: 'مسار دورة حياة الطلب والتدقيق',
-                  nodes: [
-                    DocumentTimelineNodeData(
-                      title: 'تقديم الطلب واعتماد عرض الأسعار',
-                      subtitle:
-                          request.createdByName != null &&
-                              request.createdByName!.isNotEmpty
-                          ? 'مقدم الطلب: ${request.createdByName} (${request.displayPosName})'
-                          : request.displayPosName,
-                      timestamp: request.formattedRequestDate,
-                      icon: Icons.check_circle_rounded,
-                      iconColor: colors.success,
-                      isCompleted: true,
-                      isLast: false,
-                    ),
-                    DocumentTimelineNodeData(
-                      title: 'المراجعة والتدقيق الفني',
-                      subtitle: request.isPending
-                          ? 'جاري التدقيق من قبل إدارة ${request.displayNetworkName}'
-                          : (request.reviewedByName != null &&
-                                    request.reviewedByName!.isNotEmpty
-                                ? 'تم التدقيق بواسطة: ${request.reviewedByName}'
-                                : 'تم استكمال الفحص من إدارة الشبكة'),
-                      timestamp:
-                          !request.isPending &&
-                              request.formattedReviewDate.isNotEmpty
-                          ? request.formattedReviewDate
-                          : null,
-                      icon: request.isPending
-                          ? Icons.hourglass_top_rounded
-                          : Icons.check_circle_rounded,
-                      iconColor: request.isPending
-                          ? colors.warning
-                          : colors.success,
-                      isCompleted: !request.isPending,
-                      isLast: false,
-                    ),
-                    DocumentTimelineNodeData(
-                      title: request.timelineDecisionTitle,
-                      subtitle: request.timelineDecisionSubtitle,
-                      timestamp: request.formattedReviewDate.isNotEmpty
-                          ? request.formattedReviewDate
-                          : null,
-                      icon: statusPres.icon ?? Icons.label_outline_rounded,
-                      iconColor: statusPres.tone.color(context),
-                      isCompleted: !request.isPending,
-                      isLast: true,
-                    ),
-                  ],
-                ),
-                AppSpacing.vMd,
-
-                // 6. بطاقة أطراف العملية التوريدية (الشبكة ونقطة البيع)
-                CustomDocumentPartiesCard(
-                  title: 'أطراف العملية التوريدية',
-                  badgeText: saleTypePres.label,
-                  firstParty: DocumentPartyData(
-                    roleLabel: 'الجهة المورّدة (مزود الشبكة)',
-                    name:
-                        request.networkName != null &&
-                            request.networkName!.trim().isNotEmpty
-                        ? request.networkName!
-                        : 'شبكة #${request.networkId}',
-                    phoneNumber: request.networkPhone,
-                    logoUrl: request.networkLogo,
-                    accentColor: colors.primary,
-                  ),
-                  flowLabel: 'توريد كروت باقات الإنترنت',
-                  secondParty: DocumentPartyData(
-                    roleLabel: 'الجهة الطالبة (نقطة البيع)',
-                    name:
-                        request.posName != null &&
-                            request.posName!.trim().isNotEmpty
-                        ? request.posName!
-                        : 'نقطة بيع #${request.posId}',
-                    phoneNumber: request.posPhone,
-                    logoUrl: request.posLogo,
-                    accentColor: colors.emeraldDeep,
-                  ),
-                ),
-                AppSpacing.vLg,
-
-                // 7. عنوان قسم الباقات المفصلة
-                Row(
-                  children: [
-                    Icon(
-                      Icons.inventory_2_outlined,
-                      size: 18.r,
-                      color: colors.primary,
-                    ),
-                    SizedBox(width: 6.w),
-                    Expanded(
-                      child: Text(
-                        'تفاصيل الباقات المطلوبة (${request.items.length})',
-                        style: AppTypography.titleSmall.copyWith(
-                          color: colors.onSurface,
-                          fontWeight: FontWeight.w800,
+  
+                  // 2. شريط المؤشرات المالية والتشغيلية
+                  CustomDocumentMetricsStrip(
+                    metrics: [
+                      CustomMetricCardData(
+                        label: 'إجمالي الطلب',
+                        value: AmountFormatter.formatValue(
+                          request.requestTotalAmount,
                         ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        unit: 'ر.ي',
+                        icon: Icons.account_balance_wallet_rounded,
+                        accentColor: colors.primary,
+                        isPrimary: true,
+                        caption: request.items.isNotEmpty ? 'صافي الطلب' : null,
+                      ),
+                      CustomMetricCardData(
+                        label: 'عدد الكروت',
+                        value: '${request.totalVouchers}',
+                        unit: 'كرت',
+                        icon: Icons.confirmation_number_rounded,
+                        accentColor: colors.skyAccent,
+                        caption: 'رصيد إجمالي',
+                      ),
+                      CustomMetricCardData(
+                        label: 'إجمالي الأوراق',
+                        value: request.formattedTotalSheets,
+                        unit: 'ورقة',
+                        icon: Icons.layers_rounded,
+                        accentColor: colors.purpleAccent,
+                        caption: 'أوراق A4',
+                      ),
+                      CustomMetricCardData(
+                        label: 'الباقات المطلوبة',
+                        value: '${request.items.length}',
+                        unit: 'باقات',
+                        icon: Icons.widgets_rounded,
+                        accentColor: colors.warning,
+                        caption: 'فئات مختلفة',
+                      ),
+                    ],
+                  ),
+  
+                  // 3. ملخص المقارنة في حالة وجود تعديلات بعد المراجعة
+                  if (request.hasModificationSummary) ...[
+                    AppSpacing.vMd,
+                    RequestModificationSummaryPanel(
+                      summary: request.modificationSummary!,
+                    ),
+                  ],
+  
+                  // 4. بطاقة التنبيه للفاتورة المعتمدة
+                  if (request.hasInvoice) ...[
+                    AppSpacing.vMd,
+                    ProcurementRequestInvoiceCallout(
+                      onOpenInvoice: controller.openLinkedInvoice,
+                    ),
+                  ],
+                  AppSpacing.vMd,
+  
+                  // 5. مسار التدقيق والتسلسل الزمني لمراحل الطلب
+                  CustomDocumentTimeline(
+                    title: 'مسار دورة حياة الطلب والتدقيق',
+                    nodes: [
+                      DocumentTimelineNodeData(
+                        title: 'تقديم الطلب واعتماد عرض الأسعار',
+                        subtitle:
+                            request.createdByName != null &&
+                                request.createdByName!.isNotEmpty
+                            ? 'مقدم الطلب: ${request.createdByName} (${request.displayPosName})'
+                            : request.displayPosName,
+                        timestamp: request.formattedRequestDate,
+                        icon: Icons.check_circle_rounded,
+                        iconColor: colors.success,
+                        isCompleted: true,
+                        isLast: false,
+                      ),
+                      DocumentTimelineNodeData(
+                        title: 'المراجعة والتدقيق الفني',
+                        subtitle: request.isPending
+                            ? 'جاري التدقيق من قبل إدارة ${request.displayNetworkName}'
+                            : (request.reviewedByName != null &&
+                                      request.reviewedByName!.isNotEmpty
+                                  ? 'تم التدقيق بواسطة: ${request.reviewedByName}'
+                                  : 'تم استكمال الفحص من إدارة الشبكة'),
+                        timestamp:
+                            !request.isPending &&
+                                request.formattedReviewDate.isNotEmpty
+                            ? request.formattedReviewDate
+                            : null,
+                        icon: request.isPending
+                            ? Icons.hourglass_top_rounded
+                            : Icons.check_circle_rounded,
+                        iconColor: request.isPending
+                            ? colors.warning
+                            : colors.success,
+                        isCompleted: !request.isPending,
+                        isLast: false,
+                      ),
+                      DocumentTimelineNodeData(
+                        title: request.timelineDecisionTitle,
+                        subtitle: request.timelineDecisionSubtitle,
+                        timestamp: request.formattedReviewDate.isNotEmpty
+                            ? request.formattedReviewDate
+                            : null,
+                        icon: statusPres.icon ?? Icons.label_outline_rounded,
+                        iconColor: statusPres.tone.color(context),
+                        isCompleted: !request.isPending,
+                        isLast: true,
+                      ),
+                    ],
+                  ),
+                  AppSpacing.vMd,
+  
+                  // 6. بطاقة أطراف العملية التوريدية (الشبكة ونقطة البيع)
+                  CustomDocumentPartiesCard(
+                    title: 'أطراف العملية التوريدية',
+                    badgeText: saleTypePres.label,
+                    firstParty: DocumentPartyData(
+                      roleLabel: 'الجهة المورّدة (مزود الشبكة)',
+                      name:
+                          request.networkName != null &&
+                              request.networkName!.trim().isNotEmpty
+                          ? request.networkName!
+                          : 'شبكة #${request.networkId}',
+                      phoneNumber: request.networkPhone,
+                      logoUrl: request.networkLogo,
+                      accentColor: colors.primary,
+                    ),
+                    flowLabel: 'توريد كروت باقات الإنترنت',
+                    secondParty: DocumentPartyData(
+                      roleLabel: 'الجهة الطالبة (نقطة البيع)',
+                      name:
+                          request.posName != null &&
+                              request.posName!.trim().isNotEmpty
+                          ? request.posName!
+                          : 'نقطة بيع #${request.posId}',
+                      phoneNumber: request.posPhone,
+                      logoUrl: request.posLogo,
+                      accentColor: colors.emeraldDeep,
+                    ),
+                  ),
+                  AppSpacing.vLg,
+  
+                  // 7. عنوان قسم الباقات المفصلة
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.inventory_2_outlined,
+                        size: 18.r,
+                        color: colors.primary,
+                      ),
+                      SizedBox(width: 6.w),
+                      Expanded(
+                        child: Text(
+                          'تفاصيل الباقات المطلوبة (${request.items.length})',
+                          style: AppTypography.titleSmall.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w800,
+                          ),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                  AppSpacing.vSm,
+  
+                  // 8. قائمة بطاقات الباقات المعتمدة الموحدة (DocumentPackageItemCard)
+                  for (int i = 0; i < request.items.length; i++) ...[
+                    if (i > 0) AppSpacing.vSm,
+                    Obx(
+                      () => DocumentPackageItemCard(
+                        index: i,
+                        title: request.items[i].packageName,
+                        colorHex: request.items[i].voucherPackage?.packageColor,
+                        totalAmount: request.items[i].itemTotalAmount,
+                        voucherCount: request.items[i].voucherCount,
+                        formattedSheetsCount:
+                            request.items[i].formattedSheetsCount,
+                        sheetDescription: request.items[i].sheetDescription,
+                        sheetSize: request.items[i].sheetSize,
+                        voucherPrice: request.items[i].voucherPrice,
+                        hasDiscount: request.items[i].hasDiscount,
+                        itemDiscount: request.items[i].itemDiscount,
+                        isCustomDiscount: request.items[i].isCustomDiscount,
+                        balanceDisplay: request
+                            .items[i]
+                            .voucherPackage
+                            ?.balanceParts
+                            .displayText,
+                        validityDisplay:
+                            request.items[i].voucherPackage?.validityDisplay,
+                        uptimeDisplay:
+                            request.items[i].voucherPackage?.uptimeDisplay,
+                        quantityLabel: 'الكمية المطلوبة',
+                        isExpanded: controller.isItemExpanded(i),
+                        onToggleExpand: () => controller.toggleItemExpansion(i),
                       ),
                     ),
                   ],
-                ),
-                AppSpacing.vSm,
-
-                // 8. قائمة بطاقات الباقات المعتمدة الموحدة (DocumentPackageItemCard)
-                for (int i = 0; i < request.items.length; i++) ...[
-                  if (i > 0) AppSpacing.vSm,
-                  Obx(
-                    () => DocumentPackageItemCard(
-                      index: i,
-                      title: request.items[i].packageName,
-                      colorHex: request.items[i].voucherPackage?.packageColor,
-                      totalAmount: request.items[i].itemTotalAmount,
-                      voucherCount: request.items[i].voucherCount,
-                      formattedSheetsCount:
-                          request.items[i].formattedSheetsCount,
-                      sheetDescription: request.items[i].sheetDescription,
-                      sheetSize: request.items[i].sheetSize,
-                      voucherPrice: request.items[i].voucherPrice,
-                      hasDiscount: request.items[i].hasDiscount,
-                      itemDiscount: request.items[i].itemDiscount,
-                      isCustomDiscount: request.items[i].isCustomDiscount,
-                      balanceDisplay: request
-                          .items[i]
-                          .voucherPackage
-                          ?.balanceParts
-                          .displayText,
-                      validityDisplay:
-                          request.items[i].voucherPackage?.validityDisplay,
-                      uptimeDisplay:
-                          request.items[i].voucherPackage?.uptimeDisplay,
-                      quantityLabel: 'الكمية المطلوبة',
-                      isExpanded: controller.isItemExpanded(i),
-                      onToggleExpand: () => controller.toggleItemExpansion(i),
+  
+                  // 9. بطاقة الملاحظات إن وجدت
+                  if (request.hasNote) ...[
+                    AppSpacing.vMd,
+                    ProcurementDetailsNotesCard(
+                      notes: request.requestNote!.trim(),
                     ),
-                  ),
+                  ],
+  
+                  SizedBox(height: 24.h),
                 ],
-
-                // 9. بطاقة الملاحظات إن وجدت
-                if (request.hasNote) ...[
-                  AppSpacing.vMd,
-                  ProcurementDetailsNotesCard(
-                    notes: request.requestNote!.trim(),
-                  ),
-                ],
-
-                SizedBox(height: 24.h),
-              ],
+              ),
             ),
           ),
-        ),
       );
     });
   }
