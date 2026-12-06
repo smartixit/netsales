@@ -1,4 +1,6 @@
 
+import 'dart:typed_data';
+
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
