@@ -40,21 +40,10 @@ class UpdateSmsNetworkSettingsRequestModel {
     Map<String, dynamic> payload,
     SmsGatewaySettingsUpdateEntity gateway,
   ) {
-    _addIfNotNull(payload, 'server_type', gateway.serverType);
-    _addIfNotNull(payload, 'base_url', gateway.baseUrl);
-    _addIfNotNull(payload, 'auth_type', gateway.authType);
-    _addIfNotBlank(payload, 'api_token', gateway.apiToken);
-    _addIfNotBlank(payload, 'refresh_token', gateway.refreshToken);
-    _addIfNotNull(payload, 'username', gateway.username);
+    _addIfNotBlank(payload, 'base_url', gateway.baseUrl);
+    _addIfNotBlank(payload, 'username', gateway.username);
     _addIfNotBlank(payload, 'password', gateway.password);
     _addIfNotNull(payload, 'device_id', gateway.deviceId);
-    _addIfNotNull(payload, 'sim_number', gateway.simNumber);
-    _addIfNotNull(
-      payload,
-      'skip_phone_validation',
-      gateway.skipPhoneValidation,
-    );
-    _addIfNotNull(payload, 'device_active_within', gateway.deviceActiveWithin);
   }
 
   void _addIfNotNull(Map<String, dynamic> payload, String key, Object? value) {
