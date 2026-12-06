@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_contact_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlement_feature_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_resource_quota_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
@@ -171,36 +173,38 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               BillingOverviewQuotaSection(
-                features: const [
-                  {
-                    'feature_key': 'max_pos',
-                    'name': 'نقاط البيع',
-                    'quota': {
-                      'used': 2,
-                      'limit': 5,
-                      'remaining': 3,
-                      'utilization_percent': 40.0,
-                      'unlimited': false,
-                      'exhausted': false,
-                    },
-                  },
-                  {
-                    'feature_key': 'max_members',
-                    'name': 'أعضاء الشبكة',
-                    'quota': {
-                      'used': 5,
-                      'limit': 20,
-                      'remaining': 15,
-                      'utilization_percent': 25.0,
-                      'unlimited': false,
-                      'exhausted': false,
-                    },
-                  },
-                  {
-                    'feature_key': 'reports_access',
-                    'name': 'التقارير',
-                    'quota': null,
-                  },
+                features: [
+                  BillingEntitlementFeatureEntity(
+                    featureKey: 'max_pos',
+                    name: 'نقاط البيع',
+                    available: true,
+                    quota: BillingResourceQuotaEntity(
+                      used: 2,
+                      limit: 5,
+                      remaining: 3,
+                      utilizationPercent: 40,
+                      unlimited: false,
+                      exhausted: false,
+                    ),
+                  ),
+                  BillingEntitlementFeatureEntity(
+                    featureKey: 'max_members',
+                    name: 'أعضاء الشبكة',
+                    available: true,
+                    quota: BillingResourceQuotaEntity(
+                      used: 5,
+                      limit: 20,
+                      remaining: 15,
+                      utilizationPercent: 25,
+                      unlimited: false,
+                      exhausted: false,
+                    ),
+                  ),
+                  const BillingEntitlementFeatureEntity(
+                    featureKey: 'reports_access',
+                    name: 'التقارير',
+                    available: true,
+                  ),
                 ],
               ),
               const SizedBox(height: 16),

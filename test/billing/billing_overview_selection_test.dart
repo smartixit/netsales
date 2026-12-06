@@ -1,4 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlement_feature_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_resource_quota_entity.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
@@ -86,28 +89,42 @@ void main() {
   });
 
   test('returns only features carrying server resource quota snapshots', () {
-    controller.entitlements.value = {
-      'features': [
-        {
-          'feature_key': 'max_pos',
-          'name': 'نقاط البيع',
-          'quota': {'used': 2, 'limit': 5},
-        },
-        {
-          'feature_key': 'reports_access',
-          'name': 'التقارير',
-          'quota': null,
-        },
-        {
-          'feature_key': 'max_members',
-          'name': 'الأعضاء',
-          'quota': {'used': 3, 'limit': 10},
-        },
+    controller.entitlements.value = BillingEntitlementsEntity(
+      features: [
+        BillingEntitlementFeatureEntity(
+          featureKey: 'max_pos',
+          name: 'نقاط البيع',
+          available: true,
+          quota: BillingResourceQuotaEntity(
+            used: 2,
+            limit: 5,
+            remaining: 3,
+            unlimited: false,
+            exhausted: false,
+          ),
+        ),
+        const BillingEntitlementFeatureEntity(
+          featureKey: 'reports_access',
+          name: 'التقارير',
+          available: true,
+        ),
+        BillingEntitlementFeatureEntity(
+          featureKey: 'max_members',
+          name: 'الأعضاء',
+          available: true,
+          quota: BillingResourceQuotaEntity(
+            used: 3,
+            limit: 10,
+            remaining: 7,
+            unlimited: false,
+            exhausted: false,
+          ),
+        ),
       ],
-    };
+    );
 
     expect(
-      controller.resourceQuotaFeatures.map((item) => item['feature_key']),
+      controller.resourceQuotaFeatures.map((item) => item.featureKey),
       ['max_pos', 'max_members'],
     );
   });
