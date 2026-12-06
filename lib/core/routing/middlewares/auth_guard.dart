@@ -1,9 +1,11 @@
 import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/services/session_service.dart';
+import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 /// ============================================================================
@@ -95,12 +97,14 @@ class PermissionGuardMiddleware extends GetMiddleware {
   final List<String>? anyPermissions;
   final String? requiredRole;
   final List<String>? anyRoles;
+  final RoleScope? requiredTenantScope;
 
   PermissionGuardMiddleware({
     this.requiredPermission,
     this.anyPermissions,
     this.requiredRole,
     this.anyRoles,
+    this.requiredTenantScope,
     int? priority,
   }) : _priority = priority ?? 3;
 
@@ -155,10 +159,20 @@ class PermissionGuardMiddleware extends GetMiddleware {
       return const RouteSettings(name: AppRoutes.unauthorized);
     }
 
-    // التحقق من الصلاحيات الدقيقة
-    if (requiredPermission != null && !perm.can(requiredPermission!)) {
-      _notifyDenied('يتطلب هذا المسار صلاحية: $requiredPermission');
-      return const RouteSettings(name: AppRoutes.unauthorized);
+    // Resolve entity-scoped routes against the exact tenant membership,
+    // never against a different globally selected tenant in the same workspace.
+    if (requiredPermission != null) {
+      final allowed = requiredTenantScope == null
+          ? perm.can(requiredPermission!)
+          : WorkspaceService.to.hasPermissionForTenant(
+              requiredTenantScope!,
+              int.tryParse(Get.parameters['id'] ?? '') ?? 0,
+              requiredPermission!,
+            );
+      if (!allowed) {
+        _notifyDenied('يتطلب هذا المسار صلاحية: $requiredPermission');
+        return const RouteSettings(name: AppRoutes.unauthorized);
+      }
     }
     if (anyPermissions != null && !perm.canAny(anyPermissions!)) {
       _notifyDenied('لا تملك أي من الصلاحيات المطلوبة للوصول لهذا المسار');
