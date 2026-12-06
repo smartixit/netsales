@@ -1,4 +1,4 @@
-import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
+import 'package:netsales/features/membership/domain/entities/membership_operation_result.dart';
 import 'package:netsales/features/membership/domain/repositories/membership_repository.dart';
 
 /// حالة استخدام إضافة عضو جديد للشبكة
@@ -7,7 +7,7 @@ class AddNetworkMemberUseCase {
 
   const AddNetworkMemberUseCase(this._repository);
 
-  Future<WorkspaceMemberEntity> call({
+  Future<MembershipOperationResult> call({
     required int networkId,
     required String phoneNumber,
     required int roleId,
