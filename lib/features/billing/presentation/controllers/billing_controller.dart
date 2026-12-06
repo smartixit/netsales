@@ -6,6 +6,9 @@ import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/enums/billing_status.dart';
 import 'package:netsales/core/models/app_picked_file_model.dart';
 import 'package:netsales/core/utils/idempotency_helper.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
@@ -33,7 +36,7 @@ class BillingController extends GetxController {
   final isStatementLoading = false.obs;
   int _statementRevision = 0;
 
-  final accounts = <Map<String, dynamic>>[].obs;
+  final accounts = <BillingAccountEntity>[].obs;
   final currencies = <BillingCurrencyEntity>[].obs;
   final selectedCurrencyId = RxnInt();
 
@@ -162,14 +165,9 @@ class BillingController extends GetxController {
           .toList(growable: false);
 
   List<BillingCurrencyEntity> get availableAccountCurrencies {
-    final usedCurrencyIds = <int>{};
-    for (final billingAccount in accounts) {
-      final rawCurrency = billingAccount['default_currency'];
-      if (rawCurrency is Map) {
-        final currencyId = rawCurrency['currency_id'];
-        if (currencyId is num) usedCurrencyIds.add(currencyId.toInt());
-      }
-    }
+    final usedCurrencyIds = accounts
+        .map((billingAccount) => billingAccount.defaultCurrency.currencyId)
+        .toSet();
 
     return currencies
         .where((currency) => !usedCurrencyIds.contains(currency.currencyId))
@@ -180,7 +178,7 @@ class BillingController extends GetxController {
   final selectedPaymentMethodId = RxnInt();
   final paymentProof = Rxn<AppPickedFileModel>();
   final entitlements = Rxn<Map<String, dynamic>>();
-  final account = Rxn<Map<String, dynamic>>();
+  final account = Rxn<BillingAccountEntity>();
   final errorMessage = RxnString();
   final isLoading = false.obs;
   final isMutating = false.obs;
@@ -432,7 +430,7 @@ class BillingController extends GetxController {
       ]);
       if (revision != _revision || network != networkId()) return;
 
-      accounts.assignAll(_rows(results[0] as BillingPayload));
+      accounts.assignAll(results[0] as List<BillingAccountEntity>);
       currencies.assignAll(results[1] as List<BillingCurrencyEntity>);
 
       final availableCurrencies = accounts.isEmpty
@@ -468,10 +466,10 @@ class BillingController extends GetxController {
       final previousAccountId = selectedAccountId.value;
       final chosen =
           accounts.firstWhereOrNull(
-            (row) => row['billing_account_id'] == previousAccountId,
+            (row) => row.billingAccountId == previousAccountId,
           ) ??
           accounts.first;
-      final chosenId = (chosen['billing_account_id'] as num).toInt();
+      final chosenId = chosen.billingAccountId;
       if (previousAccountId != chosenId) {
         _resetCollectionFilters();
         account.value = null;
@@ -631,7 +629,7 @@ class BillingController extends GetxController {
         return;
       }
 
-      account.value = _object(results[0]);
+      account.value = results[0] as BillingAccountEntity;
       entitlements.value = _object(results[1]);
       paymentMethods.assignAll(_rows(results[2]));
 
@@ -1000,7 +998,7 @@ class BillingController extends GetxController {
     );
   }
 
-  Future<void> updateAccount(Map<String, dynamic> data) async {
+  Future<void> updateAccount(BillingAccountUpdateEntity input) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
 
@@ -1008,12 +1006,12 @@ class BillingController extends GetxController {
       loadingMessage: 'جاري تحديث حساب الفوترة...',
       errorTitle: 'تعذر تحديث حساب الفوترة',
       errorFallback: 'تعذر تحديث حساب الفوترة.',
-      mutation: () => useCases.updateAccount(id, data),
+      mutation: () => useCases.updateAccount(id, input),
       refreshAfterSuccess: loadAccountData,
     );
   }
 
-  Future<void> createContact(Map<String, dynamic> data) async {
+  Future<void> createContact(BillingAccountContactInputEntity input) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
 
@@ -1021,12 +1019,15 @@ class BillingController extends GetxController {
       loadingMessage: 'جاري إضافة جهة الاتصال...',
       errorTitle: 'تعذرت إضافة جهة الاتصال',
       errorFallback: 'تعذرت إضافة جهة الاتصال.',
-      mutation: () => useCases.createContact(id, data),
+      mutation: () => useCases.createContact(id, input),
       refreshAfterSuccess: loadAccountData,
     );
   }
 
-  Future<void> updateContact(int contactId, Map<String, dynamic> data) async {
+  Future<void> updateContact(
+    int contactId,
+    BillingAccountContactInputEntity input,
+  ) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
 
@@ -1034,7 +1035,7 @@ class BillingController extends GetxController {
       loadingMessage: 'جاري تحديث جهة الاتصال...',
       errorTitle: 'تعذر تحديث جهة الاتصال',
       errorFallback: 'تعذر تحديث جهة الاتصال.',
-      mutation: () => useCases.updateContact(id, contactId, data),
+      mutation: () => useCases.updateContact(id, contactId, input),
       refreshAfterSuccess: loadAccountData,
     );
   }
