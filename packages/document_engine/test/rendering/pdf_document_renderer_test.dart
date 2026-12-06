@@ -713,7 +713,10 @@ void main() {
               ),
               DocumentInfoItem(
                 label: 'Issue date',
-                value: DocumentDateTimeValue(\n                  DateTime.utc(2026, 11, 11),\n                  displayValue: '11 November 2026',\n                ),
+                value: DocumentDateTimeValue(
+                  DateTime.utc(2026, 11, 11),
+                  displayValue: '11 November 2026',
+                ),
               ),
             ],
           ),
