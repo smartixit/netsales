@@ -187,6 +187,7 @@ class NetworkPosLifecycleScreen extends GetView<NetworkPosLifecycleController> {
                   indicatorColor: context.colors.primary,
                   labelColor: context.colors.onPrimary,
                   unselectedLabelColor: context.colors.onSurfaceVariant,
+                  onTabChanged: controller.loadTab,
                 ),
               ),
           ],
@@ -214,6 +215,7 @@ class _PinnedTabBarDelegate extends SliverPersistentHeaderDelegate {
     required this.indicatorColor,
     required this.labelColor,
     required this.unselectedLabelColor,
+    required this.onTabChanged,
   });
 
   final List<Tab> tabs;
@@ -222,6 +224,7 @@ class _PinnedTabBarDelegate extends SliverPersistentHeaderDelegate {
   final Color indicatorColor;
   final Color labelColor;
   final Color unselectedLabelColor;
+  final ValueChanged<int> onTabChanged;
 
   @override
   double get minExtent => 64;
@@ -252,6 +255,7 @@ class _PinnedTabBarDelegate extends SliverPersistentHeaderDelegate {
             border: Border.all(color: borderColor),
           ),
           child: TabBar(
+            onTap: onTabChanged,
             tabs: tabs,
             isScrollable: true,
             tabAlignment: TabAlignment.center,
