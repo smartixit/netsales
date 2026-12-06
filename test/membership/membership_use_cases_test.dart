@@ -254,7 +254,7 @@ class MockMembershipRepository implements MembershipRepository {
       isOwner: false,
     );
     posMembers.add(created);
-    return created;
+    return MembershipOperationResult(message: 'تمت العملية', member: created);
   }
 
   @override
