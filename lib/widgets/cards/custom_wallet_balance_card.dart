@@ -115,7 +115,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.titleSmall.copyWith(
                               color: Colors.white,
-                              fontWeight: FontWeight.w800,
+                              fontWeight: AppTypography.bold,
                               shadows: const [
                                 Shadow(color: Colors.black38, blurRadius: 8),
                               ],
@@ -140,7 +140,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                 Text(
                   balanceLabel,
                   textAlign: TextAlign.center,
-                  style: AppTypography.labelMedium.copyWith(
+                  style: AppTypography.labelSmall.copyWith(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontWeight: FontWeight.w600,
                     shadows: const [
@@ -164,9 +164,9 @@ class CustomWalletBalanceCard extends StatelessWidget {
                                 ? Text(
                                     _presentedBalance,
                                     maxLines: 1,
-                                    style: AppTypography.currencyHero.copyWith(
+                                    style: AppTypography.currencyDisplay.copyWith(
                                       color: Colors.white,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: AppTypography.bold,
                                       letterSpacing: 0.2,
                                       shadows: const [
                                         Shadow(
@@ -180,9 +180,9 @@ class CustomWalletBalanceCard extends StatelessWidget {
                                     value: _presentedBalance,
                                     textAlign: TextAlign.center,
                                     overflow: TextOverflow.visible,
-                                    style: AppTypography.currencyHero.copyWith(
+                                    style: AppTypography.currencyDisplay.copyWith(
                                       color: Colors.white,
-                                      fontWeight: FontWeight.w900,
+                                      fontWeight: AppTypography.bold,
                                       letterSpacing: -0.5,
                                       shadows: const [
                                         Shadow(
@@ -200,7 +200,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                         currencyCode,
                         style: AppTypography.currencySymbol.copyWith(
                           color: Colors.white.withValues(alpha: 0.92),
-                          fontWeight: FontWeight.w800,
+                          fontWeight: AppTypography.bold,
                         ),
                       ),
                     ],
