@@ -185,7 +185,7 @@ class BillingInvoiceDetailsContent extends StatelessWidget {
                 subtitle: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(note['status']?.toString() ?? '—'),
+                    BillingStatusBadge(status: note['status']?.toString()),
                     if (note['issued_at'] != null)
                       Text('تاريخ الإصدار: ${note['issued_at']}'),
                     _InvoiceCreditAmount(
