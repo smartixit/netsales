@@ -1,0 +1,78 @@
+name: Document Engine Quality Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'packages/document_engine/**'
+      - 'lib/core/services/document_engine_pdf_service.dart'
+      - 'lib/core/services/document_engine_font_service.dart'
+      - 'lib/core/services/document_engine_brand_asset_service.dart'
+      - 'lib/features/reports/**'
+      - 'lib/features/invoices/data/services/invoice_document_service.dart'
+      - 'lib/features/expenses/data/services/expense_document_service.dart'
+      - 'lib/features/billing/data/services/billing_report_document_service.dart'
+      - 'test/reports/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: document-engine-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  document-engine-quality:
+    name: Format, analyze, document rendering and report integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Verify Document Engine and integration formatting
+        run: >-
+          dart format --output=none --set-exit-if-changed
+          packages/document_engine/lib
+          packages/document_engine/test
+          lib/core/services/document_engine_pdf_service.dart
+          lib/core/services/document_engine_font_service.dart
+          lib/core/services/document_engine_brand_asset_service.dart
+          lib/features/reports
+          lib/features/invoices/data/services/invoice_document_service.dart
+          lib/features/expenses/data/services/expense_document_service.dart
+          lib/features/billing/data/services/billing_report_document_service.dart
+          test/reports
+
+      - name: Analyze Document Engine and affected integrations
+        run: >-
+          flutter analyze --no-pub
+          packages/document_engine/lib
+          packages/document_engine/test
+          lib/core/services/document_engine_pdf_service.dart
+          lib/core/services/document_engine_font_service.dart
+          lib/core/services/document_engine_brand_asset_service.dart
+          lib/features/reports
+          lib/features/invoices/data/services/invoice_document_service.dart
+          lib/features/expenses/data/services/expense_document_service.dart
+          lib/features/billing/data/services/billing_report_document_service.dart
+          test/reports
+
+      - name: Run Document Engine contract, PDF and Flutter preview tests
+        run: flutter test --no-pub packages/document_engine/test
+
+      - name: Run operational-report model and integration regression tests
+        run: flutter test --no-pub test/reports
