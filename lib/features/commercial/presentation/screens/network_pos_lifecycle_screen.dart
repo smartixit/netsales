@@ -31,8 +31,6 @@ class NetworkPosLifecycleScreen extends GetView<NetworkPosLifecycleController> {
 
   @override
   Widget build(BuildContext context) {
-    final lifecyclePresentation =
-        NetworkPosLifecyclePresentationCoordinator(controller);
     final tabs = <Tab>[];
     final views = <Widget>[];
     if (controller.canViewAgreements) {
@@ -321,6 +319,8 @@ class _LifecycleAgreementsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lifecyclePresentation =
+        NetworkPosLifecyclePresentationCoordinator(controller);
     return Obx(() {
       if (controller.isLoadingAgreements.value &&
           controller.agreements.isEmpty) {
@@ -343,7 +343,7 @@ class _LifecycleAgreementsTab extends StatelessWidget {
               prefix: Icons.add_rounded,
               onPressed: controller.isSaving.value
                   ? null
-                  : controller.openDraftEditor,
+                  : lifecyclePresentation.openDraftEditor,
             ),
             AppSpacing.vMd,
           ],
@@ -393,6 +393,8 @@ class _LifecycleAgreementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lifecyclePresentation =
+        NetworkPosLifecyclePresentationCoordinator(controller);
     final statusLabel = switch (agreement.validityState) {
       'EXPIRED' => 'منتهية الصلاحية',
       'SCHEDULED' => 'مجدولة',
