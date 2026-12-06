@@ -1,13 +1,12 @@
-import 'package:netsales/widgets/badges/custom_status_badge.dart';
-import 'package:netsales/core/presentation/enums/semantic_tone.dart';
 import 'package:flutter/material.dart';
+import 'package:netsales/core/constants/app_breakpoints.dart';
+import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
-import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
-import 'package:netsales/widgets/cards/custom_surface_card.dart';
-import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_entitlement_feature_card.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_trial_policy_summary.dart';
-import 'package:netsales/features/billing/presentation/widgets/billing_resource_quota_indicator.dart';
+import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 
 class BillingEntitlementsSection extends StatelessWidget {
   const BillingEntitlementsSection({required this.controller, super.key});
@@ -21,55 +20,57 @@ class BillingEntitlementsSection extends StatelessWidget {
         ? rawFeatures.whereType<Map<String, dynamic>>().toList(growable: false)
         : const <Map<String, dynamic>>[];
     final trial = controller.entitlements.value?['trial'];
+    final columns = AppBreakpoints.columnsFor(context).clamp(1, 3).toInt();
+    final colors = AppColors.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 18, bottom: 8),
-          child: Text('الاستحقاقات والمزايا', style: AppTypography.titleMedium),
-        ),
-        if (features.isEmpty)
-          const CustomEmptyState.compact(title: 'لا توجد استحقاقات متاحة للعرض')
-        else
-          ...features.map(_featureTile),
-        if (trial is Map<String, dynamic>)
-          BillingTrialPolicySummary(trial: trial),
-      ],
-    );
-  }
-
-  Widget _featureTile(Map<String, dynamic> feature) {
-    final available = feature['available'] == true;
-    return CustomSurfaceCard(
-      margin: const EdgeInsets.all(4),
-      padding: EdgeInsets.zero,
-      child: CustomInfoListTile(
-        title: Text(
-          feature['name']?.toString() ??
-              feature['feature_key']?.toString() ??
-              'ميزة',
-        ),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              'القيمة المحددة: ${feature['configured_value']?.toString() ?? '—'}',
-            ),
-            if (feature['quota'] is Map<String, dynamic>) ...[
-              const SizedBox(height: 10),
-              BillingResourceQuotaIndicator(
-                quota: Map<String, dynamic>.from(feature['quota'] as Map),
+          padding: EdgeInsetsDirectional.only(
+            top: AppSpacing.lg,
+            bottom: AppSpacing.md,
+            start: AppSpacing.xs,
+            end: AppSpacing.xs,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('الاستحقاقات والمزايا', style: AppTypography.titleMedium),
+              AppSpacing.vXxs,
+              Text(
+                'المزايا والقيم وحدود الاستخدام وفق الاشتراك الحالي.',
+                style: AppTypography.bodySmall.copyWith(
+                  color: colors.onSurfaceVariant,
+                ),
               ),
             ],
-          ],
+          ),
         ),
-        trailing: CustomStatusBadge(
-          label: available ? 'الميزة مفعّلة' : 'الميزة غير مفعّلة',
-          tone: available ? SemanticTone.success : SemanticTone.neutral,
-          icon: available ? Icons.check_circle_rounded : Icons.block_rounded,
-        ),
-      ),
+        if (features.isEmpty)
+          const CustomEmptyState.compact(
+            title: 'لا توجد استحقاقات متاحة للعرض',
+          )
+        else
+          GridView.builder(
+            shrinkWrap: true,
+            physics: const NeverScrollableScrollPhysics(),
+            itemCount: features.length,
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: AppSpacing.md,
+              mainAxisSpacing: AppSpacing.md,
+              mainAxisExtent: 224,
+            ),
+            itemBuilder: (context, index) => BillingEntitlementFeatureCard(
+              feature: features[index],
+            ),
+          ),
+        if (trial is Map<String, dynamic>) ...[
+          AppSpacing.vLg,
+          BillingTrialPolicySummary(trial: trial),
+        ],
+      ],
     );
   }
 }
