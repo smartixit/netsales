@@ -142,6 +142,17 @@ class BillingController extends GetxController {
             _minorAmount(invoice['available_to_submit_minor']) > 0,
       );
 
+  bool get canSubmitOutstandingInvoicePayment {
+    final outstanding = outstandingInvoice;
+    final payable = payableInvoice;
+    return outstanding != null &&
+        payable != null &&
+        outstanding['invoice_id'] == payable['invoice_id'];
+  }
+
+  bool get hasPendingPaymentForOutstandingInvoice =>
+      _minorAmount(outstandingInvoice?['pending_payment_minor']) > 0;
+
   List<Map<String, dynamic>> get resourceQuotaFeatures =>
       _rowsFromValue(entitlements.value?['features'])
           .where((feature) => feature['quota'] is Map)
