@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
@@ -11,9 +12,10 @@ class BillingAccountCreationSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return Obx(
+      () => Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
         const CustomEmptyState.boxed(
           title: 'لا يوجد حساب فوترة',
           subtitle: 'أنشئ حساب فوترة للشبكة للبدء في إدارة الخطط والاشتراكات والفواتير.',
@@ -40,7 +42,8 @@ class BillingAccountCreationSection extends StatelessWidget {
               ? null
               : controller.createAccount,
         ),
-      ],
+        ],
+      ),
     );
   }
 }
