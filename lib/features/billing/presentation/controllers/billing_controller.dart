@@ -331,6 +331,12 @@ class BillingController extends GetxController {
     super.onClose();
   }
 
+  void _clearAccountPaymentMethods() {
+    paymentMethods.clear();
+    selectedPaymentMethodId.value = null;
+    paymentProof.value = null;
+  }
+
   void _clearWorkspaceData() {
     _resetCollectionFilters();
     activeTabIndex.value = 0;
@@ -397,6 +403,8 @@ class BillingController extends GetxController {
         _resetCollectionFilters();
         selectedAccountId.value = null;
         account.value = null;
+        entitlements.value = null;
+        _clearAccountPaymentMethods();
         statementData.value = null;
         statementError.value = null;
         _statementRevision++;
@@ -419,6 +427,9 @@ class BillingController extends GetxController {
       final chosenId = (chosen['billing_account_id'] as num).toInt();
       if (previousAccountId != chosenId) {
         _resetCollectionFilters();
+        account.value = null;
+        entitlements.value = null;
+        _clearAccountPaymentMethods();
         _invalidateAccountPages(clearItems: true);
         _clearSubscriptionDetails();
       }
@@ -548,6 +559,8 @@ class BillingController extends GetxController {
     _invoiceDetailsRevision++;
     isInvoiceDetailsLoading.value = false;
     account.value = null;
+    entitlements.value = null;
+    _clearAccountPaymentMethods();
     _invalidateAccountPages(clearItems: true);
     _clearSubscriptionDetails();
     await loadAccountData();
