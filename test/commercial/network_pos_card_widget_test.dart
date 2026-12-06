@@ -57,6 +57,9 @@ void main() {
 
       expect(find.text('مركز المدينة للاتصالات'), findsOneWidget);
       expect(find.text('POS-2026-SOVEREIGN-999'), findsOneWidget);
+      expect(find.text('محمد أحمد'), findsOneWidget);
+      expect(find.text('777112233'), findsNothing);
+      expect(find.text('شارع حدة'), findsNothing);
       expect(find.text('الارتباط: نشط'), findsOneWidget);
       expect(find.text('ملف نقطة البيع'), findsOneWidget);
     });
