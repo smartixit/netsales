@@ -35,7 +35,9 @@ class MembershipPresentationCoordinator {
 
   void openAddMemberSheet() {
     if (!controller.canAddMember) return;
-    if (controller.isLoadingRoles.value || controller.assignableRoles.isEmpty) {
+    if (controller.isLoadingRoles.value ||
+        controller.assignableRoles.isEmpty ||
+        controller.rolesErrorMessage.value != null) {
       CustomSnackbar.show(title: 'الأدوار غير متاحة', message: controller.rolesErrorMessage.value ?? 'تعذر تحميل الأدوار المتاحة. أعد المحاولة قبل إضافة عضو.', type: SnackType.warning);
       return;
     }
