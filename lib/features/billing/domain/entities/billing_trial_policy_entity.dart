@@ -1,14 +1,23 @@
+import 'package:netsales/core/enums/billing_status.dart';
+import 'package:netsales/core/enums/billing_trial_adjustment_type.dart';
+import 'package:netsales/core/enums/billing_trial_duration_unit.dart';
+import 'package:netsales/core/enums/billing_trial_eligibility_mode.dart';
+import 'package:netsales/core/enums/billing_trial_end_behavior.dart';
+import 'package:netsales/core/enums/billing_trial_entitlement_mode.dart';
+import 'package:netsales/core/enums/billing_trial_redemption_scope.dart';
+import 'package:netsales/core/enums/billing_trial_start_trigger.dart';
+
 class BillingTrialPolicyEntity {
   const BillingTrialPolicyEntity({
     this.status,
     this.durationValue,
-    this.durationUnit,
-    this.startTrigger,
-    this.redemptionScope,
-    this.eligibilityMode,
+    this.durationUnit = BillingTrialDurationUnit.unknown,
+    this.startTrigger = BillingTrialStartTrigger.unknown,
+    this.redemptionScope = BillingTrialRedemptionScope.unknown,
+    this.eligibilityMode = BillingTrialEligibilityMode.unknown,
     this.requiresManualApproval = false,
-    this.endBehavior,
-    this.entitlementMode,
+    this.endBehavior = BillingTrialEndBehavior.unknown,
+    this.entitlementMode = BillingTrialEntitlementMode.unknown,
     this.allowedFeatures = const [],
     this.start,
     this.end,
@@ -19,21 +28,21 @@ class BillingTrialPolicyEntity {
     this.adjustments = const [],
   });
 
-  final String? status;
+  final BillingStatus? status;
   final int? durationValue;
-  final String? durationUnit;
-  final String? startTrigger;
-  final String? redemptionScope;
-  final String? eligibilityMode;
+  final BillingTrialDurationUnit durationUnit;
+  final BillingTrialStartTrigger startTrigger;
+  final BillingTrialRedemptionScope redemptionScope;
+  final BillingTrialEligibilityMode eligibilityMode;
   final bool requiresManualApproval;
-  final String? endBehavior;
-  final String? entitlementMode;
+  final BillingTrialEndBehavior endBehavior;
+  final BillingTrialEntitlementMode entitlementMode;
   final List<String> allowedFeatures;
-  final String? start;
-  final String? end;
-  final String? startAt;
-  final String? endAt;
-  final String? serverNow;
+  final DateTime? start;
+  final DateTime? end;
+  final DateTime? startAt;
+  final DateTime? endAt;
+  final DateTime? serverNow;
   final bool awaitingFirstActivation;
   final List<BillingTrialAdjustmentEntity> adjustments;
 }
@@ -47,9 +56,9 @@ class BillingTrialAdjustmentEntity {
     this.occurredAt,
   });
 
-  final String adjustmentType;
-  final String? previousTrialEnd;
-  final String? newTrialEnd;
+  final BillingTrialAdjustmentType adjustmentType;
+  final DateTime? previousTrialEnd;
+  final DateTime? newTrialEnd;
   final String? reason;
-  final String? occurredAt;
+  final DateTime? occurredAt;
 }

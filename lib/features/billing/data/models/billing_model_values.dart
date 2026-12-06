@@ -46,6 +46,9 @@ class BillingModelValues {
     return fallback;
   }
 
+  static DateTime? dateTime(Object? value) =>
+      DateTime.tryParse(value?.toString() ?? '');
+
   static String? string(Object? value) => value?.toString();
 
   static String requiredString(Object? value, {String fallback = ''}) =>
