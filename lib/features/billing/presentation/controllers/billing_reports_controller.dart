@@ -272,6 +272,11 @@ class BillingReportsController extends GetxController {
     _bindSearchWorker();
   }
 
+  void closeReports() {
+    if (isClosed) return;
+    Get.back<void>();
+  }
+
   @override
   void onInit() {
     super.onInit();
