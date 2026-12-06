@@ -25,31 +25,30 @@ class RegisterNetworkScreen extends GetView<RegisterNetworkController> {
       maxWidth: AppBreakpoints.maxFormWidth,
       applyDefaultContentPadding: true,
       body: Form(
-          key: controller.formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // 1. ترويسة الشاشة المستقلة (RegisterNetworkHeaderSection)
-              RegisterNetworkHeaderSection(),
+        key: controller.formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 1. ترويسة الشاشة المستقلة (RegisterNetworkHeaderSection)
+            RegisterNetworkHeaderSection(),
 
-              AppSpacing.vLg,
+            AppSpacing.vLg,
 
-              // 2. بطاقة بيانات الشبكة والشعار والموقع (NetworkInfoCard)
-              NetworkInfoCard(),
+            // 2. بطاقة بيانات الشبكة والشعار والموقع (NetworkInfoCard)
+            NetworkInfoCard(),
 
-              AppSpacing.vLg,
+            AppSpacing.vLg,
 
-              // 3. بطاقة بيانات مالك ومسؤول الشبكة والصورة الشخصية (NetworkOwnerInfoCard)
-              NetworkOwnerInfoCard(),
+            // 3. بطاقة بيانات مالك ومسؤول الشبكة والصورة الشخصية (NetworkOwnerInfoCard)
+            NetworkOwnerInfoCard(),
 
-              AppSpacing.vXl,
+            AppSpacing.vXl,
 
-              // 4. أزرار إرسال الطلب والتوجيه الموحدة (RegisterNetworkSubmitSection)
-              RegisterNetworkSubmitSection(),
+            // 4. أزرار إرسال الطلب والتوجيه الموحدة (RegisterNetworkSubmitSection)
+            RegisterNetworkSubmitSection(),
 
-              AppSpacing.vLg,
-            ],
-          ),
+            AppSpacing.vLg,
+          ],
         ),
       ),
     );
