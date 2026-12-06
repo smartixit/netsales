@@ -24,7 +24,8 @@ class OperationalReportExportStatusPanel extends StatelessWidget {
       final job = controller.exportJob.value;
       if (job == null) return const SizedBox.shrink();
 
-      final statusLabel = job.statusLabel ??
+      final statusLabel =
+          job.statusLabel ??
           switch (job.status.toUpperCase()) {
             'QUEUED' => 'قيد الانتظار',
             'PROCESSING' => 'قيد التجهيز',
@@ -36,11 +37,11 @@ class OperationalReportExportStatusPanel extends StatelessWidget {
       final statusColor = job.isFailed || job.isExpired
           ? colors.error
           : job.isReady
-              ? colors.success
-              : colors.primary;
+          ? colors.success
+          : colors.primary;
       final metadata = <String>[
-        if (job.recordCount != null) job.recordCount.toString() + ' سجل',
-        if (job.artifactSize != null) job.artifactSize.toString() + ' بايت',
+        if (job.recordCount != null) '${job.recordCount} سجل',
+        if (job.artifactSize != null) '${job.artifactSize} بايت',
       ];
 
       return Padding(
@@ -61,8 +62,8 @@ class OperationalReportExportStatusPanel extends StatelessWidget {
                   job.isReady
                       ? Icons.file_download_done_outlined
                       : job.isFailed || job.isExpired
-                          ? Icons.info_outline_rounded
-                          : Icons.pending_actions_rounded,
+                      ? Icons.info_outline_rounded
+                      : Icons.pending_actions_rounded,
                   size: 18,
                   color: statusColor,
                 ),
