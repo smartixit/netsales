@@ -92,26 +92,24 @@ class CommercialPresentationCoordinator {
 
   Future<void> togglePartnerStatus(NetworkPosLinkEntity link) async {
     if (!controller.canTogglePartnerLink) return;
+    final wasActive = link.isActive;
     final partnerName = controller.isNetworkView
         ? link.displayPosName
         : link.displayNetworkName;
 
     await CommercialActionDialogs.showToggleStatusDialog(
       partnerName: partnerName,
-      willDeactivate: link.isActive,
+      willDeactivate: wasActive,
       onConfirm: () async {
+        var succeeded = false;
         try {
           await CustomAnimationOverlay.showLoading(
-            message: link.isActive
+            message: wasActive
                 ? 'جاري تجميد الارتباط التجاري...'
                 : 'جاري تنشيط الارتباط التجاري...',
           );
           await controller.togglePartnerLink(link);
-          await CustomAnimationOverlay.showSuccess(
-            message: link.isActive
-                ? 'تم تجميد الارتباط بنجاح'
-                : 'تم تنشيط الارتباط بنجاح',
-          );
+          succeeded = true;
         } on AppException catch (error) {
           CustomSnackbar.show(
             title: 'تعذر تحديث الارتباط',
@@ -129,6 +127,14 @@ class CommercialPresentationCoordinator {
             await CustomAnimationOverlay.hide();
           }
         }
+
+        if (succeeded) {
+          await CustomAnimationOverlay.showSuccess(
+            message: wasActive
+                ? 'تم تجميد الارتباط بنجاح'
+                : 'تم تنشيط الارتباط بنجاح',
+          );
+        }
       },
     );
   }
@@ -142,14 +148,13 @@ class CommercialPresentationCoordinator {
     await CommercialActionDialogs.showUnlinkDialog(
       partnerName: partnerName,
       onConfirm: () async {
+        var succeeded = false;
         try {
           await CustomAnimationOverlay.showLoading(
             message: 'جاري فك الارتباط التجاري...',
           );
           await controller.deletePartnerLink(link);
-          await CustomAnimationOverlay.showSuccess(
-            message: 'تم فك الارتباط التجاري بنجاح',
-          );
+          succeeded = true;
         } on AppException catch (error) {
           CustomSnackbar.show(
             title: 'تعذر فك الارتباط',
@@ -167,7 +172,15 @@ class CommercialPresentationCoordinator {
             await CustomAnimationOverlay.hide();
           }
         }
+
+        if (succeeded) {
+          await CustomAnimationOverlay.showSuccess(
+            message: 'تم فك الارتباط التجاري بنجاح',
+          );
+        }
       },
     );
   }
+
+
 }
