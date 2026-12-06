@@ -280,11 +280,15 @@ class WorkspaceService extends GetxService {
         (scope != RoleScope.network && scope != RoleScope.pos)) {
       return false;
     }
-    final membership = SessionService.to.currentUser?.workspaceMemberships
+    final currentUser = Get.isRegistered<SessionService>()
+        ? SessionService.to.currentUser
+        : null;
+    final membership = currentUser?.workspaceMemberships
         .firstWhereOrNull(
           (item) => item.scope == scope && item.tenantId == tenantId,
         );
-    return membership != null && membership.permissions.contains(permission);
+    if (membership != null) return membership.permissions.contains(permission);
+    return PermissionService.to.canForTenant(scope, tenantId, permission);
   }
 
   /// Rebind UI permissions to the exact active tenant membership.
