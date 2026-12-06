@@ -8,24 +8,12 @@ import 'package:netsales/widgets/buttons/custom_button.dart';
 class MembershipCardActionBar extends StatelessWidget {
   const MembershipCardActionBar({
     super.key,
-    required this.isNetworkView,
-    required this.isActive,
-    required this.isOwner,
     required this.onDetails,
     required this.onMoreActions,
-    this.onChangeRole,
-    this.onToggleStatus,
-    this.onRemove,
   });
 
-  final bool isNetworkView;
-  final bool isActive;
-  final bool isOwner;
   final VoidCallback onDetails;
   final VoidCallback onMoreActions;
-  final VoidCallback? onChangeRole;
-  final VoidCallback? onToggleStatus;
-  final VoidCallback? onRemove;
 
   @override
   Widget build(BuildContext context) {
