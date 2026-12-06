@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:netsales/core/enums/billing_status.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_collection_status_options.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_cursor_collection_section.dart';
@@ -36,6 +37,7 @@ class BillingSubscriptionSection extends StatelessWidget {
 
   Widget _tile(Map<String, dynamic> subscription) {
     final id = (subscription['billing_subscription_id'] as num?)?.toInt();
+    final status = BillingStatus.fromWire(subscription['status']?.toString());
     final rawPlan = subscription['plan'];
     final plan = rawPlan is Map
         ? Map<String, dynamic>.from(rawPlan)
@@ -76,12 +78,18 @@ class BillingSubscriptionSection extends StatelessWidget {
                       ? null
                       : () => BillingDialogs.subscriptionDetails(controller, id),
                 ),
-                CustomButton.outline(
-                  text: 'إلغاء',
-                  onPressed: id == null
-                      ? null
-                      : () => BillingDialogs.cancelSubscription(controller, id),
-                ),
+                if (status.canCancelSubscription)
+                  CustomButton.outline(
+                    text: 'إلغاء',
+                    onPressed: id == null
+                        ? null
+                        : () => BillingDialogs.cancelSubscription(
+                            controller,
+                            id,
+                            allowPeriodEnd:
+                                status.canScheduleSubscriptionCancellation,
+                          ),
+                  ),
               ],
             ),
           ),
