@@ -175,8 +175,12 @@ class SmsNetworkSettingsController extends GetxController {
         username.isNotEmpty && username != previousUsername;
     final canReuseSavedPassword = hasSavedPassword && !usernameChanged;
 
-    if (!hasStoredToken &&
-        (username.isEmpty || (password.isEmpty && !canReuseSavedPassword))) {
+    final hasValidCredentials =
+        (hasStoredToken && !usernameChanged) ||
+        (username.isNotEmpty &&
+            (password.isNotEmpty || canReuseSavedPassword));
+
+    if (!hasValidCredentials) {
       CustomSnackbar.show(
         title: 'بيانات اعتماد البوابة غير مكتملة',
         message: 'أدخل اسم المستخدم وكلمة المرور لحساب بوابة الرسائل.',
