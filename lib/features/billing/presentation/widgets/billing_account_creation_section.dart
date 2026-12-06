@@ -24,8 +24,8 @@ class BillingAccountCreationSection extends StatelessWidget {
           items: controller.currencies
               .map(
                 (currency) => DropdownItem<int>(
-                  value: (currency['currency_id'] as num).toInt(),
-                  child: Text(currency['code']?.toString() ?? 'عملة'),
+                  value: currency.currencyId,
+                  child: Text(currency.code),
                 ),
               )
               .toList(growable: false),

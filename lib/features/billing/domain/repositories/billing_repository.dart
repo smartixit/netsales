@@ -1,9 +1,10 @@
 import 'dart:typed_data';
 
+import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 
 abstract interface class BillingRepository {
-  Future<BillingPayload> getCurrencies();
+  Future<List<BillingCurrencyEntity>> getCurrencies();
   Future<BillingPayload> getNetworkAccounts(int networkId);
   Future<BillingPayload> createNetworkAccount(int networkId, int currencyId);
   Future<BillingPayload> getAccount(int accountId);

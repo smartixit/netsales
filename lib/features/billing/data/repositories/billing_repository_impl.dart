@@ -3,6 +3,9 @@ import 'dart:typed_data';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/api_response.dart';
 import 'package:netsales/features/billing/data/datasources/billing_remote_data_source.dart';
+import 'package:netsales/features/billing/data/models/billing_currency_model.dart';
+import 'package:netsales/features/billing/data/models/billing_model_values.dart';
+import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 
@@ -42,8 +45,14 @@ class BillingRepositoryImpl implements BillingRepository {
   }
 
   @override
-  Future<BillingPayload> getCurrencies() async =>
-      _unwrap(await remote.getCurrencies());
+  Future<List<BillingCurrencyEntity>> getCurrencies() async {
+    final payload = _unwrap(await remote.getCurrencies());
+    final rawCurrencies =
+        payload.data['data'] ?? payload.data['items'] ?? payload.data;
+    return BillingModelValues.maps(rawCurrencies)
+        .map(BillingCurrencyModel.fromJson)
+        .toList(growable: false);
+  }
   @override
   Future<BillingPayload> getNetworkAccounts(int id) async =>
       _unwrap(await remote.getNetworkAccounts(id));

@@ -6,6 +6,7 @@ import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/enums/billing_status.dart';
 import 'package:netsales/core/models/app_picked_file_model.dart';
 import 'package:netsales/core/utils/idempotency_helper.dart';
+import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_cursor_page_state.dart';
@@ -33,7 +34,7 @@ class BillingController extends GetxController {
   int _statementRevision = 0;
 
   final accounts = <Map<String, dynamic>>[].obs;
-  final currencies = <Map<String, dynamic>>[].obs;
+  final currencies = <BillingCurrencyEntity>[].obs;
   final selectedCurrencyId = RxnInt();
 
   final plansPage = BillingCursorPageState(identityKey: 'plan_id');
@@ -160,7 +161,7 @@ class BillingController extends GetxController {
           .where((feature) => feature['quota'] is Map)
           .toList(growable: false);
 
-  List<Map<String, dynamic>> get availableAccountCurrencies {
+  List<BillingCurrencyEntity> get availableAccountCurrencies {
     final usedCurrencyIds = <int>{};
     for (final billingAccount in accounts) {
       final rawCurrency = billingAccount['default_currency'];
@@ -171,11 +172,7 @@ class BillingController extends GetxController {
     }
 
     return currencies
-        .where((currency) {
-          final currencyId = currency['currency_id'];
-          return currencyId is num &&
-              !usedCurrencyIds.contains(currencyId.toInt());
-        })
+        .where((currency) => !usedCurrencyIds.contains(currency.currencyId))
         .toList(growable: false);
   }
 
@@ -429,27 +426,24 @@ class BillingController extends GetxController {
     isLoading.value = true;
     errorMessage.value = null;
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<Object>([
         useCases.accounts(network),
         useCases.currencies(),
       ]);
       if (revision != _revision || network != networkId()) return;
 
-      accounts.assignAll(_rows(results[0]));
-      currencies.assignAll(_rows(results[1]));
+      accounts.assignAll(_rows(results[0] as BillingPayload));
+      currencies.assignAll(results[1] as List<BillingCurrencyEntity>);
 
       final availableCurrencies = accounts.isEmpty
           ? currencies
           : availableAccountCurrencies;
       final selectedCurrencyIsAvailable = availableCurrencies.any(
-        (currency) =>
-            (currency['currency_id'] as num?)?.toInt() ==
-            selectedCurrencyId.value,
+        (currency) => currency.currencyId == selectedCurrencyId.value,
       );
       if (availableCurrencies.isNotEmpty &&
           !selectedCurrencyIsAvailable) {
-        selectedCurrencyId.value =
-            (availableCurrencies.first['currency_id'] as num).toInt();
+        selectedCurrencyId.value = availableCurrencies.first.currencyId;
       }
 
       if (accounts.isEmpty) {
@@ -502,7 +496,6 @@ class BillingController extends GetxController {
 
   Future<void> _executeBillingMutation({
     required String loadingMessage,
-    required String successMessage,
     required String errorTitle,
     required String errorFallback,
     required Future<BillingPayload> Function() mutation,
@@ -560,14 +553,12 @@ class BillingController extends GetxController {
 
       try {
         await CustomAnimationOverlay.showSuccess(
-          message: serverSuccessMessage?.trim().isNotEmpty == true
-              ? serverSuccessMessage!
-              : successMessage,
+          message: serverSuccessMessage ?? '',
         );
       } catch (_) {
         CustomSnackbar.show(
           title: 'تم تنفيذ العملية',
-          message: 'تم حفظ التغيير، لكن تعذر عرض حركة النجاح.',
+          message: serverSuccessMessage ?? '',
           type: SnackType.info,
         );
       }
@@ -591,7 +582,6 @@ class BillingController extends GetxController {
 
     await _executeBillingMutation(
       loadingMessage: 'جاري إنشاء حساب الفوترة...',
-      successMessage: 'تم إنشاء حساب الفوترة بنجاح.',
       errorTitle: 'تعذر إنشاء حساب الفوترة',
       errorFallback: 'تعذر إنشاء حساب الفوترة.',
       mutation: () => useCases.createAccount(network, currencyId),
@@ -1016,7 +1006,6 @@ class BillingController extends GetxController {
 
     await _executeBillingMutation(
       loadingMessage: 'جاري تحديث حساب الفوترة...',
-      successMessage: 'تم تحديث حساب الفوترة بنجاح.',
       errorTitle: 'تعذر تحديث حساب الفوترة',
       errorFallback: 'تعذر تحديث حساب الفوترة.',
       mutation: () => useCases.updateAccount(id, data),
@@ -1030,7 +1019,6 @@ class BillingController extends GetxController {
 
     await _executeBillingMutation(
       loadingMessage: 'جاري إضافة جهة الاتصال...',
-      successMessage: 'تمت إضافة جهة الاتصال بنجاح.',
       errorTitle: 'تعذرت إضافة جهة الاتصال',
       errorFallback: 'تعذرت إضافة جهة الاتصال.',
       mutation: () => useCases.createContact(id, data),
@@ -1044,7 +1032,6 @@ class BillingController extends GetxController {
 
     await _executeBillingMutation(
       loadingMessage: 'جاري تحديث جهة الاتصال...',
-      successMessage: 'تم تحديث جهة الاتصال بنجاح.',
       errorTitle: 'تعذر تحديث جهة الاتصال',
       errorFallback: 'تعذر تحديث جهة الاتصال.',
       mutation: () => useCases.updateContact(id, contactId, data),
@@ -1058,7 +1045,6 @@ class BillingController extends GetxController {
 
     await _executeBillingMutation(
       loadingMessage: 'جاري حذف جهة الاتصال...',
-      successMessage: 'تم حذف جهة الاتصال بنجاح.',
       errorTitle: 'تعذر حذف جهة الاتصال',
       errorFallback: 'تعذر حذف جهة الاتصال.',
       mutation: () => useCases.deleteContact(id, contactId),
@@ -1075,7 +1061,6 @@ class BillingController extends GetxController {
 
     await _executeBillingMutation(
       loadingMessage: 'جاري إنشاء الاشتراك...',
-      successMessage: 'تم إنشاء الاشتراك بنجاح.',
       errorTitle: 'تعذر إنشاء الاشتراك',
       errorFallback: 'تعذر إنشاء الاشتراك.',
       mutation: () => useCases.purchase(id, priceId),
@@ -1099,7 +1084,6 @@ class BillingController extends GetxController {
 
     await _executeBillingMutation(
       loadingMessage: 'جاري تسجيل طلب الدفع...',
-      successMessage: 'تم تسجيل طلب الدفع بنجاح.',
       errorTitle: 'تعذر تسجيل طلب الدفع',
       errorFallback: 'تعذر تسجيل طلب الدفع.',
       mutation: () async {
@@ -1129,9 +1113,6 @@ class BillingController extends GetxController {
       loadingMessage: atPeriodEnd
           ? 'جاري جدولة إلغاء الاشتراك...'
           : 'جاري إلغاء الاشتراك...',
-      successMessage: atPeriodEnd
-          ? 'تمت جدولة إلغاء الاشتراك بنجاح.'
-          : 'تم إلغاء الاشتراك بنجاح.',
       errorTitle: 'تعذر إلغاء الاشتراك',
       errorFallback: 'تعذر إلغاء الاشتراك.',
       mutation: () => useCases.cancel(id, atPeriodEnd),

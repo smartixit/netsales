@@ -1,12 +1,14 @@
 import 'dart:typed_data';
 
+import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 
 class BillingUseCases {
   const BillingUseCases(this.repository);
   final BillingRepository repository;
-  Future<BillingPayload> currencies() => repository.getCurrencies();
+  Future<List<BillingCurrencyEntity>> currencies() =>
+      repository.getCurrencies();
   Future<BillingPayload> accounts(int networkId) =>
       repository.getNetworkAccounts(networkId);
   Future<BillingPayload> createAccount(int networkId, int currencyId) =>
