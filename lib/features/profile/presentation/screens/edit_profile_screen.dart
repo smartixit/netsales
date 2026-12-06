@@ -70,6 +70,7 @@ class EditProfileScreen extends GetView<ProfileEditFormController> {
               ],
             ),
           ),
+      ),
     );
   }
 }
