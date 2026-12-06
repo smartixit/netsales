@@ -52,6 +52,7 @@ class BillingReportsContent extends StatelessWidget {
             onExportPdf: controller.exportPdfSummary,
             onExportCsv: controller.exportCsv,
             onRefresh: controller.loadCatalog,
+            onBack: () => Get.back<void>(),
           ),
           const SizedBox(height: 16),
           if (catalogItems.isNotEmpty)
