@@ -666,13 +666,7 @@ class NetworkPosLifecycleController extends GetxController {
 
   Future<void> deleteDiscount(PackagePosDiscountEntity discount) async {
     if (!canDeleteDiscount || isSavingDiscount.value) return;
-    final confirmed = await CustomDialog.confirmation(
-      title: 'حذف الخصم',
-      message: 'سيتم حذف الخصم المخصص لهذه الباقة من العلاقة. لن يتم حذف الباقة أو بيانات نقطة البيع.',
-      confirmLabel: 'حذف الخصم',
-      onConfirm: () {},
-    ).showDialog();
-    if (confirmed != true) return;
+
 
     var succeeded = false;
     try {
