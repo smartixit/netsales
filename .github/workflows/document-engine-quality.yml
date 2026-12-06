@@ -114,3 +114,21 @@ jobs:
 
       - name: Run operational-report model and integration regression tests
         run: flutter test --no-pub test/reports
+
+      - name: Rasterize PDF output for visual inspection
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes poppler-utils
+          mkdir -p build/document-engine-visual-audit/pages
+          pdfinfo build/document-engine-visual-audit/netsales-arabic-executive-report.pdf
+          pdftoppm -png -r 144 \
+            build/document-engine-visual-audit/netsales-arabic-executive-report.pdf \
+            build/document-engine-visual-audit/pages/page
+
+      - name: Upload rendered PDF and page images
+        uses: actions/upload-artifact@v4
+        with:
+          name: document-engine-visual-audit
+          path: build/document-engine-visual-audit/
+          if-no-files-found: error
+          retention-days: 7
