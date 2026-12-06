@@ -424,7 +424,6 @@ void main() {
 
       expect(result.member?.status, MembershipStatus.suspended);
       expect(result.message, 'تم تحديث الحالة');
-      expect(result.message, 'تم تحديث الحالة');
       expect(repository.lastAction, 'updateNetworkMemberStatus');
       expect(repository.lastArgs['status'], 'SUSPENDED');
     });
@@ -535,6 +534,7 @@ void main() {
       );
 
       expect(result.member?.status, MembershipStatus.suspended);
+      expect(result.message, 'تم تحديث الحالة');
       expect(repository.lastAction, 'updatePosMemberStatus');
     });
 
