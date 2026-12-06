@@ -5,6 +5,7 @@ import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/membership/presentation/controllers/base_memberships_controller.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_bar.dart';
+import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 
 /// شريط البحث والتصفية الموحد للعضويات.
 class MembershipSearchFilterBar extends StatelessWidget {
@@ -68,7 +69,22 @@ class MembershipSearchFilterBar extends StatelessWidget {
           searchQuery: controller.searchQuery.value,
           searchHint: controller.searchHint,
           selectedFilter: controller.statusFilter.value,
-          filterOptions: controller.filterOptions,
+          filterOptions: [
+            const CustomSearchFilterOption<String?>(
+              label: 'جميع الحالات',
+              value: null,
+              icon: Icons.all_inbox_rounded,
+            ),
+            for (final status in MembershipStatus.values.where(
+              (status) => status != MembershipStatus.unknown,
+            ))
+              CustomSearchFilterOption<String?>(
+                label: EnumPresentationRegistry.resolveMembershipStatus(status).label,
+                value: status.wireValue,
+                icon: EnumPresentationRegistry.resolveMembershipStatus(status).icon ??
+                    Icons.label_outline_rounded,
+              ),
+          ],
           onFilterChanged: controller.setStatusFilter,
           onClearSearch: controller.searchController.clear,
         );
