@@ -971,7 +971,7 @@ class _LifecycleCatalogTab extends StatelessWidget {
                                 prefix: Icons.delete_outline,
                                 onPressed: controller.isSavingDiscount.value
                                     ? null
-                                    : () => controller.deleteDiscount(discount),
+                                    : () => lifecyclePresentation.deleteDiscount(discount),
                               ),
                           ],
                         ),
