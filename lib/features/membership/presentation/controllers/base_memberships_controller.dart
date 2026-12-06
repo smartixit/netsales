@@ -8,6 +8,7 @@ import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
+import 'package:netsales/features/membership/domain/entities/membership_operation_result.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 
@@ -34,17 +35,19 @@ abstract class BaseMembershipsController extends GetxController {
     required int perPage,
   });
   Future<List<MembershipRoleEntity>> fetchAssignableRolesForTenant(int tenantId);
-  Future<void> addMemberToTenant(int tenantId, {
+  Future<MembershipOperationResult> addMemberToTenant(int tenantId, {
     required String phoneNumber,
     required int roleId,
     String? status,
   });
-  Future<void> changeMemberRoleForTenant(int tenantId, WorkspaceMemberEntity member, int roleId, String? reason);
-  Future<void> changeMemberStatusForTenant(int tenantId, WorkspaceMemberEntity member, String status, String? reason);
-  Future<void> removeMemberFromTenant(int tenantId, WorkspaceMemberEntity member, String? reason);
+  Future<MembershipOperationResult> changeMemberRoleForTenant(int tenantId, WorkspaceMemberEntity member, int roleId, String? reason);
+  Future<MembershipOperationResult> changeMemberStatusForTenant(int tenantId, WorkspaceMemberEntity member, String status, String? reason);
+  Future<MembershipOperationResult> removeMemberFromTenant(int tenantId, WorkspaceMemberEntity member, String? reason);
 
   final RxList<WorkspaceMemberEntity> members = <WorkspaceMemberEntity>[].obs;
   final RxList<MembershipRoleEntity> assignableRoles = <MembershipRoleEntity>[].obs;
+  final RxBool isLoadingRoles = false.obs;
+  final RxnString rolesErrorMessage = RxnString();
   final RxBool isLoading = true.obs;
   final RxBool isLoadingMore = false.obs;
   final RxnString errorMessage = RxnString();
@@ -63,12 +66,14 @@ abstract class BaseMembershipsController extends GetxController {
   int _activeMembersCount = 0;
   int _suspendedMembersCount = 0;
   int _invitedMembersCount = 0;
+  bool _hasServerSummary = false;
 
   bool get hasMore => _nextCursor.value?.isNotEmpty == true;
   int get totalMembersCount => _totalMembersCount;
   int get activeMembersCount => _activeMembersCount;
   int get suspendedMembersCount => _suspendedMembersCount;
   int get invitedMembersCount => _invitedMembersCount;
+  bool get hasServerSummary => _hasServerSummary;
 
 
 
@@ -102,7 +107,6 @@ abstract class BaseMembershipsController extends GetxController {
   Future<void> loadInitialData() => refreshMembers();
 
   Future<void> refreshMembers() async {
-    members.clear();
     await Future.wait([loadMembers(), loadAssignableRoles()]);
   }
 
@@ -219,8 +223,12 @@ abstract class BaseMembershipsController extends GetxController {
     final tenantId = resolvedTenantId;
     if (tenantId == null) {
       assignableRoles.clear();
+      rolesErrorMessage.value = 'تعذر تحديد الكيان لتحميل الأدوار المتاحة.';
+      isLoadingRoles.value = false;
       return;
     }
+    isLoadingRoles.value = true;
+    rolesErrorMessage.value = null;
     try {
       final roles = await fetchAssignableRolesForTenant(tenantId);
       if (tenantId != resolvedTenantId) return;
@@ -228,9 +236,20 @@ abstract class BaseMembershipsController extends GetxController {
       final allowed = isNetworkView
           ? {RoleKey.networkUser, RoleKey.networkAccountant}
           : {RoleKey.posUser, RoleKey.posAccountant};
-      assignableRoles.assignAll(roles.where((role) => role.typedScope == scope && allowed.contains(role.typedRoleKey)));
-    } catch (_) {
-      // Keep the last valid role list after a transient failure.
+      assignableRoles.assignAll(
+        roles.where((role) => role.typedScope == scope && allowed.contains(role.typedRoleKey)),
+      );
+      if (assignableRoles.isEmpty) {
+        rolesErrorMessage.value = 'لا توجد أدوار متاحة للإسناد في هذا الكيان.';
+      }
+    } catch (error) {
+      if (tenantId == resolvedTenantId) {
+        rolesErrorMessage.value = error is AppException
+            ? error.message
+            : AppException.sanitizeMessage(error);
+      }
+    } finally {
+      if (tenantId == resolvedTenantId) isLoadingRoles.value = false;
     }
   }
 
@@ -251,30 +270,34 @@ abstract class BaseMembershipsController extends GetxController {
     unawaited(loadMembers());
   }
 
-  Future<void> addMember({required String phoneNumber, required int roleId, String? status}) async {
+  Future<MembershipOperationResult> addMember({required String phoneNumber, required int roleId, String? status}) async {
     if (!canAddMember) {
       throw AppException('لا تملك صلاحية إضافة أعضاء إلى ${isNetworkView ? 'الشبكة' : 'نقطة البيع'}.');
     }
-    await addMemberToTenant(_requireTenantId(), phoneNumber: phoneNumber, roleId: roleId, status: status);
+    final result = await addMemberToTenant(_requireTenantId(), phoneNumber: phoneNumber, roleId: roleId, status: status);
     await loadMembers();
+    return result;
   }
 
-  Future<void> changeMemberRole(WorkspaceMemberEntity member, int roleId, String? reason) async {
+  Future<MembershipOperationResult> changeMemberRole(WorkspaceMemberEntity member, int roleId, String? reason) async {
     if (!canChangeMemberRole || member.isOwner) throw const AppException('لا تملك صلاحية تغيير دور هذا العضو.');
-    await changeMemberRoleForTenant(_requireTenantId(), member, roleId, reason);
+    final result = await changeMemberRoleForTenant(_requireTenantId(), member, roleId, reason);
     await loadMembers();
+    return result;
   }
 
-  Future<void> changeMemberStatus(WorkspaceMemberEntity member, String status, String? reason) async {
+  Future<MembershipOperationResult> changeMemberStatus(WorkspaceMemberEntity member, String status, String? reason) async {
     if (!canChangeMemberStatus || member.isOwner) throw const AppException('لا تملك صلاحية تغيير حالة هذا العضو.');
-    await changeMemberStatusForTenant(_requireTenantId(), member, status, reason);
+    final result = await changeMemberStatusForTenant(_requireTenantId(), member, status, reason);
     await loadMembers();
+    return result;
   }
 
-  Future<void> removeMember(WorkspaceMemberEntity member, String? reason) async {
+  Future<MembershipOperationResult> removeMember(WorkspaceMemberEntity member, String? reason) async {
     if (!canRemoveMember || member.isOwner) throw const AppException('لا تملك صلاحية إنهاء عضوية هذا العضو.');
-    await removeMemberFromTenant(_requireTenantId(), member, reason);
+    final result = await removeMemberFromTenant(_requireTenantId(), member, reason);
     await loadMembers();
+    return result;
   }
 
   int _requireTenantId() {
@@ -305,13 +328,15 @@ abstract class BaseMembershipsController extends GetxController {
 
   void _applySummary(PaginatedList<WorkspaceMemberEntity> page) {
     final summary = page.meta?['summary'];
-    if (summary is Map) {
+    if (summary is Map && ['total', 'active', 'suspended', 'invited'].every((key) => summary[key] is num)) {
+      _hasServerSummary = true;
       _totalMembersCount = _readCount(summary['total']);
       _activeMembersCount = _readCount(summary['active']);
       _suspendedMembersCount = _readCount(summary['suspended']);
       _invitedMembersCount = _readCount(summary['invited']);
       return;
     }
+    _hasServerSummary = false;
     _totalMembersCount = page.items.length;
     _activeMembersCount = page.items.where((member) => member.isActive).length;
     _suspendedMembersCount = page.items.where((member) => member.isSuspended).length;
@@ -321,6 +346,7 @@ abstract class BaseMembershipsController extends GetxController {
   int _readCount(dynamic value) => value is num ? value.toInt() : 0;
 
   void _resetSummary() {
+    _hasServerSummary = false;
     _totalMembersCount = 0;
     _activeMembersCount = 0;
     _suspendedMembersCount = 0;
