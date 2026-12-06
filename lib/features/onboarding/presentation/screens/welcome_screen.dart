@@ -30,7 +30,7 @@ class WelcomeScreen extends GetView<WelcomeController> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
-          AppSpacing.vXxl,
+          AppSpacing.appBarHeight,
           AppSpacing.vLg,
 
           // 1. الشعار المركزي الموحد (CustomBrandLogo)
