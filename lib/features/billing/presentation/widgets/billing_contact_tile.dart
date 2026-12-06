@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_dialogs.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
@@ -12,46 +14,46 @@ class BillingContactTile extends StatelessWidget {
   });
 
   final BillingController controller;
-  final Map<String, dynamic> contact;
+  final BillingAccountContactEntity contact;
 
   @override
   Widget build(BuildContext context) {
-    final id = (contact['contact_id'] as num?)?.toInt();
-    final details =
-        [
-              contact['email'],
-              contact['phone'],
-              if (contact['is_primary'] == true) 'أساسية',
-              if (contact['receives_invoices'] == true) 'تستقبل الفواتير',
-            ]
-            .where((value) => value != null && value.toString().isNotEmpty)
-            .join(' • ');
+    final details = [
+      contact.email,
+      contact.phone,
+      if (contact.isPrimary) 'أساسية',
+      if (contact.receivesInvoices) 'تستقبل الفواتير',
+    ].where((value) => value != null && value.toString().isNotEmpty).join(' • ');
 
     return CustomInfoListTile(
       padding: EdgeInsets.zero,
-      title: Text(contact['name']?.toString() ?? 'جهة اتصال'),
+      title: Text(contact.name),
       subtitle: Text(details),
       trailing: Wrap(
         children: [
-          if (contact['is_primary'] != true)
+          if (!contact.isPrimary)
             CustomButton.text(
               text: 'تعيين أساسية',
-              onPressed: id == null
-                  ? null
-                  : () => controller.updateContact(id, {'is_primary': true}),
+              onPressed: () => controller.updateContact(
+                contact.contactId,
+                BillingAccountContactInputEntity(
+                  name: contact.name,
+                  email: contact.email,
+                  phone: contact.phone,
+                  isPrimary: true,
+                  receivesInvoices: contact.receivesInvoices,
+                ),
+              ),
             ),
           CustomButton.text(
             text: 'تعديل',
-            onPressed: id == null
-                ? null
-                : () => BillingDialogs.editContact(controller, contact),
+            onPressed: () => BillingDialogs.editContact(controller, contact),
           ),
           CustomButton.text(
             text: 'حذف',
             foregroundColor: Theme.of(context).colorScheme.error,
-            onPressed: id == null
-                ? null
-                : () => BillingDialogs.deleteContact(controller, id),
+            onPressed: () =>
+                BillingDialogs.deleteContact(controller, contact.contactId),
           ),
         ],
       ),
