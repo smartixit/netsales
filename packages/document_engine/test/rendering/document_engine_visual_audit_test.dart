@@ -261,15 +261,22 @@ void main() {
       ),
     );
 
+    final renderDiagnostics = <String>[];
     final result = await PdfDocumentRenderer(
       textShapingProvider: shapingProvider,
+      onRenderError: (error, stackTrace) {
+        renderDiagnostics.add('$error\\n$stackTrace');
+      },
     ).render(snapshot: snapshot, template: template, options: options);
 
     expect(
       result,
       isA<DocumentRenderSuccess>(),
       reason: result is DocumentRenderFailure
-          ? '${result.code.name}: ${result.message}'
+          ? [
+              '${result.code.name}: ${result.message}',
+              ...renderDiagnostics,
+            ].join('\\n')
           : null,
     );
 
