@@ -187,7 +187,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             : DocumentRenderFailureCode.renderingFailure,
         message: isPageLimit
             ? 'The document exceeded the configured page limit.'
-            : 'The PDF renderer could not generate this document. $error',
+            : 'The PDF renderer could not generate this document.',
       );
     }
   }
@@ -1001,11 +1001,9 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       padding: pw.EdgeInsets.all(theme.spacing.cardPadding),
       decoration: pw.BoxDecoration(
         color: toneSurface,
-        border: pw.Border(
-          left: pw.BorderSide(
-            color: toneColor,
-            width: theme.metrics.accentBarHeight,
-          ),
+        border: pw.Border.all(
+          color: toneColor,
+          width: theme.tables.borderWidth,
         ),
         borderRadius: pw.BorderRadius.all(
           pw.Radius.circular(theme.radius.callout),
