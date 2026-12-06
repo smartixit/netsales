@@ -8,6 +8,7 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_agreement_entity.dart';
 import 'package:netsales/features/commercial/presentation/controllers/network_pos_lifecycle_controller.dart';
+import 'package:netsales/features/commercial/presentation/flows/network_pos_lifecycle_presentation_coordinator.dart';
 import 'package:netsales/widgets/badges/custom_chip.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
@@ -30,6 +31,8 @@ class NetworkPosLifecycleScreen extends GetView<NetworkPosLifecycleController> {
 
   @override
   Widget build(BuildContext context) {
+    final lifecyclePresentation =
+        NetworkPosLifecyclePresentationCoordinator(controller);
     final tabs = <Tab>[];
     final views = <Widget>[];
     if (controller.canViewAgreements) {
@@ -487,12 +490,12 @@ class _LifecycleAgreementCard extends StatelessWidget {
                     text: 'تعديل المسودة',
                     prefix: Icons.edit_outlined,
                     onPressed: () =>
-                        controller.openDraftEditor(agreement: agreement),
+                        lifecyclePresentation.openDraftEditor(agreement: agreement),
                   ),
                   CustomButton.primary(
                     text: 'اعتماد',
                     prefix: Icons.verified_outlined,
-                    onPressed: () => controller.activate(agreement),
+                    onPressed: () => lifecyclePresentation.activate(agreement),
                   ),
                 ],
               ),
@@ -503,7 +506,7 @@ class _LifecycleAgreementCard extends StatelessWidget {
               CustomButton.secondary(
                 text: 'إنهاء الاتفاقية',
                 prefix: Icons.stop_circle_outlined,
-                onPressed: () => controller.terminate(agreement),
+                onPressed: () => lifecyclePresentation.terminate(agreement),
               ),
             ],
           ],
@@ -829,7 +832,7 @@ class _LifecycleCatalogTab extends StatelessWidget {
                         controller.isLoadingPackages.value ||
                         controller.packages.isEmpty
                     ? null
-                    : controller.openDiscountEditor,
+                    : lifecyclePresentation.openDiscountEditor,
               ),
               AppSpacing.vSm,
             ],
@@ -948,7 +951,7 @@ class _LifecycleCatalogTab extends StatelessWidget {
                                 prefix: Icons.edit_outlined,
                                 onPressed: controller.isSavingDiscount.value
                                     ? null
-                                    : () => controller.openDiscountEditor(
+                                    : () => lifecyclePresentation.openDiscountEditor(
                                         discount: discount,
                                       ),
                               ),
