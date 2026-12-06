@@ -122,7 +122,6 @@ final class PdfDocumentRenderer implements DocumentRenderer {
 
       document.addPage(
         pw.MultiPage(
-          textDirection: pageTextDirection,
           pageTheme: pw.PageTheme(
             pageFormat: pageFormat,
             theme: _pdfTheme(options.branding, textShapingProvider),
