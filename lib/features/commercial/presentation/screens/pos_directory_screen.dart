@@ -232,6 +232,8 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
     if (embedded) return content;
     return CustomAppScaffold(
       appBarTitle: 'إدارة نقاط البيع',
+      applyDefaultContentPadding: true,
+      embedded: embedded,
       body: content,
     );
   }
