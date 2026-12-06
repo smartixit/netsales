@@ -136,11 +136,13 @@ abstract class BaseMembershipsController extends GetxController {
     refreshErrorMessage.value = null;
     loadMoreError.value = null;
     isLoadingMore.value = false;
-    if (queryChanged) members.clear();
+    if (queryChanged) {
+      members.clear();
+      _nextCursor.value = null;
+    }
     _lastRequestedSearch = search;
     _lastRequestedStatus = status;
     _lastRequestedTenantId = tenantId;
-    _nextCursor.value = null;
 
     try {
       final page = await fetchMembersPage(
