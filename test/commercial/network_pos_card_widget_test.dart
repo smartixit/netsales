@@ -99,7 +99,6 @@ void main() {
               isNetworkView: true,
               onTap: () => cardBodyTapped = true,
               actions: CommercialPartnerCardActions(
-                link: link,
                 isNetworkView: true,
                 onViewDetails: () {},
                 onMoreActions: () {},
