@@ -15,6 +15,7 @@ import 'package:netsales/widgets/inputs/custom_amount_field.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
 import 'package:netsales/widgets/pickers/custom_file_picker.dart';
 import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
+import 'package:netsales/widgets/document_details/custom_document_timeline.dart';
 
 /// تدفقات حوارات الفوترة المعتمدة. جميع النوافذ تمر عبر CustomDialog،
 /// ومدخلات الملفات تمر عبر CustomFilePicker وخدمة الملفات المركزية.
@@ -605,12 +606,44 @@ class BillingDialogs {
                   );
                 }),
               const SizedBox(height: 10),
+              const SizedBox(height: 10),
               Text('الاستخدام المسجل', style: AppTypography.titleSmall),
-              ...controller.usageRows.map(
-                (row) => Text(
-                  '${row['meter'] is Map<String, dynamic> ? row['meter']['name']?.toString() ?? 'عداد' : 'عداد'}: ${row['quantity']?.toString() ?? '0'}',
-                ),
-              ),
+              if (controller.usageRows.isEmpty)
+                const Padding(
+                  padding: EdgeInsetsDirectional.only(top: 8),
+                  child: Text('لا توجد سجلات استخدام ضمن هذه الفترة.'),
+                )
+              else
+                ...controller.usageRows.map((row) {
+                  final rawMeter = row['meter'];
+                  final meter = rawMeter is Map
+                      ? Map<String, dynamic>.from(rawMeter)
+                      : const <String, dynamic>{};
+                  final periodStart = row['period_start']?.toString();
+                  final periodEnd = row['period_end']?.toString();
+                  final periodLabel = periodStart == null && periodEnd == null
+                      ? null
+                      : '${periodStart ?? '—'} – ${periodEnd ?? '—'}';
+
+                  return CustomInfoListTile(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 4,
+                      vertical: 6,
+                    ),
+                    title: Text(
+                      meter['name']?.toString() ??
+                          row['meter_key']?.toString() ??
+                          'عداد استخدام',
+                    ),
+                    subtitle: periodLabel == null
+                        ? null
+                        : Text('الفترة: $periodLabel'),
+                    trailing: Text(
+                      row['quantity']?.toString() ?? '0',
+                      style: AppTypography.titleSmall,
+                    ),
+                  );
+                }),
               CustomCursorLoadMore(
                 hasMore: controller.usagePage.hasMore,
                 isLoading: controller.usagePage.isLoadingMore.value,
@@ -618,13 +651,44 @@ class BillingDialogs {
                 onPressed: controller.loadMoreUsage,
                 label: 'تحميل المزيد من سجلات الاستخدام',
               ),
-              const SizedBox(height: 10),
-              Text('سجل الأحداث', style: AppTypography.titleSmall),
-              ...controller.eventRows.map(
-                (row) => Text(
-                  '${row['event_type']?.toString() ?? 'حدث'} — ${row['occurred_at']?.toString() ?? ''}',
-                ),
+              const SizedBox(height: 16),
+              CustomDocumentTimeline(
+                title: 'تاريخ الاشتراك والأحداث',
+                nodes: List.generate(controller.eventRows.length, (index) {
+                  final event = controller.eventRows[index];
+                  final eventType =
+                      event['event_type']?.toString() ?? 'حدث اشتراك';
+                  final fromStatus =
+                      event['from_status']?.toString().trim();
+                  final toStatus = event['to_status']?.toString().trim();
+                  final transition = [
+                    if (fromStatus != null && fromStatus.isNotEmpty)
+                      fromStatus,
+                    if (toStatus != null && toStatus.isNotEmpty) toStatus,
+                  ].join('  ←  ');
+                  final isCancellation = eventType.contains('CANCEL');
+                  final isActivation = toStatus == 'ACTIVE' ||
+                      toStatus == 'TRIALING';
+
+                  return DocumentTimelineNodeData(
+                    title: eventType.replaceAll('_', ' '),
+                    subtitle: transition,
+                    timestamp: event['occurred_at']?.toString(),
+                    icon: isCancellation
+                        ? Icons.event_busy_outlined
+                        : isActivation
+                            ? Icons.verified_outlined
+                            : Icons.history_rounded,
+                    isCompleted: true,
+                    isLast: index == controller.eventRows.length - 1,
+                  );
+                }),
               ),
+              if (controller.eventRows.isEmpty)
+                const Padding(
+                  padding: EdgeInsetsDirectional.only(top: 8),
+                  child: Text('لا توجد أحداث مسجلة لهذا الاشتراك بعد.'),
+                ),
               CustomCursorLoadMore(
                 hasMore: controller.eventsPage.hasMore,
                 isLoading: controller.eventsPage.isLoadingMore.value,
