@@ -1,5 +1,4 @@
 import 'dart:typed_data';
-import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 class ExportBillingReportUseCase {
   const ExportBillingReportUseCase(this._repository);

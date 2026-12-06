@@ -4,7 +4,6 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/billing/presentation/formatters/billing_plan_interval_formatter.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
-import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
 import 'package:netsales/widgets/indicators/custom_interactive_amount_text.dart';
 
 class BillingPlanPriceOptionTile extends StatelessWidget {
