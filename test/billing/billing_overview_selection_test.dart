@@ -16,7 +16,7 @@ void main() {
   tearDown(() => controller.onClose());
 
   test('selects a current subscription and skips ended history', () {
-    controller.subscriptions.assignAll([
+    controller.subscriptions..clear()..addAll([
       {'billing_subscription_id': 4, 'status': 'CANCELED'},
       {'billing_subscription_id': 5, 'status': 'TRIALING'},
       {'billing_subscription_id': 6, 'status': 'ACTIVE'},
@@ -26,7 +26,7 @@ void main() {
   });
 
   test('prioritizes a payment-eligible open invoice over a reserved request', () {
-    controller.invoices.assignAll([
+    controller.invoices..clear()..addAll([
       {
         'invoice_id': 11,
         'remaining_minor': '3000',
@@ -50,7 +50,7 @@ void main() {
   });
 
   test('keeps an invoice with payment under review visible as outstanding', () {
-    controller.invoices.assignAll([
+    controller.invoices..clear()..addAll([
       {
         'invoice_id': 21,
         'remaining_minor': '3000',
@@ -74,7 +74,7 @@ void main() {
   });
 
   test('provides lifecycle events from oldest to newest for the timeline', () {
-    controller.eventsPage.items.assignAll([
+    controller.eventsPage.items..clear()..addAll([
       {'event_type': 'PAYMENT_SUCCEEDED'},
       {'event_type': 'TRIAL_STARTED'},
     ]);
