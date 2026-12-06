@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
+import 'package:netsales/widgets/cards/custom_wallet_balance_card.dart';
 import 'package:netsales/widgets/tables/custom_ledger_table.dart';
 
 void main() {
