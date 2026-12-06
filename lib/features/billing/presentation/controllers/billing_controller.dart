@@ -847,6 +847,7 @@ class BillingController extends GetxController {
     _detailsSubscriptionId = id;
     errorMessage.value = null;
     subscriptionDetails.value = null;
+    subscriptionInvoices.clear();
     eventsPage.reset();
     usagePage.reset();
     try {
