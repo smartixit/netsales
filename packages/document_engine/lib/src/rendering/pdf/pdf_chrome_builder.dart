@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
@@ -64,8 +66,8 @@ final class PdfChromeBuilder {
           // Decorative vertical edge accent line
           pw.Positioned(
             top: 120,
-            left: isRtl ? 0 : null,
-            right: isRtl ? null : 0,
+            left: isRtl ? null : 0,
+            right: isRtl ? 0 : null,
             child: pw.Container(
               width: 3,
               height: 420,
@@ -113,7 +115,7 @@ final class PdfChromeBuilder {
                               decoration: pw.BoxDecoration(
                                 color: PdfColors.white,
                                 borderRadius: pw.BorderRadius.all(
-                                  pw.Radius.circular(radius.badge),
+                                  pw.Radius.circular(math.min(radius.badge, 6)),
                                 ),
                               ),
                               child: pw.Image(
@@ -193,7 +195,12 @@ final class PdfChromeBuilder {
                         decoration: pw.BoxDecoration(
                           color: tokens.primary,
                           borderRadius: pw.BorderRadius.all(
-                            pw.Radius.circular(radius.badge),
+                            pw.Radius.circular(
+                              math.min(
+                                radius.badge,
+                                tokens.theme.metrics.accentBarHeight / 2,
+                              ),
+                            ),
                           ),
                         ),
                       ),
@@ -306,7 +313,7 @@ final class PdfChromeBuilder {
                       decoration: pw.BoxDecoration(
                         color: tokens.primary,
                         borderRadius: pw.BorderRadius.all(
-                          pw.Radius.circular(radius.badge),
+                          pw.Radius.circular(math.min(radius.badge, 6)),
                         ),
                       ),
                       child: buildText(
@@ -381,7 +388,7 @@ final class PdfChromeBuilder {
                         color: PdfColors.white,
                         border: pw.Border.all(color: tokens.border, width: 0.5),
                         borderRadius: pw.BorderRadius.all(
-                          pw.Radius.circular(radius.badge),
+                          pw.Radius.circular(math.min(radius.badge, 6)),
                         ),
                       ),
                       child: pw.Image(
@@ -467,7 +474,7 @@ final class PdfChromeBuilder {
                       width: 0.5,
                     ),
                     borderRadius: pw.BorderRadius.all(
-                      pw.Radius.circular(radius.badge),
+                      pw.Radius.circular(math.min(radius.badge, 6)),
                     ),
                   ),
                   child: buildText(
@@ -550,7 +557,7 @@ final class PdfChromeBuilder {
                   decoration: pw.BoxDecoration(
                     color: tokens.primary,
                     borderRadius: pw.BorderRadius.all(
-                      pw.Radius.circular(radius.badge),
+                      pw.Radius.circular(math.min(radius.badge, 6)),
                     ),
                   ),
                   child: buildText(

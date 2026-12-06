@@ -238,7 +238,7 @@ void main() {
       showPageNumbers: true,
       headerText: 'NetSales  |  التقارير المالية',
       footerText: 'نسخة داخلية — للاستخدام المصرح به فقط',
-      firstPageFooterText: 'تم إنشاء المستند إلكترونياً',
+      firstPageFooterText: 'FIRST CONTENT PAGE',
       coverPage: true,
       coverTitle: 'تقرير الأداء المالي',
       coverSubtitle: 'ملخص تنفيذي للفترة المحددة',
@@ -285,6 +285,13 @@ void main() {
     await outputFile.writeAsBytes(artifact.bytes, flush: true);
 
     expect(await outputFile.length(), artifact.byteLength);
+    final metadataFile = File(
+      '${outputDirectory.path}/netsales-arabic-executive-report.metadata.txt',
+    );
+    await metadataFile.writeAsString(
+      'pdf_sha256=${artifact.sha256}\\npdf_page_count=${artifact.pageCount}\\n',
+      flush: true,
+    );
     // These stable details make it possible to identify the exact PDF reviewed.
     // ignore: avoid_print
     print('VISUAL_AUDIT_PDF=${outputFile.path}');

@@ -125,6 +125,21 @@ jobs:
             build/document-engine-visual-audit/netsales-arabic-executive-report.pdf \
             build/document-engine-visual-audit/pages/page
 
+      - name: Verify PDF pagination and first-content-page footer
+        run: |
+          set -euo pipefail
+          pdf_path="build/document-engine-visual-audit/netsales-arabic-executive-report.pdf"
+          manifest="build/document-engine-visual-audit/netsales-arabic-executive-report.metadata.txt"
+          actual_pages="$(pdfinfo "$pdf_path" | awk '/^Pages:/ { print $2 }')"
+          declared_pages="$(sed -n 's/^pdf_page_count=//p' "$manifest")"
+          test -n "$actual_pages"
+          test "$declared_pages" = "$actual_pages"
+          for page in $(seq 2 "$actual_pages"); do
+            pdftotext -f "$page" -l "$page" "$pdf_path" - |
+              grep -Fq "$page/$actual_pages"
+          done
+          pdftotext -f 2 -l 2 "$pdf_path" - | grep -Fq "FIRST CONTENT PAGE"
+
       - name: Upload rendered PDF and page images
         uses: actions/upload-artifact@v4
         with:

@@ -76,6 +76,10 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       final isRtl =
           snapshot.metadata.locale.direction ==
           DocumentTextDirection.rightToLeft;
+      final pageTextDirection = isRtl
+          ? pw.TextDirection.rtl
+          : pw.TextDirection.ltr;
+      final firstContentPageNumber = options.coverPage ? 2 : 1;
       pw.Widget buildShapedText(
         String text, {
         pw.TextStyle? style,
@@ -106,6 +110,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           pw.Page(
             theme: _pdfTheme(options.branding, textShapingProvider),
             pageFormat: pageFormat,
+            textDirection: pageTextDirection,
             margin: pw.EdgeInsets.zero,
             build: (_) => chrome.buildCoverPage(options, profile),
           ),
@@ -114,9 +119,11 @@ final class PdfDocumentRenderer implements DocumentRenderer {
 
       document.addPage(
         pw.MultiPage(
+          textDirection: pageTextDirection,
           pageTheme: pw.PageTheme(
             pageFormat: pageFormat,
             theme: _pdfTheme(options.branding, textShapingProvider),
+            textDirection: pageTextDirection,
             margin: pw.EdgeInsets.fromLTRB(
               profile.marginLeft,
               profile.marginTop,
@@ -129,24 +136,24 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           ),
           maxPages: options.maxPages - (options.coverPage ? 1 : 0),
           header: (context) {
-            final text = context.pageNumber == 1
+            final text = context.pageNumber == firstContentPageNumber
                 ? options.firstPageHeaderText ?? options.headerText
                 : options.headerText;
             if (text == null) return pw.SizedBox();
             return chrome.buildRunningHeader(text, options);
           },
           footer: (context) {
-            final text = context.pageNumber == 1
+            final text = context.pageNumber == firstContentPageNumber
                 ? options.firstPageFooterText ?? options.footerText
                 : options.footerText;
-            pageCount = context.pagesCount + (options.coverPage ? 1 : 0);
+            pageCount = context.pagesCount;
             if (text == null && !options.showPageNumbers) {
               return pw.SizedBox();
             }
             return chrome.buildRunningFooter(
               text,
               options.showPageNumbers
-                  ? '${context.pageNumber + (options.coverPage ? 1 : 0)} / ${context.pagesCount + (options.coverPage ? 1 : 0)}'
+                  ? '${context.pageNumber} / ${context.pagesCount}'
                   : null,
               options,
             );
@@ -441,6 +448,8 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     PdfSectionComponents sections,
   ) {
     final layout = template.layout;
+    final isRtl =
+        snapshot.metadata.locale.direction == DocumentTextDirection.rightToLeft;
     final theme = template.theme;
     final colors = theme.colors;
     final typography = theme.typography;
@@ -547,6 +556,8 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           snapshot.metadata.title,
           textAlign: layout == DocumentTemplateLayout.receipt
               ? pw.TextAlign.center
+              : isRtl
+              ? pw.TextAlign.right
               : pw.TextAlign.left,
           style: pw.TextStyle(
             fontSize: titleSize,
@@ -570,6 +581,8 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           ),
           textAlign: layout == DocumentTemplateLayout.receipt
               ? pw.TextAlign.center
+              : isRtl
+              ? pw.TextAlign.right
               : pw.TextAlign.left,
           fontWeight: DocumentFontWeight.light,
         ),
@@ -603,7 +616,25 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           ),
         );
       }
-      for (final node in section.nodes) {
+      for (var nodeIndex = 0; nodeIndex < section.nodes.length; nodeIndex++) {
+        final node = section.nodes[nodeIndex];
+        if (node is DocumentHeading &&
+            node.level == 2 &&
+            layout == DocumentTemplateLayout.executive &&
+            nodeIndex + 1 < section.nodes.length &&
+            section.nodes[nodeIndex + 1] is DocumentChart) {
+          final chart = section.nodes[++nodeIndex] as DocumentChart;
+          widgets.addAll(
+            _chartWidgets(
+              chart,
+              template.theme,
+              sections,
+              isRtl: isRtl,
+              sectionTitle: node.text,
+            ),
+          );
+          continue;
+        }
         switch (node) {
           case DocumentParagraph(:final text, :final direction, :final weight):
             widgets.add(
@@ -658,7 +689,9 @@ final class PdfDocumentRenderer implements DocumentRenderer {
               ),
             );
           case DocumentChart():
-            widgets.addAll(_chartWidgets(node, template.theme));
+            widgets.addAll(
+              _chartWidgets(node, template.theme, sections, isRtl: isRtl),
+            );
           case DocumentImage():
             widgets.add(_imageWidget(node));
           case DocumentQrCode():
@@ -797,7 +830,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             decoration: pw.BoxDecoration(
               color: toneColor,
               borderRadius: pw.BorderRadius.all(
-                pw.Radius.circular(theme.radius.badge),
+                pw.Radius.circular(theme.metrics.accentBarHeight / 2),
               ),
             ),
           ),
@@ -1112,7 +1145,11 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       if (node.caption != null)
         pw.Padding(
           padding: const pw.EdgeInsets.only(top: 4),
-          child: _text(node.caption!, style: const pw.TextStyle(fontSize: 8)),
+          child: _text(
+          node.caption!,
+          textAlign: pw.TextAlign.center,
+          style: const pw.TextStyle(fontSize: 8),
+        ),
         ),
     ],
   );
@@ -1311,22 +1348,23 @@ final class PdfDocumentRenderer implements DocumentRenderer {
   List<pw.Widget> _chartWidgets(
     DocumentChart chart,
     DocumentThemeDefinition theme,
-  ) {
+    PdfSectionComponents sections, {
+    required bool isRtl,
+    String? sectionTitle,
+  }) {
     final categories = chart.series.first.points;
     final typography = theme.typography;
     final charts = theme.charts;
-    final widgets = <pw.Widget>[
-      pw.Header(
-        level: 2,
-        child: _text(
-          chart.title,
-          style: pw.TextStyle(
-            fontSize: typography.sectionSize,
-            fontWeight: pw.FontWeight.bold,
-            color: _pdfColor(theme.colors.textPrimary),
-          ),
-          fontWeight: _pdfFontWeight(typography.sectionWeight),
+    final visualContent = <pw.Widget>[
+      if (sectionTitle != null) sections.buildSectionTitleBar(sectionTitle),
+      _text(
+        chart.title,
+        style: pw.TextStyle(
+          fontSize: typography.sectionSize,
+          fontWeight: pw.FontWeight.bold,
+          color: _pdfColor(theme.colors.textPrimary),
         ),
+        fontWeight: _pdfFontWeight(typography.sectionWeight),
       ),
       if (chart.subtitle != null)
         _paragraph(
@@ -1336,7 +1374,19 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             color: _pdfColor(theme.colors.textMuted),
           ),
         ),
-      pw.SvgImage(svg: _chartSvg(chart, theme), height: charts.height),
+      pw.SvgImage(
+        svg: _chartSvg(chart, theme, isRtl: isRtl),
+        height: charts.height,
+      ),
+    ];
+    final widgets = <pw.Widget>[
+      pw.Inseparable(
+        child: pw.Column(
+          crossAxisAlignment: pw.CrossAxisAlignment.stretch,
+          mainAxisSize: pw.MainAxisSize.min,
+          children: visualContent,
+        ),
+      ),
     ];
 
     if (chart.type == DocumentChartType.bar ||
@@ -1344,20 +1394,20 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       widgets.add(
         pw.Padding(
           padding: pw.EdgeInsets.only(top: theme.spacing.elementGap),
-          child: pw.Wrap(
-            spacing: charts.legendGap,
-            runSpacing: theme.spacing.elementGap,
-            children: categories
-                .map(
-                  (point) => _text(
+          child: pw.Row(
+            children: [
+              for (final point in categories)
+                pw.Expanded(
+                  child: _text(
                     point.label,
+                    textAlign: pw.TextAlign.center,
                     style: pw.TextStyle(
                       fontSize: typography.captionSize,
                       color: _pdfColor(theme.colors.textMuted),
                     ),
                   ),
-                )
-                .toList(),
+                ),
+            ],
           ),
         ),
       );
@@ -1490,7 +1540,11 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     ),
   );
 
-  String _chartSvg(DocumentChart chart, DocumentThemeDefinition theme) {
+  String _chartSvg(
+    DocumentChart chart,
+    DocumentThemeDefinition theme, {
+    required bool isRtl,
+  }) {
     const width = 600.0;
     final height = theme.charts.height;
     const left = 34.0;
@@ -1580,9 +1634,10 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             pointIndex++
           ) {
             final value = series.points[pointIndex].value;
+            final visualIndex = isRtl ? count - 1 - pointIndex : pointIndex;
             final x =
                 left +
-                groupWidth * pointIndex +
+                groupWidth * visualIndex +
                 groupWidth / 2 +
                 (seriesIndex - (chart.series.length - 1) / 2) * barWidth -
                 barWidth / 2;
@@ -1604,11 +1659,14 @@ final class PdfDocumentRenderer implements DocumentRenderer {
               theme.charts.palette[seriesIndex % theme.charts.palette.length];
           final points = <String>[];
           for (var index = 0; index < series.points.length; index++) {
+            final visualIndex = isRtl
+                ? series.points.length - 1 - index
+                : index;
             final x =
                 left +
                 (series.points.length == 1
                     ? plotWidth / 2
-                    : plotWidth * index / (series.points.length - 1));
+                    : plotWidth * visualIndex / (series.points.length - 1));
             points.add('$x,${yFor(series.points[index].value)}');
           }
           final path = points
