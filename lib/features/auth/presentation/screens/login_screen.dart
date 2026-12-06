@@ -22,26 +22,25 @@ class LoginScreen extends GetView<LoginController> {
       maxWidth: AppBreakpoints.maxFormWidth,
       applyDefaultContentPadding: true,
       body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            AppSpacing.vMd,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          AppSpacing.vMd,
 
-            // 1. قسم الشعار والعنوان والترحيب
-            LoginHeaderSection(),
+          // 1. قسم الشعار والعنوان والترحيب
+          LoginHeaderSection(),
 
-            AppSpacing.vXl,
+          AppSpacing.vXl,
 
-            // 2. بطاقة نموذج تسجيل الدخول
-            LoginFormCard(),
+          // 2. بطاقة نموذج تسجيل الدخول
+          LoginFormCard(),
 
-            AppSpacing.vXl,
+          AppSpacing.vXl,
 
-            // 3. روابط التذييل والأمان
-            LoginFooterLinks(),
+          // 3. روابط التذييل والأمان
+          LoginFooterLinks(),
 
-            AppSpacing.vMd,
-          ],
-        ),
+          AppSpacing.vMd,
+        ],
       ),
     );
   }
