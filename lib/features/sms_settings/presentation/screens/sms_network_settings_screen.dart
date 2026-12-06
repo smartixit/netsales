@@ -19,6 +19,36 @@ import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
   const SmsNetworkSettingsScreen({super.key});
 
+  static const Map<SmsMessagePreference, String> _messageTypes = {
+    SmsMessagePreference.receipt: 'سندات القبض',
+    SmsMessagePreference.payment: 'سندات الدفع',
+    SmsMessagePreference.posWithdraw: 'سحب نقطة البيع',
+    SmsMessagePreference.expense: 'المصروفات',
+    SmsMessagePreference.saleInvoice: 'فواتير المبيعات',
+    SmsMessagePreference.voucherRequest: 'طلبات الباقات',
+    SmsMessagePreference.lowBalance: 'انخفاض الرصيد',
+    SmsMessagePreference.dailySummary: 'الملخص اليومي',
+    SmsMessagePreference.monthlySummary: 'الملخص الشهري',
+  };
+
+  static const Map<String, List<SmsMessagePreference>> _messageGroups = {
+    'العمليات المالية': [
+      SmsMessagePreference.receipt,
+      SmsMessagePreference.payment,
+      SmsMessagePreference.posWithdraw,
+      SmsMessagePreference.expense,
+      SmsMessagePreference.saleInvoice,
+    ],
+    'التنبيهات التشغيلية': [
+      SmsMessagePreference.voucherRequest,
+      SmsMessagePreference.lowBalance,
+    ],
+    'الملخصات الدورية': [
+      SmsMessagePreference.dailySummary,
+      SmsMessagePreference.monthlySummary,
+    ],
+  };
+
   @override
   String? get tag => Get.parameters['id'];
 
@@ -176,154 +206,31 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                     icon: Icons.notifications_active_outlined,
                   ),
                   AppSpacing.vSm,
-                  _SmsPreferenceGroup(
-                    title: 'العمليات المالية',
-                    children: [
-                      SmsSettingsSwitchTile(
-                        title: 'سندات القبض',
-                        compact: true,
-                        value:
-                            settings.messageTypes[SmsMessagePreference.receipt] ??
-                            false,
-                        enabled: canEdit,
-                        onChanged: canEdit
-                            ? (value) => controller.updateMessagePreference(
-                                SmsMessagePreference.receipt,
-                                value,
-                              )
-                            : null,
+                  ..._messageGroups.entries.map(
+                    (group) => Padding(
+                      padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: _SmsPreferenceGroup(
+                        title: group.key,
+                        children: group.value
+                            .map(
+                              (preference) => SmsSettingsSwitchTile(
+                                title: _messageTypes[preference]!,
+                                compact: true,
+                                value:
+                                    settings.messageTypes[preference] ?? false,
+                                enabled: canEdit,
+                                onChanged: canEdit
+                                    ? (value) =>
+                                        controller.updateMessagePreference(
+                                          preference,
+                                          value,
+                                        )
+                                    : null,
+                              ),
+                            )
+                            .toList(),
                       ),
-                      _PreferenceDivider(),
-                      SmsSettingsSwitchTile(
-                        title: 'سندات الدفع',
-                        compact: true,
-                        value:
-                            settings.messageTypes[SmsMessagePreference.payment] ??
-                            false,
-                        enabled: canEdit,
-                        onChanged: canEdit
-                            ? (value) => controller.updateMessagePreference(
-                                SmsMessagePreference.payment,
-                                value,
-                              )
-                            : null,
-                      ),
-                      _PreferenceDivider(),
-                      SmsSettingsSwitchTile(
-                        title: 'سحب نقطة البيع',
-                        compact: true,
-                        value:
-                            settings.messageTypes[SmsMessagePreference.posWithdraw] ??
-                            false,
-                        enabled: canEdit,
-                        onChanged: canEdit
-                            ? (value) => controller.updateMessagePreference(
-                                SmsMessagePreference.posWithdraw,
-                                value,
-                              )
-                            : null,
-                      ),
-                      _PreferenceDivider(),
-                      SmsSettingsSwitchTile(
-                        title: 'المصروفات',
-                        compact: true,
-                        value:
-                            settings.messageTypes[SmsMessagePreference.expense] ??
-                            false,
-                        enabled: canEdit,
-                        onChanged: canEdit
-                            ? (value) => controller.updateMessagePreference(
-                                SmsMessagePreference.expense,
-                                value,
-                              )
-                            : null,
-                      ),
-                      _PreferenceDivider(),
-                      SmsSettingsSwitchTile(
-                        title: 'فواتير المبيعات',
-                        compact: true,
-                        value:
-                            settings.messageTypes[SmsMessagePreference.saleInvoice] ??
-                            false,
-                        enabled: canEdit,
-                        onChanged: canEdit
-                            ? (value) => controller.updateMessagePreference(
-                                SmsMessagePreference.saleInvoice,
-                                value,
-                              )
-                            : null,
-                      ),
-                    ],
-                  ),
-                  AppSpacing.vSm,
-                  _SmsPreferenceGroup(
-                    title: 'التنبيهات التشغيلية',
-                    children: [
-                      SmsSettingsSwitchTile(
-                        title: 'طلبات الباقات',
-                        compact: true,
-                        value:
-                            settings.messageTypes[SmsMessagePreference.voucherRequest] ??
-                            false,
-                        enabled: canEdit,
-                        onChanged: canEdit
-                            ? (value) => controller.updateMessagePreference(
-                                SmsMessagePreference.voucherRequest,
-                                value,
-                              )
-                            : null,
-                      ),
-                      _PreferenceDivider(),
-                      SmsSettingsSwitchTile(
-                        title: 'انخفاض الرصيد',
-                        compact: true,
-                        value:
-                            settings.messageTypes[SmsMessagePreference.lowBalance] ??
-                            false,
-                        enabled: canEdit,
-                        onChanged: canEdit
-                            ? (value) => controller.updateMessagePreference(
-                                SmsMessagePreference.lowBalance,
-                                value,
-                              )
-                            : null,
-                      ),
-                    ],
-                  ),
-                  AppSpacing.vSm,
-                  _SmsPreferenceGroup(
-                    title: 'الملخصات الدورية',
-                    children: [
-                      SmsSettingsSwitchTile(
-                        title: 'الملخص اليومي',
-                        compact: true,
-                        value:
-                            settings.messageTypes[SmsMessagePreference.dailySummary] ??
-                            false,
-                        enabled: canEdit,
-                        onChanged: canEdit
-                            ? (value) => controller.updateMessagePreference(
-                                SmsMessagePreference.dailySummary,
-                                value,
-                              )
-                            : null,
-                      ),
-                      _PreferenceDivider(),
-                      SmsSettingsSwitchTile(
-                        title: 'الملخص الشهري',
-                        compact: true,
-                        value:
-                            settings.messageTypes[SmsMessagePreference.monthlySummary] ??
-                            false,
-                        enabled: canEdit,
-                        onChanged: canEdit
-                            ? (value) => controller.updateMessagePreference(
-                                SmsMessagePreference.monthlySummary,
-                                value,
-                              )
-                            : null,
-                      ),
-                    ],
+                    ),
                   ),
                   AppSpacing.vXl,
                   const _SmsSectionHeading(
@@ -821,7 +728,10 @@ class _SmsPreferenceGroup extends StatelessWidget {
               ),
             ),
           ),
-          ...children,
+          for (var index = 0; index < children.length; index++) ...[
+            if (index > 0) _PreferenceDivider(),
+            children[index],
+          ],
           AppSpacing.vXs,
         ],
       ),
