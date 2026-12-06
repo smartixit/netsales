@@ -1,8 +1,7 @@
-import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
-
 import 'dart:async';
 import 'dart:convert';
-import 'dart:typed_data';
+
+import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
 
 import 'package:flutter/material.dart';
 import 'package:document_engine/document_engine.dart';

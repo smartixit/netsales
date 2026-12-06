@@ -11,7 +11,6 @@ import '../document/document_section.dart';
 import '../document/document_snapshot.dart';
 import '../document/document_theme_definition.dart';
 import '../document/document_value.dart';
-import '../rendering/document_page_profile.dart';
 import '../templates/document_template_definition.dart';
 
 /// Responsive Flutter rendering of the semantic document snapshot.
@@ -1897,13 +1896,11 @@ TextDirection _flutterDirection(
 }
 
 String _documentValueText(DocumentValue value) => switch (value) {
-  DocumentTextValue() => (value as DocumentTextValue).value,
-  DocumentIntegerValue() => (value as DocumentIntegerValue).value.toString(),
-  DocumentDecimalValue() => (value as DocumentDecimalValue).value,
-  DocumentDateTimeValue() =>
-    (value as DocumentDateTimeValue).value.toIso8601String(),
-  DocumentBooleanValue() =>
-    (value as DocumentBooleanValue).value ? 'True' : 'False',
+  DocumentTextValue(:final value) => value,
+  DocumentIntegerValue(:final value) => value.toString(),
+  DocumentDecimalValue(:final value) => value,
+  DocumentDateTimeValue(:final value) => value.toIso8601String(),
+  DocumentBooleanValue(:final value) => value ? 'True' : 'False',
 };
 
 TextStyle _documentTextStyle({

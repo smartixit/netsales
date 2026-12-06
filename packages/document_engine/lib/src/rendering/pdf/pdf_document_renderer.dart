@@ -729,7 +729,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                               : theme.typography.labelSize,
                           color: muted,
                         ),
-                        fontWeight: theme.typography.labelWeight,
+                        fontWeight: _pdfFontWeight(theme.typography.labelWeight),
                       ),
                       pw.SizedBox(height: theme.spacing.elementGap),
                       _text(
@@ -742,7 +742,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                           fontWeight: pw.FontWeight.bold,
                           color: textColor,
                         ),
-                        fontWeight: theme.typography.sectionWeight,
+                        fontWeight: _pdfFontWeight(theme.typography.sectionWeight),
                       ),
                     ],
                   ),
@@ -808,7 +808,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                     fontSize: theme.typography.bodySize,
                     fontWeight: pw.FontWeight.bold,
                   ),
-                  fontWeight: theme.typography.sectionWeight,
+                  fontWeight: _pdfFontWeight(theme.typography.sectionWeight),
                 ),
                 if (node.detail != null)
                   pw.Padding(
@@ -886,9 +886,11 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                             ? pw.FontWeight.bold
                             : pw.FontWeight.normal,
                       ),
-                      fontWeight: isTotal
-                          ? theme.typography.sectionWeight
-                          : theme.typography.labelWeight,
+                      fontWeight: _pdfFontWeight(
+                        isTotal
+                            ? theme.typography.sectionWeight
+                            : theme.typography.labelWeight,
+                      ),
                     ),
                     if (line.note != null)
                       pw.Padding(
@@ -921,9 +923,11 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                       ? pw.FontWeight.bold
                       : pw.FontWeight.normal,
                 ),
-                fontWeight: isTotal || isOutstanding
-                    ? theme.typography.metricWeight
-                    : theme.typography.bodyWeight,
+                fontWeight: _pdfFontWeight(
+                  isTotal || isOutstanding
+                      ? theme.typography.metricWeight
+                      : theme.typography.bodyWeight,
+                ),
               ),
             ],
           ),
@@ -971,7 +975,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                   fontSize: theme.typography.sectionSize,
                   fontWeight: pw.FontWeight.bold,
                 ),
-                fontWeight: theme.typography.sectionWeight,
+                fontWeight: _pdfFontWeight(theme.typography.sectionWeight),
               ),
             ),
           ...rows,
@@ -1013,7 +1017,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
               fontSize: theme.typography.bodySize,
               fontWeight: pw.FontWeight.bold,
             ),
-            fontWeight: theme.typography.sectionWeight,
+            fontWeight: _pdfFontWeight(theme.typography.sectionWeight),
           ),
           pw.SizedBox(height: theme.spacing.elementGap),
           _text(
@@ -1319,7 +1323,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             fontWeight: pw.FontWeight.bold,
             color: _pdfColor(theme.colors.textPrimary),
           ),
-          fontWeight: typography.sectionWeight,
+          fontWeight: _pdfFontWeight(typography.sectionWeight),
         ),
       ),
       if (chart.subtitle != null)
@@ -1387,7 +1391,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                       fontSize: typography.captionSize,
                       color: _pdfColor(theme.colors.textSecondary),
                     ),
-                    fontWeight: typography.labelWeight,
+                    fontWeight: _pdfFontWeight(typography.labelWeight),
                   ),
                 ],
               );
@@ -1476,9 +1480,11 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           header ? theme.tables.headerText : theme.tables.cellText,
         ),
       ),
-      fontWeight: header
-          ? theme.typography.tableHeaderWeight
-          : theme.typography.tableCellWeight,
+      fontWeight: _pdfFontWeight(
+        header
+            ? theme.typography.tableHeaderWeight
+            : theme.typography.tableCellWeight,
+      ),
     ),
   );
 

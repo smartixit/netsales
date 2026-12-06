@@ -4,7 +4,6 @@ import 'package:pdf/widgets.dart' as pw;
 import '../../document/document_locale.dart';
 import '../document_page_profile.dart';
 import '../document_render_options.dart';
-import '../../document/document_theme_definition.dart';
 import 'document_font_weight.dart';
 import 'pdf_theme_tokens.dart';
 

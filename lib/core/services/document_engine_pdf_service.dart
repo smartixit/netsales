@@ -1,5 +1,3 @@
-import 'dart:typed_data';
-
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/services/document_engine_brand_asset_service.dart';
 import 'package:netsales/core/services/document_engine_font_service.dart';

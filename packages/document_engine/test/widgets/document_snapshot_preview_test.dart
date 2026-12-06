@@ -21,7 +21,7 @@ void main() {
       TemplateCapability.charts,
       TemplateCapability.images,
       TemplateCapability.qrCodes,
-      TemplateCapability.signatures,
+      TemplateCapability.signatureArea,
       TemplateCapability.portraitPage,
     }),
     theme: documentTestTheme,
