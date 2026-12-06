@@ -109,6 +109,8 @@ class BillingController extends GetxController {
   RxList<Map<String, dynamic>> get payments => paymentsPage.items;
   RxList<Map<String, dynamic>> get creditNotes => creditNotesPage.items;
   RxList<Map<String, dynamic>> get refunds => refundsPage.items;
+  List<Map<String, dynamic>> get chronologicalEventRows =>
+      eventRows.reversed.toList(growable: false);
 
   Map<String, dynamic>? get currentSubscription =>
       subscriptions.firstWhereOrNull((subscription) {
