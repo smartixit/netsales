@@ -45,6 +45,8 @@ void main() {
 
     expect(controller.payableInvoice?['invoice_id'], 12);
     expect(controller.outstandingInvoice?['invoice_id'], 12);
+    expect(controller.canSubmitOutstandingInvoicePayment, isTrue);
+    expect(controller.hasPendingPaymentForOutstandingInvoice, isFalse);
   });
 
   test('keeps an invoice with payment under review visible as outstanding', () {
@@ -67,6 +69,8 @@ void main() {
 
     expect(controller.payableInvoice, isNull);
     expect(controller.outstandingInvoice?['invoice_id'], 21);
+    expect(controller.canSubmitOutstandingInvoicePayment, isFalse);
+    expect(controller.hasPendingPaymentForOutstandingInvoice, isTrue);
   });
 
   test('returns only features carrying server resource quota snapshots', () {
