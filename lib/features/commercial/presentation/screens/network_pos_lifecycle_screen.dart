@@ -683,6 +683,8 @@ class _LifecycleCatalogTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lifecyclePresentation =
+        NetworkPosLifecyclePresentationCoordinator(controller);
     return Obx(
       () => _LifecycleTabScrollWrapper(
         children: [
