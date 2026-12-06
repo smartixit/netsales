@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:netsales/core/constants/app_breakpoints.dart';
+import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';

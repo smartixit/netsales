@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:netsales/core/constants/app_breakpoints.dart';
+import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
@@ -84,7 +84,7 @@ class BillingWorkspaceContent extends StatelessWidget {
                         Text(
                           account == null
                               ? 'أنشئ حساب الفوترة لإدارة خطط شبكتك وفواتيرها.'
-                              : '\${account.legalName} · \${account.accountNumber}',
+                              : '${account.legalName} · ${account.accountNumber}',
                           style: AppTypography.bodySmall.copyWith(
                             color: colors.onSurfaceVariant,
                           ),
@@ -124,7 +124,7 @@ class BillingWorkspaceContent extends StatelessWidget {
                                   (billingAccount) => DropdownItem<int>(
                                     value: billingAccount.billingAccountId,
                                     child: Text(
-                                      '\${billingAccount.defaultCurrency.code} · \${billingAccount.accountNumber}',
+                                      '${billingAccount.defaultCurrency.code} · ${billingAccount.accountNumber}',
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
                                     ),

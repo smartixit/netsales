@@ -238,14 +238,14 @@ class BillingOverviewSubscriptionCard extends StatelessWidget {
                       children: [
                         if (subscription?['trial_end'] != null)
                           Text(
-                            'نهاية التجربة: \${subscription?['trial_end']}',
+                            'نهاية التجربة: ${subscription?['trial_end']}',
                             style: AppTypography.caption.copyWith(
                               color: Colors.white.withValues(alpha: 0.82),
                             ),
                           ),
                         if (subscription?['grace_period_ends_at'] != null)
                           Text(
-                            'نهاية مهلة السماح: \${subscription?['grace_period_ends_at']}',
+                            'نهاية مهلة السماح: ${subscription?['grace_period_ends_at']}',
                             style: AppTypography.caption.copyWith(
                               color: Colors.white.withValues(alpha: 0.82),
                             ),

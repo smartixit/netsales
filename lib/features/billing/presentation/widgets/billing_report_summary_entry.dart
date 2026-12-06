@@ -89,7 +89,7 @@ class BillingReportSummaryValueRow extends StatelessWidget {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: AppSpacing.xxs),
       child: Text(
-        '$label: \${BillingReportSummaryValueFormatter.format(keyName, value)}',
+        '$label: ${BillingReportSummaryValueFormatter.format(keyName, value)}',
         style: AppTypography.bodySmall,
       ),
     );

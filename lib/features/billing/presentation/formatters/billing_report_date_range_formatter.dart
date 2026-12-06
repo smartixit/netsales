@@ -9,8 +9,8 @@ class BillingReportDateRangeFormatter {
   }) {
     if (value is! ReportDateFilterValue) return title;
     final date = value.value;
-    return '$title \${date.year.toString().padLeft(4, '0')}-'
-        '\${date.month.toString().padLeft(2, '0')}-'
-        '\${date.day.toString().padLeft(2, '0')}';
+    return '$title ${date.year.toString().padLeft(4, '0')}-'
+        '${date.month.toString().padLeft(2, '0')}-'
+        '${date.day.toString().padLeft(2, '0')}';
   }
 }

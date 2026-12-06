@@ -57,7 +57,7 @@ class BillingStatementSection extends StatelessWidget {
                 if (from != null || to != null) ...[
                   AppSpacing.vXs,
                   Text(
-                    'الفترة: \${from ?? '—'} – \${to ?? '—'}',
+                    'الفترة: ${from ?? '—'} – ${to ?? '—'}',
                     style: AppTypography.caption.copyWith(
                       color: colors.onSurfaceVariant,
                     ),

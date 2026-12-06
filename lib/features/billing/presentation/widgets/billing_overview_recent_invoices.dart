@@ -123,7 +123,7 @@ class BillingOverviewRecentInvoiceTile extends StatelessWidget {
                     ),
                     if (invoice['due_on'] != null)
                       Text(
-                        'الاستحقاق: \${invoice['due_on']}',
+                        'الاستحقاق: ${invoice['due_on']}',
                         style: AppTypography.caption.copyWith(
                           color: colors.onSurfaceVariant,
                         ),

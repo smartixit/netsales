@@ -67,7 +67,7 @@ class BillingCursorCollectionSection extends StatelessWidget {
                 ),
                 if (page.items.isNotEmpty)
                   Text(
-                    '\${page.items.length}\${page.hasMore ? '+' : ''} سجل',
+                    '${page.items.length}${page.hasMore ? '+' : ''} سجل',
                     style: AppTypography.caption.copyWith(
                       color: colors.onSurfaceVariant,
                     ),

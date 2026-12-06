@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:netsales/core/constants/app_breakpoints.dart';
+import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';

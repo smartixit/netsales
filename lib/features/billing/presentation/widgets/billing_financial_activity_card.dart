@@ -38,22 +38,22 @@ class BillingFinancialActivityCard extends StatelessWidget {
     final reference = record[referenceKey]?.toString() ?? fallbackTitle;
     final metadata = <String>[
       if (record['invoice_number'] != null)
-        'الفاتورة: \${record['invoice_number']}',
+        'الفاتورة: ${record['invoice_number']}',
       if (paymentMethod['name'] != null)
         paymentMethod['name'].toString(),
       if (record['external_reference'] != null &&
           record['external_reference'].toString().isNotEmpty)
-        'مرجع التحويل: \${record['external_reference']}',
+        'مرجع التحويل: ${record['external_reference']}',
       if (record['reason'] != null && record['reason'].toString().isNotEmpty)
         record['reason'].toString(),
       if (record['received_at'] != null)
-        'تاريخ الاستلام: \${record['received_at']}',
+        'تاريخ الاستلام: ${record['received_at']}',
       if (record['issued_at'] != null)
-        'تاريخ الإصدار: \${record['issued_at']}',
+        'تاريخ الإصدار: ${record['issued_at']}',
       if (record['processed_at'] != null)
-        'تاريخ المعالجة: \${record['processed_at']}',
+        'تاريخ المعالجة: ${record['processed_at']}',
       if (record['verified_at'] != null)
-        'تاريخ الاعتماد: \${record['verified_at']}',
+        'تاريخ الاعتماد: ${record['verified_at']}',
     ];
 
     return CustomSurfaceCard(

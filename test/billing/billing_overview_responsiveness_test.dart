@@ -93,7 +93,7 @@ void main() {
   });
 
   for (final width in [320.0, 360.0, 375.0, 430.0, 768.0, 1024.0, 1440.0]) {
-    testWidgets('Billing overview cards fit \${width.toInt()}dp', (
+    testWidgets('Billing overview cards fit ${width.toInt()}dp', (
       tester,
     ) async {
       _setViewport(tester, width);
@@ -157,7 +157,7 @@ void main() {
   }
 
   for (final width in [320.0, 375.0, 768.0, 1024.0, 1440.0]) {
-    testWidgets('Quota and statement cards fit \${width.toInt()}dp', (
+    testWidgets('Quota and statement cards fit ${width.toInt()}dp', (
       tester,
     ) async {
       _setViewport(tester, width);
@@ -234,7 +234,7 @@ void main() {
   }
 
   for (final width in [320.0, 375.0, 768.0, 1024.0, 1440.0]) {
-    testWidgets('Account profile and plan cards fit \${width.toInt()}dp', (
+    testWidgets('Account profile and plan cards fit ${width.toInt()}dp', (
       tester,
     ) async {
       _setViewport(tester, width);

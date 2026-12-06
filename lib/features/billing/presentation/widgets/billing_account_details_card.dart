@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:netsales/core/constants/app_breakpoints.dart';
+import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
@@ -165,7 +165,7 @@ class BillingAccountDetailsCard extends StatelessWidget {
                   ),
                   AppSpacing.vXxs,
                   Text(
-                    '\${account.paymentTermsDays} يوم',
+                    '${account.paymentTermsDays} يوم',
                     style: AppTypography.bodyMedium.copyWith(
                       fontWeight: FontWeight.w600,
                     ),

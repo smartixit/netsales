@@ -94,7 +94,7 @@ class BillingTrialAdjustmentTile extends StatelessWidget {
           Text('نهاية التجربة الجديدة: $next'),
           if (reason != null && reason.isNotEmpty) Text('السبب: $reason'),
           Text(
-            'تاريخ التعديل: \${BillingTrialPolicyFormatter.dateTimeLabel(adjustment['occurred_at'])}',
+            'تاريخ التعديل: ${BillingTrialPolicyFormatter.dateTimeLabel(adjustment['occurred_at'])}',
           ),
         ],
       ),
