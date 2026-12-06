@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_dialogs.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_resource_quota_indicator.dart';
@@ -21,15 +22,11 @@ class BillingHomeOverviewSection extends StatelessWidget {
   });
 
   final BillingController controller;
-  final Map<String, dynamic> account;
+  final BillingAccountEntity account;
 
   @override
   Widget build(BuildContext context) {
-    final rawAccountCurrency = account['default_currency'];
-    final accountCurrency = rawAccountCurrency is Map
-        ? Map<String, dynamic>.from(rawAccountCurrency)
-        : const <String, dynamic>{};
-    final accountCurrencyCode = accountCurrency['code']?.toString() ?? '—';
+    final accountCurrencyCode = account.defaultCurrency.code;
 
     return Obx(() {
       final subscription = controller.currentSubscription;
@@ -64,11 +61,11 @@ class BillingHomeOverviewSection extends StatelessWidget {
                 Text('حساب الفوترة', style: AppTypography.labelMedium),
                 const SizedBox(height: 5),
                 Text(
-                  account['legal_name']?.toString() ?? 'حساب الشبكة',
+                  account.legalName,
                   style: AppTypography.titleLarge,
                 ),
                 const SizedBox(height: 8),
-                BillingStatusBadge(status: account['status']?.toString()),
+                BillingStatusBadge(status: account.status),
                 const SizedBox(height: 14),
                 Wrap(
                   spacing: 24,
@@ -76,7 +73,7 @@ class BillingHomeOverviewSection extends StatelessWidget {
                   children: [
                     _BillingAccountFact(
                       label: 'رقم الحساب',
-                      value: account['account_number']?.toString() ?? '—',
+                      value: account.accountNumber,
                     ),
                     _BillingAccountFact(
                       label: 'العملة',
@@ -84,8 +81,7 @@ class BillingHomeOverviewSection extends StatelessWidget {
                     ),
                     _BillingAccountFact(
                       label: 'شروط السداد',
-                      value:
-                          '${account['payment_terms_days']?.toString() ?? '0'} يوم',
+                      value: '${account.paymentTermsDays} يوم',
                     ),
                   ],
                 ),
