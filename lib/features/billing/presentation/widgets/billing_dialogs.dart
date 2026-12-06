@@ -5,6 +5,10 @@ import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart
 import 'package:netsales/core/enums/billing_subscription_event_type.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/services/file_picker_service.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/domain/entities/billing_amount_parser.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_trial_policy_summary.dart';
@@ -28,22 +32,14 @@ class BillingDialogs {
 
   static Future<void> editAccount(
     BillingController controller,
-    Map<String, dynamic> account,
+    BillingAccountEntity account,
   ) async {
-    final legal = TextEditingController(
-      text: account['legal_name']?.toString() ?? '',
-    );
-    final email = TextEditingController(
-      text: account['billing_email']?.toString() ?? '',
-    );
-    final tax = TextEditingController(
-      text: account['tax_number']?.toString() ?? '',
-    );
-    final address = TextEditingController(
-      text: account['billing_address']?.toString() ?? '',
-    );
+    final legal = TextEditingController(text: account.legalName);
+    final email = TextEditingController(text: account.billingEmail ?? '');
+    final tax = TextEditingController(text: account.taxNumber ?? '');
+    final address = TextEditingController(text: account.billingAddress ?? '');
     final terms = TextEditingController(
-      text: account['payment_terms_days']?.toString() ?? '0',
+      text: account.paymentTermsDays.toString(),
     );
     try {
       final accepted = await CustomDialog.show(
@@ -89,15 +85,19 @@ class BillingDialogs {
         cancelLabel: 'إلغاء',
       );
       if (accepted == true && legal.text.trim().isNotEmpty) {
-        await controller.updateAccount({
-          'legal_name': legal.text.trim(),
-          'billing_email': email.text.trim().isEmpty ? null : email.text.trim(),
-          'tax_number': tax.text.trim().isEmpty ? null : tax.text.trim(),
-          'billing_address': address.text.trim().isEmpty
-              ? null
-              : address.text.trim(),
-          'payment_terms_days': int.tryParse(terms.text.trim()) ?? 0,
-        });
+        await controller.updateAccount(
+          BillingAccountUpdateEntity(
+            legalName: legal.text.trim(),
+            billingEmail: email.text.trim().isEmpty
+                ? null
+                : email.text.trim(),
+            taxNumber: tax.text.trim().isEmpty ? null : tax.text.trim(),
+            billingAddress: address.text.trim().isEmpty
+                ? null
+                : address.text.trim(),
+            paymentTermsDays: int.tryParse(terms.text.trim()) ?? 0,
+          ),
+        );
       }
     } finally {
       legal.dispose();
@@ -138,13 +138,15 @@ class BillingDialogs {
         cancelLabel: 'إلغاء',
       );
       if (accepted == true && name.text.trim().isNotEmpty) {
-        await controller.createContact({
-          'name': name.text.trim(),
-          'email': email.text.trim().isEmpty ? null : email.text.trim(),
-          'phone': phone.text.trim().isEmpty ? null : phone.text.trim(),
-          'is_primary': false,
-          'receives_invoices': true,
-        });
+        await controller.createContact(
+          BillingAccountContactInputEntity(
+            name: name.text.trim(),
+            email: email.text.trim().isEmpty ? null : email.text.trim(),
+            phone: phone.text.trim().isEmpty ? null : phone.text.trim(),
+            isPrimary: false,
+            receivesInvoices: true,
+          ),
+        );
       }
     } finally {
       name.dispose();
@@ -155,15 +157,11 @@ class BillingDialogs {
 
   static Future<void> editContact(
     BillingController controller,
-    Map<String, dynamic> contact,
+    BillingAccountContactEntity contact,
   ) async {
-    final name = TextEditingController(text: contact['name']?.toString() ?? '');
-    final email = TextEditingController(
-      text: contact['email']?.toString() ?? '',
-    );
-    final phone = TextEditingController(
-      text: contact['phone']?.toString() ?? '',
-    );
+    final name = TextEditingController(text: contact.name);
+    final email = TextEditingController(text: contact.email ?? '');
+    final phone = TextEditingController(text: contact.phone ?? '');
     try {
       final accepted = await CustomDialog.show(
         type: DialogType.custom,
@@ -189,13 +187,15 @@ class BillingDialogs {
         confirmLabel: 'حفظ',
         cancelLabel: 'إلغاء',
       );
-      final id = (contact['contact_id'] as num?)?.toInt();
-      if (accepted == true && id != null && name.text.trim().isNotEmpty) {
-        await controller.updateContact(id, {
-          'name': name.text.trim(),
-          'email': email.text.trim().isEmpty ? null : email.text.trim(),
-          'phone': phone.text.trim().isEmpty ? null : phone.text.trim(),
-        });
+      if (accepted == true && name.text.trim().isNotEmpty) {
+        await controller.updateContact(
+          contact.contactId,
+          BillingAccountContactInputEntity(
+            name: name.text.trim(),
+            email: email.text.trim().isEmpty ? null : email.text.trim(),
+            phone: phone.text.trim().isEmpty ? null : phone.text.trim(),
+          ),
+        );
       }
     } finally {
       name.dispose();
