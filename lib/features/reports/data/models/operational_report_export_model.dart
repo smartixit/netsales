@@ -9,12 +9,16 @@ class OperationalReportExportModel extends OperationalReportExport {
     super.artifactSize,
     super.downloadUrl,
     super.failureCode,
+    super.reportType,
+    super.reportTypeLabel,
+    super.expiresAt,
   });
 
   factory OperationalReportExportModel.fromJson(dynamic json) {
     if (json is! Map) {
       throw const FormatException('تنسيق استجابة تصدير التقرير غير صالح.');
     }
+
     final map = Map<String, dynamic>.from(json);
     return OperationalReportExportModel(
       exportId: (map['export_id'] ?? map['export_uuid'] ?? '').toString(),
