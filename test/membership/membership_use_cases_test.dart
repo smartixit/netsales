@@ -6,6 +6,7 @@ import 'package:netsales/core/enums/membership_status.dart';
 import 'package:netsales/core/enums/role_key.dart';
 import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
+import 'package:netsales/features/membership/domain/entities/membership_operation_result.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
 import 'package:netsales/features/membership/domain/repositories/membership_repository.dart';
 import 'package:netsales/features/membership/domain/usecases/add_network_member_use_case.dart';
@@ -34,6 +35,9 @@ class MockMembershipRepository implements MembershipRepository {
   List<WorkspaceMemberEntity> networkNextPage = [];
   List<WorkspaceMemberEntity> posNextPage = [];
   Completer<PaginatedList<WorkspaceMemberEntity>>? networkMembersCompleter;
+  bool failNetworkMembers = false;
+  bool failNetworkRoles = false;
+  bool includeNetworkSummary = true;
 
   @override
   Future<PaginatedList<WorkspaceMemberEntity>> getNetworkMembers(
@@ -44,6 +48,7 @@ class MockMembershipRepository implements MembershipRepository {
     int perPage = 20,
   }) async {
     lastAction = 'getNetworkMembers';
+    if (failNetworkMembers) throw Exception('تعذر تحميل الأعضاء');
     lastArgs = {
       'networkId': networkId,
       'search': search,
@@ -69,26 +74,27 @@ class MockMembershipRepository implements MembershipRepository {
       items: filtered,
       nextCursor: cursor == null ? networkNextCursor : null,
       perPage: perPage,
-      meta: {
+      meta: includeNetworkSummary ? {
         'summary': {
           'total': networkMembers.length,
           'active': networkMembers.where((m) => m.isActive).length,
           'suspended': networkMembers.where((m) => m.isSuspended).length,
           'invited': networkMembers.where((m) => m.isInvited).length,
         },
-      },
+      } : null,
     );
   }
 
   @override
   Future<List<MembershipRoleEntity>> getNetworkAssignableRoles(int networkId) async {
     lastAction = 'getNetworkAssignableRoles';
+    if (failNetworkRoles) throw Exception('تعذر تحميل الأدوار');
     lastArgs = {'networkId': networkId};
     return networkRoles;
   }
 
   @override
-  Future<WorkspaceMemberEntity> addNetworkMember({
+  Future<MembershipOperationResult> addNetworkMember({
     required int networkId,
     required String phoneNumber,
     required int roleId,
@@ -111,11 +117,11 @@ class MockMembershipRepository implements MembershipRepository {
       isOwner: false,
     );
     networkMembers.add(created);
-    return created;
+    return MembershipOperationResult(message: 'تمت العملية', member: created);
   }
 
   @override
-  Future<WorkspaceMemberEntity> updateNetworkMemberRole({
+  Future<MembershipOperationResult> updateNetworkMemberRole({
     required int networkId,
     required int userId,
     required int roleId,
@@ -128,7 +134,7 @@ class MockMembershipRepository implements MembershipRepository {
       'roleId': roleId,
       'reason': reason,
     };
-    return WorkspaceMemberEntity(
+    return MembershipOperationResult(message: 'تم تحديث الدور', member: WorkspaceMemberEntity(
       id: 1,
       tenantId: networkId,
       userId: userId,
@@ -136,11 +142,11 @@ class MockMembershipRepository implements MembershipRepository {
       statusRaw: 'ACTIVE',
       statusLabel: 'نشط',
       isOwner: false,
-    );
+    ));
   }
 
   @override
-  Future<WorkspaceMemberEntity> updateNetworkMemberStatus({
+  Future<MembershipOperationResult> updateNetworkMemberStatus({
     required int networkId,
     required int userId,
     required String status,
@@ -153,7 +159,7 @@ class MockMembershipRepository implements MembershipRepository {
       'status': status,
       'reason': reason,
     };
-    return WorkspaceMemberEntity(
+    return MembershipOperationResult(message: 'تم تحديث الحالة', member: WorkspaceMemberEntity(
       id: 1,
       tenantId: networkId,
       userId: userId,
@@ -161,11 +167,11 @@ class MockMembershipRepository implements MembershipRepository {
       statusRaw: status,
       statusLabel: 'محدث',
       isOwner: false,
-    );
+    ));
   }
 
   @override
-  Future<void> removeNetworkMember({
+  Future<MembershipOperationResult> removeNetworkMember({
     required int networkId,
     required int userId,
     String? reason,
@@ -177,6 +183,7 @@ class MockMembershipRepository implements MembershipRepository {
       'reason': reason,
     };
     networkMembers.removeWhere((m) => m.userId == userId);
+    return const MembershipOperationResult(message: 'تمت الإزالة');
   }
 
   @override
@@ -229,7 +236,7 @@ class MockMembershipRepository implements MembershipRepository {
   }
 
   @override
-  Future<WorkspaceMemberEntity> addPosMember({
+  Future<MembershipOperationResult> addPosMember({
     required int posId,
     required String phoneNumber,
     required int roleId,
@@ -252,11 +259,11 @@ class MockMembershipRepository implements MembershipRepository {
       isOwner: false,
     );
     posMembers.add(created);
-    return created;
+    return MembershipOperationResult(message: 'تمت العملية', member: created);
   }
 
   @override
-  Future<WorkspaceMemberEntity> updatePosMemberRole({
+  Future<MembershipOperationResult> updatePosMemberRole({
     required int posId,
     required int userId,
     required int roleId,
@@ -269,7 +276,7 @@ class MockMembershipRepository implements MembershipRepository {
       'roleId': roleId,
       'reason': reason,
     };
-    return WorkspaceMemberEntity(
+    return MembershipOperationResult(message: 'تم تحديث الدور', member: WorkspaceMemberEntity(
       id: 2,
       tenantId: posId,
       userId: userId,
@@ -277,11 +284,11 @@ class MockMembershipRepository implements MembershipRepository {
       statusRaw: 'ACTIVE',
       statusLabel: 'نشط',
       isOwner: false,
-    );
+    ));
   }
 
   @override
-  Future<WorkspaceMemberEntity> updatePosMemberStatus({
+  Future<MembershipOperationResult> updatePosMemberStatus({
     required int posId,
     required int userId,
     required String status,
@@ -294,7 +301,7 @@ class MockMembershipRepository implements MembershipRepository {
       'status': status,
       'reason': reason,
     };
-    return WorkspaceMemberEntity(
+    return MembershipOperationResult(message: 'تم تحديث الحالة', member: WorkspaceMemberEntity(
       id: 2,
       tenantId: posId,
       userId: userId,
@@ -302,11 +309,11 @@ class MockMembershipRepository implements MembershipRepository {
       statusRaw: status,
       statusLabel: 'محدث',
       isOwner: false,
-    );
+    ));
   }
 
   @override
-  Future<void> removePosMember({
+  Future<MembershipOperationResult> removePosMember({
     required int posId,
     required int userId,
     String? reason,
@@ -318,6 +325,7 @@ class MockMembershipRepository implements MembershipRepository {
       'reason': reason,
     };
     posMembers.removeWhere((m) => m.userId == userId);
+    return const MembershipOperationResult(message: 'تمت الإزالة');
   }
 }
 
@@ -381,7 +389,8 @@ void main() {
         status: 'ACTIVE',
       );
 
-      expect(result.userId, 99);
+      expect(result.member?.userId, 99);
+      expect(result.message, 'تمت العملية');
       expect(repository.lastAction, 'addNetworkMember');
       expect(repository.lastArgs['phoneNumber'], '777123456');
       expect(repository.lastArgs['roleId'], 2);
@@ -397,7 +406,8 @@ void main() {
         reason: 'ترقية وظيفية',
       );
 
-      expect(result.roleId, 3);
+      expect(result.member?.roleId, 3);
+      expect(result.message, 'تم تحديث الدور');
       expect(repository.lastAction, 'updateNetworkMemberRole');
       expect(repository.lastArgs['reason'], 'ترقية وظيفية');
     });
@@ -412,7 +422,8 @@ void main() {
         reason: 'إيقاف مؤقت',
       );
 
-      expect(result.status, MembershipStatus.suspended);
+      expect(result.member?.status, MembershipStatus.suspended);
+      expect(result.message, 'تم تحديث الحالة');
       expect(repository.lastAction, 'updateNetworkMemberStatus');
       expect(repository.lastArgs['status'], 'SUSPENDED');
     });
@@ -431,7 +442,8 @@ void main() {
         ),
       ];
 
-      await useCase(networkId: 5, userId: 99, reason: 'إنهاء التعاقد');
+      final result = await useCase(networkId: 5, userId: 99, reason: 'إنهاء التعاقد');
+      expect(result.message, 'تمت الإزالة');
 
       expect(repository.networkMembers, isEmpty);
       expect(repository.lastAction, 'removeNetworkMember');
@@ -491,7 +503,8 @@ void main() {
         status: 'ACTIVE',
       );
 
-      expect(result.userId, 88);
+      expect(result.member?.userId, 88);
+      expect(result.message, 'تمت العملية');
       expect(repository.lastAction, 'addPosMember');
       expect(repository.lastArgs['phoneNumber'], '777654321');
     });
@@ -506,7 +519,8 @@ void main() {
         reason: 'تغيير قسم',
       );
 
-      expect(result.roleId, 6);
+      expect(result.member?.roleId, 6);
+      expect(result.message, 'تم تحديث الدور');
       expect(repository.lastAction, 'updatePosMemberRole');
     });
 
@@ -519,7 +533,8 @@ void main() {
         status: 'SUSPENDED',
       );
 
-      expect(result.status, MembershipStatus.suspended);
+      expect(result.member?.status, MembershipStatus.suspended);
+      expect(result.message, 'تم تحديث الحالة');
       expect(repository.lastAction, 'updatePosMemberStatus');
     });
 
@@ -537,7 +552,8 @@ void main() {
         ),
       ];
 
-      await useCase(posId: 12, userId: 88);
+      final result = await useCase(posId: 12, userId: 88);
+      expect(result.message, 'تمت الإزالة');
 
       expect(repository.posMembers, isEmpty);
       expect(repository.lastAction, 'removePosMember');

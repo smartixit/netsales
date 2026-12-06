@@ -1,5 +1,6 @@
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
+import 'package:netsales/features/membership/domain/entities/membership_operation_result.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
 
 /// واجهة مستودع إدارة أعضاء مساحات العمل الموحد
@@ -15,28 +16,28 @@ abstract interface class MembershipRepository {
 
   Future<List<MembershipRoleEntity>> getNetworkAssignableRoles(int networkId);
 
-  Future<WorkspaceMemberEntity> addNetworkMember({
+  Future<MembershipOperationResult> addNetworkMember({
     required int networkId,
     required String phoneNumber,
     required int roleId,
     String? status,
   });
 
-  Future<WorkspaceMemberEntity> updateNetworkMemberRole({
+  Future<MembershipOperationResult> updateNetworkMemberRole({
     required int networkId,
     required int userId,
     required int roleId,
     String? reason,
   });
 
-  Future<WorkspaceMemberEntity> updateNetworkMemberStatus({
+  Future<MembershipOperationResult> updateNetworkMemberStatus({
     required int networkId,
     required int userId,
     required String status,
     String? reason,
   });
 
-  Future<void> removeNetworkMember({
+  Future<MembershipOperationResult> removeNetworkMember({
     required int networkId,
     required int userId,
     String? reason,
@@ -53,28 +54,28 @@ abstract interface class MembershipRepository {
 
   Future<List<MembershipRoleEntity>> getPosAssignableRoles(int posId);
 
-  Future<WorkspaceMemberEntity> addPosMember({
+  Future<MembershipOperationResult> addPosMember({
     required int posId,
     required String phoneNumber,
     required int roleId,
     String? status,
   });
 
-  Future<WorkspaceMemberEntity> updatePosMemberRole({
+  Future<MembershipOperationResult> updatePosMemberRole({
     required int posId,
     required int userId,
     required int roleId,
     String? reason,
   });
 
-  Future<WorkspaceMemberEntity> updatePosMemberStatus({
+  Future<MembershipOperationResult> updatePosMemberStatus({
     required int posId,
     required int userId,
     required String status,
     String? reason,
   });
 
-  Future<void> removePosMember({
+  Future<MembershipOperationResult> removePosMember({
     required int posId,
     required int userId,
     String? reason,

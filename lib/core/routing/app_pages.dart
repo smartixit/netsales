@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/routing/middlewares/auth_guard.dart';
 import 'package:netsales/core/enums/app_workspace.dart';
+import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/routing/middlewares/workspace_guard.dart';
 import 'package:netsales/core/services/session_service.dart';
@@ -450,6 +451,7 @@ abstract final class AppPages {
         AuthGuard(),
         PermissionGuardMiddleware(
           requiredPermission: AppPermissions.networkMembersView,
+          requiredTenantScope: RoleScope.network,
         ),
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
@@ -468,6 +470,7 @@ abstract final class AppPages {
         AuthGuard(),
         PermissionGuardMiddleware(
           requiredPermission: AppPermissions.posMembersView,
+          requiredTenantScope: RoleScope.pos,
         ),
         WorkspaceGuard(targetWorkspace: AppWorkspace.pos),
       ],

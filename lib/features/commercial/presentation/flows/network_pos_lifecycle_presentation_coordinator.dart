@@ -66,7 +66,7 @@ class NetworkPosLifecyclePresentationCoordinator {
                 Align(
                   alignment: Alignment.centerRight,
                   child: Text(
-                    'الباقة: ' + controller.packageNameFor(discount.packageId),
+                    'الباقة: ${controller.packageNameFor(discount.packageId)}',
                   ),
                 ),
               _field(controller.discountCashController, 'نسبة الخصم النقدي %'),
@@ -152,9 +152,7 @@ class NetworkPosLifecyclePresentationCoordinator {
     final confirmed = await CustomDialog.confirmation(
       title: 'اعتماد الاتفاقية',
       message:
-          'سيتم اعتماد الإصدار ' +
-          agreement.version.toString() +
-          ' كاتفاقية نشطة للعلاقة. لا يمكن تعديل الإصدار بعد اعتماده.',
+          'سيتم اعتماد الإصدار ${agreement.version} كاتفاقية نشطة للعلاقة. لا يمكن تعديل الإصدار بعد اعتماده.',
       confirmLabel: 'اعتماد الاتفاقية',
       onConfirm: () {},
     ).showDialog();

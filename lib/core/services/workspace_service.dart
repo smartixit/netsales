@@ -269,6 +269,30 @@ class WorkspaceService extends GetxService {
     bindActiveMembership(RoleScope.pos, selected?.tenantId);
   }
 
+  /// Read capabilities from one exact server-provided membership without
+  /// mutating the globally selected workspace context.
+  bool hasPermissionForTenant(
+    RoleScope scope,
+    int tenantId,
+    String permission,
+  ) {
+    if (tenantId <= 0 ||
+        (scope != RoleScope.network && scope != RoleScope.pos)) {
+      return false;
+    }
+    final hasSession = Get.isRegistered<SessionService>();
+    final currentUser = hasSession ? SessionService.to.currentUser : null;
+    if (hasSession && currentUser == null) return false;
+    if (currentUser != null) {
+      final membership = currentUser.workspaceMemberships.firstWhereOrNull(
+        (item) => item.scope == scope && item.tenantId == tenantId,
+      );
+      return membership != null && membership.permissions.contains(permission);
+    }
+    // Isolated service tests may bind a context without bootstrapping auth.
+    return PermissionService.to.canForTenant(scope, tenantId, permission);
+  }
+
   /// Rebind UI permissions to the exact active tenant membership.
   /// Missing or inactive membership is represented by an empty permission set.
   void bindActiveMembership(RoleScope scope, int? tenantId) {

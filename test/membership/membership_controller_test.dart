@@ -226,6 +226,41 @@ void main() {
       expect(controller.members.single.displayFullName, 'محمد الموقوف');
     });
 
+    test('retains current members when a refresh request fails', () async {
+      await controller.loadMembers();
+      repository.failNetworkMembers = true;
+
+      await controller.refreshMembers();
+
+      expect(controller.members, hasLength(4));
+      expect(controller.refreshErrorMessage.value, isNotNull);
+      expect(controller.errorMessage.value, isNull);
+    });
+
+    test('marks fallback KPI values as loaded-page counts', () async {
+      repository.includeNetworkSummary = false;
+
+      await controller.loadMembers();
+
+      expect(controller.hasServerSummary, isFalse);
+      expect(controller.totalMembersCount, controller.members.length);
+    });
+
+    test('reports role loading failures and allows a successful retry', () async {
+      repository.failNetworkRoles = true;
+
+      await controller.loadAssignableRoles();
+
+      expect(controller.rolesErrorMessage.value, isNotNull);
+      expect(controller.assignableRoles, isEmpty);
+
+      repository.failNetworkRoles = false;
+      await controller.loadAssignableRoles();
+
+      expect(controller.rolesErrorMessage.value, isNull);
+      expect(controller.assignableRoles, hasLength(2));
+    });
+
     test('Loads subsequent member pages without duplicates', () async {
       repository.networkNextCursor = 'next-members';
       repository.networkNextPage = [
@@ -272,6 +307,26 @@ void main() {
       expect(controller.canChangeMemberRole, isTrue);
       expect(controller.canChangeMemberStatus, isFalse);
       expect(controller.canRemoveMember, isFalse);
+    });
+
+    test('does not borrow capabilities from a different Network membership', () {
+      PermissionService.to.setWorkspaceContext(
+        scope: RoleScope.network,
+        tenantId: 6,
+        roleKey: 'NETWORK_OWNER',
+        permissions: const [AppPermissions.networkMembersCreate],
+      );
+
+      expect(controller.canAddMember, isFalse);
+
+      PermissionService.to.setWorkspaceContext(
+        scope: RoleScope.network,
+        tenantId: 5,
+        roleKey: 'NETWORK_OWNER',
+        permissions: const [AppPermissions.networkMembersCreate],
+      );
+
+      expect(controller.canAddMember, isTrue);
     });
 
     test('exposes only Network-scoped assignable roles for Network', () async {

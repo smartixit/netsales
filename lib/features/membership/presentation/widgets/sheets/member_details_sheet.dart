@@ -54,7 +54,7 @@ class MemberDetailsSheet extends GetView<BaseMembershipsController> {
                 imageUrl: member.user?.profilePictureUrl,
                 initials: avatarInitials,
                 size: AvatarBadgeSize.lg,
-                hasPulse: true,
+                hasPulse: false,
               ),
               AppSpacing.vSm,
               Text(
@@ -103,26 +103,6 @@ class MemberDetailsSheet extends GetView<BaseMembershipsController> {
           padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
           child: Column(
             children: [
-              CustomInfoListTile(
-                leading: Icon(
-                  Icons.phone_outlined,
-                  size: 20.r,
-                  color: colors.onSurfaceVariant,
-                ),
-                title: Text(
-                  'رقم الهاتف',
-                  style: AppTypography.bodySmall.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                trailing: Text(
-                  member.displayPhoneNumber,
-                  style: AppTypography.bodySmall.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: colors.onSurface,
-                  ),
-                ),
-              ),
               if (member.user?.email != null &&
                   member.user!.email!.isNotEmpty) ...[
                 Divider(
@@ -143,6 +123,9 @@ class MemberDetailsSheet extends GetView<BaseMembershipsController> {
                   ),
                   trailing: Text(
                     member.user!.email!,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: TextAlign.end,
                     style: AppTypography.bodySmall.copyWith(
                       fontWeight: FontWeight.bold,
                       color: colors.onSurface,

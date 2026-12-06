@@ -159,6 +159,24 @@ void main() {
     });
 
 
+    test('membership routes authorize against the requested entity membership', () {
+      final networkMembersPage = AppPages.routes.firstWhere(
+        (page) => page.name == AppRoutes.networkEntityMembers,
+      );
+      final networkGuard = networkMembersPage.middlewares
+          ?.whereType<PermissionGuardMiddleware>()
+          .firstWhere((guard) => guard.requiredPermission == AppPermissions.networkMembersView);
+      expect(networkGuard?.requiredTenantScope, RoleScope.network);
+
+      final posMembersPage = AppPages.routes.firstWhere(
+        (page) => page.name == AppRoutes.posEntityMembers,
+      );
+      final posGuard = posMembersPage.middlewares
+          ?.whereType<PermissionGuardMiddleware>()
+          .firstWhere((guard) => guard.requiredPermission == AppPermissions.posMembersView);
+      expect(posGuard?.requiredTenantScope, RoleScope.pos);
+    });
+
     test('workspace guard executes before permission evaluation', () {
       final workspace = WorkspaceGuard();
       final permission = PermissionGuardMiddleware(

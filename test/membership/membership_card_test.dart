@@ -47,7 +47,6 @@ void main() {
       harness(
         MembershipCard(
           member: member,
-          onDetails: () {},
           actions: const SizedBox.shrink(),
         ),
       ),
@@ -89,7 +88,6 @@ void main() {
       harness(
         MembershipCard(
           member: member,
-          onDetails: () {},
           actions: const SizedBox.shrink(),
         ),
       ),

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/models/paginated_list.dart';
-import 'package:netsales/core/services/permission_service.dart';
+import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
+import 'package:netsales/features/membership/domain/entities/membership_operation_result.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
 import 'package:netsales/features/membership/domain/usecases/add_pos_member_use_case.dart';
 import 'package:netsales/features/membership/domain/usecases/get_pos_assignable_roles_use_case.dart';
@@ -41,15 +42,35 @@ class PosMembershipsController extends BaseMembershipsController {
   @override
   bool get isNetworkView => false;
   @override
-  bool get canViewMembers => PermissionService.to.can(AppPermissions.posMembersView);
+  bool get canViewMembers => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.pos,
+    resolvedTenantId ?? 0,
+    AppPermissions.posMembersView,
+  );
   @override
-  bool get canAddMember => PermissionService.to.can(AppPermissions.posMembersCreate);
+  bool get canAddMember => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.pos,
+    resolvedTenantId ?? 0,
+    AppPermissions.posMembersCreate,
+  );
   @override
-  bool get canChangeMemberRole => PermissionService.to.can(AppPermissions.posMembersChangeRole);
+  bool get canChangeMemberRole => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.pos,
+    resolvedTenantId ?? 0,
+    AppPermissions.posMembersChangeRole,
+  );
   @override
-  bool get canChangeMemberStatus => PermissionService.to.can(AppPermissions.posMembersChangeStatus);
+  bool get canChangeMemberStatus => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.pos,
+    resolvedTenantId ?? 0,
+    AppPermissions.posMembersChangeStatus,
+  );
   @override
-  bool get canRemoveMember => PermissionService.to.can(AppPermissions.posMembersDelete);
+  bool get canRemoveMember => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.pos,
+    resolvedTenantId ?? 0,
+    AppPermissions.posMembersDelete,
+  );
   @override
   String get searchHint => 'بحث باسم العضو، رقم الهاتف، أو المعرف...';
   @override
@@ -69,22 +90,22 @@ class PosMembershipsController extends BaseMembershipsController {
       getPosAssignableRolesUseCase(tenantId);
 
   @override
-  Future<void> addMemberToTenant(int tenantId, {required String phoneNumber, required int roleId, String? status}) async {
-    await addPosMemberUseCase(posId: tenantId, phoneNumber: phoneNumber, roleId: roleId, status: status);
+  Future<MembershipOperationResult> addMemberToTenant(int tenantId, {required String phoneNumber, required int roleId, String? status}) async {
+    return addPosMemberUseCase(posId: tenantId, phoneNumber: phoneNumber, roleId: roleId, status: status);
   }
 
   @override
-  Future<void> changeMemberRoleForTenant(int tenantId, WorkspaceMemberEntity member, int roleId, String? reason) async {
-    await updatePosMemberRoleUseCase(posId: tenantId, userId: member.userId, roleId: roleId, reason: reason);
+  Future<MembershipOperationResult> changeMemberRoleForTenant(int tenantId, WorkspaceMemberEntity member, int roleId, String? reason) async {
+    return updatePosMemberRoleUseCase(posId: tenantId, userId: member.userId, roleId: roleId, reason: reason);
   }
 
   @override
-  Future<void> changeMemberStatusForTenant(int tenantId, WorkspaceMemberEntity member, String status, String? reason) async {
-    await updatePosMemberStatusUseCase(posId: tenantId, userId: member.userId, status: status, reason: reason);
+  Future<MembershipOperationResult> changeMemberStatusForTenant(int tenantId, WorkspaceMemberEntity member, String status, String? reason) async {
+    return updatePosMemberStatusUseCase(posId: tenantId, userId: member.userId, status: status, reason: reason);
   }
 
   @override
-  Future<void> removeMemberFromTenant(int tenantId, WorkspaceMemberEntity member, String? reason) async {
-    await removePosMemberUseCase(posId: tenantId, userId: member.userId, reason: reason);
+  Future<MembershipOperationResult> removeMemberFromTenant(int tenantId, WorkspaceMemberEntity member, String? reason) async {
+    return removePosMemberUseCase(posId: tenantId, userId: member.userId, reason: reason);
   }
 }

@@ -17,13 +17,7 @@ void main() {
               child: Padding(
                 padding: const EdgeInsets.all(8),
                 child: MembershipCardActionBar(
-                  isNetworkView: true,
-                  isActive: true,
-                  isOwner: false,
                   onDetails: () {},
-                  onChangeRole: () {},
-                  onToggleStatus: () {},
-                  onRemove: () {},
                   onMoreActions: () {},
                 ),
               ),
@@ -45,9 +39,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('تغيير الدور'), findsOneWidget);
-      expect(find.byTooltip('تجميد العضوية'), findsOneWidget);
-      expect(find.byTooltip('إزالة العضو'), findsOneWidget);
+      expect(find.text('عرض الملف التعريفي'), findsOneWidget);
+      expect(find.byTooltip('المزيد من الخيارات'), findsOneWidget);
     });
   }
 
@@ -69,13 +62,7 @@ void main() {
                 child: Padding(
                   padding: const EdgeInsets.all(8),
                   child: MembershipCardActionBar(
-                    isNetworkView: false,
-                    isActive: false,
-                    isOwner: false,
                     onDetails: () {},
-                    onChangeRole: () {},
-                    onToggleStatus: () {},
-                    onRemove: () {},
                     onMoreActions: () {},
                   ),
                 ),
@@ -88,7 +75,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('تعديل الدور'), findsOneWidget);
-    expect(find.byTooltip('تنشيط الحساب'), findsOneWidget);
+    expect(find.text('عرض الملف التعريفي'), findsOneWidget);
+    expect(find.byTooltip('المزيد من الخيارات'), findsOneWidget);
   });
 }

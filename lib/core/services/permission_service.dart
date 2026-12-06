@@ -96,6 +96,16 @@ class PermissionService extends GetxService {
     _workspacePermissions.clear();
   }
 
+  /// Check a capability only when the current bound context exactly matches
+  /// the requested tenant. This is useful for flows that are opened from an
+  /// entity directory without changing the globally selected workspace.
+  bool canForTenant(RoleScope scope, int tenantId, String permission) {
+    return hasWorkspaceContext &&
+        _workspaceScope == scope &&
+        _workspaceTenantId == tenantId &&
+        _workspacePermissions.contains(permission);
+  }
+
   /// فحص امتلاك صلاحية مفردة
   bool can(String permission) {
     return hasWorkspaceContext && _workspaceRoleKey.value.isNotEmpty &&

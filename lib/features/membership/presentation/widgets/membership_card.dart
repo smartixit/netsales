@@ -14,12 +14,10 @@ class MembershipCard extends StatelessWidget {
   const MembershipCard({
     super.key,
     required this.member,
-    required this.onDetails,
     required this.actions,
   });
 
   final WorkspaceMemberEntity member;
-  final VoidCallback onDetails;
   final Widget actions;
 
   @override
@@ -34,7 +32,6 @@ class MembershipCard extends StatelessWidget {
     );
 
     return CustomExecutiveCard(
-      onTap: onDetails,
       header: ExecutiveCardHeader(
         leading: CustomAvatarBadge(
           imageUrl: member.user?.profilePictureUrl,
@@ -44,7 +41,7 @@ class MembershipCard extends StatelessWidget {
             fallback: 'نت',
           ),
           size: AvatarBadgeSize.md,
-          hasPulse: true,
+          hasPulse: false,
         ),
         title: Text(
           member.displayFullName,

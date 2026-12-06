@@ -16,7 +16,8 @@ class MembershipActionDialogs {
   }) async {
     final reasonController = TextEditingController();
 
-    await CustomDialog.show(
+    try {
+      await CustomDialog.show(
       type: willSuspend ? DialogType.warning : DialogType.confirmation,
       title: willSuspend
           ? 'إيقاف عضوية $memberName'
@@ -43,7 +44,10 @@ class MembershipActionDialogs {
             : reasonController.text.trim();
         await onConfirm(reason);
       },
-    );
+      );
+    } finally {
+      reasonController.dispose();
+    }
   }
 
   /// نافذة حوار تأكيد إنهاء وإزالة عضوية المستخدم
@@ -53,7 +57,8 @@ class MembershipActionDialogs {
   }) async {
     final reasonController = TextEditingController();
 
-    await CustomDialog.show(
+    try {
+      await CustomDialog.show(
       type: DialogType.error,
       title: 'إنهاء عضوية $memberName',
       message:
@@ -77,6 +82,9 @@ class MembershipActionDialogs {
             : reasonController.text.trim();
         await onConfirm(reason);
       },
-    );
+      );
+    } finally {
+      reasonController.dispose();
+    }
   }
 }
