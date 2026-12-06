@@ -35,6 +35,9 @@ class MockMembershipRepository implements MembershipRepository {
   List<WorkspaceMemberEntity> networkNextPage = [];
   List<WorkspaceMemberEntity> posNextPage = [];
   Completer<PaginatedList<WorkspaceMemberEntity>>? networkMembersCompleter;
+  bool failNetworkMembers = false;
+  bool failNetworkRoles = false;
+  bool includeNetworkSummary = true;
 
   @override
   Future<PaginatedList<WorkspaceMemberEntity>> getNetworkMembers(
@@ -45,6 +48,7 @@ class MockMembershipRepository implements MembershipRepository {
     int perPage = 20,
   }) async {
     lastAction = 'getNetworkMembers';
+    if (failNetworkMembers) throw Exception('تعذر تحميل الأعضاء');
     lastArgs = {
       'networkId': networkId,
       'search': search,
@@ -70,20 +74,21 @@ class MockMembershipRepository implements MembershipRepository {
       items: filtered,
       nextCursor: cursor == null ? networkNextCursor : null,
       perPage: perPage,
-      meta: {
+      meta: includeNetworkSummary ? {
         'summary': {
           'total': networkMembers.length,
           'active': networkMembers.where((m) => m.isActive).length,
           'suspended': networkMembers.where((m) => m.isSuspended).length,
           'invited': networkMembers.where((m) => m.isInvited).length,
         },
-      },
+      } : null,
     );
   }
 
   @override
   Future<List<MembershipRoleEntity>> getNetworkAssignableRoles(int networkId) async {
     lastAction = 'getNetworkAssignableRoles';
+    if (failNetworkRoles) throw Exception('تعذر تحميل الأدوار');
     lastArgs = {'networkId': networkId};
     return networkRoles;
   }
