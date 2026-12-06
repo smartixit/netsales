@@ -51,6 +51,7 @@ abstract class BaseMembershipsController extends GetxController {
   final RxBool isLoading = true.obs;
   final RxBool isLoadingMore = false.obs;
   final RxnString errorMessage = RxnString();
+  final RxnString refreshErrorMessage = RxnString();
   final RxnString loadMoreError = RxnString();
   final RxnString statusFilter = RxnString();
   final RxString searchQuery = ''.obs;
@@ -132,6 +133,7 @@ abstract class BaseMembershipsController extends GetxController {
 
     isLoading.value = true;
     errorMessage.value = null;
+    refreshErrorMessage.value = null;
     loadMoreError.value = null;
     isLoadingMore.value = false;
     if (queryChanged) members.clear();
@@ -164,10 +166,13 @@ abstract class BaseMembershipsController extends GetxController {
           status != statusFilter.value) {
         return;
       }
+      final message = error is AppException
+          ? error.message
+          : AppException.sanitizeMessage(error);
       if (members.isEmpty) {
-        errorMessage.value = error.toString();
+        errorMessage.value = message;
       } else {
-        loadMoreError.value = error.toString();
+        refreshErrorMessage.value = message;
       }
     } finally {
       if (revision == _listRevision) isLoading.value = false;
