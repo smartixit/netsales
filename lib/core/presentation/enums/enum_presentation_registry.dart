@@ -1,3 +1,4 @@
+import 'package:netsales/core/enums/billing_subscription_event_type.dart';
 import 'package:flutter/material.dart';
 import 'package:netsales/core/enums/package_discount_validity_state.dart';
 import 'package:netsales/core/enums/package_discount_activation_status.dart';
@@ -679,6 +680,73 @@ class EnumPresentationRegistry {
         fallbackLabel: label,
       ),
     };
+  }
+
+  /// Resolves lifecycle event labels and semantic tones in the central registry.
+  static EnumPresentation resolveBillingSubscriptionEventType(
+    BillingSubscriptionEventType eventType, {
+    String? serverLabel,
+    String? rawValue,
+    bool english = false,
+  }) {
+    final fallback = switch (eventType) {
+      BillingSubscriptionEventType.trialStarted => english ? 'Trial started' : 'بدأت الفترة التجريبية',
+      BillingSubscriptionEventType.subscriptionCreated => english ? 'Subscription created' : 'تم إنشاء الاشتراك',
+      BillingSubscriptionEventType.trialPendingApproval => english ? 'Trial pending approval' : 'التجربة بانتظار الموافقة',
+      BillingSubscriptionEventType.trialReserved => english ? 'Trial reserved' : 'تم حجز أهلية التجربة',
+      BillingSubscriptionEventType.zeroValueSubscriptionActivated => english ? 'Free subscription activated' : 'تم تفعيل الاشتراك المجاني',
+      BillingSubscriptionEventType.initialInvoiceIssued => english ? 'Initial invoice issued' : 'صدرت الفاتورة الأولى',
+      BillingSubscriptionEventType.cancellationScheduled => english ? 'Cancellation scheduled' : 'تمت جدولة إلغاء الاشتراك',
+      BillingSubscriptionEventType.subscriptionCanceled => english ? 'Subscription canceled' : 'تم إلغاء الاشتراك',
+      BillingSubscriptionEventType.trialStartedOnFirstActivation => english ? 'Trial started on first activation' : 'بدأت التجربة عند أول تفعيل',
+      BillingSubscriptionEventType.subscriptionCanceledAtPeriodEnd => english ? 'Subscription ended at period end' : 'انتهى الاشتراك عند نهاية الفترة',
+      BillingSubscriptionEventType.trialExpiredWithoutConversion => english ? 'Trial expired without conversion' : 'انتهت التجربة دون التحويل إلى اشتراك',
+      BillingSubscriptionEventType.trialConvertedToFreePlan => english ? 'Trial converted to free plan' : 'تحولت التجربة إلى الخطة المجانية',
+      BillingSubscriptionEventType.zeroValueRenewalSettled => english ? 'Free renewal settled' : 'اكتمل التجديد المجاني',
+      BillingSubscriptionEventType.trialConversionInvoiceIssued => english ? 'Trial conversion invoice issued' : 'صدرت فاتورة التحويل من التجربة',
+      BillingSubscriptionEventType.renewalInvoiceIssued => english ? 'Renewal invoice issued' : 'صدرت فاتورة التجديد',
+      BillingSubscriptionEventType.paymentRecovered => english ? 'Payment recovered' : 'استُعيد الاشتراك بعد السداد',
+      BillingSubscriptionEventType.paymentSucceeded => english ? 'Payment verified' : 'تم اعتماد سداد الاشتراك',
+      BillingSubscriptionEventType.unknown => rawValue?.trim().isNotEmpty == true
+          ? rawValue!.trim().replaceAll('_', ' ')
+          : (english ? 'Subscription lifecycle event' : 'حدث في دورة الاشتراك'),
+    };
+    final label = _effectiveLabel(serverLabel, fallback);
+
+    if (eventType == BillingSubscriptionEventType.unknown) {
+      return EnumPresentation.unknown(fallbackLabel: label);
+    }
+
+    final tone = switch (eventType) {
+      BillingSubscriptionEventType.trialStarted ||
+      BillingSubscriptionEventType.subscriptionCreated ||
+      BillingSubscriptionEventType.zeroValueSubscriptionActivated ||
+      BillingSubscriptionEventType.trialStartedOnFirstActivation ||
+      BillingSubscriptionEventType.trialConvertedToFreePlan ||
+      BillingSubscriptionEventType.zeroValueRenewalSettled ||
+      BillingSubscriptionEventType.paymentRecovered ||
+      BillingSubscriptionEventType.paymentSucceeded => SemanticTone.success,
+      BillingSubscriptionEventType.trialPendingApproval ||
+      BillingSubscriptionEventType.trialReserved ||
+      BillingSubscriptionEventType.cancellationScheduled => SemanticTone.warning,
+      BillingSubscriptionEventType.initialInvoiceIssued ||
+      BillingSubscriptionEventType.trialConversionInvoiceIssued ||
+      BillingSubscriptionEventType.renewalInvoiceIssued => SemanticTone.info,
+      BillingSubscriptionEventType.subscriptionCanceled ||
+      BillingSubscriptionEventType.subscriptionCanceledAtPeriodEnd ||
+      BillingSubscriptionEventType.trialExpiredWithoutConversion => SemanticTone.neutral,
+      BillingSubscriptionEventType.unknown => SemanticTone.neutral,
+    };
+    final icon = switch (tone) {
+      SemanticTone.success => Icons.check_circle_outline_rounded,
+      SemanticTone.warning => Icons.schedule_rounded,
+      SemanticTone.info => Icons.receipt_long_rounded,
+      SemanticTone.danger => Icons.error_outline_rounded,
+      SemanticTone.primary => Icons.circle_outlined,
+      SemanticTone.neutral => Icons.history_rounded,
+    };
+
+    return EnumPresentation(label: label, tone: tone, icon: icon);
   }
 
   // ──────────────────────────────────────────────────────────────────────────
