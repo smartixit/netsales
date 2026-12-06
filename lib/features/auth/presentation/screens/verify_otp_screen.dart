@@ -24,44 +24,43 @@ class VerifyOtpScreen extends GetView<VerifyOtpController> {
       maxWidth: AppBreakpoints.maxFormWidth,
       applyDefaultContentPadding: true,
       body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // 1. قسم الترويسة ورقم الهاتف المقنع
-            OtpVerificationHeader(
-              icon: Icons.sms_rounded,
-              title: 'رمز التحقق',
-              description: 'تم إرسال رمز التحقق المكون من 6 أرقام إلى',
-              maskedPhone: controller.maskedPhone,
-              actionLabel: 'تغيير الرقم',
-              onAction: controller.goToChangePhone,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // 1. قسم الترويسة ورقم الهاتف المقنع
+          OtpVerificationHeader(
+            icon: Icons.sms_rounded,
+            title: 'رمز التحقق',
+            description: 'تم إرسال رمز التحقق المكون من 6 أرقام إلى',
+            maskedPhone: controller.maskedPhone,
+            actionLabel: 'تغيير الرقم',
+            onAction: controller.goToChangePhone,
+          ),
+
+          AppSpacing.vXl,
+
+          Obx(
+            () => OtpVerificationFormCard(
+              formKey: controller.formKey,
+              otpController: controller.otpController,
+              validator: (value) => FormValidators.otpValidator(
+                fieldName: 'رمز التحقق',
+                length: 6,
+              )(value),
+              onCompleted: (pin) => controller.submitOtp(pin),
+              onSubmit: () => controller.submitOtp(),
+              onResend: controller.resendOtp,
+              canResend: controller.canResend.value,
+              cooldownLabel: 'إعادة إرسال الرمز بعد ${controller.cooldownSeconds.value} ثانية',
+              resendLabel: 'إعادة إرسال رمز التحقق',
+              isResending: controller.isResending.value,
+              submitLabel: 'التحقق وتأكيد الاستعادة',
+              submitIcon: Icons.check_circle_outline_rounded,
+              isLoading: controller.isLoading.value,
             ),
+          ),
 
-            AppSpacing.vXl,
-
-            Obx(
-              () => OtpVerificationFormCard(
-                formKey: controller.formKey,
-                otpController: controller.otpController,
-                validator: (value) => FormValidators.otpValidator(
-                  fieldName: 'رمز التحقق',
-                  length: 6,
-                )(value),
-                onCompleted: (pin) => controller.submitOtp(pin),
-                onSubmit: () => controller.submitOtp(),
-                onResend: controller.resendOtp,
-                canResend: controller.canResend.value,
-                cooldownLabel: 'إعادة إرسال الرمز بعد ${controller.cooldownSeconds.value} ثانية',
-                resendLabel: 'إعادة إرسال رمز التحقق',
-                isResending: controller.isResending.value,
-                submitLabel: 'التحقق وتأكيد الاستعادة',
-                submitIcon: Icons.check_circle_outline_rounded,
-                isLoading: controller.isLoading.value,
-              ),
-            ),
-
-            AppSpacing.vLg,
-          ],
-        ),
+          AppSpacing.vLg,
+        ],
       ),
     );
   }
