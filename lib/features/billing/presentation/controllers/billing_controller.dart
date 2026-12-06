@@ -125,14 +125,21 @@ class BillingController extends GetxController {
         };
       });
 
+  int _minorAmount(dynamic value) => value is num
+      ? value.toInt()
+      : int.tryParse(value?.toString() ?? '') ?? 0;
+
+  Map<String, dynamic>? get outstandingInvoice =>
+      invoices.firstWhereOrNull(
+        (invoice) => _minorAmount(invoice['remaining_minor']) > 0,
+      );
+
   Map<String, dynamic>? get payableInvoice =>
-      invoices.firstWhereOrNull((invoice) {
-        final rawAvailable = invoice['available_to_submit_minor'];
-        final availableMinor = rawAvailable is num
-            ? rawAvailable.toInt()
-            : int.tryParse(rawAvailable?.toString() ?? '') ?? 0;
-        return invoice['can_submit_payment'] == true && availableMinor > 0;
-      });
+      invoices.firstWhereOrNull(
+        (invoice) =>
+            invoice['can_submit_payment'] == true &&
+            _minorAmount(invoice['available_to_submit_minor']) > 0,
+      );
 
   List<Map<String, dynamic>> get resourceQuotaFeatures =>
       _rowsFromValue(entitlements.value?['features'])
