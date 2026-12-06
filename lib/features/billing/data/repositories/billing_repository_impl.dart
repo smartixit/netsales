@@ -5,17 +5,42 @@ import 'package:netsales/core/models/api_response.dart';
 import 'package:netsales/features/billing/data/datasources/billing_remote_data_source.dart';
 import 'package:netsales/features/billing/data/models/billing_account_model.dart';
 import 'package:netsales/features/billing/data/models/billing_currency_model.dart';
+import 'package:netsales/features/billing/data/models/billing_entitlements_model.dart';
+import 'package:netsales/features/billing/data/models/billing_trial_eligibility_model.dart';
 import 'package:netsales/features/billing/data/models/billing_model_values.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 
 class BillingRepositoryImpl implements BillingRepository {
   const BillingRepositoryImpl(this.remote);
   final BillingRemoteDataSource remote;
+
+  void _ensureResponseData(
+    ApiResponse<Map<String, dynamic>> response,
+  ) {
+    if (!response.success) {
+      final message = response.message.trim().isNotEmpty
+          ? response.message
+          : 'تعذر إتمام طلب الفوترة.';
+      throw AppException(
+        message,
+        code: 'BILLING_REQUEST_FAILED',
+        details: response.errors,
+      );
+    }
+    if (response.data == null) {
+      throw const AppException(
+        'لم تُرجع استجابة الفوترة البيانات المطلوبة.',
+        code: 'BILLING_RESPONSE_DATA_MISSING',
+      );
+    }
+  }
 
   BillingPayload _unwrap(
     ApiResponse<Map<String, dynamic>> response, {
@@ -32,8 +57,7 @@ class BillingRepositoryImpl implements BillingRepository {
       );
     }
 
-    final data = response.data;
-    if (data == null && !allowEmptyData) {
+    if (response.data == null && !allowEmptyData) {
       throw const AppException(
         'لم تُرجع استجابة الفوترة البيانات المطلوبة.',
         code: 'BILLING_RESPONSE_DATA_MISSING',
@@ -41,9 +65,9 @@ class BillingRepositoryImpl implements BillingRepository {
     }
 
     return BillingPayload.fromJson(
-      data == null
+      response.data == null
           ? const <String, dynamic>{}
-          : Map<String, dynamic>.from(data),
+          : Map<String, dynamic>.from(response.data!),
       message: response.message,
     );
   }
@@ -135,8 +159,13 @@ class BillingRepositoryImpl implements BillingRepository {
   Future<BillingPayload> getPlans(int id, Map<String, dynamic> query) async =>
       _unwrap(await remote.getPlans(id, query));
   @override
-  Future<BillingPayload> getEntitlements(int id) async =>
-      _unwrap(await remote.getEntitlements(id));
+  Future<BillingEntitlementsEntity> getEntitlements(int id) async {
+    final response = await remote.getEntitlements(id);
+    _ensureResponseData(response);
+    return BillingEntitlementsModel.fromJson(
+      BillingModelValues.map(response.data),
+    );
+  }
   @override
   Future<BillingPayload> getReportsCatalog(int networkId) async =>
       _unwrap(await remote.getReportsCatalog(networkId));
@@ -160,8 +189,16 @@ class BillingRepositoryImpl implements BillingRepository {
     Map<String, dynamic> query,
   ) => remote.exportBillingReport(id, type, query);
   @override
-  Future<BillingPayload> getTrialEligibility(int id, int priceId) async =>
-      _unwrap(await remote.getTrialEligibility(id, priceId));
+  Future<BillingTrialEligibilityEntity> getTrialEligibility(
+    int id,
+    int priceId,
+  ) async {
+    final response = await remote.getTrialEligibility(id, priceId);
+    _ensureResponseData(response);
+    return BillingTrialEligibilityModel.fromJson(
+      BillingModelValues.map(response.data),
+    );
+  }
   @override
   Future<BillingPayload> purchase(int id, int priceId) async =>
       _unwrap(await remote.purchase(id, priceId));

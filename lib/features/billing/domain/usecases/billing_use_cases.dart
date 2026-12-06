@@ -34,7 +34,6 @@ class BillingUseCases {
       repository.deleteContact(id, contactId);
   Future<BillingPayload> plans(int id, Map<String, dynamic> query) =>
       repository.getPlans(id, query);
-  Future<BillingPayload> entitlements(int id) => repository.getEntitlements(id);
   Future<BillingPayload> reportsCatalog(int networkId) =>
       repository.getReportsCatalog(networkId);
   Future<BillingPayload> billingReport(

@@ -4,6 +4,8 @@ import 'package:netsales/features/billing/domain/entities/billing_account_contac
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 
 abstract interface class BillingRepository {
@@ -26,7 +28,7 @@ abstract interface class BillingRepository {
   );
   Future<BillingPayload> deleteContact(int accountId, int contactId);
   Future<BillingPayload> getPlans(int accountId, Map<String, dynamic> query);
-  Future<BillingPayload> getEntitlements(int accountId);
+  Future<BillingEntitlementsEntity> getEntitlements(int accountId);
   Future<BillingPayload> getReportsCatalog(int networkId);
   Future<BillingPayload> getBillingReport(
     int networkId,
@@ -43,7 +45,7 @@ abstract interface class BillingRepository {
     String type,
     Map<String, dynamic> query,
   );
-  Future<BillingPayload> getTrialEligibility(int accountId, int priceId);
+  Future<BillingTrialEligibilityEntity> getTrialEligibility(int accountId, int priceId);
   Future<BillingPayload> purchase(int accountId, int priceId);
   Future<BillingPayload> getSubscriptions(
     int accountId,
