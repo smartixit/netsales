@@ -457,7 +457,7 @@ class OperationalReportDocumentService {
             DocumentChartSeries(
               id: slot.id,
               label: chartTitle,
-              color: index.isEven ? '059669' : '0D9488',
+              color: '059669',
               points: points,
             ),
           ],
