@@ -73,7 +73,10 @@ class BillingRepositoryImpl implements BillingRepository {
   ) async => _unwrap(await remote.updateContact(id, contactId, data));
   @override
   Future<BillingPayload> deleteContact(int id, int contactId) async =>
-      _unwrap(await remote.deleteContact(id, contactId));
+      _unwrap(
+        await remote.deleteContact(id, contactId),
+        allowEmptyData: true,
+      );
   @override
   Future<BillingPayload> getPlans(int id, Map<String, dynamic> query) async =>
       _unwrap(await remote.getPlans(id, query));
