@@ -134,6 +134,7 @@ class NetworkPosLifecycleController extends GetxController {
   int _eventsRevision = 0;
   int _archiveRevision = 0;
   int _discountsRevision = 0;
+  final Set<int> _loadedTabs = <int>{};
 
   bool get canViewAgreements => PermissionService.to.can(
     isNetworkScope
@@ -189,14 +190,32 @@ class NetworkPosLifecycleController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    if (canViewAgreements) loadAgreements();
-    if (canViewEvents) loadEvents();
-    if (canViewArchive) loadArchivedLinks();
-    if (canViewPackageCatalog) loadPackages();
-    if (canViewDiscounts) {
-      loadPackageDiscounts();
-      loadTrashedPackageDiscounts();
+    loadTab(0);
+  }
+
+  /// Loads a lifecycle section only when its tab is first visited.
+  void loadTab(int index) {
+    final loaders = <Future<void> Function()>[];
+    if (canViewAgreements) loaders.add(loadAgreements);
+    if (canViewEvents) loaders.add(loadEvents);
+    if (canViewCatalog) {
+      loaders.add(() async {
+        final requests = <Future<void>>[];
+        if (canViewPackageCatalog) requests.add(loadPackages());
+        if (canViewDiscounts) {
+          requests
+            ..add(loadPackageDiscounts())
+            ..add(loadTrashedPackageDiscounts());
+        }
+        await Future.wait(requests);
+      });
     }
+    if (canViewArchive) loaders.add(loadArchivedLinks);
+
+    if (index < 0 || index >= loaders.length || !_loadedTabs.add(index)) {
+      return;
+    }
+    loaders[index]();
   }
 
   Future<void> loadAgreements({bool refresh = false}) async {
