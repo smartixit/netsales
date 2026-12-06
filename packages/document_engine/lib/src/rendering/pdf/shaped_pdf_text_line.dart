@@ -32,8 +32,10 @@ final class ShapedPdfTextLine extends pw.StatelessWidget {
     this.direction = DocumentTextDirection.auto,
     this.alignment = ShapedPdfTextAlignment.start,
   }) {
-    if (text.contains('\n') || text.contains('\r') ||
-        text.contains('\u2028') || text.contains('\u2029')) {
+    if (text.contains('\n') ||
+        text.contains('\r') ||
+        text.contains('\u2028') ||
+        text.contains('\u2029')) {
       throw ArgumentError.value(text, 'text', 'Only one line is accepted.');
     }
     if (!width.isFinite || width <= 0 || width > 2000) {
@@ -60,7 +62,11 @@ final class ShapedPdfTextLine extends pw.StatelessWidget {
 
   @override
   pw.Widget build(pw.Context context) {
-    final shaped = provider.shapeLine(text, direction: direction, fontWeight: fontWeight);
+    final shaped = provider.shapeLine(
+      text,
+      direction: direction,
+      fontWeight: fontWeight,
+    );
     final scale = fontSize / provider.fontFor(fontWeight).unitsPerEm;
     final measuredWidth = shaped.advance * scale;
     final boxHeight = height ?? fontSize * 1.8;
@@ -75,10 +81,8 @@ final class ShapedPdfTextLine extends pw.StatelessWidget {
 
     final freeSpace = width - measuredWidth;
     final startX = switch (alignment) {
-      ShapedPdfTextAlignment.start =>
-        shaped.isRightToLeft ? freeSpace : 0.0,
-      ShapedPdfTextAlignment.end =>
-        shaped.isRightToLeft ? 0.0 : freeSpace,
+      ShapedPdfTextAlignment.start => shaped.isRightToLeft ? freeSpace : 0.0,
+      ShapedPdfTextAlignment.end => shaped.isRightToLeft ? 0.0 : freeSpace,
       ShapedPdfTextAlignment.center => freeSpace / 2,
       ShapedPdfTextAlignment.left => 0.0,
       ShapedPdfTextAlignment.right => freeSpace,
@@ -91,56 +95,58 @@ final class ShapedPdfTextLine extends pw.StatelessWidget {
         pw.CustomPaint(
           size: PdfPoint(width, boxHeight),
           painter: (canvas, size) {
-        var penX = startX;
-        final baseline = (boxHeight - fontSize) / 2;
-        for (final run in shaped.visualRuns) {
-          for (final glyph in run.glyphs) {
-            final outline = glyph.outline;
-            if (outline != null && outline.isNotEmpty) {
-              final originX = penX + glyph.xOffset * scale;
-              final originY = baseline + glyph.yOffset * scale;
-              canvas.setFillColor(color);
+            var penX = startX;
+            final baseline = (boxHeight - fontSize) / 2;
+            for (final run in shaped.visualRuns) {
+              for (final glyph in run.glyphs) {
+                final outline = glyph.outline;
+                if (outline != null && outline.isNotEmpty) {
+                  final originX = penX + glyph.xOffset * scale;
+                  final originY = baseline + glyph.yOffset * scale;
+                  canvas.setFillColor(color);
 
-              for (final command in outline.cubicCommands) {
-                final dynamic pathCommand = command;
-                switch (command.runtimeType.toString()) {
-                  case 'MoveTo':
-                    canvas.moveTo(
-                      originX + _pathCoordinate(pathCommand.x) * scale,
-                      originY + _pathCoordinate(pathCommand.y) * scale,
-                    );
-                  case 'LineTo':
-                    canvas.lineTo(
-                      originX + _pathCoordinate(pathCommand.x) * scale,
-                      originY + _pathCoordinate(pathCommand.y) * scale,
-                    );
-                  case 'CubicTo':
-                    canvas.curveTo(
-                      originX + _pathCoordinate(pathCommand.c1x) * scale,
-                      originY + _pathCoordinate(pathCommand.c1y) * scale,
-                      originX + _pathCoordinate(pathCommand.c2x) * scale,
-                      originY + _pathCoordinate(pathCommand.c2y) * scale,
-                      originX + _pathCoordinate(pathCommand.x) * scale,
-                      originY + _pathCoordinate(pathCommand.y) * scale,
-                    );
-                  case 'QuadTo':
-                    // cubicCommands converts every quadratic exactly. Keep this
-                    // defensive branch so a future Payv API change fails loudly.
-                    throw StateError(
-                      'Payv cubicCommands returned an unconverted quadratic.',
-                    );
-                  case 'ClosePath':
-                    canvas.closePath();
-                  default:
-                    throw StateError('Unsupported Payv outline command: $command');
+                  for (final command in outline.cubicCommands) {
+                    final dynamic pathCommand = command;
+                    switch (command.runtimeType.toString()) {
+                      case 'MoveTo':
+                        canvas.moveTo(
+                          originX + _pathCoordinate(pathCommand.x) * scale,
+                          originY + _pathCoordinate(pathCommand.y) * scale,
+                        );
+                      case 'LineTo':
+                        canvas.lineTo(
+                          originX + _pathCoordinate(pathCommand.x) * scale,
+                          originY + _pathCoordinate(pathCommand.y) * scale,
+                        );
+                      case 'CubicTo':
+                        canvas.curveTo(
+                          originX + _pathCoordinate(pathCommand.c1x) * scale,
+                          originY + _pathCoordinate(pathCommand.c1y) * scale,
+                          originX + _pathCoordinate(pathCommand.c2x) * scale,
+                          originY + _pathCoordinate(pathCommand.c2y) * scale,
+                          originX + _pathCoordinate(pathCommand.x) * scale,
+                          originY + _pathCoordinate(pathCommand.y) * scale,
+                        );
+                      case 'QuadTo':
+                        // cubicCommands converts every quadratic exactly. Keep this
+                        // defensive branch so a future Payv API change fails loudly.
+                        throw StateError(
+                          'Payv cubicCommands returned an unconverted quadratic.',
+                        );
+                      case 'ClosePath':
+                        canvas.closePath();
+                      default:
+                        throw StateError(
+                          'Unsupported Payv outline command: $command',
+                        );
+                    }
+                  }
+                  canvas.fillPath();
                 }
+                penX += glyph.xAdvance * scale;
               }
-              canvas.fillPath();
             }
-            penX += glyph.xAdvance * scale;
-          }
-        }
-      },
+          },
         ),
         // Preserve the original logical Unicode string in the PDF content
         // stream. This invisible text layer supplies extraction/search/copy

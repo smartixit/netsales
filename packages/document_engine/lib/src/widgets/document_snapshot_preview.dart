@@ -69,13 +69,14 @@ class DocumentSnapshotPreview extends StatelessWidget {
                     ),
                     border: Border.all(
                       color: _documentColor(colors.border),
-                      width: math.max(0.5, theme.tables.borderWidth * scale).toDouble(),
+                      width: math
+                          .max(0.5, theme.tables.borderWidth * scale)
+                          .toDouble(),
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: _documentColor(colors.textPrimary).withValues(
-                          alpha: 0.09,
-                        ),
+                        color: _documentColor(colors.textPrimary)
+                            .withValues(alpha: 0.09),
                         blurRadius: 22 * scale,
                         offset: Offset(0, 7 * scale),
                       ),
@@ -105,7 +106,8 @@ class DocumentSnapshotPreview extends StatelessWidget {
                               section: section,
                               theme: theme,
                               scale: scale,
-                              defaultDirection: snapshot.metadata.locale.direction,
+                              defaultDirection:
+                                  snapshot.metadata.locale.direction,
                             ),
                           if (showDocumentChrome)
                             _DocumentPreviewFooter(
@@ -169,7 +171,9 @@ class _DocumentPreviewHeader extends StatelessWidget {
             children: [
               if (logoBytes != null) ...[
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(theme.radius.badge * scale),
+                  borderRadius: BorderRadius.circular(
+                    theme.radius.badge * scale,
+                  ),
                   child: Image.memory(
                     logoBytes,
                     width: chrome.runningHeaderLogoSize * scale,
@@ -277,9 +281,7 @@ class _DocumentPreviewHeader extends StatelessWidget {
                   _documentColor(colors.accent),
                 ],
               ),
-              borderRadius: BorderRadius.circular(
-                theme.radius.badge * scale,
-              ),
+              borderRadius: BorderRadius.circular(theme.radius.badge * scale),
             ),
           ),
         ],
@@ -597,7 +599,9 @@ class _DocumentPreviewNode extends StatelessWidget {
               ),
             ),
             Padding(
-              padding: EdgeInsets.symmetric(horizontal: theme.spacing.elementGap * scale),
+              padding: EdgeInsets.symmetric(
+                horizontal: theme.spacing.elementGap * scale,
+              ),
               child: Text(
                 defaultDirection == DocumentTextDirection.rightToLeft
                     ? 'فاصل صفحة'
@@ -643,8 +647,8 @@ class _DocumentMetricGrid extends StatelessWidget {
     final gap = theme.spacing.blockGap * scale;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = (constraints.maxWidth - gap * (grid.columns - 1)) /
-            grid.columns;
+        final width =
+            (constraints.maxWidth - gap * (grid.columns - 1)) / grid.columns;
         return Wrap(
           spacing: gap,
           runSpacing: gap,
@@ -768,10 +772,10 @@ class _DocumentTableView extends StatelessWidget {
     );
     final compact = style.compact ?? tableTokens.compactRows;
     final showBorders = style.showBorders ?? tableTokens.showBorders;
-    final horizontalPadding = tableTokens.horizontalPadding * scale *
-        (compact ? 0.8 : 1);
-    final verticalPadding = tableTokens.verticalPadding * scale *
-        (compact ? 0.8 : 1);
+    final horizontalPadding =
+        tableTokens.horizontalPadding * scale * (compact ? 0.8 : 1);
+    final verticalPadding =
+        tableTokens.verticalPadding * scale * (compact ? 0.8 : 1);
     final columnWidths = <int, TableColumnWidth>{
       for (var index = 0; index < table.columns.length; index++)
         index: style.columnWeights == null
@@ -782,7 +786,9 @@ class _DocumentTableView extends StatelessWidget {
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: ConstrainedBox(
-        constraints: BoxConstraints(minWidth: MediaQuery.sizeOf(context).width * 0.65),
+        constraints: BoxConstraints(
+          minWidth: MediaQuery.sizeOf(context).width * 0.65,
+        ),
         child: Table(
           columnWidths: columnWidths,
           border: showBorders
@@ -822,16 +828,19 @@ class _DocumentTableView extends StatelessWidget {
                       : _documentColor(theme.colors.surface),
                 ),
                 children: [
-                  for (var columnIndex = 0;
-                      columnIndex < table.columns.length;
-                      columnIndex++)
+                  for (
+                    var columnIndex = 0;
+                    columnIndex < table.columns.length;
+                    columnIndex++
+                  )
                     _DocumentTableCellView(
                       text: _documentValueText(
                         table.rows[rowIndex].cells[columnIndex].value,
                       ),
                       isHeader: false,
                       alignment: table.columns[columnIndex].alignment,
-                      direction: table.rows[rowIndex].cells[columnIndex].direction,
+                      direction:
+                          table.rows[rowIndex].cells[columnIndex].direction,
                       defaultDirection: defaultDirection,
                       horizontalPadding: horizontalPadding,
                       verticalPadding: verticalPadding,
@@ -875,8 +884,8 @@ class _DocumentTableCellView extends StatelessWidget {
     final textAlign = switch (alignment) {
       DocumentCellAlignment.leading => TextAlign.start,
       DocumentCellAlignment.center => TextAlign.center,
-      DocumentCellAlignment.trailing || DocumentCellAlignment.decimal =>
-        TextAlign.end,
+      DocumentCellAlignment.trailing ||
+      DocumentCellAlignment.decimal => TextAlign.end,
     };
     final isHeader = this.isHeader;
     return Padding(
@@ -893,7 +902,8 @@ class _DocumentTableCellView extends StatelessWidget {
         ),
         style: _documentTextStyle(
           theme: theme,
-          size: (isHeader
+          size:
+              (isHeader
                   ? theme.typography.tableHeaderSize
                   : theme.typography.tableCellSize) *
               scale,
@@ -923,29 +933,32 @@ class _DocumentChartView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final charts = theme.charts;
-    final colors = charts.palette
-        .map(_documentColor)
-        .toList(growable: false);
-    final legendItems = chart.type == DocumentChartType.pie ||
+    final colors = charts.palette.map(_documentColor).toList(growable: false);
+    final legendItems =
+        chart.type == DocumentChartType.pie ||
             chart.type == DocumentChartType.donut
-        ? chart.series.single.points.asMap().entries
-            .map(
-              (entry) => _ChartLegendItem(
-                label: entry.value.label,
-                color: colors[entry.key % colors.length],
-              ),
-            )
-            .toList(growable: false)
-        : chart.series.asMap().entries
-            .map(
-              (entry) => _ChartLegendItem(
-                label: entry.value.label,
-                color: entry.value.color == null
-                    ? colors[entry.key % colors.length]
-                    : _documentColor(entry.value.color!),
-              ),
-            )
-            .toList(growable: false);
+        ? chart.series.single.points
+              .asMap()
+              .entries
+              .map(
+                (entry) => _ChartLegendItem(
+                  label: entry.value.label,
+                  color: colors[entry.key % colors.length],
+                ),
+              )
+              .toList(growable: false)
+        : chart.series
+              .asMap()
+              .entries
+              .map(
+                (entry) => _ChartLegendItem(
+                  label: entry.value.label,
+                  color: entry.value.color == null
+                      ? colors[entry.key % colors.length]
+                      : _documentColor(entry.value.color!),
+                ),
+              )
+              .toList(growable: false);
 
     return Container(
       padding: EdgeInsets.all(theme.spacing.chartPadding * scale),
@@ -986,10 +999,7 @@ class _DocumentChartView extends StatelessWidget {
             height: charts.height * scale,
             width: double.infinity,
             child: CustomPaint(
-              painter: _DocumentChartPainter(
-                chart: chart,
-                theme: theme,
-              ),
+              painter: _DocumentChartPainter(chart: chart, theme: theme),
             ),
           ),
           if (chart.showLegend) ...[
@@ -1039,10 +1049,7 @@ class _ChartLegendItem {
 }
 
 class _DocumentChartPainter extends CustomPainter {
-  const _DocumentChartPainter({
-    required this.chart,
-    required this.theme,
-  });
+  const _DocumentChartPainter({required this.chart, required this.theme});
 
   final DocumentChart chart;
   final DocumentThemeDefinition theme;
@@ -1104,14 +1111,12 @@ class _DocumentChartPainter extends CustomPainter {
     final values = chart.series
         .expand((series) => series.points.map((point) => point.value))
         .toList(growable: false);
-    var minValue = math.min(
-      0.0,
-      values.reduce((a, b) => math.min(a, b).toDouble()),
-    ).toDouble();
-    var maxValue = math.max(
-      0.0,
-      values.reduce((a, b) => math.max(a, b).toDouble()),
-    ).toDouble();
+    var minValue = math
+        .min(0.0, values.reduce((a, b) => math.min(a, b).toDouble()))
+        .toDouble();
+    var maxValue = math
+        .max(0.0, values.reduce((a, b) => math.max(a, b).toDouble()))
+        .toDouble();
     if (minValue == maxValue) maxValue = minValue + 1;
     final top = size.height * 0.08;
     final bottom = size.height * 0.82;
@@ -1124,14 +1129,23 @@ class _DocumentChartPainter extends CustomPainter {
     final groupWidth = plotWidth / pointCount;
     final barWidth = groupWidth / (chart.series.length + 1.4);
 
-    for (var seriesIndex = 0; seriesIndex < chart.series.length; seriesIndex++) {
+    for (
+      var seriesIndex = 0;
+      seriesIndex < chart.series.length;
+      seriesIndex++
+    ) {
       final series = chart.series[seriesIndex];
       final color = _seriesColor(seriesIndex, series.color);
       final paint = Paint()..color = color;
-      for (var pointIndex = 0; pointIndex < series.points.length; pointIndex++) {
+      for (
+        var pointIndex = 0;
+        pointIndex < series.points.length;
+        pointIndex++
+      ) {
         final value = series.points[pointIndex].value;
         final y = top + (maxValue - value) / (maxValue - minValue) * plotHeight;
-        final x = left +
+        final x =
+            left +
             groupWidth * pointIndex +
             groupWidth / 2 +
             (seriesIndex - (chart.series.length - 1) / 2) * barWidth -
@@ -1170,16 +1184,26 @@ class _DocumentChartPainter extends CustomPainter {
     final plotWidth = size.width - left * 2;
     _paintGrid(canvas, size, left, top, plotWidth, plotHeight);
 
-    for (var seriesIndex = 0; seriesIndex < chart.series.length; seriesIndex++) {
+    for (
+      var seriesIndex = 0;
+      seriesIndex < chart.series.length;
+      seriesIndex++
+    ) {
       final series = chart.series[seriesIndex];
       final path = Path();
       final color = _seriesColor(seriesIndex, series.color);
-      for (var pointIndex = 0; pointIndex < series.points.length; pointIndex++) {
-        final x = left +
+      for (
+        var pointIndex = 0;
+        pointIndex < series.points.length;
+        pointIndex++
+      ) {
+        final x =
+            left +
             (series.points.length == 1
                 ? plotWidth / 2
                 : plotWidth * pointIndex / (series.points.length - 1));
-        final y = top +
+        final y =
+            top +
             (maxValue - series.points[pointIndex].value) /
                 (maxValue - minValue) *
                 plotHeight;
@@ -1226,7 +1250,9 @@ class _DocumentChartPainter extends CustomPainter {
   }
 
   Color _seriesColor(int index, String? explicitColor) => explicitColor == null
-      ? _documentColor(theme.charts.palette[index % theme.charts.palette.length])
+      ? _documentColor(
+          theme.charts.palette[index % theme.charts.palette.length],
+        )
       : _documentColor(explicitColor);
 
   @override
@@ -1476,8 +1502,8 @@ class _DocumentInfoGridView extends StatelessWidget {
     final gap = theme.spacing.elementGap * scale;
     return LayoutBuilder(
       builder: (context, constraints) {
-        final width = (constraints.maxWidth - gap * (grid.columns - 1)) /
-            grid.columns;
+        final width =
+            (constraints.maxWidth - gap * (grid.columns - 1)) / grid.columns;
         return Wrap(
           spacing: gap,
           runSpacing: gap,
@@ -1497,7 +1523,9 @@ class _DocumentInfoGridView extends StatelessWidget {
                     color: _documentColor(theme.colors.border),
                     width: theme.tables.borderWidth * scale,
                   ),
-                  borderRadius: BorderRadius.circular(theme.radius.card * scale),
+                  borderRadius: BorderRadius.circular(
+                    theme.radius.card * scale,
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -1553,7 +1581,10 @@ class _DocumentStatusView extends StatelessWidget {
       padding: EdgeInsets.all(theme.spacing.cardPadding * scale),
       decoration: BoxDecoration(
         color: tone.withValues(alpha: 0.08),
-        border: Border.all(color: tone, width: theme.tables.borderWidth * scale),
+        border: Border.all(
+          color: tone,
+          width: theme.tables.borderWidth * scale,
+        ),
         borderRadius: BorderRadius.circular(theme.radius.callout * scale),
       ),
       child: Row(
@@ -1562,7 +1593,9 @@ class _DocumentStatusView extends StatelessWidget {
           Container(
             width: theme.metrics.accentBarHeight * scale,
             height: 36 * scale,
-            margin: EdgeInsetsDirectional.only(end: theme.spacing.elementGap * scale),
+            margin: EdgeInsetsDirectional.only(
+              end: theme.spacing.elementGap * scale,
+            ),
             decoration: BoxDecoration(
               color: tone,
               borderRadius: BorderRadius.circular(theme.radius.badge * scale),
@@ -1684,7 +1717,8 @@ class _DocumentFinancialLineView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isTotal = line.emphasis == DocumentFinancialEmphasis.total;
-    final isOutstanding = line.emphasis == DocumentFinancialEmphasis.outstanding;
+    final isOutstanding =
+        line.emphasis == DocumentFinancialEmphasis.outstanding;
     final isSecondary = line.emphasis == DocumentFinancialEmphasis.secondary;
     final colors = theme.colors;
     return Container(
@@ -1718,7 +1752,8 @@ class _DocumentFinancialLineView extends StatelessWidget {
                   line.label,
                   style: _documentTextStyle(
                     theme: theme,
-                    size: (isTotal
+                    size:
+                        (isTotal
                             ? theme.typography.sectionSize
                             : theme.typography.bodySize) *
                         scale,
@@ -1755,7 +1790,8 @@ class _DocumentFinancialLineView extends StatelessWidget {
             ),
             style: _documentTextStyle(
               theme: theme,
-              size: (isTotal
+              size:
+                  (isTotal
                       ? theme.typography.metricValueSize
                       : theme.typography.bodySize) *
                   scale,
@@ -1831,15 +1867,13 @@ Color _documentToneColor(
   DocumentThemeDefinition theme,
 ) {
   final colors = theme.colors;
-  return _documentColor(
-    switch (tone) {
-      DocumentStatusTone.neutral => colors.textMuted,
-      DocumentStatusTone.info => colors.info,
-      DocumentStatusTone.success => colors.success,
-      DocumentStatusTone.warning => colors.warning,
-      DocumentStatusTone.danger => colors.danger,
-    },
-  );
+  return _documentColor(switch (tone) {
+    DocumentStatusTone.neutral => colors.textMuted,
+    DocumentStatusTone.info => colors.info,
+    DocumentStatusTone.success => colors.success,
+    DocumentStatusTone.warning => colors.warning,
+    DocumentStatusTone.danger => colors.danger,
+  });
 }
 
 Color _documentColor(String hex) {
@@ -1854,7 +1888,9 @@ TextDirection _flutterDirection(
   DocumentTextDirection direction, {
   DocumentTextDirection fallback = DocumentTextDirection.leftToRight,
 }) {
-  final resolved = direction == DocumentTextDirection.auto ? fallback : direction;
+  final resolved = direction == DocumentTextDirection.auto
+      ? fallback
+      : direction;
   return resolved == DocumentTextDirection.rightToLeft
       ? TextDirection.rtl
       : TextDirection.ltr;
@@ -1864,8 +1900,10 @@ String _documentValueText(DocumentValue value) => switch (value) {
   DocumentTextValue() => (value as DocumentTextValue).value,
   DocumentIntegerValue() => (value as DocumentIntegerValue).value.toString(),
   DocumentDecimalValue() => (value as DocumentDecimalValue).value,
-  DocumentDateTimeValue() => (value as DocumentDateTimeValue).value.toIso8601String(),
-  DocumentBooleanValue() => (value as DocumentBooleanValue).value ? 'True' : 'False',
+  DocumentDateTimeValue() =>
+    (value as DocumentDateTimeValue).value.toIso8601String(),
+  DocumentBooleanValue() =>
+    (value as DocumentBooleanValue).value ? 'True' : 'False',
 };
 
 TextStyle _documentTextStyle({

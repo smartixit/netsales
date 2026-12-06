@@ -117,10 +117,7 @@ class SaveOperationalReportSummaryPdfUseCase {
   Future<bool> call({
     required DocumentArtifact artifact,
     required String fileName,
-  }) => repository.saveSummaryPdf(
-    artifact: artifact,
-    fileName: fileName,
-  );
+  }) => repository.saveSummaryPdf(artifact: artifact, fileName: fileName);
 }
 
 class SaveOperationalReportDetailedPdfUseCase {
@@ -159,10 +156,7 @@ class ShareOperationalReportSummaryPdfUseCase {
   Future<bool> call({
     required DocumentArtifact artifact,
     required String fileName,
-  }) => repository.shareSummaryPdf(
-    artifact: artifact,
-    fileName: fileName,
-  );
+  }) => repository.shareSummaryPdf(artifact: artifact, fileName: fileName);
 }
 
 class PrintOperationalReportSummaryPdfUseCase {
@@ -172,10 +166,7 @@ class PrintOperationalReportSummaryPdfUseCase {
   Future<bool> call({
     required DocumentArtifact artifact,
     required String fileName,
-  }) => repository.printSummaryPdf(
-    artifact: artifact,
-    fileName: fileName,
-  );
+  }) => repository.printSummaryPdf(artifact: artifact, fileName: fileName);
 }
 
 class DownloadOperationalReportExportUseCase {

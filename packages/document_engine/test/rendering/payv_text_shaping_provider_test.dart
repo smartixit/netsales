@@ -13,53 +13,56 @@ void main() {
     provider = PayvTextShapingProvider(fontBytes, languageTag: 'ar-YE');
   });
 
-  test('loads and selects all seven supplied IBM Arabic font weights', () async {
-    final faces = await loadDocumentEngineFontFaces(
-      regularAssetPath: 'assets/fonts/IBM-Regular.ttf',
-      thinAssetPath: 'assets/fonts/IBM-Thin.ttf',
-      extraLightAssetPath: 'assets/fonts/IBM-ExtraLight.ttf',
-      lightAssetPath: 'assets/fonts/IBM-Light.ttf',
-      mediumAssetPath: 'assets/fonts/IBM-Medium.ttf',
-      semiBoldAssetPath: 'assets/fonts/IBM-SemiBold.ttf',
-      boldAssetPath: 'assets/fonts/IBM-Bold.ttf',
-    );
-
-    expect(faces.keys, containsAll(DocumentFontWeight.values));
-
-    final family = PayvTextShapingProvider(
-      faces[DocumentFontWeight.regular]!,
-      languageTag: 'ar-YE',
-      thinFontBytes: faces[DocumentFontWeight.thin],
-      extraLightFontBytes: faces[DocumentFontWeight.extraLight],
-      lightFontBytes: faces[DocumentFontWeight.light],
-      mediumFontBytes: faces[DocumentFontWeight.medium],
-      semiBoldFontBytes: faces[DocumentFontWeight.semiBold],
-      boldFontBytes: faces[DocumentFontWeight.bold],
-    );
-
-    final selectedFaces = [
-      for (final weight in DocumentFontWeight.values) family.fontFor(weight),
-    ];
-    for (var left = 0; left < selectedFaces.length; left++) {
-      for (var right = left + 1; right < selectedFaces.length; right++) {
-        expect(
-          identical(selectedFaces[left], selectedFaces[right]),
-          isFalse,
-          reason: 'Each semantic weight must use its own supplied font face.',
-        );
-      }
-    }
-
-    for (final weight in DocumentFontWeight.values) {
-      final shaped = family.shapeLine(
-        'فاتورة مبيعات NetSales',
-        direction: DocumentTextDirection.rightToLeft,
-        fontWeight: weight,
+  test(
+    'loads and selects all seven supplied IBM Arabic font weights',
+    () async {
+      final faces = await loadDocumentEngineFontFaces(
+        regularAssetPath: 'assets/fonts/IBM-Regular.ttf',
+        thinAssetPath: 'assets/fonts/IBM-Thin.ttf',
+        extraLightAssetPath: 'assets/fonts/IBM-ExtraLight.ttf',
+        lightAssetPath: 'assets/fonts/IBM-Light.ttf',
+        mediumAssetPath: 'assets/fonts/IBM-Medium.ttf',
+        semiBoldAssetPath: 'assets/fonts/IBM-SemiBold.ttf',
+        boldAssetPath: 'assets/fonts/IBM-Bold.ttf',
       );
-      expect(shaped.visualRuns, isNotEmpty, reason: weight.name);
-      expect(shaped.advance, greaterThan(0), reason: weight.name);
-    }
-  });
+
+      expect(faces.keys, containsAll(DocumentFontWeight.values));
+
+      final family = PayvTextShapingProvider(
+        faces[DocumentFontWeight.regular]!,
+        languageTag: 'ar-YE',
+        thinFontBytes: faces[DocumentFontWeight.thin],
+        extraLightFontBytes: faces[DocumentFontWeight.extraLight],
+        lightFontBytes: faces[DocumentFontWeight.light],
+        mediumFontBytes: faces[DocumentFontWeight.medium],
+        semiBoldFontBytes: faces[DocumentFontWeight.semiBold],
+        boldFontBytes: faces[DocumentFontWeight.bold],
+      );
+
+      final selectedFaces = [
+        for (final weight in DocumentFontWeight.values) family.fontFor(weight),
+      ];
+      for (var left = 0; left < selectedFaces.length; left++) {
+        for (var right = left + 1; right < selectedFaces.length; right++) {
+          expect(
+            identical(selectedFaces[left], selectedFaces[right]),
+            isFalse,
+            reason: 'Each semantic weight must use its own supplied font face.',
+          );
+        }
+      }
+
+      for (final weight in DocumentFontWeight.values) {
+        final shaped = family.shapeLine(
+          'فاتورة مبيعات NetSales',
+          direction: DocumentTextDirection.rightToLeft,
+          fontWeight: weight,
+        );
+        expect(shaped.visualRuns, isNotEmpty, reason: weight.name);
+        expect(shaped.advance, greaterThan(0), reason: weight.name);
+      }
+    },
+  );
 
   test('resolves paragraph base direction before wrapping', () {
     expect(
@@ -71,9 +74,7 @@ void main() {
       DocumentTextDirection.leftToRight,
     );
     expect(
-      provider.resolveDirection(
-        'INV-2026/0017 فاتورة',
-      ),
+      provider.resolveDirection('INV-2026/0017 فاتورة'),
       DocumentTextDirection.leftToRight,
     );
   });
@@ -108,11 +109,14 @@ void main() {
     );
 
     expect(line.isRightToLeft, isTrue);
-    expect(line.visualRuns.map((run) => run.direction).toSet(), containsAll({
-      // The paragraph is RTL while embedded Latin and numeric runs remain LTR.
-      payv.TextDirection.rtl,
-      payv.TextDirection.ltr,
-    }));
+    expect(
+      line.visualRuns.map((run) => run.direction).toSet(),
+      containsAll({
+        // The paragraph is RTL while embedded Latin and numeric runs remain LTR.
+        payv.TextDirection.rtl,
+        payv.TextDirection.ltr,
+      }),
+    );
   });
 
   test('resolves Unicode LTR isolates around phone and UUID values', () {

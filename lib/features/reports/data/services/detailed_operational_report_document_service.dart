@@ -1,4 +1,3 @@
-
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
@@ -150,15 +149,17 @@ class DetailedOperationalReportDocumentService {
       nodes.add(
         DocumentMetricGrid(
           columns: 3,
-          metrics: summary.metrics.map((metric) => DocumentMetric(
-            label: metric.label,
-            value: DocumentTextValue(
-              metric.isCurrency && currencyCode != null
-                  ? '${metric.value} $currencyCode'
-                  : metric.value,
+          metrics: summary.metrics.map(
+            (metric) => DocumentMetric(
+              label: metric.label,
+              value: DocumentTextValue(
+                metric.isCurrency && currencyCode != null
+                    ? '${metric.value} $currencyCode'
+                    : metric.value,
+              ),
+              caption: metric.isCurrency ? 'قيمة معتمدة من الخادم' : null,
             ),
-            caption: metric.isCurrency ? 'قيمة معتمدة من الخادم' : null,
-          )),
+          ),
         ),
       );
     }
@@ -219,13 +220,13 @@ class DetailedOperationalReportDocumentService {
         DocumentFinancialSummary(
           title: 'ملخص القيم المالية المعتمدة',
           lines: financialMetrics.map(
-                (metric) => DocumentFinancialLine(
-                  label: metric.label,
-                  value: DocumentTextValue(
-                    '${metric.value} ${currencyCode ?? ''}'.trim(),
-                  ),
-                ),
+            (metric) => DocumentFinancialLine(
+              label: metric.label,
+              value: DocumentTextValue(
+                '${metric.value} ${currencyCode ?? ''}'.trim(),
               ),
+            ),
+          ),
         ),
       );
     }
@@ -278,40 +279,40 @@ class DetailedOperationalReportDocumentService {
     );
 
     final artifact = await DocumentEnginePdfService.instance.render(
-          snapshot: snapshot,
-          template: template,
-          options: DocumentRenderOptions(
-            documentClassification: 'تقرير تشغيلي داخلي',
-            generatedAt: generatedAt,
-            showPageNumbers: true,
-            coverPage: true,
-            coverTitle: 'التقرير التشغيلي التفصيلي',
-            coverSubtitle: entry.label,
-            reportCategory: scopeLabel?.trim().isNotEmpty == true
-                ? scopeLabel!.trim()
-                : 'تقرير تفصيلي',
-            reportReferenceCode: 'DTL-${type.wireValue.toUpperCase()}',
-            coverMetadata: {
-              'الجهة': organization,
-              if (scopeLabel != null && scopeLabel.trim().isNotEmpty)
-                'النطاق': scopeLabel.trim(),
-              'عدد السجلات': records.length.toString(),
-              'تاريخ الإصدار': _date(generatedAt),
-            },
-            headerText: '$organization · ${entry.label}',
-            footerText:
-                'NetSales — تقرير تشغيلي · ${currencyCode ?? 'بيانات غير نقدية'}',
-            watermark: DocumentWatermark(
-              imageBytes: logoBytes,
-              opacity: 0.06,
-              angleRadians: 0,
-              widthFactor: 0.54,
-              heightFactor: 0.42,
-            ),
-            branding: branding,
-            maxPages: 100,
-          ),
-        );
+      snapshot: snapshot,
+      template: template,
+      options: DocumentRenderOptions(
+        documentClassification: 'تقرير تشغيلي داخلي',
+        generatedAt: generatedAt,
+        showPageNumbers: true,
+        coverPage: true,
+        coverTitle: 'التقرير التشغيلي التفصيلي',
+        coverSubtitle: entry.label,
+        reportCategory: scopeLabel?.trim().isNotEmpty == true
+            ? scopeLabel!.trim()
+            : 'تقرير تفصيلي',
+        reportReferenceCode: 'DTL-${type.wireValue.toUpperCase()}',
+        coverMetadata: {
+          'الجهة': organization,
+          if (scopeLabel != null && scopeLabel.trim().isNotEmpty)
+            'النطاق': scopeLabel.trim(),
+          'عدد السجلات': records.length.toString(),
+          'تاريخ الإصدار': _date(generatedAt),
+        },
+        headerText: '$organization · ${entry.label}',
+        footerText:
+            'NetSales — تقرير تشغيلي · ${currencyCode ?? 'بيانات غير نقدية'}',
+        watermark: DocumentWatermark(
+          imageBytes: logoBytes,
+          opacity: 0.06,
+          angleRadians: 0,
+          widthFactor: 0.54,
+          heightFactor: 0.42,
+        ),
+        branding: branding,
+        maxPages: 100,
+      ),
+    );
 
     return FileExportService.instance.saveFile(
       bytes: artifact.bytes,
@@ -338,7 +339,9 @@ class DetailedOperationalReportDocumentService {
 
     for (final slot in entry.chartSlots) {
       if (rawCharts is! Map || !rawCharts.containsKey(slot.id)) {
-        throw StateError('بيانات الرسم ${slot.id} غير موجودة في استجابة الخادم.');
+        throw StateError(
+          'بيانات الرسم ${slot.id} غير موجودة في استجابة الخادم.',
+        );
       }
       final rawSlotPoints = rawCharts[slot.id];
       if (rawSlotPoints is! List) {
@@ -357,8 +360,8 @@ class DetailedOperationalReportDocumentService {
         'pie' => DocumentChartType.pie,
         'donut' => DocumentChartType.donut,
         _ => throw UnsupportedError(
-            'نوع الرسم غير مدعوم دون تحويل: ${slot.chartType}',
-          ),
+          'نوع الرسم غير مدعوم دون تحويل: ${slot.chartType}',
+        ),
       };
 
       final points = <DocumentChartPoint>[];
@@ -409,9 +412,7 @@ class DetailedOperationalReportDocumentService {
               chartType == DocumentChartType.donut) &&
           (points.any((point) => point.value < 0) ||
               points.every((point) => point.value == 0))) {
-        throw StateError(
-          'قيم الرسم الدائري ${slot.id} غير صالحة للتمثيل.',
-        );
+        throw StateError('قيم الرسم الدائري ${slot.id} غير صالحة للتمثيل.');
       }
 
       final chartTitle = slot.valueKey == 'amount'
@@ -422,11 +423,7 @@ class DetailedOperationalReportDocumentService {
           title: chartTitle,
           type: chartType,
           series: [
-            DocumentChartSeries(
-              id: slot.id,
-              label: chartTitle,
-              points: points,
-            ),
+            DocumentChartSeries(id: slot.id, label: chartTitle, points: points),
           ],
         ),
       );
@@ -584,5 +581,4 @@ class DetailedOperationalReportDocumentService {
 
   String _date(DateTime value) =>
       value.toIso8601String().replaceFirst('T', ' ').substring(0, 19);
-
 }

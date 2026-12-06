@@ -407,7 +407,9 @@ class OperationalReportsController extends GetxController {
         return;
       }
       final currentType = selectedType.value;
-      selectedType.value = types.contains(currentType) ? currentType : types.first;
+      selectedType.value = types.contains(currentType)
+          ? currentType
+          : types.first;
       await loadReport(refresh: true);
       if (revision == _scopeRevision) await loadSavedPresets();
     } catch (_) {
@@ -1207,17 +1209,14 @@ class OperationalReportsController extends GetxController {
   void _scheduleExportStatusPolling() {
     _exportStatusTimer?.cancel();
     if (exportJob.value?.isPending != true) return;
-    _exportStatusTimer = Timer.periodic(
-      const Duration(seconds: 6),
-      (_) {
-        if (exportJob.value?.isPending != true) {
-          _exportStatusTimer?.cancel();
-          _exportStatusTimer = null;
-          return;
-        }
-        unawaited(refreshExportStatus(silent: true));
-      },
-    );
+    _exportStatusTimer = Timer.periodic(const Duration(seconds: 6), (_) {
+      if (exportJob.value?.isPending != true) {
+        _exportStatusTimer?.cancel();
+        _exportStatusTimer = null;
+        return;
+      }
+      unawaited(refreshExportStatus(silent: true));
+    });
   }
 
   String _summaryPreviewContentFingerprint({
@@ -1331,7 +1330,8 @@ class OperationalReportsController extends GetxController {
     return preview;
   }
 
-  Future<OperationalReportDocumentPreview?> generateSummaryDocumentPreview() async {
+  Future<OperationalReportDocumentPreview?>
+  generateSummaryDocumentPreview() async {
     final type = selectedType.value;
     final entry = selectedReportEntry;
     final data = summary.value;
@@ -1393,7 +1393,9 @@ class OperationalReportsController extends GetxController {
     }
   }
 
-  Future<void> exportSummaryPdf({OperationalReportDocumentPreview? preview}) async {
+  Future<void> exportSummaryPdf({
+    OperationalReportDocumentPreview? preview,
+  }) async {
     final type = selectedType.value;
     final data = summary.value;
     final pageProfileId = selectedPageProfileId;
@@ -1436,19 +1438,21 @@ class OperationalReportsController extends GetxController {
     isPdfActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ إنشاء ملف PDF للملخص...');
-      final resolvedPreview = preview ?? await _resolveSummaryDocumentPreview(
-        type: type,
-        definition: definition,
-        pageProfileId: pageProfileId,
-        summary: data,
-        criteria: criteriaSnapshot,
-        presentation: presentationSnapshot,
-        organizationName: organizationName,
-        logoUrl: logoUrl,
-        activeFilters: filters,
-        scopeLabel: scopeLabel,
-        scopeRevision: scopeRevision,
-      );
+      final resolvedPreview =
+          preview ??
+          await _resolveSummaryDocumentPreview(
+            type: type,
+            definition: definition,
+            pageProfileId: pageProfileId,
+            summary: data,
+            criteria: criteriaSnapshot,
+            presentation: presentationSnapshot,
+            organizationName: organizationName,
+            logoUrl: logoUrl,
+            activeFilters: filters,
+            scopeLabel: scopeLabel,
+            scopeRevision: scopeRevision,
+          );
       await saveSummaryPdfUseCase(
         artifact: resolvedPreview.artifact,
         fileName: 'ملخص_${type.wireValue}',
@@ -1776,19 +1780,21 @@ class OperationalReportsController extends GetxController {
     isPdfActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ تجهيز ملف PDF للمشاركة...');
-      final resolvedPreview = preview ?? await _resolveSummaryDocumentPreview(
-        type: type,
-        definition: definition,
-        pageProfileId: pageProfileId,
-        summary: data,
-        criteria: criteriaSnapshot,
-        presentation: presentationSnapshot,
-        organizationName: organizationName,
-        logoUrl: logoUrl,
-        activeFilters: filters,
-        scopeLabel: scopeLabel,
-        scopeRevision: scopeRevision,
-      );
+      final resolvedPreview =
+          preview ??
+          await _resolveSummaryDocumentPreview(
+            type: type,
+            definition: definition,
+            pageProfileId: pageProfileId,
+            summary: data,
+            criteria: criteriaSnapshot,
+            presentation: presentationSnapshot,
+            organizationName: organizationName,
+            logoUrl: logoUrl,
+            activeFilters: filters,
+            scopeLabel: scopeLabel,
+            scopeRevision: scopeRevision,
+          );
       final shared = await shareSummaryPdfUseCase(
         artifact: resolvedPreview.artifact,
         fileName: 'ملخص_${type.wireValue}',
@@ -1867,19 +1873,21 @@ class OperationalReportsController extends GetxController {
     isPdfActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ تجهيز التقرير للطباعة...');
-      final resolvedPreview = preview ?? await _resolveSummaryDocumentPreview(
-        type: type,
-        definition: definition,
-        pageProfileId: pageProfileId,
-        summary: data,
-        criteria: criteriaSnapshot,
-        presentation: presentationSnapshot,
-        organizationName: organizationName,
-        logoUrl: logoUrl,
-        activeFilters: filters,
-        scopeLabel: scopeLabel,
-        scopeRevision: scopeRevision,
-      );
+      final resolvedPreview =
+          preview ??
+          await _resolveSummaryDocumentPreview(
+            type: type,
+            definition: definition,
+            pageProfileId: pageProfileId,
+            summary: data,
+            criteria: criteriaSnapshot,
+            presentation: presentationSnapshot,
+            organizationName: organizationName,
+            logoUrl: logoUrl,
+            activeFilters: filters,
+            scopeLabel: scopeLabel,
+            scopeRevision: scopeRevision,
+          );
       final printed = await printSummaryPdfUseCase(
         artifact: resolvedPreview.artifact,
         fileName: 'ملخص_${type.wireValue}',
@@ -1947,7 +1955,8 @@ class OperationalReportsController extends GetxController {
           throw const AppException('التصدير جاهز لكن تعذر تنزيل الملف.');
         }
 
-        final fileType = updatedStatus.reportType ??
+        final fileType =
+            updatedStatus.reportType ??
             selectedType.value?.wireValue ??
             'operational';
         final result = await saveExportFileUseCase(
@@ -1971,7 +1980,8 @@ class OperationalReportsController extends GetxController {
         if (!silent) {
           CustomSnackbar.show(
             title: 'فشل تجهيز التقرير',
-            message: updatedStatus.failureCode ??
+            message:
+                updatedStatus.failureCode ??
                 updatedStatus.statusLabel ??
                 'تعذر إنشاء الملف.',
             type: SnackType.error,
@@ -2012,6 +2022,4 @@ class OperationalReportsController extends GetxController {
       if (isCurrentJob()) isCheckingExport.value = false;
     }
   }
-
-
 }

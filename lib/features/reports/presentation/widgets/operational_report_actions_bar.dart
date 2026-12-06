@@ -109,7 +109,8 @@ class OperationalReportActionsBar extends StatelessWidget {
               onPressed: pdfBusy || !hasSummary
                   ? null
                   : () async {
-                      final preview = await controller.generateSummaryDocumentPreview();
+                      final preview = await controller
+                          .generateSummaryDocumentPreview();
                       if (preview == null || !context.mounted) return;
                       final type = controller.selectedType.value;
                       await OperationalReportPdfPreviewSheet.show(
@@ -118,9 +119,12 @@ class OperationalReportActionsBar extends StatelessWidget {
                         title: type != null
                             ? controller.reportLabel(type)
                             : 'معاينة التقرير',
-                        onSave: () => controller.exportSummaryPdf(preview: preview),
-                        onShare: () => controller.shareSummaryPdf(preview: preview),
-                        onPrint: () => controller.printSummaryPdf(preview: preview),
+                        onSave: () =>
+                            controller.exportSummaryPdf(preview: preview),
+                        onShare: () =>
+                            controller.shareSummaryPdf(preview: preview),
+                        onPrint: () =>
+                            controller.printSummaryPdf(preview: preview),
                       );
                     },
               loading: pdfBusy,
@@ -129,9 +133,7 @@ class OperationalReportActionsBar extends StatelessWidget {
               text: 'تصدير CSV',
               prefix: Icons.table_view_outlined,
               size: AppButtonSize.medium,
-              onPressed: controller.canExport &&
-                      !exportBusy &&
-                      !exportPending
+              onPressed: controller.canExport && !exportBusy && !exportPending
                   ? controller.requestExport
                   : null,
               loading: exportBusy,

@@ -10,7 +10,6 @@ import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/themes/netsales_document_theme.dart';
 import 'package:netsales/features/expenses/domain/entities/expense_entity.dart';
 
-
 /// Official operational-expense voucher PDF generation and delivery.
 class ExpenseDocumentService {
   const ExpenseDocumentService();
@@ -73,7 +72,9 @@ class ExpenseDocumentService {
             direction: DocumentTextDirection.rightToLeft,
           ),
           DocumentTableCell(
-            value: DocumentTextValue(AmountFormatter.formatValue(item.itemAmount)),
+            value: DocumentTextValue(
+              AmountFormatter.formatValue(item.itemAmount),
+            ),
             direction: DocumentTextDirection.leftToRight,
           ),
         ],
@@ -82,7 +83,9 @@ class ExpenseDocumentService {
 
     final snapshot = DocumentSnapshot(
       metadata: DocumentMetadata(
-        id: DocumentId('netsales-expense-${expense.expenseId}-${generatedAt.microsecondsSinceEpoch}'),
+        id: DocumentId(
+          'netsales-expense-${expense.expenseId}-${generatedAt.microsecondsSinceEpoch}',
+        ),
         documentTypeId: DocumentTypeId('netsales.expense-voucher'),
         title: 'سند صرف مصروف تشغيلي',
         subtitle: 'سند مصروف مسجل على الشبكة',
@@ -137,7 +140,9 @@ class ExpenseDocumentService {
               lines: [
                 DocumentFinancialLine(
                   label: 'إجمالي المصروف',
-                  value: DocumentTextValue(AmountFormatter.formatValue(expense.expenseTotalAmount)),
+                  value: DocumentTextValue(
+                    AmountFormatter.formatValue(expense.expenseTotalAmount),
+                  ),
                   emphasis: DocumentFinancialEmphasis.total,
                 ),
               ],

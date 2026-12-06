@@ -2,6 +2,7 @@ import 'package:document_engine/document_engine.dart';
 import 'package:document_engine/document_engine_flutter.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+
 import '../support/document_test_theme.dart';
 
 void main() {
@@ -85,9 +86,7 @@ void main() {
                     const DocumentTableCell(
                       value: DocumentTextValue('December'),
                     ),
-                    DocumentTableCell(
-                      value: DocumentDecimalValue('1250.50'),
-                    ),
+                    DocumentTableCell(value: DocumentDecimalValue('1250.50')),
                   ],
                 ),
               ],
@@ -204,10 +203,12 @@ void main() {
     );
 
     final preview = tester.widget<Directionality>(
-      find.descendant(
-        of: find.byType(DocumentSnapshotPreview),
-        matching: find.byType(Directionality),
-      ).first,
+      find
+          .descendant(
+            of: find.byType(DocumentSnapshotPreview),
+            matching: find.byType(Directionality),
+          )
+          .first,
     );
     expect(preview.textDirection, TextDirection.rtl);
     expect(find.text('فاصل صفحة'), findsOneWidget);

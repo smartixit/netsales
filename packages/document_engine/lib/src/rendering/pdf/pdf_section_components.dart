@@ -133,9 +133,7 @@ final class PdfSectionComponents {
                 ),
                 if (caption != null)
                   pw.Padding(
-                    padding: pw.EdgeInsets.only(
-                      top: theme.spacing.elementGap,
-                    ),
+                    padding: pw.EdgeInsets.only(top: theme.spacing.elementGap),
                     child: buildText(
                       caption,
                       direction: _dir,
@@ -197,9 +195,11 @@ final class PdfSectionComponents {
                 )
               : pw.BoxDecoration(color: tokens.surface),
           children: [
-            for (var columnIndex = 0;
-                columnIndex < rows[rowIndex].cells.length;
-                columnIndex++)
+            for (
+              var columnIndex = 0;
+              columnIndex < rows[rowIndex].cells.length;
+              columnIndex++
+            )
               _buildTableCell(
                 text: formatValue(rows[rowIndex].cells[columnIndex].value),
                 alignment: columns[columnIndex].alignment,
@@ -251,8 +251,7 @@ final class PdfSectionComponents {
       DocumentCellAlignment.leading =>
         isRtl ? pw.TextAlign.right : pw.TextAlign.left,
       DocumentCellAlignment.center => pw.TextAlign.center,
-      DocumentCellAlignment.trailing ||
-      DocumentCellAlignment.decimal =>
+      DocumentCellAlignment.trailing || DocumentCellAlignment.decimal =>
         isRtl ? pw.TextAlign.left : pw.TextAlign.right,
     };
 
@@ -264,8 +263,8 @@ final class PdfSectionComponents {
         vertical: isHeader
             ? theme.tables.verticalPadding
             : compact
-                ? theme.tables.verticalPadding * 0.8
-                : theme.tables.verticalPadding,
+            ? theme.tables.verticalPadding * 0.8
+            : theme.tables.verticalPadding,
       ),
       child: buildText(
         text,

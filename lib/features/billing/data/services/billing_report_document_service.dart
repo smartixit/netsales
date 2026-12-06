@@ -1,9 +1,7 @@
-
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
 import 'package:netsales/core/themes/netsales_document_theme.dart';
-
 
 /// Branded Arabic executive PDF summaries for Billing reports.
 /// Financial totals are consumed from the API response and never recalculated here.
@@ -292,38 +290,42 @@ class BillingReportDocumentService {
       layout: DocumentTemplateLayout.executive,
     );
     final artifact = await DocumentEnginePdfService.instance.render(
-          snapshot: snapshot,
-          template: template,
-          options: DocumentRenderOptions(
-            generatedAt: generatedAt,
-            showPageNumbers: true,
-            documentClassification: isArabic ? 'تقرير فوترة داخلي' : 'Internal billing report',
-            coverPage: true,
-            coverTitle: isArabic ? 'تقرير الفوترة التنفيذي' : 'Executive Billing Report',
-            coverSubtitle: reportLabel,
-            coverMetadata: {
-              (isArabic ? 'الجهة' : 'Organization'): 'NetSales',
-              (isArabic ? 'تاريخ الإصدار' : 'Generated at'): _date(generatedAt),
-              (isArabic ? 'من تاريخ' : 'From'): ?fromDate,
-              (isArabic ? 'إلى تاريخ' : 'To'): ?toDate,
-            },
-            headerText: 'NetSales · $reportLabel',
-            footerText: isArabic
-                ? 'تقرير فوترة — بيانات معتمدة من الخادم'
-                : 'Billing report — server-authoritative data',
-            watermark: logo == null
-                ? null
-                : DocumentWatermark(
-                    imageBytes: logo,
-                    opacity: 0.075,
-                    angleRadians: -0.6108652381980153,
-                    widthFactor: 0.58,
-                    heightFactor: 0.46,
-                  ),
-            branding: branding,
-            maxPages: 100,
-          ),
-        );
+      snapshot: snapshot,
+      template: template,
+      options: DocumentRenderOptions(
+        generatedAt: generatedAt,
+        showPageNumbers: true,
+        documentClassification: isArabic
+            ? 'تقرير فوترة داخلي'
+            : 'Internal billing report',
+        coverPage: true,
+        coverTitle: isArabic
+            ? 'تقرير الفوترة التنفيذي'
+            : 'Executive Billing Report',
+        coverSubtitle: reportLabel,
+        coverMetadata: {
+          (isArabic ? 'الجهة' : 'Organization'): 'NetSales',
+          (isArabic ? 'تاريخ الإصدار' : 'Generated at'): _date(generatedAt),
+          (isArabic ? 'من تاريخ' : 'From'): ?fromDate,
+          (isArabic ? 'إلى تاريخ' : 'To'): ?toDate,
+        },
+        headerText: 'NetSales · $reportLabel',
+        footerText: isArabic
+            ? 'تقرير فوترة — بيانات معتمدة من الخادم'
+            : 'Billing report — server-authoritative data',
+        watermark: logo == null
+            ? null
+            : DocumentWatermark(
+                imageBytes: logo,
+                opacity: 0.075,
+                angleRadians: -0.6108652381980153,
+                widthFactor: 0.58,
+                heightFactor: 0.46,
+              ),
+        branding: branding,
+        maxPages: 100,
+      ),
+    );
     if (!isCurrent()) {
       throw StateError(
         'تغير نطاق التقرير أثناء تجهيز PDF؛ لم يتم حفظ المستند القديم.',
@@ -365,8 +367,8 @@ class BillingReportDocumentService {
         'donut' => DocumentChartType.donut,
         _ => DocumentChartType.bar,
       };
-      final maxPoints = type == DocumentChartType.pie ||
-              type == DocumentChartType.donut
+      final maxPoints =
+          type == DocumentChartType.pie || type == DocumentChartType.donut
           ? 12
           : 24;
 
@@ -374,7 +376,8 @@ class BillingReportDocumentService {
       final seriesDefinitions = rawSeries is List
           ? rawSeries.whereType<Map<String, dynamic>>().toList(growable: false)
           : const <Map<String, dynamic>>[];
-      final definitions = seriesDefinitions.isEmpty &&
+      final definitions =
+          seriesDefinitions.isEmpty &&
               (type == DocumentChartType.pie || type == DocumentChartType.donut)
           ? const <Map<String, dynamic>>[
               {'key': 'value', 'label': 'القيمة'},
@@ -430,11 +433,7 @@ class BillingReportDocumentService {
         }
 
         renderedSeries.add(
-          DocumentChartSeries(
-            id: '$id-$key',
-            label: label,
-            points: points,
-          ),
+          DocumentChartSeries(id: '$id-$key', label: label, points: points),
         );
       }
 
@@ -444,11 +443,7 @@ class BillingReportDocumentService {
       }
 
       nodes.add(
-        DocumentChart(
-          title: title,
-          type: type,
-          series: renderedSeries,
-        ),
+        DocumentChart(title: title, type: type, series: renderedSeries),
       );
     }
 
@@ -489,10 +484,12 @@ class BillingReportDocumentService {
           metrics: rows
               .skip(start)
               .take(metricsPerGrid)
-              .map((row) => DocumentMetric(
-                    label: (row.cells[0].value as DocumentTextValue).value,
-                    value: row.cells[1].value,
-                  )),
+              .map(
+                (row) => DocumentMetric(
+                  label: (row.cells[0].value as DocumentTextValue).value,
+                  value: row.cells[1].value,
+                ),
+              ),
         ),
     ];
   }

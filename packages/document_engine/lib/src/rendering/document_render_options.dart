@@ -57,7 +57,8 @@ final class DocumentWatermark {
     if (bytes.isEmpty || bytes.length > 2 * 1024 * 1024) {
       throw ArgumentError('Watermark image must be 1 byte to 2 MiB.');
     }
-    final isPng = bytes.length >= 8 &&
+    final isPng =
+        bytes.length >= 8 &&
         bytes[0] == 0x89 &&
         bytes[1] == 0x50 &&
         bytes[2] == 0x4E &&
@@ -66,7 +67,8 @@ final class DocumentWatermark {
         bytes[5] == 0x0A &&
         bytes[6] == 0x1A &&
         bytes[7] == 0x0A;
-    final isJpeg = bytes.length >= 3 &&
+    final isJpeg =
+        bytes.length >= 3 &&
         bytes[0] == 0xFF &&
         bytes[1] == 0xD8 &&
         bytes[2] == 0xFF;

@@ -24,9 +24,7 @@ ReportPresentationOptions copyReportPresentationOptions(
         ? null
         : groupByFieldId ?? current.groupByFieldId,
     template: clearTemplate ? null : template ?? current.template,
-    languageTag: clearLanguageTag
-        ? null
-        : languageTag ?? current.languageTag,
+    languageTag: clearLanguageTag ? null : languageTag ?? current.languageTag,
     pageProfileId: clearPageProfileId
         ? null
         : pageProfileId ?? current.pageProfileId,

@@ -4,11 +4,13 @@ import 'dart:typed_data';
 
 import 'package:document_engine/document_engine.dart';
 import 'package:document_engine/document_engine_flutter.dart';
-import 'package:flutter_test/flutter_test.dart';import '../support/document_test_theme.dart';
+import 'package:flutter_test/flutter_test.dart';
 
+import '../support/document_test_theme.dart';
 
 void main() {
-  const b64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=';
+  const b64 =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=';
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late PayvTextShapingProvider shapingProvider;
@@ -34,7 +36,6 @@ void main() {
       boldFontBytes: faces[DocumentFontWeight.bold],
     );
   });
-
 
   List<String> decodedPdfStreams(Uint8List bytes) {
     final source = latin1.decode(bytes);
@@ -389,10 +390,10 @@ void main() {
       ),
       template: imageTemplate,
       options: DocumentRenderOptions(
-      showPageNumbers: true,
-      coverPage: false,
-      documentClassification: 'Internal document',
-      maxPages: 100,
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
         branding: DocumentBranding(
           organizationName: 'Northstar Labs',
@@ -414,10 +415,10 @@ void main() {
       snapshot: snapshot(),
       template: template,
       options: DocumentRenderOptions(
-      showPageNumbers: true,
-      coverPage: false,
-      documentClassification: 'Internal document',
-      maxPages: 100,
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
         branding: DocumentBranding(
           organizationName: 'Northstar Labs',
@@ -449,28 +450,33 @@ void main() {
     );
   });
 
-  test('renders supplied image logo watermark through the PDF decoration path', () async {
-    final renderer = PdfDocumentRenderer(textShapingProvider: shapingProvider);
-    final result = await renderer.render(
-      snapshot: snapshot(),
-      template: template,
-      options: DocumentRenderOptions(
-      showPageNumbers: true,
-      coverPage: false,
-      documentClassification: 'Internal document',
-      maxPages: 100,
-        generatedAt: DateTime.utc(2026, 11, 9, 10),
-        watermark: DocumentWatermark(
-          imageBytes: Uint8List.fromList(base64.decode(b64)),
+  test(
+    'renders supplied image logo watermark through the PDF decoration path',
+    () async {
+      final renderer = PdfDocumentRenderer(
+        textShapingProvider: shapingProvider,
+      );
+      final result = await renderer.render(
+        snapshot: snapshot(),
+        template: template,
+        options: DocumentRenderOptions(
+          showPageNumbers: true,
+          coverPage: false,
+          documentClassification: 'Internal document',
+          maxPages: 100,
+          generatedAt: DateTime.utc(2026, 11, 9, 10),
+          watermark: DocumentWatermark(
+            imageBytes: Uint8List.fromList(base64.decode(b64)),
+          ),
         ),
-      ),
-    );
-    expect(result, isA<DocumentRenderSuccess>());
-    expect(
-      (result as DocumentRenderSuccess).artifact.byteLength,
-      greaterThan(100),
-    );
-  });
+      );
+      expect(result, isA<DocumentRenderSuccess>());
+      expect(
+        (result as DocumentRenderSuccess).artifact.byteLength,
+        greaterThan(100),
+      );
+    },
+  );
 
   test('embeds and renders every supplied IBM Arabic weight', () async {
     final renderer = PdfDocumentRenderer(textShapingProvider: shapingProvider);
@@ -512,57 +518,66 @@ void main() {
       options: options(),
     );
     expect(result, isA<DocumentRenderSuccess>());
-    expect((result as DocumentRenderSuccess).artifact.byteLength, greaterThan(100));
-  });
-
-  test('keeps logical Unicode text searchable through an invisible PDF text layer', () async {
-    const logicalText = 'فاتورة INV-2026/0017 — إجمالي المبيعات';
-    final renderer = PdfDocumentRenderer(textShapingProvider: shapingProvider);
-    final result = await renderer.render(
-      snapshot: snapshot(
-        nodes: [DocumentParagraph(text: logicalText)],
-      ),
-      template: template,
-      options: options(),
+    expect(
+      (result as DocumentRenderSuccess).artifact.byteLength,
+      greaterThan(100),
     );
-    expect(result, isA<DocumentRenderSuccess>());
-    final bytes = (result as DocumentRenderSuccess).artifact.bytes;
-    final rawPdf = latin1.decode(bytes);
-    expect(rawPdf, contains('/ToUnicode'));
-
-    final pageStreams = decodedPdfStreams(bytes);
-    expect(pageStreams, isNotEmpty);
-    // PDF text rendering mode 3 is invisible: glyph outlines are the visible
-    // output, while this logical-order text run is retained for extraction.
-    expect(pageStreams.any((stream) => RegExp(r'\b3\s+Tr\b').hasMatch(stream)), isTrue);
   });
+
+  test(
+    'keeps logical Unicode text searchable through an invisible PDF text layer',
+    () async {
+      const logicalText = 'فاتورة INV-2026/0017 — إجمالي المبيعات';
+      final renderer = PdfDocumentRenderer(
+        textShapingProvider: shapingProvider,
+      );
+      final result = await renderer.render(
+        snapshot: snapshot(nodes: [DocumentParagraph(text: logicalText)]),
+        template: template,
+        options: options(),
+      );
+      expect(result, isA<DocumentRenderSuccess>());
+      final bytes = (result as DocumentRenderSuccess).artifact.bytes;
+      final rawPdf = latin1.decode(bytes);
+      expect(rawPdf, contains('/ToUnicode'));
+
+      final pageStreams = decodedPdfStreams(bytes);
+      expect(pageStreams, isNotEmpty);
+      // PDF text rendering mode 3 is invisible: glyph outlines are the visible
+      // output, while this logical-order text run is retained for extraction.
+      expect(
+        pageStreams.any((stream) => RegExp(r'\b3\s+Tr\b').hasMatch(stream)),
+        isTrue,
+      );
+    },
+  );
 
   test('shapes RTL in headers, cover metadata, and branding', () async {
     final renderer = PdfDocumentRenderer(textShapingProvider: shapingProvider);
     final rtlOptions = <DocumentRenderOptions>[
       options(headerText: 'تقرير المبيعات'),
       DocumentRenderOptions(
-      showPageNumbers: true,
-      coverPage: false,
-      documentClassification: 'Internal document',
-      maxPages: 100,
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
         firstPageFooterText: 'نسخة داخلية',
       ),
       DocumentRenderOptions(
-      showPageNumbers: true,
-      documentClassification: 'Internal document',
-      maxPages: 100,
+        showPageNumbers: true,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
         coverPage: true,
         coverTitle: 'Quarterly report',
         coverMetadata: const {'الجهة': 'شركة النور'},
       ),
       DocumentRenderOptions(
-      showPageNumbers: true,
-      coverPage: false,
-      documentClassification: 'Internal document',
-      maxPages: 100,
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
         branding: DocumentBranding(
           organizationName: 'شركة النور',
@@ -801,9 +816,9 @@ void main() {
     );
     expect(
       () => DocumentRenderOptions(
-      showPageNumbers: true,
-      coverPage: false,
-      documentClassification: 'Internal document',
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
         generatedAt: DateTime.utc(2026),
         maxPages: 0,
       ),
@@ -915,10 +930,10 @@ void main() {
         ),
         template: template,
         options: DocumentRenderOptions(
-      showPageNumbers: true,
-      documentClassification: 'Internal document',
-      maxPages: 100,
-        generatedAt: DateTime.utc(2026, 11, 9, 10),
+          showPageNumbers: true,
+          documentClassification: 'Internal document',
+          maxPages: 100,
+          generatedAt: DateTime.utc(2026, 11, 9, 10),
           coverPage: true,
           coverTitle: 'Quarterly report',
           coverSubtitle: 'Executive summary',
@@ -999,8 +1014,8 @@ void main() {
   test('includes the cover page in the configured maximum page count', () {
     expect(
       () => DocumentRenderOptions(
-      showPageNumbers: true,
-      documentClassification: 'Internal document',
+        showPageNumbers: true,
+        documentClassification: 'Internal document',
         generatedAt: DateTime.utc(2026),
         coverPage: true,
         coverTitle: 'Cover',

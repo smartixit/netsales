@@ -30,8 +30,9 @@ final class PdfChromeBuilder {
   final PdfShapedTextFn buildText;
   final bool isRtl;
 
-  DocumentTextDirection get _dir =>
-      isRtl ? DocumentTextDirection.rightToLeft : DocumentTextDirection.leftToRight;
+  DocumentTextDirection get _dir => isRtl
+      ? DocumentTextDirection.rightToLeft
+      : DocumentTextDirection.leftToRight;
 
   // ══════════════════════════════════════════════════════════════
   //  FULL-BLEED EXECUTIVE COVER PAGE
@@ -107,7 +108,9 @@ final class PdfChromeBuilder {
                             pw.Container(
                               width: chrome.runningHeaderLogoSize,
                               height: chrome.runningHeaderLogoSize,
-                              padding: pw.EdgeInsets.all(spacing.elementGap / 2),
+                              padding: pw.EdgeInsets.all(
+                                spacing.elementGap / 2,
+                              ),
                               decoration: pw.BoxDecoration(
                                 color: PdfColors.white,
                                 borderRadius: pw.BorderRadius.all(
@@ -176,11 +179,15 @@ final class PdfChromeBuilder {
               // Hero title & metadata dossier zone
               pw.Expanded(
                 child: pw.Padding(
-                  padding: pw.EdgeInsets.symmetric(horizontal: spacing.coverInset + spacing.blockGap),
+                  padding: pw.EdgeInsets.symmetric(
+                    horizontal: spacing.coverInset + spacing.blockGap,
+                  ),
                   child: pw.Column(
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     children: [
-                      pw.SizedBox(height: spacing.coverInset + spacing.sectionGap),
+                      pw.SizedBox(
+                        height: spacing.coverInset + spacing.sectionGap,
+                      ),
                       pw.Container(
                         width: spacing.coverInset * 2,
                         height: tokens.theme.metrics.accentBarHeight,
@@ -239,7 +246,9 @@ final class PdfChromeBuilder {
                                     color: tokens.border,
                                   ),
                                 pw.Padding(
-                                  padding: pw.EdgeInsets.symmetric(vertical: spacing.elementGap + 2),
+                                  padding: pw.EdgeInsets.symmetric(
+                                    vertical: spacing.elementGap + 2,
+                                  ),
                                   child: pw.Row(
                                     children: [
                                       pw.SizedBox(
@@ -366,13 +375,12 @@ final class PdfChromeBuilder {
                     pw.Container(
                       width: chrome.runningHeaderLogoSize,
                       height: chrome.runningHeaderLogoSize,
-                      padding: pw.EdgeInsets.all(tokens.theme.spacing.elementGap / 2),
+                      padding: pw.EdgeInsets.all(
+                        tokens.theme.spacing.elementGap / 2,
+                      ),
                       decoration: pw.BoxDecoration(
                         color: PdfColors.white,
-                        border: pw.Border.all(
-                          color: tokens.border,
-                          width: 0.5,
-                        ),
+                        border: pw.Border.all(color: tokens.border, width: 0.5),
                         borderRadius: pw.BorderRadius.all(
                           pw.Radius.circular(radius.badge),
                         ),

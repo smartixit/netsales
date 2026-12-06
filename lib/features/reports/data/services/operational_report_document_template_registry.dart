@@ -24,14 +24,11 @@ final class OperationalReportDocumentTemplateRegistry {
 
     final catalogTemplate = definition.templates
         .where(
-          (item) =>
-              item.id == selected.id && item.version == selected.version,
+          (item) => item.id == selected.id && item.version == selected.version,
         )
         .firstOrNull;
     if (catalogTemplate == null) {
-      throw StateError(
-        'القالب أو إصداره غير موجود في تعريف التقرير الحالي.',
-      );
+      throw StateError('القالب أو إصداره غير موجود في تعريف التقرير الحالي.');
     }
 
     final languageTag = presentation.languageTag;
@@ -67,8 +64,8 @@ final class OperationalReportDocumentTemplateRegistry {
 
     final pageCapability =
         pageProfile.orientation == DocumentPageOrientation.portrait
-            ? TemplateCapability.portraitPage
-            : TemplateCapability.landscapePage;
+        ? TemplateCapability.portraitPage
+        : TemplateCapability.landscapePage;
     final registry = TemplateRegistry();
     final template = DocumentTemplateDefinition(
       id: selected.id,
@@ -96,6 +93,7 @@ final class OperationalReportDocumentTemplateRegistry {
 
     return registry.require(id: selected.id, version: selected.version);
   }
+
   static DocumentPageProfile _pageProfile(String id) => switch (id) {
     'a4-portrait' => DocumentPageProfile.a4Portrait(
       marginTop: 38,
@@ -127,9 +125,6 @@ final class OperationalReportDocumentTemplateRegistry {
       marginBottom: 42,
       marginLeft: 36,
     ),
-    _ => throw UnsupportedError(
-      'ملف الصفحة ليس له تعريف بصري مسجل: $id',
-    ),
+    _ => throw UnsupportedError('ملف الصفحة ليس له تعريف بصري مسجل: $id'),
   };
-
 }

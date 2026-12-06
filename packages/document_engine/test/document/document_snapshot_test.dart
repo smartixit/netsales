@@ -84,10 +84,7 @@ void main() {
         sections: [
           DocumentSection(
             id: 'large',
-            nodes: List<DocumentNode>.filled(
-              20001,
-              const DocumentPageBreak(),
-            ),
+            nodes: List<DocumentNode>.filled(20001, const DocumentPageBreak()),
           ),
         ],
       ),
@@ -97,18 +94,28 @@ void main() {
 
   test('rejects oversized text fields and aggregate document text', () {
     expect(
-      () => createSnapshot(sections: [
-        DocumentSection(id: 'large-field', nodes: [DocumentParagraph(text: 'x' * 100001)]),
-      ]),
+      () => createSnapshot(
+        sections: [
+          DocumentSection(
+            id: 'large-field',
+            nodes: [DocumentParagraph(text: 'x' * 100001)],
+          ),
+        ],
+      ),
       throwsArgumentError,
     );
     expect(
-      () => createSnapshot(sections: [
-        DocumentSection(id: 'large-total', nodes: [
-          for (var index = 0; index < 21; index++)
-            DocumentParagraph(text: 'x' * 100000),
-        ]),
-      ]),
+      () => createSnapshot(
+        sections: [
+          DocumentSection(
+            id: 'large-total',
+            nodes: [
+              for (var index = 0; index < 21; index++)
+                DocumentParagraph(text: 'x' * 100000),
+            ],
+          ),
+        ],
+      ),
       throwsArgumentError,
     );
   });

@@ -21,7 +21,8 @@ class OperationalReportChartsSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final chartValues = summary.charts;
     final rawCurrency = summary.values['currency_code'];
-    final currencyCode = rawCurrency is String &&
+    final currencyCode =
+        rawCurrency is String &&
             RegExp(r'^[A-Z]{3}$').hasMatch(rawCurrency.trim())
         ? rawCurrency.trim()
         : '';
@@ -96,8 +97,7 @@ class _ReportChartCard extends StatelessWidget {
         .where((point) => point.y?.isFinite == true)
         .toList(growable: false);
 
-    final chartType =
-        slot.chartType == 'line' ? ChartType.line : ChartType.bar;
+    final chartType = slot.chartType == 'line' ? ChartType.line : ChartType.bar;
     final chartTitle = slot.valueKey == 'amount'
         ? '${slot.label} ($currencyCode)'
         : slot.label;

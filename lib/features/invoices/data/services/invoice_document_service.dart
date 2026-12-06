@@ -11,7 +11,6 @@ import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/themes/netsales_document_theme.dart';
 import 'package:netsales/features/invoices/domain/entities/invoice_entity.dart';
 
-
 /// Official invoice PDF generation, printing, sharing, and saving.
 class InvoiceDocumentService {
   const InvoiceDocumentService();
@@ -35,8 +34,8 @@ class InvoiceDocumentService {
     final statusTone = invoice.isPaid
         ? DocumentStatusTone.success
         : (invoice.isPartiallyPaid
-            ? DocumentStatusTone.warning
-            : DocumentStatusTone.danger);
+              ? DocumentStatusTone.warning
+              : DocumentStatusTone.danger);
 
     final info = <DocumentInfoItem>[
       DocumentInfoItem(
@@ -98,15 +97,21 @@ class InvoiceDocumentService {
             direction: DocumentTextDirection.leftToRight,
           ),
           DocumentTableCell(
-            value: DocumentTextValue(AmountFormatter.formatValue(item.voucherPrice)),
+            value: DocumentTextValue(
+              AmountFormatter.formatValue(item.voucherPrice),
+            ),
             direction: DocumentTextDirection.leftToRight,
           ),
           DocumentTableCell(
-            value: DocumentTextValue(AmountFormatter.formatValue(item.itemDiscount)),
+            value: DocumentTextValue(
+              AmountFormatter.formatValue(item.itemDiscount),
+            ),
             direction: DocumentTextDirection.leftToRight,
           ),
           DocumentTableCell(
-            value: DocumentTextValue(AmountFormatter.formatValue(item.itemTotalAmount)),
+            value: DocumentTextValue(
+              AmountFormatter.formatValue(item.itemTotalAmount),
+            ),
             direction: DocumentTextDirection.leftToRight,
           ),
         ],
@@ -115,7 +120,9 @@ class InvoiceDocumentService {
 
     final snapshot = DocumentSnapshot(
       metadata: DocumentMetadata(
-        id: DocumentId('netsales-invoice-${invoice.invoiceId}-${generatedAt.microsecondsSinceEpoch}'),
+        id: DocumentId(
+          'netsales-invoice-${invoice.invoiceId}-${generatedAt.microsecondsSinceEpoch}',
+        ),
         documentTypeId: DocumentTypeId('netsales.invoice'),
         title: 'فاتورة مبيعات رسمية',
         subtitle: 'فاتورة مبيعات بين الشبكة ونقطة البيع',
@@ -185,16 +192,22 @@ class InvoiceDocumentService {
               lines: [
                 DocumentFinancialLine(
                   label: 'إجمالي الفاتورة',
-                  value: DocumentTextValue(AmountFormatter.formatValue(invoice.invoiceTotalAmount)),
+                  value: DocumentTextValue(
+                    AmountFormatter.formatValue(invoice.invoiceTotalAmount),
+                  ),
                   emphasis: DocumentFinancialEmphasis.total,
                 ),
                 DocumentFinancialLine(
                   label: 'المدفوع',
-                  value: DocumentTextValue(AmountFormatter.formatValue(invoice.paidAmount)),
+                  value: DocumentTextValue(
+                    AmountFormatter.formatValue(invoice.paidAmount),
+                  ),
                 ),
                 DocumentFinancialLine(
                   label: 'المتبقي',
-                  value: DocumentTextValue(AmountFormatter.formatValue(invoice.remainingAmount)),
+                  value: DocumentTextValue(
+                    AmountFormatter.formatValue(invoice.remainingAmount),
+                  ),
                   emphasis: DocumentFinancialEmphasis.outstanding,
                 ),
               ],

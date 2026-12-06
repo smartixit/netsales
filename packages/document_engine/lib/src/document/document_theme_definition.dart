@@ -35,8 +35,6 @@ final class DocumentThemeDefinition {
   final DocumentChartTokens charts;
   final DocumentTableTokens tables;
   final DocumentPageChromeTokens pageChrome;
-
-
 }
 
 /// Semantic color palette shared by every renderer.

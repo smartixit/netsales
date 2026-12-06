@@ -29,7 +29,8 @@ class DocumentEnginePdfService {
       tagline: tagline,
       systemName: 'NetSales',
       systemBadgeText: 'NETSALES  |  نت سيلز',
-      footerAttribution: 'تم إنشاء هذا المستند بواسطة نظام NetSales للمبيعات والشبكات',
+      footerAttribution:
+          'تم إنشاء هذا المستند بواسطة نظام NetSales للمبيعات والشبكات',
       logoBytes: logo,
       appLogoBytes: appLogo,
       fonts: await fonts.loadArabicBrandingFonts(),
@@ -44,15 +45,10 @@ class DocumentEnginePdfService {
     final result = await PdfDocumentRenderer(
       textShapingProvider: await DocumentEngineFontService.instance
           .arabicTextShapingProvider(),
-    ).render(
-      snapshot: snapshot,
-      template: template,
-      options: options,
-    );
+    ).render(snapshot: snapshot, template: template, options: options);
 
     if (result is DocumentRenderSuccess) return result.artifact;
     if (result is DocumentRenderFailure) throw StateError(result.message);
     throw StateError('تعذر إنشاء مستند PDF.');
   }
-
 }

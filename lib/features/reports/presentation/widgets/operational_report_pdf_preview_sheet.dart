@@ -119,7 +119,10 @@ class OperationalReportPdfPreviewSheet extends StatelessWidget {
                 Tab(text: 'ملف PDF النهائي'),
               ],
             ),
-            Divider(height: 1, color: colors.outlineVariant.withValues(alpha: 0.4)),
+            Divider(
+              height: 1,
+              color: colors.outlineVariant.withValues(alpha: 0.4),
+            ),
             Expanded(
               child: TabBarView(
                 children: [

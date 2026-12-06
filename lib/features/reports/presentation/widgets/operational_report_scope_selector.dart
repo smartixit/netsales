@@ -11,10 +11,7 @@ import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 
 /// Selects the report's POS scope only when the server definition allows it.
 class OperationalReportScopeSelector extends StatelessWidget {
-  const OperationalReportScopeSelector({
-    required this.controller,
-    super.key,
-  });
+  const OperationalReportScopeSelector({required this.controller, super.key});
 
   final OperationalReportsController controller;
 
@@ -36,8 +33,7 @@ class OperationalReportScopeSelector extends StatelessWidget {
           controller.posSearchQuery.isEmpty) {
         return const CustomEmptyState.compact(
           title: 'لا توجد نقاط بيع مرتبطة',
-          subtitle:
-              'يتطلب كشف محفظة نقطة البيع وجود نقطة بيع نشطة ومرتبطة بهذه الشبكة.',
+          subtitle: 'يتطلب كشف محفظة نقطة البيع وجود نقطة بيع نشطة ومرتبطة بهذه الشبكة.',
           icon: Icons.storefront_outlined,
         );
       }
@@ -53,7 +49,8 @@ class OperationalReportScopeSelector extends StatelessWidget {
         onSelect: controller.selectPos,
       );
       final hasMore = controller.hasMorePosOptions.value;
-      final canExpand = options.length > 1 ||
+      final canExpand =
+          options.length > 1 ||
           hasMore ||
           controller.isLoadingPos.value ||
           controller.posError.value != null ||
@@ -78,7 +75,8 @@ class OperationalReportScopeSelector extends StatelessWidget {
             selectedName: required && selectedId == null
                 ? 'اختر نقطة البيع'
                 : controller.selectedPosDisplayName,
-            selectedDetail: selectedLink?.pos?.posAddress ??
+            selectedDetail:
+                selectedLink?.pos?.posAddress ??
                 (selectedId == null
                     ? 'نطاق التقرير الحالي'
                     : 'نقطة بيع مرتبطة بالشبكة'),
@@ -90,39 +88,35 @@ class OperationalReportScopeSelector extends StatelessWidget {
             isExpanded: controller.isPosContextExpanded.value,
             canExpand: canExpand,
             isLoading: controller.isLoadingPos.value,
-            emptyMessage: required &&
-                    options.isEmpty &&
-                    !controller.isLoadingPos.value
+            emptyMessage:
+                required && options.isEmpty && !controller.isLoadingPos.value
                 ? 'لا توجد نقاط بيع نشطة مرتبطة بهذه الشبكة.'
                 : null,
             onToggle: usePicker
                 ? () => CustomContextPickerSheet.show(
-                      title: 'اختيار نقطة البيع',
-                      subtitle: required
-                          ? 'اختر نقطة البيع التي سيُستخرج منها كشف المحفظة.'
-                          : 'اختر نقطة بيع لتضييق نطاق التقرير، أو اعرض جميع نقاط البيع.',
-                      leadingIcon: Icons.storefront_rounded,
-                      accent: colors.primary,
-                      optionsBuilder: () =>
-                          OperationalReportScopeOptionMapper.map(
-                            links: controller.posOptions.toList(
-                              growable: false,
-                            ),
-                            isRequired: required,
-                            selectedId: controller.selectedPosId.value,
-                            onSelect: controller.selectPos,
-                          ),
-                      onSearchChanged: controller.searchPosOptions,
-                      hasMore: controller.hasMorePosOptions,
-                      isLoading: controller.isLoadingPos,
-                      isLoadingMore: controller.isLoadingMorePos,
-                      onLoadMore: () => controller.loadPosOptions(),
-                      initialQuery: controller.posSearchQuery,
-                      filterLocally: false,
-                      errorMessageBuilder: () => controller.posError.value,
-                      onRetry: () =>
-                          controller.loadPosOptions(refresh: true),
-                    )
+                    title: 'اختيار نقطة البيع',
+                    subtitle: required
+                        ? 'اختر نقطة البيع التي سيُستخرج منها كشف المحفظة.'
+                        : 'اختر نقطة بيع لتضييق نطاق التقرير، أو اعرض جميع نقاط البيع.',
+                    leadingIcon: Icons.storefront_rounded,
+                    accent: colors.primary,
+                    optionsBuilder: () =>
+                        OperationalReportScopeOptionMapper.map(
+                          links: controller.posOptions.toList(growable: false),
+                          isRequired: required,
+                          selectedId: controller.selectedPosId.value,
+                          onSelect: controller.selectPos,
+                        ),
+                    onSearchChanged: controller.searchPosOptions,
+                    hasMore: controller.hasMorePosOptions,
+                    isLoading: controller.isLoadingPos,
+                    isLoadingMore: controller.isLoadingMorePos,
+                    onLoadMore: () => controller.loadPosOptions(),
+                    initialQuery: controller.posSearchQuery,
+                    filterLocally: false,
+                    errorMessageBuilder: () => controller.posError.value,
+                    onRetry: () => controller.loadPosOptions(refresh: true),
+                  )
                 : controller.togglePosContextExpansion,
             options: options,
           ),

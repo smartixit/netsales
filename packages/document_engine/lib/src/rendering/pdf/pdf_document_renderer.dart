@@ -490,7 +490,10 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             children: [
               _text(
                 branding.organizationName,
-                style: pw.TextStyle(fontSize: typography.bodySize, color: textColor),
+                style: pw.TextStyle(
+                  fontSize: typography.bodySize,
+                  color: textColor,
+                ),
                 textAlign: layout == DocumentTemplateLayout.receipt
                     ? pw.TextAlign.center
                     : pw.TextAlign.left,
@@ -501,7 +504,10 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                   padding: pw.EdgeInsets.only(top: spacing.elementGap / 2),
                   child: _text(
                     tagline,
-                    style: pw.TextStyle(fontSize: typography.captionSize, color: muted),
+                    style: pw.TextStyle(
+                      fontSize: typography.captionSize,
+                      color: muted,
+                    ),
                     textAlign: layout == DocumentTemplateLayout.receipt
                         ? pw.TextAlign.center
                         : pw.TextAlign.left,
@@ -521,9 +527,17 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             children: [
               pw.Expanded(
                 flex: 3,
-                child: pw.Container(height: theme.metrics.accentBarHeight, color: primary),
+                child: pw.Container(
+                  height: theme.metrics.accentBarHeight,
+                  color: primary,
+                ),
               ),
-              pw.Expanded(child: pw.Container(height: theme.metrics.accentBarHeight, color: accent)),
+              pw.Expanded(
+                child: pw.Container(
+                  height: theme.metrics.accentBarHeight,
+                  color: accent,
+                ),
+              ),
             ],
           ),
         ),
@@ -562,7 +576,9 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       );
     }
     if (layout == DocumentTemplateLayout.receipt) {
-      widgets.add(pw.Divider(color: secondary, thickness: theme.tables.borderWidth * 2));
+      widgets.add(
+        pw.Divider(color: secondary, thickness: theme.tables.borderWidth * 2),
+      );
     }
 
     for (final section in snapshot.sections) {
@@ -1314,10 +1330,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             color: _pdfColor(theme.colors.textMuted),
           ),
         ),
-      pw.SvgImage(
-        svg: _chartSvg(chart, theme),
-        height: charts.height,
-      ),
+      pw.SvgImage(svg: _chartSvg(chart, theme), height: charts.height),
     ];
 
     if (chart.type == DocumentChartType.bar ||
@@ -1353,7 +1366,8 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             runSpacing: charts.legendGap,
             children: chart.series.asMap().entries.map((entry) {
               final series = entry.value;
-              final colorHex = series.color ??
+              final colorHex =
+                  series.color ??
                   charts.palette[entry.key % charts.palette.length];
               return pw.Row(
                 mainAxisSize: pw.MainAxisSize.min,
@@ -1468,10 +1482,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     ),
   );
 
-  String _chartSvg(
-    DocumentChart chart,
-    DocumentThemeDefinition theme,
-  ) {
+  String _chartSvg(DocumentChart chart, DocumentThemeDefinition theme) {
     const width = 600.0;
     final height = theme.charts.height;
     const left = 34.0;
@@ -1483,7 +1494,9 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     final buffer = StringBuffer(
       '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="$height" viewBox="0 0 600 $height">',
     );
-    buffer.write('<rect width="600" height="$height" fill="#${theme.charts.background}"/>');
+    buffer.write(
+      '<rect width="600" height="$height" fill="#${theme.charts.background}"/>',
+    );
 
     if (chart.type == DocumentChartType.pie ||
         chart.type == DocumentChartType.donut) {
@@ -1502,7 +1515,8 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           final x2 = cx + radius * math.cos(end);
           final y2 = cy + radius * math.sin(end);
           final largeArc = sweep > math.pi ? 1 : 0;
-          final color = theme.charts.palette[index % theme.charts.palette.length];
+          final color =
+              theme.charts.palette[index % theme.charts.palette.length];
           buffer.write(
             '<path d="M $cx $cy L $x1 $y1 A $radius $radius 0 $largeArc 1 $x2 $y2 Z" fill="#$color"/>',
           );
@@ -1543,13 +1557,23 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         final groupWidth = plotWidth / count;
         final barWidth = math.min(34.0, groupWidth / (chart.series.length + 1));
         final baseline = yFor(0);
-        for (var seriesIndex = 0; seriesIndex < chart.series.length; seriesIndex++) {
+        for (
+          var seriesIndex = 0;
+          seriesIndex < chart.series.length;
+          seriesIndex++
+        ) {
           final series = chart.series[seriesIndex];
-          final color = series.color ??
+          final color =
+              series.color ??
               theme.charts.palette[seriesIndex % theme.charts.palette.length];
-          for (var pointIndex = 0; pointIndex < series.points.length; pointIndex++) {
+          for (
+            var pointIndex = 0;
+            pointIndex < series.points.length;
+            pointIndex++
+          ) {
             final value = series.points[pointIndex].value;
-            final x = left +
+            final x =
+                left +
                 groupWidth * pointIndex +
                 groupWidth / 2 +
                 (seriesIndex - (chart.series.length - 1) / 2) * barWidth -
@@ -1561,13 +1585,19 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           }
         }
       } else {
-        for (var seriesIndex = 0; seriesIndex < chart.series.length; seriesIndex++) {
+        for (
+          var seriesIndex = 0;
+          seriesIndex < chart.series.length;
+          seriesIndex++
+        ) {
           final series = chart.series[seriesIndex];
-          final color = series.color ??
+          final color =
+              series.color ??
               theme.charts.palette[seriesIndex % theme.charts.palette.length];
           final points = <String>[];
           for (var index = 0; index < series.points.length; index++) {
-            final x = left +
+            final x =
+                left +
                 (series.points.length == 1
                     ? plotWidth / 2
                     : plotWidth * index / (series.points.length - 1));

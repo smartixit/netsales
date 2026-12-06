@@ -549,7 +549,6 @@ final class DocumentSignatureArea extends DocumentNode {
       : Uint8List.fromList(_visualSignatureBytes);
 }
 
-
 /// Semantic visual tone for document status and callout components.
 enum DocumentStatusTone { neutral, info, success, warning, danger }
 
@@ -583,7 +582,9 @@ final class DocumentInfoGrid extends DocumentNode {
          fieldName: 'items',
        ) {
     if (this.items.isEmpty) {
-      throw ArgumentError('An information grid must contain at least one item.');
+      throw ArgumentError(
+        'An information grid must contain at least one item.',
+      );
     }
     if (columns < 1 || columns > 3) {
       throw ArgumentError.value(columns, 'columns', 'Must be between 1 and 3.');
@@ -647,7 +648,9 @@ final class DocumentFinancialSummary extends DocumentNode {
          fieldName: 'lines',
        ) {
     if (this.lines.isEmpty) {
-      throw ArgumentError('A financial summary must contain at least one line.');
+      throw ArgumentError(
+        'A financial summary must contain at least one line.',
+      );
     }
     final totals = this.lines
         .where((line) => line.emphasis == DocumentFinancialEmphasis.total)
@@ -679,7 +682,11 @@ final class DocumentCallout extends DocumentNode {
 final class DocumentDivider extends DocumentNode {
   DocumentDivider({this.color, this.thickness, this.spacing}) {
     if (color != null && !RegExp(r'^[0-9A-Fa-f]{6}$').hasMatch(color!)) {
-      throw ArgumentError.value(color, 'color', 'Use a six-digit RGB hex value.');
+      throw ArgumentError.value(
+        color,
+        'color',
+        'Use a six-digit RGB hex value.',
+      );
     }
     if (thickness != null &&
         (!thickness!.isFinite || thickness! <= 0 || thickness! > 4)) {

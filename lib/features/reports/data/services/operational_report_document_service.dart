@@ -108,10 +108,13 @@ class OperationalReportDocumentService {
         .where((metric) => metric.isCurrency)
         .toList(growable: false);
     if (financialMetrics.length > 12) {
-      throw StateError('عدد المؤشرات المالية يتجاوز السعة المعلنة للملخص المالي.');
+      throw StateError(
+        'عدد المؤشرات المالية يتجاوز السعة المعلنة للملخص المالي.',
+      );
     }
     final requiresCurrency =
-        (presentation.includeMetrics && summary.metrics.any((metric) => metric.isCurrency)) ||
+        (presentation.includeMetrics &&
+            summary.metrics.any((metric) => metric.isCurrency)) ||
         (presentation.includeCharts &&
             summary.chartSlots.any((slot) => slot.valueKey == 'amount'));
     final rawCurrencyCode = summary.values['currency_code'];
@@ -218,25 +221,27 @@ class OperationalReportDocumentService {
                             ? '${metric.value} ${currencyCode ?? ''}'
                             : metric.value,
                       ),
-                      caption: metric.isCurrency ? 'قيمة محسوبة من الخادم' : null,
+                      caption: metric.isCurrency
+                          ? 'قيمة محسوبة من الخادم'
+                          : null,
                     ),
                   ),
                 ),
               if (metrics.any((metric) => metric.isCurrency))
                 DocumentFinancialSummary(
                   title: 'ملخص القيم المالية',
-                  lines: financialMetrics
-                      .map(
-                        (metric) => DocumentFinancialLine(
-                          label: metric.label,
-                          value: DocumentTextValue(
-                            '${metric.value} ${currencyCode ?? ''}'.trim(),
-                          ),
-                        ),
+                  lines: financialMetrics.map(
+                    (metric) => DocumentFinancialLine(
+                      label: metric.label,
+                      value: DocumentTextValue(
+                        '${metric.value} ${currencyCode ?? ''}'.trim(),
                       ),
+                    ),
+                  ),
                 ),
             ],
-            if (presentation.includeCharts) ..._buildSummaryCharts(type, summary),
+            if (presentation.includeCharts)
+              ..._buildSummaryCharts(type, summary),
             DocumentDivider(),
             DocumentCallout(
               title: 'مرجع المستند',
@@ -265,7 +270,8 @@ class OperationalReportDocumentService {
   ) {
     final nodes = <DocumentNode>[];
     final rawCurrencyCode = summary.values['currency_code'];
-    final hasCurrencyCode = rawCurrencyCode is String &&
+    final hasCurrencyCode =
+        rawCurrencyCode is String &&
         RegExp(r'^[A-Z]{3}$').hasMatch(rawCurrencyCode.trim());
     final currencyCode = hasCurrencyCode ? rawCurrencyCode.trim() : null;
     final rawCharts = summary.values['charts'];
@@ -276,7 +282,9 @@ class OperationalReportDocumentService {
 
     for (final slot in summary.chartSlots) {
       if (rawCharts is! Map || !rawCharts.containsKey(slot.id)) {
-        throw StateError('بيانات الرسم ${slot.id} غير موجودة في استجابة الخادم.');
+        throw StateError(
+          'بيانات الرسم ${slot.id} غير موجودة في استجابة الخادم.',
+        );
       }
       final rawSlotPoints = rawCharts[slot.id];
       if (rawSlotPoints is! List) {
@@ -295,8 +303,8 @@ class OperationalReportDocumentService {
         'pie' => DocumentChartType.pie,
         'donut' => DocumentChartType.donut,
         _ => throw UnsupportedError(
-            'نوع الرسم غير مدعوم دون تحويل: ${slot.chartType}',
-          ),
+          'نوع الرسم غير مدعوم دون تحويل: ${slot.chartType}',
+        ),
       };
 
       final points = <DocumentChartPoint>[];
@@ -347,9 +355,7 @@ class OperationalReportDocumentService {
               chartType == DocumentChartType.donut) &&
           (points.any((point) => point.value < 0) ||
               points.every((point) => point.value == 0))) {
-        throw StateError(
-          'قيم الرسم الدائري ${slot.id} غير صالحة للتمثيل.',
-        );
+        throw StateError('قيم الرسم الدائري ${slot.id} غير صالحة للتمثيل.');
       }
 
       final chartTitle = slot.valueKey == 'amount'
@@ -369,11 +375,7 @@ class OperationalReportDocumentService {
           title: chartTitle,
           type: chartType,
           series: [
-            DocumentChartSeries(
-              id: slot.id,
-              label: chartTitle,
-              points: points,
-            ),
+            DocumentChartSeries(id: slot.id, label: chartTitle, points: points),
           ],
         ),
       );
