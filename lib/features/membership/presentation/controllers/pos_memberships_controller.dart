@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/models/paginated_list.dart';
-import 'package:netsales/core/services/permission_service.dart';
+import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
@@ -41,15 +41,35 @@ class PosMembershipsController extends BaseMembershipsController {
   @override
   bool get isNetworkView => false;
   @override
-  bool get canViewMembers => PermissionService.to.can(AppPermissions.posMembersView);
+  bool get canViewMembers => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.pos,
+    resolvedTenantId ?? 0,
+    AppPermissions.posMembersView,
+  );
   @override
-  bool get canAddMember => PermissionService.to.can(AppPermissions.posMembersCreate);
+  bool get canAddMember => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.pos,
+    resolvedTenantId ?? 0,
+    AppPermissions.posMembersCreate,
+  );
   @override
-  bool get canChangeMemberRole => PermissionService.to.can(AppPermissions.posMembersChangeRole);
+  bool get canChangeMemberRole => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.pos,
+    resolvedTenantId ?? 0,
+    AppPermissions.posMembersChangeRole,
+  );
   @override
-  bool get canChangeMemberStatus => PermissionService.to.can(AppPermissions.posMembersChangeStatus);
+  bool get canChangeMemberStatus => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.pos,
+    resolvedTenantId ?? 0,
+    AppPermissions.posMembersChangeStatus,
+  );
   @override
-  bool get canRemoveMember => PermissionService.to.can(AppPermissions.posMembersDelete);
+  bool get canRemoveMember => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.pos,
+    resolvedTenantId ?? 0,
+    AppPermissions.posMembersDelete,
+  );
   @override
   String get searchHint => 'بحث باسم العضو، رقم الهاتف، أو المعرف...';
   @override
