@@ -187,7 +187,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             : DocumentRenderFailureCode.renderingFailure,
         message: isPageLimit
             ? 'The document exceeded the configured page limit.'
-            : 'The PDF renderer could not generate this document.',
+            : 'The PDF renderer could not generate this document. $error',
       );
     }
   }

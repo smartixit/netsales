@@ -591,7 +591,11 @@ void main() {
         template: template,
         options: rtlOption,
       );
-      expect(result, isA<DocumentRenderSuccess>());
+      expect(
+        result,
+        isA<DocumentRenderSuccess>(),
+        reason: result is DocumentRenderFailure ? result.message : null,
+      );
     }
   });
 
@@ -749,7 +753,11 @@ void main() {
       options: options(),
     );
 
-    expect(result, isA<DocumentRenderSuccess>());
+    expect(
+      result,
+      isA<DocumentRenderSuccess>(),
+      reason: result is DocumentRenderFailure ? result.message : null,
+    );
     expect(
       (result as DocumentRenderSuccess).artifact.byteLength,
       greaterThan(500),
