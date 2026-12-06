@@ -51,22 +51,21 @@ class ResetPasswordScreen extends GetView<ResetPasswordController> {
         maxWidth: AppBreakpoints.maxFormWidth,
         applyDefaultContentPadding: true,
       body: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // 1. شارة التنبيه الأمني المؤسسي
-              ResetPasswordSecurityBanner(
-                isForced: controller.isForced,
-                isDirectReset: controller.isDirectReset,
-              ),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 1. شارة التنبيه الأمني المؤسسي
+            ResetPasswordSecurityBanner(
+              isForced: controller.isForced,
+              isDirectReset: controller.isDirectReset,
+            ),
 
-              AppSpacing.vLg,
+            AppSpacing.vLg,
 
-              // 2. بطاقة النموذج المستقلة
-              const ResetPasswordFormCard(),
+            // 2. بطاقة النموذج المستقلة
+            const ResetPasswordFormCard(),
 
-              AppSpacing.vLg,
-            ],
-          ),
+            AppSpacing.vLg,
+          ],
         ),
       ),
     );
