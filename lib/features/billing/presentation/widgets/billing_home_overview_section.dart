@@ -278,8 +278,13 @@ class BillingHomeOverviewSection extends StatelessWidget {
                           controller.paymentMethods.isNotEmpty)
                         CustomButton.primary(
                           text: 'تقديم طلب دفع',
-                          onPressed: () =>
-                              BillingDialogs.payInvoice(controller, invoice),
+                          loading: controller.isMutating.value,
+                          onPressed: controller.isMutating.value
+                              ? null
+                              : () => BillingDialogs.payInvoice(
+                                  controller,
+                                  invoice,
+                                ),
                         )
                       else if (canSubmitPayment)
                         const Text('لا توجد وسيلة دفع متاحة بهذه العملة.'),
