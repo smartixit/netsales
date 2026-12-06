@@ -697,7 +697,10 @@ class BillingDialogs {
                       toStatus == 'TRIALING';
 
                   return DocumentTimelineNodeData(
-                    title: BillingSubscriptionEventType.displayLabel(eventType),
+                    title: EnumPresentationRegistry.resolveBillingSubscriptionEventType(
+                      eventKind,
+                      rawValue: eventType,
+                    ).label,
                     subtitle: transition,
                     timestamp: event['occurred_at']?.toString(),
                     icon: isCancellation
