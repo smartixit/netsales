@@ -62,11 +62,7 @@ class BillingTrialPolicyModel extends BillingTrialPolicyEntity {
         entitlementMode: BillingModelValues.string(
           json['entitlement_mode'],
         ),
-        allowedFeatures: (json['allowed_features'] is List
-                ? json['allowed_features'] as List
-                : const [])
-            .map((value) => value.toString())
-            .toList(growable: false),
+        allowedFeatures: BillingModelValues.strings(json['allowed_features']),
         start: BillingModelValues.string(json['start']),
         end: BillingModelValues.string(json['end']),
         startAt: BillingModelValues.string(json['start_at'] ?? json['start']),
