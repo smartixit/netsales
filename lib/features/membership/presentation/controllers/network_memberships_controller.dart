@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/models/paginated_list.dart';
-import 'package:netsales/core/services/permission_service.dart';
+import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
@@ -41,15 +41,35 @@ class NetworkMembershipsController extends BaseMembershipsController {
   @override
   bool get isNetworkView => true;
   @override
-  bool get canViewMembers => PermissionService.to.can(AppPermissions.networkMembersView);
+  bool get canViewMembers => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.network,
+    resolvedTenantId ?? 0,
+    AppPermissions.networkMembersView,
+  );
   @override
-  bool get canAddMember => PermissionService.to.can(AppPermissions.networkMembersCreate);
+  bool get canAddMember => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.network,
+    resolvedTenantId ?? 0,
+    AppPermissions.networkMembersCreate,
+  );
   @override
-  bool get canChangeMemberRole => PermissionService.to.can(AppPermissions.networkMembersChangeRole);
+  bool get canChangeMemberRole => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.network,
+    resolvedTenantId ?? 0,
+    AppPermissions.networkMembersChangeRole,
+  );
   @override
-  bool get canChangeMemberStatus => PermissionService.to.can(AppPermissions.networkMembersChangeStatus);
+  bool get canChangeMemberStatus => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.network,
+    resolvedTenantId ?? 0,
+    AppPermissions.networkMembersChangeStatus,
+  );
   @override
-  bool get canRemoveMember => PermissionService.to.can(AppPermissions.networkMembersDelete);
+  bool get canRemoveMember => WorkspaceService.to.hasPermissionForTenant(
+    RoleScope.network,
+    resolvedTenantId ?? 0,
+    AppPermissions.networkMembersDelete,
+  );
   @override
   String get searchHint => 'بحث باسم العضو، رقم الهاتف، أو المعرف...';
   @override
