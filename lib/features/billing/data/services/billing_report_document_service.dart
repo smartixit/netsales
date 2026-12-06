@@ -2,15 +2,37 @@
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
+import 'package:netsales/features/billing/domain/entities/billing_report_export_result.dart';
+import 'package:netsales/features/billing/domain/services/billing_report_document_exporter.dart';
 
 /// Branded Arabic executive PDF summaries for Billing reports.
 /// Financial totals are consumed from the API response and never recalculated here.
-class BillingReportDocumentService {
+class BillingReportDocumentService
+    implements BillingReportDocumentExporter {
   BillingReportDocumentService._();
   static final BillingReportDocumentService instance =
       BillingReportDocumentService._();
 
-  Future<FileExportResult> exportSummary({
+  @override
+  Future<BillingReportExportResult> saveCsv({
+    required Uint8List bytes,
+    required String reportType,
+  }) async {
+    final result = await FileExportService.instance.saveFile(
+      bytes: bytes,
+      fileName: 'Billing-$reportType',
+      extension: 'csv',
+      namingStrategy: FileNamingStrategy.report,
+      autoOpen: false,
+    );
+    return BillingReportExportResult(
+      isSuccess: result.isSuccess,
+      errorMessage: result.errorMessage,
+    );
+  }
+
+  @override
+  Future<BillingReportExportResult> exportSummary({
     required String reportType,
     required String reportLabel,
     required Map<String, dynamic> summary,
@@ -323,7 +345,7 @@ class BillingReportDocumentService {
         'تغير نطاق التقرير أثناء تجهيز PDF؛ لم يتم حفظ المستند القديم.',
       );
     }
-    return FileExportService.instance.saveFile(
+    final result = await FileExportService.instance.saveFile(
       bytes: bytes,
       fileName: 'Billing-$reportType-Summary',
       extension: 'pdf',
@@ -331,6 +353,10 @@ class BillingReportDocumentService {
       namingStrategy: FileNamingStrategy.report,
       autoOpen: true,
       showFeedback: false,
+    );
+    return BillingReportExportResult(
+      isSuccess: result.isSuccess,
+      errorMessage: result.errorMessage,
     );
   }
 
