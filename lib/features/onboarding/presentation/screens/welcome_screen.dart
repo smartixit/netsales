@@ -26,15 +26,8 @@ class WelcomeScreen extends GetView<WelcomeController> {
     return CustomAppScaffold(
       showBackButton: false,
       maxWidth: AppBreakpoints.maxFormWidth,
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.appBarHeight + AppSpacing.md,
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.md,
-        ),
-        child: Column(
+      applyDefaultContentPadding: true,
+      body: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             AppSpacing.vLg,
