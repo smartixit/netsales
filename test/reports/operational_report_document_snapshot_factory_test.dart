@@ -74,7 +74,10 @@ void main() {
     );
 
     expect(snapshot.metadata.locale.languageTag, 'ar-YE');
-    expect(snapshot.metadata.locale.direction, DocumentTextDirection.rightToLeft);
+    expect(
+      snapshot.metadata.locale.direction,
+      DocumentTextDirection.rightToLeft,
+    );
     expect(snapshot.metadata.title, 'ملخص تقرير المبيعات');
 
     final nodes = allNodes(snapshot);
@@ -95,76 +98,80 @@ void main() {
     final infoGrid = nodes.whereType<DocumentInfoGrid>().single;
     expect(
       infoGrid.items.any(
-        (item) => item.label == 'الحالة' && item.value is DocumentTextValue &&
+        (item) =>
+            item.label == 'الحالة' &&
+            item.value is DocumentTextValue &&
             (item.value as DocumentTextValue).value == 'مسدد',
       ),
       isTrue,
     );
   });
 
-  test('omits metrics only when the explicit presentation choice excludes them', () {
-    final summary = OperationalReportSummary(
-      {
-        'orders_count': 17,
-        'gross_sales': '1700.00',
-        'currency_code': 'YER',
-      },
-      metricDefinitions: [
-        ReportMetricSlotDefinition(
-          id: 'orders_count',
-          labelKey: 'orders_count',
-          dataType: ReportDataType.integer,
-        ),
-        ReportMetricSlotDefinition(
-          id: 'gross_sales',
-          labelKey: 'gross_sales',
-          dataType: ReportDataType.decimal,
-        ),
-      ],
-    );
+  test(
+    'omits metrics only when the explicit presentation choice excludes them',
+    () {
+      final summary = OperationalReportSummary(
+        {'orders_count': 17, 'gross_sales': '1700.00', 'currency_code': 'YER'},
+        metricDefinitions: [
+          ReportMetricSlotDefinition(
+            id: 'orders_count',
+            labelKey: 'orders_count',
+            dataType: ReportDataType.integer,
+          ),
+          ReportMetricSlotDefinition(
+            id: 'gross_sales',
+            labelKey: 'gross_sales',
+            dataType: ReportDataType.decimal,
+          ),
+        ],
+      );
 
-    final snapshot = buildSnapshot(
-      summary: summary,
-      options: presentation(includeMetrics: false),
-    );
+      final snapshot = buildSnapshot(
+        summary: summary,
+        options: presentation(includeMetrics: false),
+      );
 
-    expect(allNodes(snapshot).whereType<DocumentMetricGrid>(), isEmpty);
-    expect(allNodes(snapshot).whereType<DocumentFinancialSummary>(), isEmpty);
-  });
+      expect(allNodes(snapshot).whereType<DocumentMetricGrid>(), isEmpty);
+      expect(allNodes(snapshot).whereType<DocumentFinancialSummary>(), isEmpty);
+    },
+  );
 
-  test('preserves the server-declared chart type, labels and source display value', () {
-    final summary = OperationalReportSummary(
-      {
-        'currency_code': 'YER',
-        'charts': {
-          'daily_sales': [
-            {'period': '2026-12-01', 'amount': '1250.5000'},
-            {'period': '2026-12-02', 'amount': '975.2500'},
-          ],
+  test(
+    'preserves the server-declared chart type, labels and source display value',
+    () {
+      final summary = OperationalReportSummary(
+        {
+          'currency_code': 'YER',
+          'charts': {
+            'daily_sales': [
+              {'period': '2026-12-01', 'amount': '1250.5000'},
+              {'period': '2026-12-02', 'amount': '975.2500'},
+            ],
+          },
         },
-      },
-      chartSlots: const [
-        OperationalReportChartSlot(
-          id: 'daily_sales',
-          label: 'المبيعات اليومية',
-          chartType: 'line',
-          valueKey: 'amount',
-          labelKey: 'period',
-        ),
-      ],
-    );
+        chartSlots: const [
+          OperationalReportChartSlot(
+            id: 'daily_sales',
+            label: 'المبيعات اليومية',
+            chartType: 'line',
+            valueKey: 'amount',
+            labelKey: 'period',
+          ),
+        ],
+      );
 
-    final snapshot = buildSnapshot(
-      summary: summary,
-      options: presentation(includeCharts: true, includeMetrics: false),
-    );
+      final snapshot = buildSnapshot(
+        summary: summary,
+        options: presentation(includeCharts: true, includeMetrics: false),
+      );
 
-    final chart = allNodes(snapshot).whereType<DocumentChart>().single;
-    expect(chart.type, DocumentChartType.line);
-    expect(chart.series.single.points, hasLength(2));
-    expect(chart.series.single.points.first.displayValue, '1250.5000');
-    expect(chart.series.single.points.first.label, isNotEmpty);
-  });
+      final chart = allNodes(snapshot).whereType<DocumentChart>().single;
+      expect(chart.type, DocumentChartType.line);
+      expect(chart.series.single.points, hasLength(2));
+      expect(chart.series.single.points.first.displayValue, '1250.5000');
+      expect(chart.series.single.points.first.label, isNotEmpty);
+    },
+  );
 
   test('rejects missing currency for financial metrics and charts', () {
     final metricSummary = OperationalReportSummary(
@@ -177,10 +184,7 @@ void main() {
         ),
       ],
     );
-    expect(
-      () => buildSnapshot(summary: metricSummary),
-      throwsStateError,
-    );
+    expect(() => buildSnapshot(summary: metricSummary), throwsStateError);
 
     final chartSummary = OperationalReportSummary(
       {
@@ -209,34 +213,37 @@ void main() {
     );
   });
 
-  test('rejects unsupported chart types instead of substituting a different chart', () {
-    final summary = OperationalReportSummary(
-      {
-        'charts': {
-          'unsupported': [
-            {'period': '2026-12-01', 'amount': 10},
-          ],
+  test(
+    'rejects unsupported chart types instead of substituting a different chart',
+    () {
+      final summary = OperationalReportSummary(
+        {
+          'charts': {
+            'unsupported': [
+              {'period': '2026-12-01', 'amount': 10},
+            ],
+          },
         },
-      },
-      chartSlots: const [
-        OperationalReportChartSlot(
-          id: 'unsupported',
-          label: 'Unsupported chart',
-          chartType: 'radar',
-          valueKey: 'amount',
-          labelKey: 'period',
-        ),
-      ],
-    );
+        chartSlots: const [
+          OperationalReportChartSlot(
+            id: 'unsupported',
+            label: 'Unsupported chart',
+            chartType: 'radar',
+            valueKey: 'amount',
+            labelKey: 'period',
+          ),
+        ],
+      );
 
-    expect(
-      () => buildSnapshot(
-        summary: summary,
-        options: presentation(includeCharts: true, includeMetrics: false),
-      ),
-      throwsUnsupportedError,
-    );
-  });
+      expect(
+        () => buildSnapshot(
+          summary: summary,
+          options: presentation(includeCharts: true, includeMetrics: false),
+        ),
+        throwsUnsupportedError,
+      );
+    },
+  );
 
   test('uses an explicit report title fallback and stable date formatting', () {
     expect(
@@ -252,13 +259,16 @@ void main() {
     );
   });
 
-  test('requires an explicit document language before building the snapshot', () {
-    expect(
-      () => buildSnapshot(
-        summary: const OperationalReportSummary({}),
-        options: presentation(languageTag: null, includeMetrics: false),
-      ),
-      throwsStateError,
-    );
-  });
+  test(
+    'requires an explicit document language before building the snapshot',
+    () {
+      expect(
+        () => buildSnapshot(
+          summary: const OperationalReportSummary({}),
+          options: presentation(languageTag: null, includeMetrics: false),
+        ),
+        throwsStateError,
+      );
+    },
+  );
 }

@@ -63,17 +63,25 @@ class OperationalReportDocumentService {
         generatedAt: generatedAt,
         coverPage: true,
         coverTitle: 'التقرير التنفيذي',
-        coverSubtitle: OperationalReportDocumentSnapshotFactory.reportTitle(summary, type),
-        reportCategory: OperationalReportDocumentSnapshotFactory.hasText(scopeLabel)
+        coverSubtitle: OperationalReportDocumentSnapshotFactory.reportTitle(
+          summary,
+          type,
+        ),
+        reportCategory:
+            OperationalReportDocumentSnapshotFactory.hasText(scopeLabel)
             ? scopeLabel!.trim()
             : 'تقرير تنفيذي',
         reportReferenceCode: 'RPT-${type.wireValue.toUpperCase()}',
         coverMetadata: {
           'الجهة': normalizedOrganization,
-          if (OperationalReportDocumentSnapshotFactory.hasText(scopeLabel)) 'النطاق': scopeLabel!.trim(),
-          'تاريخ الإصدار': OperationalReportDocumentSnapshotFactory.formatDate(generatedAt),
+          if (OperationalReportDocumentSnapshotFactory.hasText(scopeLabel))
+            'النطاق': scopeLabel!.trim(),
+          'تاريخ الإصدار': OperationalReportDocumentSnapshotFactory.formatDate(
+            generatedAt,
+          ),
         },
-        headerText: '$normalizedOrganization · ${OperationalReportDocumentSnapshotFactory.reportTitle(summary, type)}',
+        headerText:
+            '$normalizedOrganization · ${OperationalReportDocumentSnapshotFactory.reportTitle(summary, type)}',
         footerText:
             'ملخص تنفيذي محسوب على كامل النتائج المطابقة للفلاتر المحددة',
         watermark: logoBytes == null
@@ -96,6 +104,4 @@ class OperationalReportDocumentService {
       artifact: artifact,
     );
   }
-
-
 }

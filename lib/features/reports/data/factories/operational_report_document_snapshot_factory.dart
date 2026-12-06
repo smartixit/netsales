@@ -186,7 +186,6 @@ abstract final class OperationalReportDocumentSnapshotFactory {
     );
   }
 
-
   static List<DocumentNode> _buildSummaryCharts(
     OperationalReportType type,
     OperationalReportSummary summary,
