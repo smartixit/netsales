@@ -10,12 +10,34 @@ class BillingRepositoryImpl implements BillingRepository {
   const BillingRepositoryImpl(this.remote);
   final BillingRemoteDataSource remote;
 
-  BillingPayload _unwrap(dynamic response) {
-    if (response == null || response.data == null || response.success != true) {
-      throw Exception(response?.message ?? 'تعذر إتمام طلب الفوترة.');
+  BillingPayload _unwrap(
+    ApiResponse<Map<String, dynamic>> response, {
+    bool allowEmptyData = false,
+  }) {
+    if (!response.success) {
+      final message = response.message.trim().isNotEmpty
+          ? response.message
+          : 'تعذر إتمام طلب الفوترة.';
+      throw AppException(
+        message,
+        code: 'BILLING_REQUEST_FAILED',
+        details: response.errors,
+      );
     }
+
+    final data = response.data;
+    if (data == null && !allowEmptyData) {
+      throw const AppException(
+        'لم تُرجع استجابة الفوترة البيانات المطلوبة.',
+        code: 'BILLING_RESPONSE_DATA_MISSING',
+      );
+    }
+
     return BillingPayload.fromJson(
-      Map<String, dynamic>.from(response.data as Map),
+      data == null
+          ? const <String, dynamic>{}
+          : Map<String, dynamic>.from(data),
+      message: response.message,
     );
   }
 
