@@ -110,6 +110,35 @@ class BillingController extends GetxController {
   RxList<Map<String, dynamic>> get creditNotes => creditNotesPage.items;
   RxList<Map<String, dynamic>> get refunds => refundsPage.items;
 
+  Map<String, dynamic>? get currentSubscription =>
+      subscriptions.firstWhereOrNull((subscription) {
+        final status = BillingStatus.fromWire(
+          subscription['status']?.toString(),
+        );
+        return switch (status) {
+          BillingStatus.incomplete ||
+          BillingStatus.trialing ||
+          BillingStatus.active ||
+          BillingStatus.pastDue ||
+          BillingStatus.paused => true,
+          _ => false,
+        };
+      });
+
+  Map<String, dynamic>? get payableInvoice =>
+      invoices.firstWhereOrNull((invoice) {
+        final rawAvailable = invoice['available_to_submit_minor'];
+        final availableMinor = rawAvailable is num
+            ? rawAvailable.toInt()
+            : int.tryParse(rawAvailable?.toString() ?? '') ?? 0;
+        return invoice['can_submit_payment'] == true && availableMinor > 0;
+      });
+
+  List<Map<String, dynamic>> get resourceQuotaFeatures =>
+      _rowsFromValue(entitlements.value?['features'])
+          .where((feature) => feature['quota'] is Map)
+          .toList(growable: false);
+
   List<Map<String, dynamic>> get availableAccountCurrencies {
     final usedCurrencyIds = <int>{};
     for (final billingAccount in accounts) {
