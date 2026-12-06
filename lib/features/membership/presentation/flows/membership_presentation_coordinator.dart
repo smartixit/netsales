@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
+import 'package:netsales/features/membership/domain/entities/membership_operation_result.dart';
 import 'package:netsales/features/membership/presentation/controllers/base_memberships_controller.dart';
 import 'package:netsales/features/membership/presentation/flows/membership_sheet_lifecycle.dart';
 import 'package:netsales/features/membership/presentation/widgets/membership_action_dialogs.dart';
@@ -34,6 +35,10 @@ class MembershipPresentationCoordinator {
 
   void openAddMemberSheet() {
     if (!controller.canAddMember) return;
+    if (controller.isLoadingRoles.value || controller.assignableRoles.isEmpty) {
+      CustomSnackbar.show(title: 'الأدوار غير متاحة', message: controller.rolesErrorMessage.value ?? 'تعذر تحميل الأدوار المتاحة. أعد المحاولة قبل إضافة عضو.', type: SnackType.warning);
+      return;
+    }
 
     final formKey = GlobalKey<FormState>();
     final phoneController = TextEditingController();
@@ -90,10 +95,7 @@ class MembershipPresentationCoordinator {
               try {
                 await _executeMutation(
                   loadingMessage: 'جارٍ إضافة العضو...',
-                  successMessage: controller.isNetworkView
-                      ? 'تمت إضافة العضو إلى الشبكة بنجاح.'
-                      : 'تمت إضافة العضو إلى نقطة البيع بنجاح.',
-                  errorTitle: 'فشلت إضافة العضو',
+                                    errorTitle: 'فشلت إضافة العضو',
                   operation: () => controller.addMember(
                     phoneNumber: phoneNumber,
                     roleId: roleId,
@@ -117,6 +119,10 @@ class MembershipPresentationCoordinator {
 
   void openChangeRoleSheet(WorkspaceMemberEntity member) {
     if (!controller.canChangeMemberRole || member.isOwner) return;
+    if (controller.isLoadingRoles.value || controller.assignableRoles.isEmpty) {
+      CustomSnackbar.show(title: 'الأدوار غير متاحة', message: controller.rolesErrorMessage.value ?? 'تعذر تحميل الأدوار المتاحة. أعد المحاولة قبل تغيير الدور.', type: SnackType.warning);
+      return;
+    }
 
     final formKey = GlobalKey<FormState>();
     final reasonController = TextEditingController();
@@ -172,8 +178,7 @@ class MembershipPresentationCoordinator {
               try {
                 await _executeMutation(
                   loadingMessage: 'جارٍ تحديث دور العضو...',
-                  successMessage: 'تم تحديث دور وصلاحيات العضو بنجاح.',
-                  errorTitle: 'فشل تحديث الدور',
+                                    errorTitle: 'فشل تحديث الدور',
                   operation: () => controller.changeMemberRole(
                     member,
                     roleId,
@@ -245,10 +250,7 @@ class MembershipPresentationCoordinator {
           loadingMessage: wasActive
               ? 'جارٍ إيقاف العضوية...'
               : 'جارٍ تفعيل العضوية...',
-          successMessage: wasActive
-              ? 'تم إيقاف عضوية ${member.displayFullName} مؤقتاً.'
-              : 'تم تفعيل عضوية ${member.displayFullName} بنجاح.',
-          errorTitle: 'فشل تعديل حالة العضوية',
+                    errorTitle: 'فشل تعديل حالة العضوية',
           operation: () =>
               controller.changeMemberStatus(member, nextStatus, reason),
         );
@@ -264,10 +266,7 @@ class MembershipPresentationCoordinator {
       onConfirm: (reason) async {
         await _executeMutation(
           loadingMessage: 'جارٍ إنهاء عضوية ${member.displayFullName}...',
-          successMessage: controller.isNetworkView
-              ? 'تمت إزالة ${member.displayFullName} من أعضاء الشبكة.'
-              : 'تمت إزالة ${member.displayFullName} من طاقم نقطة البيع.',
-          errorTitle: 'فشل إنهاء العضوية',
+                    errorTitle: 'فشل إنهاء العضوية',
           operation: () => controller.removeMember(member, reason),
         );
       },
@@ -276,17 +275,17 @@ class MembershipPresentationCoordinator {
 
   Future<void> _executeMutation({
     required String loadingMessage,
-    required String successMessage,
     required String errorTitle,
-    required Future<void> Function() operation,
+    required Future<MembershipOperationResult> Function() operation,
     VoidCallback? onSuccess,
   }) async {
     String? failureMessage;
     var failed = false;
 
+    MembershipOperationResult? result;
     try {
       await CustomAnimationOverlay.showLoading(message: loadingMessage);
-      await operation();
+      result = await operation();
     } on AppException catch (error) {
       failureMessage = error.message;
       failed = true;
@@ -314,7 +313,9 @@ class MembershipPresentationCoordinator {
 
     onSuccess?.call();
     try {
-      await CustomAnimationOverlay.showSuccess(message: successMessage);
+      if (result.message.trim().isNotEmpty) {
+        await CustomAnimationOverlay.showSuccess(message: result.message);
+      }
     } catch (_) {
       // The backend mutation already succeeded; animation failure must not
       // be reported as a failed business operation.
