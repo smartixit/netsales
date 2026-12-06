@@ -32,11 +32,14 @@ class BillingPlanCard extends StatelessWidget {
         ? Map<String, dynamic>.from(version)
         : const <String, dynamic>{};
     final allPrices = currentVersion['prices'];
-    final prices = allPrices is List
+    final prices = allPrices is List && plan['is_active'] != false
         ? allPrices.whereType<Map<String, dynamic>>().where((price) {
             final rawCurrency = price['currency'];
-            if (rawCurrency is! Map) return false;
-            final priceCurrencyId = (rawCurrency['currency_id'] as num?)?.toInt();
+            if (rawCurrency is! Map || price['is_active'] == false) {
+              return false;
+            }
+            final priceCurrencyId =
+                (rawCurrency['currency_id'] as num?)?.toInt();
             return currencyId != null && priceCurrencyId == currencyId;
           }).toList(growable: false)
         : const <Map<String, dynamic>>[];
