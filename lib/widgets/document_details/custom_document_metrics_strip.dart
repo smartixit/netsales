@@ -34,7 +34,7 @@ class CustomDocumentMetricsStrip extends StatelessWidget {
           builder: (context, constraints) {
             final isCompact = constraints.maxWidth < 520;
 
-            if (isCompact && metrics.length >= 3) {
+            if (isCompact && metrics.length <= 3) {
               return Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

@@ -39,7 +39,6 @@ class NotificationItemCard extends StatelessWidget {
 
     return CustomSurfaceCard(
       onTap: onTap,
-      padding: EdgeInsets.all(AppSpacing.md),
       borderColor: isUnread
           ? colors.primary.withValues(alpha: 0.45)
           : colors.outlineVariant.withValues(alpha: 0.45),
@@ -47,134 +46,123 @@ class NotificationItemCard extends StatelessWidget {
       backgroundColor: isUnread
           ? colors.primary.withValues(alpha: 0.03)
           : colors.surfaceContainerLowest,
-      child: Stack(
+          icon: presentation.icon ?? Icons.notifications_rounded,
+          iconColor: toneColor.withValues(alpha: 0.05),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PositionedDirectional(
-            end: -8.w,
-            bottom: -10.h,
-            child: Icon(
-              presentation.icon ?? Icons.notifications_rounded,
-              size: 64.sp,
-              color: toneColor.withValues(alpha: 0.05),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 42.r,
-                    height: 42.r,
-                    decoration: BoxDecoration(
-                      color: toneColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    child: Icon(
-                      presentation.icon ?? Icons.notifications_rounded,
-                      color: toneColor,
-                      size: 21.sp,
-                    ),
-                  ),
-                  AppSpacing.hMd,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              Container(
+                width: 42.r,
+                height: 42.r,
+                decoration: BoxDecoration(
+                  color: toneColor.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Icon(
+                  presentation.icon ?? Icons.notifications_rounded,
+                  color: toneColor,
+                  size: 21.sp,
+                ),
+              ),
+              AppSpacing.hMd,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                notification.notificationTitle,
-                                style: AppTypography.titleSmall.copyWith(
-                                  color: colors.onSurface,
-                                  fontWeight: isUnread
-                                      ? FontWeight.w800
-                                      : FontWeight.w600,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                        Expanded(
+                          child: Text(
+                            notification.notificationTitle,
+                            style: AppTypography.titleSmall.copyWith(
+                              color: colors.onSurface,
+                              fontWeight: isUnread
+                                  ? FontWeight.w800
+                                  : FontWeight.w600,
                             ),
-                            if (isUnread) ...[
-                              AppSpacing.hXs,
-                              CustomChip(
-                                label: 'جديد',
-                                icon: Icons.circle,
-                                backgroundColor: colors.primary,
-                                foregroundColor: colors.onPrimary,
-                              ),
-                            ],
-                          ],
-                        ),
-                        AppSpacing.vXs,
-                        Text(
-                          notification.notificationMessage,
-                          style: AppTypography.bodySmall.copyWith(
-                            color: colors.onSurfaceVariant,
-                            height: 1.45,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
                         ),
+                        if (isUnread) ...[
+                          AppSpacing.hXs,
+                          CustomChip(
+                            label: 'جديد',
+                            icon: Icons.circle,
+                            backgroundColor: colors.primary,
+                            foregroundColor: colors.onPrimary,
+                          ),
+                        ],
                       ],
                     ),
-                  ),
-                  if (notification.hasImage && onPreviewImage != null) ...[
-                    AppSpacing.hSm,
-                    NotificationCardMedia(
-                      imageUrl: notification.notificationImage!,
-                      notificationId: notification.notificationId,
-                      onTap: onPreviewImage!,
-                    ),
-                  ],
-                ],
-              ),
-              AppSpacing.vSm,
-              Wrap(
-                alignment: WrapAlignment.spaceBetween,
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.xs,
-                children: [
-                  CustomChip.fromPresentation(
-                    presentation,
-                    isCompact: true,
-                  ),
-                  if (isUnread && onMarkAsRead != null)
-                    CustomButton(
-                      text: 'تعليم كمقروء',
-                      variant: AppButtonVariant.text,
-                      size: AppButtonSize.small,
-                      icon: Icons.done_rounded,
-                      onPressed: onMarkAsRead,
-                    ),
-                ],
-              ),
-              if (notification.relativeTime.isNotEmpty ||
-                  notification.hasImage) ...[
-                AppSpacing.vSm,
-                CustomCardInfoBar(
-                  items: [
-                    if (notification.relativeTime.isNotEmpty)
-                      CustomCardInfoItem(
-                        icon: Icons.access_time_rounded,
-                        text: notification.relativeTime,
+                    AppSpacing.vXs,
+                    Text(
+                      notification.notificationMessage,
+                      style: AppTypography.bodySmall.copyWith(
                         color: colors.onSurfaceVariant,
+                        height: 1.45,
                       ),
-                    if (notification.hasImage && onPreviewImage != null)
-                      CustomCardInfoItem(
-                        icon: Icons.image_outlined,
-                        text: 'عرض الصورة المرفقة',
-                        color: colors.primary,
-                        onTap: onPreviewImage,
-                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
                   ],
+                ),
+              ),
+              if (notification.hasImage && onPreviewImage != null) ...[
+                AppSpacing.hSm,
+                NotificationCardMedia(
+                  imageUrl: notification.notificationImage!,
+                  notificationId: notification.notificationId,
+                  onTap: onPreviewImage!,
                 ),
               ],
             ],
           ),
+          AppSpacing.vSm,
+          Wrap(
+            alignment: WrapAlignment.spaceBetween,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: AppSpacing.sm,
+            runSpacing: AppSpacing.xs,
+            children: [
+              CustomChip.fromPresentation(
+                presentation,
+                isCompact: true,
+              ),
+              if (isUnread && onMarkAsRead != null)
+                CustomButton(
+                  text: 'تعليم كمقروء',
+                  variant: AppButtonVariant.text,
+                  size: AppButtonSize.small,
+                  icon: Icons.done_rounded,
+                  onPressed: onMarkAsRead,
+                ),
+            ],
+          ),
+          if (notification.relativeTime.isNotEmpty ||
+              notification.hasImage) ...[
+            AppSpacing.vSm,
+            CustomCardInfoBar(
+              items: [
+                if (notification.relativeTime.isNotEmpty)
+                  CustomCardInfoItem(
+                    icon: Icons.access_time_rounded,
+                    text: notification.relativeTime,
+                    color: colors.onSurfaceVariant,
+                  ),
+                if (notification.hasImage && onPreviewImage != null)
+                  CustomCardInfoItem(
+                    icon: Icons.image_outlined,
+                    text: 'عرض الصورة المرفقة',
+                    color: colors.primary,
+                    onTap: onPreviewImage,
+                  ),
+              ],
+            ),
+          ],
         ],
       ),
     );

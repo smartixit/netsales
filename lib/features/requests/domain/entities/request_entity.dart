@@ -164,11 +164,11 @@ class RequestEntity {
             reviewedByName != null && reviewedByName!.isNotEmpty;
         final rejectorPrefix = hasRejector ? 'بواسطة $reviewedByName • ' : '';
         return requestNote != null && requestNote!.isNotEmpty
-            ? '$rejectorPrefixالسبب: $requestNote'
-            : '$rejectorPrefixتم رفض الطلب وتوثيق السبب';
+            ? '$rejectorPrefix $requestNote'
+            : '$rejectorPrefix تم رفض الطلب وتوثيق السبب';
       case RequestStatus.cancelled:
         return requestNote != null && requestNote!.isNotEmpty
-            ? 'السبب: $requestNote'
+            ? '$requestNote'
             : 'تم إلغاء الطلب من قبل نقطة البيع';
       case RequestStatus.pending:
       case RequestStatus.unknown:
