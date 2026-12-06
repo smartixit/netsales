@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/enums/billing_status.dart';
+import 'package:netsales/features/billing/domain/services/billing_subscription_cancellation_policy.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_collection_status_options.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_cursor_collection_section.dart';
@@ -39,6 +40,13 @@ class BillingSubscriptionSection extends StatelessWidget {
     final id = (subscription['billing_subscription_id'] as num?)?.toInt();
     final status = BillingStatus.fromWire(subscription['status']?.toString());
     final cancellationScheduled = subscription['cancel_at_period_end'] == true;
+    final canSchedulePeriodEnd =
+        BillingSubscriptionCancellationPolicy.canScheduleAtPeriodEnd(
+          status: status,
+          currentPeriodEnd:
+              subscription['current_period_end']?.toString(),
+          serverNow: subscription['server_now']?.toString(),
+        );
     final gracePeriodEnd = subscription['grace_period_ends_at']?.toString();
     final trialEnd = subscription['trial_end']?.toString();
     final rawPlan = subscription['plan'];
@@ -96,8 +104,7 @@ class BillingSubscriptionSection extends StatelessWidget {
                             controller,
                             id,
                             allowPeriodEnd:
-                                status.canScheduleSubscriptionCancellation &&
-                                !cancellationScheduled,
+                                canSchedulePeriodEnd && !cancellationScheduled,
                             alreadyScheduled: cancellationScheduled,
                           ),
                   ),
