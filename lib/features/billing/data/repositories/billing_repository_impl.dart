@@ -60,8 +60,11 @@ class BillingRepositoryImpl implements BillingRepository {
   @override
   Future<List<BillingAccountEntity>> getNetworkAccounts(int id) async {
     final payload = _unwrap(await remote.getNetworkAccounts(id));
-    final rawAccounts =
+    var rawAccounts =
         payload.data['data'] ?? payload.data['items'] ?? payload.data;
+    if (rawAccounts is Map) {
+      rawAccounts = rawAccounts['data'] ?? rawAccounts['items'];
+    }
     return BillingModelValues.maps(rawAccounts)
         .map(BillingAccountModel.fromJson)
         .toList(growable: false);
