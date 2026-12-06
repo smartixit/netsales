@@ -24,6 +24,11 @@ class OperationalReportExportModel extends OperationalReportExport {
       artifactSize: (map['artifact_size'] as num?)?.toInt(),
       downloadUrl: map['download_url']?.toString(),
       failureCode: map['failure_code']?.toString(),
+      reportType: map['report_type']?.toString(),
+      reportTypeLabel: map['report_type_label']?.toString(),
+      expiresAt: map['expires_at'] == null
+          ? null
+          : DateTime.tryParse(map['expires_at'].toString()),
     );
   }
 }

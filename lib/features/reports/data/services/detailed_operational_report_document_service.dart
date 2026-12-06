@@ -2,11 +2,13 @@
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
+import 'package:netsales/core/presentation/reports/operational_report_chart_label_mapper.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_catalog.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_record.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_summary.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_limits.dart';
 
 /// Renders a complete server-sourced report using ReportConfigurationStudio choices.
 /// This renderer never derives financial totals or balances.
@@ -15,9 +17,10 @@ class DetailedOperationalReportDocumentService {
   static final DetailedOperationalReportDocumentService instance =
       DetailedOperationalReportDocumentService._();
 
-  static const int maxRows = 1500;
-  static const int maxVisibleColumns = 12;
-  static const int maxGroups = 100;
+  static const int maxRows = OperationalReportLimits.maxDetailedPdfRows;
+  static const int maxVisibleColumns =
+      OperationalReportLimits.maxDetailedPdfVisibleColumns;
+  static const int maxGroups = OperationalReportLimits.maxDetailedPdfGroups;
 
   Future<FileExportResult> exportAndSave({
     required OperationalReportType type,
@@ -159,7 +162,7 @@ class DetailedOperationalReportDocumentService {
       );
     }
     if (presentation.includeCharts) {
-      nodes.addAll(_buildCharts(entry, summary));
+      nodes.addAll(_buildCharts(type, entry, summary, currencyCode));
     }
 
     if (records.isEmpty) {
@@ -224,20 +227,11 @@ class DetailedOperationalReportDocumentService {
 
     nodes.add(DocumentDivider());
     nodes.add(
-      DocumentQrCode(
-        payload:
-            'NETSALES|DETAILED:${type.wireValue}|ORG:$organization|ROWS:${records.length}|DATE:${_date(generatedAt)}',
-        caption: 'مرجع التحقق الرقمي للتقرير التفصيلي',
-        sizePoints: 72,
-      ),
-    );
-    nodes.add(
-      DocumentSignatureArea(
-        label: 'اعتماد التقرير التشغيلي التفصيلي',
-        roleLabel: 'منصة NetSales للمبيعات والشبكات',
-        approvalReference:
-            'RPT-${type.wireValue.toUpperCase()}-${generatedAt.millisecondsSinceEpoch}',
-        approvedAt: generatedAt,
+      DocumentCallout(
+        title: 'مرجع المستند',
+        body:
+            'RPT-${type.wireValue.toUpperCase()}-${generatedAt.millisecondsSinceEpoch} مرجع تعريفي للمستند، وليس توقيعاً رقمياً أو إثبات اعتماد إلكتروني.',
+        tone: DocumentStatusTone.info,
       ),
     );
     nodes.add(
@@ -354,30 +348,41 @@ class DetailedOperationalReportDocumentService {
   }
 
   List<DocumentNode> _buildCharts(
+    OperationalReportType type,
     OperationalReportCatalogEntry entry,
     OperationalReportSummary summary,
+    String? currencyCode,
   ) {
     final nodes = <DocumentNode>[];
     final chartValues = summary.charts;
     var omitted = 0;
     for (final slot in entry.chartSlots) {
       final rawPoints = chartValues[slot.id] ?? const <Map<String, dynamic>>[];
+      if (slot.valueKey == 'amount' && currencyCode == null) {
+        omitted++;
+        continue;
+      }
+
       final points = <DocumentChartPoint>[];
       for (final raw in rawPoints) {
         final rawValue = raw[slot.valueKey];
         final value = rawValue is num
             ? rawValue.toDouble()
             : double.tryParse(rawValue?.toString() ?? '');
-        final label = raw[slot.labelKey]?.toString().trim() ?? '';
-        if (value == null || !value.isFinite || label.isEmpty) continue;
+        final rawLabel = raw[slot.labelKey]?.toString().trim() ?? '';
+        if (value == null || !value.isFinite || rawLabel.isEmpty) continue;
         points.add(
           DocumentChartPoint(
-            label: label,
+            label: OperationalReportChartLabelMapper.resolve(
+              reportType: type.wireValue,
+              rawValue: rawLabel,
+            ),
             value: value,
             displayValue: rawValue.toString(),
           ),
         );
       }
+
       final chartType = switch (slot.chartType) {
         'line' => DocumentChartType.line,
         'pie' => DocumentChartType.pie,
@@ -398,14 +403,18 @@ class DetailedOperationalReportDocumentService {
         omitted++;
         continue;
       }
+
+      final chartTitle = slot.valueKey == 'amount'
+          ? '${slot.label} ($currencyCode)'
+          : slot.label;
       nodes.add(
         DocumentChart(
-          title: slot.label,
+          title: chartTitle,
           type: chartType,
           series: [
             DocumentChartSeries(
               id: slot.id,
-              label: slot.label,
+              label: chartTitle,
               color: '059669',
               points: points,
             ),
@@ -417,13 +426,15 @@ class DetailedOperationalReportDocumentService {
       nodes.add(
         DocumentCallout(
           title: 'بعض الرسوم لم تُدرج',
-          body: 'تجاوزت بعض السلاسل حدود النقاط أو احتوت قيماً لا يدعمها نوع الرسم. بقيت بيانات السجلات التفصيلية دون حذف.',
+          body:
+              'تعذر عرض بعض الرسوم بسبب نقص وحدة العملة أو تجاوز حدود النقاط أو قيم غير مدعومة. بقيت بيانات السجلات دون حذف.',
           tone: DocumentStatusTone.warning,
         ),
       );
     }
     return nodes;
   }
+
 
   DocumentTable _recordsTable({
     required ReportDefinition definition,

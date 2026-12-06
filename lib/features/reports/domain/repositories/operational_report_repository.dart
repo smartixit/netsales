@@ -1,4 +1,6 @@
 import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_operation_result.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_file_save_result.dart';
 
 import 'dart:typed_data';
 
@@ -32,6 +34,17 @@ abstract interface class OperationalReportRepository {
     required ReportCriteria criteria,
   });
 
+  Future<Uint8List> generateSummaryPdfPreview({
+    required OperationalReportType type,
+    required String pageProfileId,
+    required OperationalReportSummary summary,
+    required String organizationName,
+    String? logoUrl,
+    required List<OperationalReportFilterDisplay> activeFilters,
+    String? scopeLabel,
+    required ReportPresentationOptions presentation,
+  });
+
   Future<OperationalReportExport> requestExport({
     required OperationalReportType type,
     required int networkId,
@@ -49,6 +62,7 @@ abstract interface class OperationalReportRepository {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   });
 
   Future<bool> shareSummaryPdf({
@@ -59,6 +73,7 @@ abstract interface class OperationalReportRepository {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   });
 
   Future<bool> printSummaryPdf({
@@ -69,6 +84,7 @@ abstract interface class OperationalReportRepository {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   });
 
   Future<bool> saveDetailedPdf({
@@ -89,7 +105,7 @@ abstract interface class OperationalReportRepository {
     required int networkId,
     int? posId,
   });
-  Future<SavedReportPreset> savePreset({
+  Future<OperationalReportOperationResult<SavedReportPreset>> savePreset({
     required OperationalReportType type,
     required int networkId,
     int? posId,
@@ -98,7 +114,7 @@ abstract interface class OperationalReportRepository {
     required ReportCriteria criteria,
     required ReportPresentationOptions presentation,
   });
-  Future<SavedReportPreset> updatePreset({
+  Future<OperationalReportOperationResult<SavedReportPreset>> updatePreset({
     required String presetId,
     required OperationalReportType type,
     required int networkId,
@@ -108,7 +124,7 @@ abstract interface class OperationalReportRepository {
     required ReportCriteria criteria,
     required ReportPresentationOptions presentation,
   });
-  Future<void> deletePreset({
+  Future<OperationalReportOperationResult<bool>> deletePreset({
     required String presetId,
     required OperationalReportType type,
     required int networkId,
@@ -116,4 +132,9 @@ abstract interface class OperationalReportRepository {
   });
 
   Future<Uint8List?> downloadExport(String url);
+
+  Future<OperationalReportFileSaveResult> saveExportFile({
+    required Uint8List bytes,
+    required String fileName,
+  });
 }

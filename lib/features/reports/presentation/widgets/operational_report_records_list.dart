@@ -59,7 +59,7 @@ class OperationalReportRecordsList extends StatelessWidget {
           controller.loadMoreError.value != null ||
           controller.isLoadingMore.value;
 
-      return RefreshIndicator(
+      final records = RefreshIndicator(
         onRefresh: () => controller.loadReport(refresh: true),
         child: NotificationListener<ScrollNotification>(
           onNotification: (notification) {
@@ -91,10 +91,28 @@ class OperationalReportRecordsList extends StatelessWidget {
                 record: controller.reports[index],
                 type: type,
                 currencyCode: controller.reportCurrencyCode,
+                columnLabels:
+                    controller.selectedReportEntry?.columnLabels ??
+                    const <String, String>{},
               );
             },
           ),
         ),
+      );
+
+      final refreshFailure = controller.errorMessage.value;
+      if (refreshFailure == null) return records;
+
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          CustomErrorState.compact(
+            title: 'تعذر تحديث السجلات',
+            subtitle: refreshFailure,
+            onRetry: () => controller.loadReport(refresh: true),
+          ),
+          Expanded(child: records),
+        ],
       );
     });
   }

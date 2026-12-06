@@ -5,6 +5,7 @@ import 'dart:typed_data';
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
+import 'package:netsales/core/presentation/reports/operational_report_chart_label_mapper.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_summary.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:printing/printing.dart';
@@ -25,6 +26,7 @@ class OperationalReportDocumentService {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   }) async {
     final normalizedOrganization = _display(organizationName, 'NetSales');
     final branding = await DocumentEnginePdfService.instance.loadBranding(
@@ -44,11 +46,12 @@ class OperationalReportDocumentService {
       activeFilters: activeFilters,
       scopeLabel: scopeLabel,
       generatedAt: generatedAt,
+      presentation: presentation,
     );
 
     return DocumentEnginePdfService.instance.render(
       snapshot: snapshot,
-      template: _template(type),
+      template: _template(type, presentation),
       options: DocumentRenderOptions(
         pageProfile: pageProfile,
         generatedAt: generatedAt,
@@ -89,6 +92,7 @@ class OperationalReportDocumentService {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   }) async {
     final bytes = await generateSummaryPdf(
       type: type,
@@ -98,6 +102,7 @@ class OperationalReportDocumentService {
       logoUrl: logoUrl,
       activeFilters: activeFilters,
       scopeLabel: scopeLabel,
+      presentation: presentation,
     );
     return FileExportService.instance.saveFile(
       bytes: bytes,
@@ -118,6 +123,7 @@ class OperationalReportDocumentService {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   }) async {
     final bytes = await generateSummaryPdf(
       type: type,
@@ -127,6 +133,7 @@ class OperationalReportDocumentService {
       logoUrl: logoUrl,
       activeFilters: activeFilters,
       scopeLabel: scopeLabel,
+      presentation: presentation,
     );
     return FileExportService.instance.shareBytes(
       bytes: bytes,
@@ -144,6 +151,7 @@ class OperationalReportDocumentService {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   }) async {
     final bytes = await generateSummaryPdf(
       type: type,
@@ -153,6 +161,7 @@ class OperationalReportDocumentService {
       logoUrl: logoUrl,
       activeFilters: activeFilters,
       scopeLabel: scopeLabel,
+      presentation: presentation,
     );
     return Printing.layoutPdf(
       onLayout: (_) async => bytes,
@@ -187,13 +196,19 @@ class OperationalReportDocumentService {
     required DateTime generatedAt,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   }) {
-    final metrics = summary.metrics;
-    final hasCurrencyMetrics = metrics.any((metric) => metric.isCurrency);
+    final metrics = presentation.includeMetrics
+        ? summary.metrics
+        : const <OperationalReportMetric>[];
+    final requiresCurrency =
+        (presentation.includeMetrics && summary.metrics.any((metric) => metric.isCurrency)) ||
+        (presentation.includeCharts &&
+            summary.chartSlots.any((slot) => slot.valueKey == 'amount'));
     final rawCurrencyCode = summary.values['currency_code'];
     String? currencyCode;
 
-    if (hasCurrencyMetrics) {
+    if (requiresCurrency) {
       if (rawCurrencyCode is! String ||
           !RegExp(r'^[A-Z]{3}$').hasMatch(rawCurrencyCode.trim())) {
         throw StateError(
@@ -243,7 +258,7 @@ class OperationalReportDocumentService {
         subtitle: 'تقرير تنفيذي صادر عن NetSales',
         reference: type.wireValue,
         locale: DocumentLocale(
-          languageTag: 'ar-YE',
+          languageTag: presentation.languageTag ?? 'ar',
           direction: DocumentTextDirection.rightToLeft,
         ),
         createdAt: generatedAt,
@@ -259,7 +274,7 @@ class OperationalReportDocumentService {
               direction: DocumentTextDirection.rightToLeft,
             ),
             DocumentStatusBanner(
-              label: 'إجماليات معتمدة من الخادم',
+              label: 'إجماليات محسوبة من الخادم',
               tone: DocumentStatusTone.success,
               detail:
                   'تشمل جميع السجلات المطابقة للفلاتر، وليس الصفحة الحالية فقط',
@@ -271,62 +286,56 @@ class OperationalReportDocumentService {
                 body: 'تم اشتقاق الرصيد الافتتاحي عند ترحيل سجل المحفظة من الرصيد الحالي والحركات المتاحة آنذاك. هذه القيمة توثّق إعادة البناء ولا تعني وجود كشف تاريخي مستقل موثق قبل الترحيل.',
                 tone: DocumentStatusTone.warning,
               ),
-            DocumentHeading(
-              text: 'المؤشرات والإجماليات',
-              level: 2,
-              direction: DocumentTextDirection.rightToLeft,
-            ),
-            if (metrics.isEmpty)
-              DocumentCallout(
-                title: 'لا توجد مؤشرات',
-                body: 'لم يرسل الخادم مؤشرات قابلة للعرض لهذا التقرير.',
-                tone: DocumentStatusTone.neutral,
-              )
-            else
-              DocumentMetricGrid(
-                columns: 3,
-                metrics: metrics.map(
-                  (metric) => DocumentMetric(
-                    label: metric.label,
-                    value: DocumentTextValue(
-                      metric.isCurrency
-                          ? '${metric.value} ${currencyCode ?? ''}'
-                          : metric.value,
+            if (presentation.includeMetrics) ...[
+              DocumentHeading(
+                text: 'المؤشرات والإجماليات',
+                level: 2,
+                direction: DocumentTextDirection.rightToLeft,
+              ),
+              if (metrics.isEmpty)
+                DocumentCallout(
+                  title: 'لا توجد مؤشرات',
+                  body: 'لم يرسل الخادم مؤشرات قابلة للعرض لهذا التقرير.',
+                  tone: DocumentStatusTone.neutral,
+                )
+              else
+                DocumentMetricGrid(
+                  columns: 3,
+                  metrics: metrics.map(
+                    (metric) => DocumentMetric(
+                      label: metric.label,
+                      value: DocumentTextValue(
+                        metric.isCurrency
+                            ? '${metric.value} ${currencyCode ?? ''}'
+                            : metric.value,
+                      ),
+                      caption: metric.isCurrency ? 'قيمة محسوبة من الخادم' : null,
                     ),
-                    caption: metric.isCurrency ? 'قيمة معتمدة من الخادم' : null,
                   ),
                 ),
-              ),
-            if (metrics.any((metric) => metric.isCurrency)) ...[
-              DocumentFinancialSummary(
-                title: 'ملخص القيم المالية المعتمدة',
-                lines: metrics
-                    .where((metric) => metric.isCurrency)
-                    .take(12)
-                    .map(
-                      (metric) => DocumentFinancialLine(
-                        label: metric.label,
-                        value: DocumentTextValue(
-                          '${metric.value} ${currencyCode ?? ''}'.trim(),
+              if (metrics.any((metric) => metric.isCurrency))
+                DocumentFinancialSummary(
+                  title: 'ملخص القيم المالية',
+                  lines: metrics
+                      .where((metric) => metric.isCurrency)
+                      .take(12)
+                      .map(
+                        (metric) => DocumentFinancialLine(
+                          label: metric.label,
+                          value: DocumentTextValue(
+                            '${metric.value} ${currencyCode ?? ''}'.trim(),
+                          ),
                         ),
                       ),
-                    ),
-              ),
+                ),
             ],
-            ..._buildSummaryCharts(summary),
+            if (presentation.includeCharts) ..._buildSummaryCharts(type, summary),
             DocumentDivider(),
-            DocumentQrCode(
-              payload:
-                  'NETSALES|REPORT:${type.wireValue}|ORG:$organizationName|DATE:${_date(generatedAt)}',
-              caption: 'مرجع التحقق الرقمي للتقرير التنفيذي',
-              sizePoints: 72,
-            ),
-            DocumentSignatureArea(
-              label: 'اعتماد التقارير التشغيلية',
-              roleLabel: 'منصة NetSales للمبيعات والشبكات',
-              approvalReference:
-                  'RPT-${type.wireValue.toUpperCase()}-${generatedAt.millisecondsSinceEpoch}',
-              approvedAt: generatedAt,
+            DocumentCallout(
+              title: 'مرجع المستند',
+              body:
+                  'RPT-${type.wireValue.toUpperCase()}-${generatedAt.millisecondsSinceEpoch} مرجع تعريفي للمستند، وليس توقيعاً رقمياً أو إثبات اعتماد إلكتروني.',
+              tone: DocumentStatusTone.info,
             ),
             DocumentCallout(
               title: 'نطاق هذا المستند',
@@ -343,14 +352,18 @@ class OperationalReportDocumentService {
     );
   }
 
-  DocumentTemplateDefinition _template(OperationalReportType type) =>
-      DocumentTemplateDefinition(
-        id: TemplateId('netsales.operational-report.executive'),
-        version: TemplateVersion(major: 1, minor: 0, patch: 0),
+  DocumentTemplateDefinition _template(
+    OperationalReportType type,
+    ReportPresentationOptions presentation,
+  ) => DocumentTemplateDefinition(
+        id: presentation.template?.id ??
+            TemplateId('netsales.operational-report.${type.wireValue}.executive'),
+        version: presentation.template?.version ??
+            TemplateVersion(major: 1, minor: 0, patch: 0),
         documentTypeId: DocumentTypeId('netsales.operational-report'),
         displayName: 'NetSales Executive Operational Report',
         description: 'Official Arabic executive report summary',
-        supportedLocaleTags: const ['ar'],
+        supportedLocaleTags: [presentation.languageTag ?? 'ar'],
         capabilities: TemplateCapabilities([
           TemplateCapability.pageNumbering,
           TemplateCapability.repeatingHeader,
@@ -368,29 +381,42 @@ class OperationalReportDocumentService {
       );
 
   static List<DocumentNode> _buildSummaryCharts(
+    OperationalReportType type,
     OperationalReportSummary summary,
   ) {
     final nodes = <DocumentNode>[];
     final chartValues = summary.charts;
-    for (var i = 0; i < summary.chartSlots.length; i++) {
-      final slot = summary.chartSlots[i];
+    final rawCurrencyCode = summary.values['currency_code'];
+    final currencyCode = rawCurrencyCode is String &&
+            RegExp(r'^[A-Z]{3}$').hasMatch(rawCurrencyCode.trim())
+        ? rawCurrencyCode.trim()
+        : null;
+
+    for (var index = 0; index < summary.chartSlots.length; index++) {
+      final slot = summary.chartSlots[index];
       final rawPoints = chartValues[slot.id] ?? const <Map<String, dynamic>>[];
+      if (slot.valueKey == 'amount' && currencyCode == null) continue;
+
       final points = <DocumentChartPoint>[];
       for (final raw in rawPoints) {
         final rawValue = raw[slot.valueKey];
         final value = rawValue is num
             ? rawValue.toDouble()
             : double.tryParse(rawValue?.toString() ?? '');
-        final label = raw[slot.labelKey]?.toString().trim() ?? '';
-        if (value == null || !value.isFinite || label.isEmpty) continue;
+        final rawLabel = raw[slot.labelKey]?.toString().trim() ?? '';
+        if (value == null || !value.isFinite || rawLabel.isEmpty) continue;
         points.add(
           DocumentChartPoint(
-            label: label,
+            label: OperationalReportChartLabelMapper.resolve(
+              reportType: type.wireValue,
+              rawValue: rawLabel,
+            ),
             value: value,
             displayValue: rawValue.toString(),
           ),
         );
       }
+
       final chartType = switch (slot.chartType) {
         'line' => DocumentChartType.line,
         'pie' => DocumentChartType.pie,
@@ -410,6 +436,10 @@ class OperationalReportDocumentService {
                   points.every((point) => point.value == 0)))) {
         continue;
       }
+
+      final chartTitle = slot.valueKey == 'amount'
+          ? '${slot.label} ($currencyCode)'
+          : slot.label;
       if (nodes.isEmpty) {
         nodes.add(
           DocumentHeading(
@@ -421,13 +451,13 @@ class OperationalReportDocumentService {
       }
       nodes.add(
         DocumentChart(
-          title: slot.label,
+          title: chartTitle,
           type: chartType,
           series: [
             DocumentChartSeries(
               id: slot.id,
-              label: slot.label,
-              color: i.isEven ? '059669' : '0D9488',
+              label: chartTitle,
+              color: '059669',
               points: points,
             ),
           ],
@@ -436,6 +466,7 @@ class OperationalReportDocumentService {
     }
     return nodes;
   }
+
 
   static String _reportTitle(
     OperationalReportSummary summary,
