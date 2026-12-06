@@ -58,6 +58,7 @@ abstract class BaseMembershipsController extends GetxController {
 
   Worker? _searchWorker;
   int _listRevision = 0;
+  int _rolesRevision = 0;
   String? _lastRequestedSearch;
   String? _lastRequestedStatus;
   int? _lastRequestedTenantId;
@@ -90,6 +91,7 @@ abstract class BaseMembershipsController extends GetxController {
   @override
   void onClose() {
     _listRevision++;
+    _rolesRevision++;
     _searchWorker?.dispose();
     searchController.removeListener(_syncSearchQuery);
     searchController.dispose();
@@ -226,6 +228,7 @@ abstract class BaseMembershipsController extends GetxController {
       isLoadingRoles.value = false;
       return;
     }
+    final revision = ++_rolesRevision;
     if (_lastRolesTenantId != tenantId) {
       assignableRoles.clear();
       _lastRolesTenantId = tenantId;
@@ -234,7 +237,7 @@ abstract class BaseMembershipsController extends GetxController {
     rolesErrorMessage.value = null;
     try {
       final roles = await fetchAssignableRolesForTenant(tenantId);
-      if (tenantId != resolvedTenantId) return;
+      if (revision != _rolesRevision || tenantId != resolvedTenantId) return;
       final scope = isNetworkView ? RoleScope.network : RoleScope.pos;
       final allowed = isNetworkView
           ? {RoleKey.networkUser, RoleKey.networkAccountant}
@@ -246,13 +249,13 @@ abstract class BaseMembershipsController extends GetxController {
         rolesErrorMessage.value = 'لا توجد أدوار متاحة للإسناد في هذا الكيان.';
       }
     } catch (error) {
-      if (tenantId == resolvedTenantId) {
+      if (revision == _rolesRevision && tenantId == resolvedTenantId) {
         rolesErrorMessage.value = error is AppException
             ? error.message
             : AppException.sanitizeMessage(error);
       }
     } finally {
-      if (tenantId == resolvedTenantId) isLoadingRoles.value = false;
+      if (revision == _rolesRevision) isLoadingRoles.value = false;
     }
   }
 
