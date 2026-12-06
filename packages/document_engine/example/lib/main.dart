@@ -112,6 +112,9 @@ class _ExampleDocumentHost extends StatelessWidget {
         TemplateCapability.pageNumbering,
         TemplateCapability.portraitPage,
       ]),
+      theme: DocumentThemeDefinition.executiveEditorial,
+      pageProfile: DocumentPageProfile.a4Portrait(),
+      layout: DocumentTemplateLayout.executive,
       isDefault: true,
     );
 
@@ -119,8 +122,11 @@ class _ExampleDocumentHost extends StatelessWidget {
       snapshot: snapshot,
       template: template,
       options: DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
         generatedAt: generatedAt,
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal sample',
+        maxPages: 20,
      ),
     );
     return result is DocumentRenderSuccess ? result.artifact : null;

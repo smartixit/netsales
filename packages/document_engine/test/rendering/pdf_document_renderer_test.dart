@@ -388,11 +388,11 @@ void main() {
       ),
       template: imageTemplate,
       options: DocumentRenderOptions(
+      showPageNumbers: true,
+      coverPage: false,
+      documentClassification: 'Internal document',
+      maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
-        showPageNumbers: true,
-        coverPage: false,
-        documentClassification: 'Internal document',
-        maxPages: 100,
         branding: DocumentBranding(
           organizationName: 'Northstar Labs',
           logoBytes: png,
@@ -413,11 +413,11 @@ void main() {
       snapshot: snapshot(),
       template: template,
       options: DocumentRenderOptions(
+      showPageNumbers: true,
+      coverPage: false,
+      documentClassification: 'Internal document',
+      maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
-        showPageNumbers: true,
-        coverPage: false,
-        documentClassification: 'Internal document',
-        maxPages: 100,
         branding: DocumentBranding(
           organizationName: 'Northstar Labs',
           tagline: 'Business intelligence',
@@ -454,11 +454,11 @@ void main() {
       snapshot: snapshot(),
       template: template,
       options: DocumentRenderOptions(
+      showPageNumbers: true,
+      coverPage: false,
+      documentClassification: 'Internal document',
+      maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
-        showPageNumbers: true,
-        coverPage: false,
-        documentClassification: 'Internal document',
-        maxPages: 100,
         watermark: DocumentWatermark(
           imageBytes: Uint8List.fromList(base64.decode(b64)),
         ),
@@ -541,28 +541,28 @@ void main() {
     final rtlOptions = <DocumentRenderOptions>[
       options(headerText: 'تقرير المبيعات'),
       DocumentRenderOptions(
+      showPageNumbers: true,
+      coverPage: false,
+      documentClassification: 'Internal document',
+      maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
-        showPageNumbers: true,
-        coverPage: false,
-        documentClassification: 'Internal document',
-        maxPages: 100,
         firstPageFooterText: 'نسخة داخلية',
       ),
       DocumentRenderOptions(
+      showPageNumbers: true,
+      documentClassification: 'Internal document',
+      maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
-        showPageNumbers: true,
         coverPage: true,
-        documentClassification: 'Internal document',
-        maxPages: 100,
         coverTitle: 'Quarterly report',
         coverMetadata: const {'الجهة': 'شركة النور'},
       ),
       DocumentRenderOptions(
+      showPageNumbers: true,
+      coverPage: false,
+      documentClassification: 'Internal document',
+      maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
-        showPageNumbers: true,
-        coverPage: false,
-        documentClassification: 'Internal document',
-        maxPages: 100,
         branding: DocumentBranding(
           organizationName: 'شركة النور',
           tagline: 'Business services',
@@ -654,7 +654,7 @@ void main() {
           TemplateCapability.portraitPage,
         }),
         theme: template.theme,
-        pageProfile: DocumentPageProfile.a4Portrait(),
+        pageProfile: DocumentPageProfile.a4Landscape(),
         layout: DocumentTemplateLayout.standard,
       );
 
@@ -800,10 +800,10 @@ void main() {
     );
     expect(
       () => DocumentRenderOptions(
+      showPageNumbers: true,
+      coverPage: false,
+      documentClassification: 'Internal document',
         generatedAt: DateTime.utc(2026),
-        showPageNumbers: true,
-        coverPage: false,
-        documentClassification: 'Internal document',
         maxPages: 0,
       ),
       throwsArgumentError,
@@ -914,11 +914,11 @@ void main() {
         ),
         template: template,
         options: DocumentRenderOptions(
-          generatedAt: DateTime.utc(2026, 11, 9, 10),
-          showPageNumbers: true,
+      showPageNumbers: true,
+      documentClassification: 'Internal document',
+      maxPages: 100,
+        generatedAt: DateTime.utc(2026, 11, 9, 10),
           coverPage: true,
-          documentClassification: 'Confidential report',
-          maxPages: 100,
           coverTitle: 'Quarterly report',
           coverSubtitle: 'Executive summary',
           coverMetadata: const {'Period': 'Q3 2026', 'Prepared by': 'NetSales'},
@@ -998,10 +998,10 @@ void main() {
   test('includes the cover page in the configured maximum page count', () {
     expect(
       () => DocumentRenderOptions(
+      showPageNumbers: true,
+      documentClassification: 'Internal document',
         generatedAt: DateTime.utc(2026),
-        showPageNumbers: true,
         coverPage: true,
-        documentClassification: 'Internal document',
         coverTitle: 'Cover',
         maxPages: 1,
       ),

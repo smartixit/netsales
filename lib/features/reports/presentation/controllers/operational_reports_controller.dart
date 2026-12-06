@@ -117,6 +117,16 @@ class OperationalReportsController extends GetxController {
   bool _scopeConfigured = false;
   String? _organizationName;
   String? _logoUrl;
+  DocumentArtifact? _summaryArtifact;
+  OperationalReportType? _summaryArtifactType;
+  ReportDefinition? _summaryArtifactDefinition;
+  OperationalReportSummary? _summaryArtifactSummary;
+  ReportCriteria? _summaryArtifactCriteria;
+  ReportPresentationOptions? _summaryArtifactPresentation;
+  String? _summaryArtifactPageProfileId;
+  String? _summaryArtifactOrganizationName;
+  String? _summaryArtifactLogoUrl;
+  int? _summaryArtifactScopeRevision;
 
   bool get hasMore => nextCursor.value?.trim().isNotEmpty ?? false;
   bool get hasMorePos => posCursor.value?.trim().isNotEmpty ?? false;
@@ -176,7 +186,7 @@ class OperationalReportsController extends GetxController {
     final selected = presentation.value.pageProfileId;
     return selected != null && pageProfileIds.contains(selected)
         ? selected
-        : pageProfileIds.first;
+        : null;
   }
 
   String reportLabel(OperationalReportType type) =>
@@ -1208,32 +1218,115 @@ class OperationalReportsController extends GetxController {
     );
   }
 
-  Future<Uint8List?> generateSummaryPdfPreviewBytes() async {
+  Future<DocumentArtifact> _resolveSummaryArtifact({
+    required OperationalReportType type,
+    required ReportDefinition definition,
+    required String pageProfileId,
+    required OperationalReportSummary summary,
+    required ReportCriteria criteria,
+    required ReportPresentationOptions presentation,
+    required String organizationName,
+    required String? logoUrl,
+    required List<OperationalReportFilterDisplay> activeFilters,
+    required String? scopeLabel,
+    required int scopeRevision,
+  }) async {
+    final cached = _summaryArtifact;
+    final isCachedArtifactCurrent =
+        cached != null &&
+        _summaryArtifactType == type &&
+        identical(_summaryArtifactDefinition, definition) &&
+        identical(_summaryArtifactSummary, summary) &&
+        identical(_summaryArtifactCriteria, criteria) &&
+        identical(_summaryArtifactPresentation, presentation) &&
+        _summaryArtifactPageProfileId == pageProfileId &&
+        _summaryArtifactOrganizationName == organizationName &&
+        _summaryArtifactLogoUrl == logoUrl &&
+        _summaryArtifactScopeRevision == scopeRevision;
+    if (isCachedArtifactCurrent) return cached;
+
+    final artifact = await generateSummaryPdfPreviewUseCase(
+      definition: definition,
+      type: type,
+      pageProfileId: pageProfileId,
+      summary: summary,
+      organizationName: organizationName,
+      logoUrl: logoUrl,
+      activeFilters: activeFilters,
+      scopeLabel: scopeLabel,
+      presentation: presentation,
+    );
+
+    if (scopeRevision != _scopeRevision ||
+        type != selectedType.value ||
+        !identical(definition, selectedReportEntry?.definition) ||
+        !identical(summary, this.summary.value) ||
+        !identical(criteria, this.criteria.value) ||
+        !identical(presentation, this.presentation.value)) {
+      throw StateError(
+        'تغيرت بيانات التقرير أو إعداداته أثناء تجهيز المستند؛ لم يتم اعتماد النسخة القديمة.',
+      );
+    }
+
+    _summaryArtifact = artifact;
+    _summaryArtifactType = type;
+    _summaryArtifactDefinition = definition;
+    _summaryArtifactSummary = summary;
+    _summaryArtifactCriteria = criteria;
+    _summaryArtifactPresentation = presentation;
+    _summaryArtifactPageProfileId = pageProfileId;
+    _summaryArtifactOrganizationName = organizationName;
+    _summaryArtifactLogoUrl = logoUrl;
+    _summaryArtifactScopeRevision = scopeRevision;
+    return artifact;
+  }
+
+  Future<DocumentArtifact?> generateSummaryPdfPreviewArtifact() async {
     final type = selectedType.value;
+    final entry = selectedReportEntry;
     final data = summary.value;
     final pageProfileId = selectedPageProfileId;
+    final criteriaSnapshot = criteria.value;
     final presentationSnapshot = presentation.value;
     if (type == null ||
+        entry == null ||
         data == null ||
-        pageProfileId == null ||
-        isPdfActionRunning.value ||
-        !canExport) {
+        !canExport ||
+        isPdfActionRunning.value) {
+      return null;
+    }
+    if (pageProfileId == null ||
+        presentationSnapshot.template == null ||
+        presentationSnapshot.languageTag == null) {
+      CustomSnackbar.show(
+        title: 'إعداد المستند غير مكتمل',
+        message: 'اختر قالب التقرير وإصداره ولغته وحجم الصفحة قبل المعاينة.',
+        type: SnackType.warning,
+      );
       return null;
     }
 
+    final scopeRevision = _scopeRevision;
+    final organizationName = reportOrganizationName;
+    final logoUrl = reportLogoUrl;
+    final filters = List<OperationalReportFilterDisplay>.of(
+      activeFilterDisplays,
+    );
+    final scopeLabel = reportScopeLabel;
     isPdfActionRunning.value = true;
     try {
-      return await generateSummaryPdfPreviewUseCase(
+      return await _resolveSummaryArtifact(
         type: type,
+        definition: entry.definition,
         pageProfileId: pageProfileId,
         summary: data,
-        organizationName: reportOrganizationName,
-        logoUrl: reportLogoUrl,
-        activeFilters: List<OperationalReportFilterDisplay>.of(
-          activeFilterDisplays,
-        ),
-        scopeLabel: reportScopeLabel,
+        criteria: criteriaSnapshot,
         presentation: presentationSnapshot,
+        organizationName: organizationName,
+        logoUrl: logoUrl,
+        activeFilters: filters,
+        scopeLabel: scopeLabel,
+        scopeRevision: scopeRevision,
       );
     } catch (error) {
       CustomSnackbar.show(
@@ -1250,15 +1343,28 @@ class OperationalReportsController extends GetxController {
     }
   }
 
-  Future<void> exportSummaryPdf() async {
+  Future<Uint8List?> generateSummaryPdfPreviewBytes() async =>
+      (await generateSummaryPdfPreviewArtifact())?.bytes;
+
+  Future<void> exportSummaryPdf({DocumentArtifact? artifact}) async {
     final type = selectedType.value;
     final data = summary.value;
     final pageProfileId = selectedPageProfileId;
+    final definition = selectedReportEntry?.definition;
     if (type == null ||
         data == null ||
         pageProfileId == null ||
         isPdfActionRunning.value ||
-        !canExport) {
+        !canExport ||
+        definition == null) {
+      return;
+    }
+    if (artifact != null && !identical(artifact, _summaryArtifact)) {
+      CustomSnackbar.show(
+        title: 'المعاينة لم تعد صالحة',
+        message: 'تغيرت إعدادات التقرير بعد المعاينة؛ أعد فتح المعاينة قبل تنفيذ الإجراء.',
+        type: SnackType.warning,
+      );
       return;
     }
 
@@ -1283,15 +1389,22 @@ class OperationalReportsController extends GetxController {
     isPdfActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ إنشاء ملف PDF للملخص...');
-      await saveSummaryPdfUseCase(
+      final resolvedArtifact = artifact ?? await _resolveSummaryArtifact(
         type: type,
+        definition: definition,
         pageProfileId: pageProfileId,
         summary: data,
+        criteria: criteriaSnapshot,
+        presentation: presentationSnapshot,
         organizationName: organizationName,
         logoUrl: logoUrl,
         activeFilters: filters,
         scopeLabel: scopeLabel,
-        presentation: presentationSnapshot,
+        scopeRevision: scopeRevision,
+      );
+      await saveSummaryPdfUseCase(
+        artifact: resolvedArtifact,
+        fileName: 'ملخص_${type.wireValue}',
       );
       if (isCurrentAction()) succeeded = true;
     } catch (error) {
@@ -1571,15 +1684,25 @@ class OperationalReportsController extends GetxController {
     return records;
   }
 
-  Future<void> shareSummaryPdf() async {
+  Future<void> shareSummaryPdf({DocumentArtifact? artifact}) async {
     final type = selectedType.value;
     final data = summary.value;
     final pageProfileId = selectedPageProfileId;
+    final definition = selectedReportEntry?.definition;
     if (type == null ||
         data == null ||
         pageProfileId == null ||
         isPdfActionRunning.value ||
-        !canExport) {
+        !canExport ||
+        definition == null) {
+      return;
+    }
+    if (artifact != null && !identical(artifact, _summaryArtifact)) {
+      CustomSnackbar.show(
+        title: 'المعاينة لم تعد صالحة',
+        message: 'تغيرت إعدادات التقرير بعد المعاينة؛ أعد فتح المعاينة قبل تنفيذ الإجراء.',
+        type: SnackType.warning,
+      );
       return;
     }
 
@@ -1604,15 +1727,22 @@ class OperationalReportsController extends GetxController {
     isPdfActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ تجهيز ملف PDF للمشاركة...');
-      final shared = await shareSummaryPdfUseCase(
+      final resolvedArtifact = artifact ?? await _resolveSummaryArtifact(
         type: type,
+        definition: definition,
         pageProfileId: pageProfileId,
         summary: data,
+        criteria: criteriaSnapshot,
+        presentation: presentationSnapshot,
         organizationName: organizationName,
         logoUrl: logoUrl,
         activeFilters: filters,
         scopeLabel: scopeLabel,
-        presentation: presentationSnapshot,
+        scopeRevision: scopeRevision,
+      );
+      final shared = await shareSummaryPdfUseCase(
+        artifact: resolvedArtifact,
+        fileName: 'ملخص_${type.wireValue}',
       );
       if (shared && isCurrentAction()) succeeded = true;
     } catch (error) {
@@ -1643,15 +1773,25 @@ class OperationalReportsController extends GetxController {
     }
   }
 
-  Future<void> printSummaryPdf() async {
+  Future<void> printSummaryPdf({DocumentArtifact? artifact}) async {
     final type = selectedType.value;
     final data = summary.value;
     final pageProfileId = selectedPageProfileId;
+    final definition = selectedReportEntry?.definition;
     if (type == null ||
         data == null ||
         pageProfileId == null ||
         isPdfActionRunning.value ||
-        !canExport) {
+        !canExport ||
+        definition == null) {
+      return;
+    }
+    if (artifact != null && !identical(artifact, _summaryArtifact)) {
+      CustomSnackbar.show(
+        title: 'المعاينة لم تعد صالحة',
+        message: 'تغيرت إعدادات التقرير بعد المعاينة؛ أعد فتح المعاينة قبل تنفيذ الإجراء.',
+        type: SnackType.warning,
+      );
       return;
     }
 
@@ -1676,15 +1816,22 @@ class OperationalReportsController extends GetxController {
     isPdfActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ تجهيز التقرير للطباعة...');
-      final printed = await printSummaryPdfUseCase(
+      final resolvedArtifact = artifact ?? await _resolveSummaryArtifact(
         type: type,
+        definition: definition,
         pageProfileId: pageProfileId,
         summary: data,
+        criteria: criteriaSnapshot,
+        presentation: presentationSnapshot,
         organizationName: organizationName,
         logoUrl: logoUrl,
         activeFilters: filters,
         scopeLabel: scopeLabel,
-        presentation: presentationSnapshot,
+        scopeRevision: scopeRevision,
+      );
+      final printed = await printSummaryPdfUseCase(
+        artifact: resolvedArtifact,
+        fileName: 'ملخص_${type.wireValue}',
       );
       if (printed && isCurrentAction()) succeeded = true;
     } catch (error) {

@@ -9,6 +9,7 @@ import 'package:netsales/features/reports/domain/entities/operational_report_rec
 import 'package:netsales/features/reports/domain/entities/operational_report_summary.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_limits.dart';
+import 'package:netsales/features/reports/data/services/operational_report_document_template_registry.dart';
 
 /// Renders a complete server-sourced report using ReportConfigurationStudio choices.
 /// This renderer never derives financial totals or balances.
@@ -205,15 +206,19 @@ class DetailedOperationalReportDocumentService {
       }
     }
 
-    if (presentation.includeMetrics &&
-        summary.metrics.any((metric) => metric.isCurrency)) {
+    final financialMetrics = summary.metrics
+        .where((metric) => metric.isCurrency)
+        .toList(growable: false);
+    if (presentation.includeMetrics && financialMetrics.length > 12) {
+      throw StateError(
+        'عدد المؤشرات المالية يتجاوز السعة المعلنة للملخص المالي.',
+      );
+    }
+    if (presentation.includeMetrics && financialMetrics.isNotEmpty) {
       nodes.add(
         DocumentFinancialSummary(
           title: 'ملخص القيم المالية المعتمدة',
-          lines: summary.metrics
-              .where((metric) => metric.isCurrency)
-              .take(12)
-              .map(
+          lines: financialMetrics.map(
                 (metric) => DocumentFinancialLine(
                   label: metric.label,
                   value: DocumentTextValue(
@@ -241,39 +246,11 @@ class DetailedOperationalReportDocumentService {
       ),
     );
 
-    final templateId =
-        presentation.template?.id ??
-        (definition.templates.isEmpty
-            ? TemplateId('netsales.operational-report.executive')
-            : definition.templates.first.id);
-    final templateVersion =
-        presentation.template?.version ??
-        (definition.templates.isEmpty
-            ? TemplateVersion(major: 1, minor: 0, patch: 0)
-            : definition.templates.first.version);
-    final template = DocumentTemplateDefinition(
-      id: templateId,
-      version: templateVersion,
-      documentTypeId: DocumentTypeId('netsales.operational-report'),
-      displayName: 'NetSales ${entry.label} Detailed Report',
-      description: 'Detailed Arabic operational report',
-      supportedLocaleTags: definition.supportedLocaleTags.toList(
-        growable: false,
-      ),
-      capabilities: TemplateCapabilities([
-        TemplateCapability.pageNumbering,
-        TemplateCapability.repeatingHeader,
-        TemplateCapability.repeatingFooter,
-        TemplateCapability.tables,
-        TemplateCapability.metrics,
-        TemplateCapability.coverPage,
-        TemplateCapability.charts,
-        TemplateCapability.watermark,
-        TemplateCapability.portraitPage,
-        TemplateCapability.landscapePage,
-      ]),
-      isDefault: true,
-      layout: DocumentTemplateLayout.executive,
+    final template = OperationalReportDocumentTemplateRegistry.resolve(
+      type: type,
+      definition: definition,
+      presentation: presentation,
+      pageProfileId: pageProfileId,
     );
 
     final snapshot = DocumentSnapshot(
@@ -286,7 +263,7 @@ class DetailedOperationalReportDocumentService {
         subtitle: 'تقرير تشغيلي تفصيلي',
         reference: type.wireValue,
         locale: DocumentLocale(
-          languageTag: presentation.languageTag ?? 'ar-YE',
+          languageTag: presentation.languageTag!,
           direction: DocumentTextDirection.rightToLeft,
         ),
         createdAt: generatedAt,
@@ -300,12 +277,13 @@ class DetailedOperationalReportDocumentService {
       ],
     );
 
-    final bytes = await DocumentEnginePdfService.instance.render(
+    final artifact = await DocumentEnginePdfService.instance.render(
           snapshot: snapshot,
           template: template,
           options: DocumentRenderOptions(
-            pageProfile: _pageProfile(pageProfileId),
+            documentClassification: 'تقرير تشغيلي داخلي',
             generatedAt: generatedAt,
+            showPageNumbers: true,
             coverPage: true,
             coverTitle: 'التقرير التشغيلي التفصيلي',
             coverSubtitle: entry.label,
@@ -320,7 +298,6 @@ class DetailedOperationalReportDocumentService {
               'عدد السجلات': records.length.toString(),
               'تاريخ الإصدار': _date(generatedAt),
             },
-            showPageNumbers: true,
             headerText: '$organization · ${entry.label}',
             footerText:
                 'NetSales — تقرير تشغيلي · ${currencyCode ?? 'بيانات غير نقدية'}',
@@ -337,7 +314,7 @@ class DetailedOperationalReportDocumentService {
         );
 
     return FileExportService.instance.saveFile(
-      bytes: bytes,
+      bytes: artifact.bytes,
       fileName: 'تقرير_تفصيلي_${type.wireValue}',
       extension: 'pdf',
       folderName: 'Reports',
@@ -354,23 +331,58 @@ class DetailedOperationalReportDocumentService {
     String? currencyCode,
   ) {
     final nodes = <DocumentNode>[];
-    final chartValues = summary.charts;
-    var omitted = 0;
+    final rawCharts = summary.values['charts'];
+    if (entry.chartSlots.isNotEmpty && rawCharts is! Map) {
+      throw StateError('استجابة التقرير لا تحتوي على بيانات الرسوم المعلنة.');
+    }
+
     for (final slot in entry.chartSlots) {
-      final rawPoints = chartValues[slot.id] ?? const <Map<String, dynamic>>[];
+      if (rawCharts is! Map || !rawCharts.containsKey(slot.id)) {
+        throw StateError('بيانات الرسم ${slot.id} غير موجودة في استجابة الخادم.');
+      }
+      final rawSlotPoints = rawCharts[slot.id];
+      if (rawSlotPoints is! List) {
+        throw StateError('صيغة بيانات الرسم ${slot.id} غير صالحة.');
+      }
+      if (rawSlotPoints.isEmpty) continue;
       if (slot.valueKey == 'amount' && currencyCode == null) {
-        omitted++;
-        continue;
+        throw StateError(
+          'رمز العملة مفقود للرسم المالي ${slot.id}؛ لم يتم إسقاط الرسم.',
+        );
       }
 
+      final chartType = switch (slot.chartType) {
+        'bar' => DocumentChartType.bar,
+        'line' => DocumentChartType.line,
+        'pie' => DocumentChartType.pie,
+        'donut' => DocumentChartType.donut,
+        _ => throw UnsupportedError(
+            'نوع الرسم غير مدعوم دون تحويل: ${slot.chartType}',
+          ),
+      };
+
       final points = <DocumentChartPoint>[];
-      for (final raw in rawPoints) {
+      for (var index = 0; index < rawSlotPoints.length; index++) {
+        final rawItem = rawSlotPoints[index];
+        if (rawItem is! Map) {
+          throw StateError('نقطة الرسم ${slot.id} رقم ${index + 1} غير صالحة.');
+        }
+        final raw = Map<String, dynamic>.from(rawItem);
         final rawValue = raw[slot.valueKey];
         final value = rawValue is num
             ? rawValue.toDouble()
             : double.tryParse(rawValue?.toString() ?? '');
+        if (value == null || !value.isFinite) {
+          throw StateError(
+            'قيمة الرسم ${slot.id} رقم ${index + 1} لا يمكن تمثيلها بدقة.',
+          );
+        }
         final rawLabel = raw[slot.labelKey]?.toString().trim() ?? '';
-        if (value == null || !value.isFinite || rawLabel.isEmpty) continue;
+        if (rawLabel.isEmpty) {
+          throw StateError(
+            'تسمية نقطة الرسم ${slot.id} رقم ${index + 1} مفقودة.',
+          );
+        }
         points.add(
           DocumentChartPoint(
             label: OperationalReportChartLabelMapper.resolve(
@@ -383,25 +395,23 @@ class DetailedOperationalReportDocumentService {
         );
       }
 
-      final chartType = switch (slot.chartType) {
-        'line' => DocumentChartType.line,
-        'pie' => DocumentChartType.pie,
-        'donut' => DocumentChartType.donut,
-        _ => DocumentChartType.bar,
-      };
       final maxPoints =
           chartType == DocumentChartType.pie ||
               chartType == DocumentChartType.donut
           ? 12
           : 24;
-      if (points.isEmpty ||
-          points.length > maxPoints ||
-          ((chartType == DocumentChartType.pie ||
-                  chartType == DocumentChartType.donut) &&
-              (points.any((point) => point.value < 0) ||
-                  points.every((point) => point.value == 0)))) {
-        omitted++;
-        continue;
+      if (points.length > maxPoints) {
+        throw StateError(
+          'الرسم ${slot.id} يتجاوز عدد النقاط المدعوم لهذا النوع.',
+        );
+      }
+      if ((chartType == DocumentChartType.pie ||
+              chartType == DocumentChartType.donut) &&
+          (points.any((point) => point.value < 0) ||
+              points.every((point) => point.value == 0))) {
+        throw StateError(
+          'قيم الرسم الدائري ${slot.id} غير صالحة للتمثيل.',
+        );
       }
 
       final chartTitle = slot.valueKey == 'amount'
@@ -415,26 +425,14 @@ class DetailedOperationalReportDocumentService {
             DocumentChartSeries(
               id: slot.id,
               label: chartTitle,
-              color: '059669',
               points: points,
             ),
           ],
         ),
       );
     }
-    if (omitted > 0) {
-      nodes.add(
-        DocumentCallout(
-          title: 'بعض الرسوم لم تُدرج',
-          body:
-              'تعذر عرض بعض الرسوم بسبب نقص وحدة العملة أو تجاوز حدود النقاط أو قيم غير مدعومة. بقيت بيانات السجلات دون حذف.',
-          tone: DocumentStatusTone.warning,
-        ),
-      );
-    }
     return nodes;
   }
-
 
   DocumentTable _recordsTable({
     required ReportDefinition definition,
@@ -477,14 +475,7 @@ class DetailedOperationalReportDocumentService {
     return DocumentTable(
       columns: tableColumns,
       rows: rows,
-      style: DocumentTableStyle(
-        stripedRows: true,
-        compact: true,
-        showBorders: false,
-        headerColor: '064E3B',
-        alternateRowColor: 'F8FAFC',
-        columnWeights: weights,
-      ),
+      style: DocumentTableStyle(columnWeights: weights),
     );
   }
 
@@ -590,22 +581,6 @@ class DetailedOperationalReportDocumentService {
     }
     return raw.trim();
   }
-
-  DocumentPageProfile _pageProfile(String id) => switch (id) {
-    'a4-portrait' => DocumentPageProfile.a4Portrait(
-      marginTop: 38,
-      marginRight: 36,
-      marginBottom: 42,
-      marginLeft: 36,
-    ),
-    'a4-landscape' => DocumentPageProfile.a4Landscape(
-      marginTop: 34,
-      marginRight: 34,
-      marginBottom: 38,
-      marginLeft: 34,
-    ),
-    _ => throw UnsupportedError('ملف الصفحة غير مدعوم: $id'),
-  };
 
   String _date(DateTime value) =>
       value.toIso8601String().replaceFirst('T', ' ').substring(0, 19);

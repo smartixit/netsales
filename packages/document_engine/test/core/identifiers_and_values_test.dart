@@ -61,7 +61,6 @@ void main() {
       final branding = DocumentBranding(
         organizationName: 'NetSales',
         tagline: 'Business network',
-        primaryColor: '123456',
         logoBytes: logo,
         fonts: {DocumentFontRole.body: font},
       );
@@ -76,12 +75,9 @@ void main() {
       expect(branding.fontRoles, {DocumentFontRole.body});
     });
 
-    test('rejects invalid brand colors and unsupported asset signatures', () {
+    test('rejects invalid theme colors and unsupported asset signatures', () {
       expect(
-        () => DocumentBranding(
-          organizationName: 'NetSales',
-          primaryColor: '#123456',
-        ),
+        () => DocumentTableStyle(headerColor: '#123456'),
         throwsArgumentError,
       );
       expect(

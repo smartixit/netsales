@@ -35,7 +35,7 @@ class DocumentEnginePdfService {
     );
   }
 
-  Future<Uint8List> render({
+  Future<DocumentArtifact> render({
     required DocumentSnapshot snapshot,
     required DocumentTemplateDefinition template,
     required DocumentRenderOptions options,
@@ -49,8 +49,9 @@ class DocumentEnginePdfService {
       options: options,
     );
 
-    if (result is DocumentRenderSuccess) return result.artifact.bytes;
+    if (result is DocumentRenderSuccess) return result.artifact;
     if (result is DocumentRenderFailure) throw StateError(result.message);
     throw StateError('تعذر إنشاء مستند PDF.');
   }
+
 }

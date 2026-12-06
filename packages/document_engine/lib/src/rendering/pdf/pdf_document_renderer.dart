@@ -10,6 +10,7 @@ import '../../document/document_branding.dart';
 import '../../document/document_locale.dart';
 import '../../document/document_node.dart';
 import '../../document/document_snapshot.dart';
+import '../../document/document_theme_definition.dart';
 import '../../document/document_value.dart';
 import '../../templates/document_template_definition.dart';
 import '../../templates/template_capabilities.dart';
@@ -65,13 +66,13 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         creator: rendererId,
         producer: 'document_engine $rendererVersion',
       );
-      final profile = options.pageProfile;
+      final profile = template.pageProfile;
       final pageFormat = PdfPageFormat(
         profile.widthPoints,
         profile.heightPoints,
       );
       int? pageCount;
-      final tokens = PdfThemeTokens.fromBranding(options.branding);
+      final tokens = PdfThemeTokens.fromTheme(template.theme);
       final isRtl =
           snapshot.metadata.locale.direction ==
           DocumentTextDirection.rightToLeft;
@@ -106,7 +107,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             theme: _pdfTheme(options.branding, textShapingProvider),
             pageFormat: pageFormat,
             margin: pw.EdgeInsets.zero,
-            build: (_) => chrome.buildCoverPage(options),
+            build: (_) => chrome.buildCoverPage(options, profile),
           ),
         );
       }
@@ -268,7 +269,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     }
 
     final orientationCapability =
-        options.pageProfile.orientation == DocumentPageOrientation.portrait
+        template.pageProfile.orientation == DocumentPageOrientation.portrait
         ? TemplateCapability.portraitPage
         : TemplateCapability.landscapePage;
     if (!template.capabilities.supports(orientationCapability)) {
@@ -440,17 +441,22 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     PdfSectionComponents sections,
   ) {
     final layout = template.layout;
-    final primary = _pdfColor(branding?.primaryColor ?? '0D7A5F');
-    final secondary = _pdfColor(branding?.secondaryColor ?? '1ABC9C');
-    final accent = _pdfColor(branding?.accentColor ?? '2563EB');
-    final surface = _pdfColor(branding?.surfaceColor ?? 'F8FAFC');
-    final textColor = _pdfColor(branding?.textColor ?? '172033');
-    final muted = _pdfColor(branding?.mutedTextColor ?? '64748B');
+    final theme = template.theme;
+    final colors = theme.colors;
+    final typography = theme.typography;
+    final spacing = theme.spacing;
+    final radius = theme.radius;
+    final primary = _pdfColor(colors.primary);
+    final secondary = _pdfColor(colors.secondary);
+    final accent = _pdfColor(colors.accent);
+    final surface = _pdfColor(colors.surfaceSubtle);
+    final textColor = _pdfColor(colors.textPrimary);
+    final muted = _pdfColor(colors.textMuted);
     final titleSize = switch (layout) {
-      DocumentTemplateLayout.standard => 20.0,
-      DocumentTemplateLayout.executive => 28.0,
-      DocumentTemplateLayout.compact => 14.0,
-      DocumentTemplateLayout.receipt => 17.0,
+      DocumentTemplateLayout.standard => typography.titleSize,
+      DocumentTemplateLayout.executive => typography.displaySize,
+      DocumentTemplateLayout.compact => typography.sectionSize,
+      DocumentTemplateLayout.receipt => typography.titleSize,
     };
     final widgets = <pw.Widget>[
       if (branding?.logoBytes case final logo?)
@@ -459,18 +465,23 @@ final class PdfDocumentRenderer implements DocumentRenderer {
               ? pw.Alignment.center
               : pw.Alignment.centerLeft,
           child: pw.Container(
-            height: layout == DocumentTemplateLayout.compact ? 30 : 48,
-            margin: const pw.EdgeInsets.only(bottom: 10),
+            height: layout == DocumentTemplateLayout.compact
+                ? template.theme.pageChrome.runningHeaderLogoSize
+                : template.theme.pageChrome.runningHeaderLogoSize * 1.5,
+            margin: pw.EdgeInsets.only(bottom: template.theme.spacing.blockGap),
             child: pw.Image(pw.MemoryImage(logo), fit: pw.BoxFit.contain),
           ),
         ),
       if (branding != null && layout != DocumentTemplateLayout.compact)
         pw.Container(
           width: double.infinity,
-          padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+          padding: pw.EdgeInsets.symmetric(
+            horizontal: spacing.cardPadding,
+            vertical: spacing.elementGap + 2,
+          ),
           decoration: pw.BoxDecoration(
             color: surface,
-            borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+            borderRadius: pw.BorderRadius.all(pw.Radius.circular(radius.card)),
           ),
           child: pw.Column(
             crossAxisAlignment: layout == DocumentTemplateLayout.receipt
@@ -479,7 +490,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             children: [
               _text(
                 branding.organizationName,
-                style: pw.TextStyle(fontSize: 9, color: textColor),
+                style: pw.TextStyle(fontSize: typography.bodySize, color: textColor),
                 textAlign: layout == DocumentTemplateLayout.receipt
                     ? pw.TextAlign.center
                     : pw.TextAlign.left,
@@ -487,10 +498,10 @@ final class PdfDocumentRenderer implements DocumentRenderer {
               ),
               if (branding.tagline case final tagline?)
                 pw.Padding(
-                  padding: const pw.EdgeInsets.only(top: 2),
+                  padding: pw.EdgeInsets.only(top: spacing.elementGap / 2),
                   child: _text(
                     tagline,
-                    style: pw.TextStyle(fontSize: 8, color: muted),
+                    style: pw.TextStyle(fontSize: typography.captionSize, color: muted),
                     textAlign: layout == DocumentTemplateLayout.receipt
                         ? pw.TextAlign.center
                         : pw.TextAlign.left,
@@ -502,14 +513,17 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         ),
       if (layout == DocumentTemplateLayout.executive)
         pw.Container(
-          margin: const pw.EdgeInsets.only(top: 8, bottom: 16),
+          margin: pw.EdgeInsets.only(
+            top: spacing.blockGap,
+            bottom: spacing.sectionGap,
+          ),
           child: pw.Row(
             children: [
               pw.Expanded(
                 flex: 3,
-                child: pw.Container(height: 5, color: primary),
+                child: pw.Container(height: theme.metrics.accentBarHeight, color: primary),
               ),
-              pw.Expanded(child: pw.Container(height: 5, color: accent)),
+              pw.Expanded(child: pw.Container(height: theme.metrics.accentBarHeight, color: accent)),
             ],
           ),
         ),
@@ -535,7 +549,9 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         _paragraph(
           subtitle,
           style: pw.TextStyle(
-            fontSize: layout == DocumentTemplateLayout.compact ? 8 : 11,
+            fontSize: layout == DocumentTemplateLayout.compact
+                ? typography.captionSize
+                : typography.bodySize,
             color: muted,
           ),
           textAlign: layout == DocumentTemplateLayout.receipt
@@ -546,7 +562,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       );
     }
     if (layout == DocumentTemplateLayout.receipt) {
-      widgets.add(pw.Divider(color: secondary, thickness: 1.2));
+      widgets.add(pw.Divider(color: secondary, thickness: theme.tables.borderWidth * 2));
     }
 
     for (final section in snapshot.sections) {
@@ -557,7 +573,9 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             child: _text(
               title,
               style: pw.TextStyle(
-                fontSize: layout == DocumentTemplateLayout.compact ? 10 : 14,
+                fontSize: layout == DocumentTemplateLayout.compact
+                    ? typography.bodySize
+                    : typography.sectionSize,
                 fontWeight: pw.FontWeight.bold,
                 color: layout == DocumentTemplateLayout.executive
                     ? primary
@@ -612,7 +630,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             );
           case DocumentMetricGrid(:final metrics, :final columns):
             widgets.add(
-              _metricGridWidget(metrics, columns, branding, sections),
+              _metricGridWidget(metrics, columns, template.theme, sections),
             );
           case DocumentTable(:final columns, :final rows, :final style):
             widgets.add(
@@ -624,7 +642,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
               ),
             );
           case DocumentChart():
-            widgets.addAll(_chartWidgets(node));
+            widgets.addAll(_chartWidgets(node, template.theme));
           case DocumentImage():
             widgets.add(_imageWidget(node));
           case DocumentQrCode():
@@ -632,15 +650,15 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           case DocumentSignatureArea():
             widgets.add(_signatureAreaWidget(node));
           case DocumentInfoGrid():
-            widgets.add(_infoGridWidget(node, branding));
+            widgets.add(_infoGridWidget(node, template.theme));
           case DocumentStatusBanner():
-            widgets.add(_statusBannerWidget(node, branding));
+            widgets.add(_statusBannerWidget(node, template.theme));
           case DocumentFinancialSummary():
-            widgets.add(_financialSummaryWidget(node, branding));
+            widgets.add(_financialSummaryWidget(node, template.theme));
           case DocumentCallout():
-            widgets.add(_calloutWidget(node, branding));
+            widgets.add(_calloutWidget(node, template.theme));
           case DocumentDivider():
-            widgets.add(_dividerWidget(node));
+            widgets.add(_dividerWidget(node, template.theme));
           case DocumentPageBreak():
             widgets.add(pw.NewPage());
         }
@@ -649,10 +667,14 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     return widgets;
   }
 
-  pw.Widget _infoGridWidget(DocumentInfoGrid node, DocumentBranding? branding) {
-    final surface = _pdfColor(branding?.surfaceColor ?? 'F8FAFC');
-    final textColor = _pdfColor(branding?.textColor ?? '172033');
-    final muted = _pdfColor(branding?.mutedTextColor ?? '64748B');
+  pw.Widget _infoGridWidget(
+    DocumentInfoGrid node,
+    DocumentThemeDefinition theme,
+  ) {
+    final compact = node.compact;
+    final surface = _pdfColor(theme.colors.surfaceSubtle);
+    final textColor = _pdfColor(theme.colors.textPrimary);
+    final muted = _pdfColor(theme.colors.textMuted);
     final rows = <pw.Widget>[];
 
     for (var start = 0; start < node.items.length; start += node.columns) {
@@ -664,16 +686,20 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             for (final item in row)
               pw.Expanded(
                 child: pw.Container(
-                  margin: const pw.EdgeInsets.all(3),
-                  padding: pw.EdgeInsets.all(node.compact ? 7 : 10),
+                  margin: pw.EdgeInsets.all(theme.spacing.elementGap / 2),
+                  padding: pw.EdgeInsets.all(
+                    compact
+                        ? theme.spacing.compactCardPadding
+                        : theme.spacing.cardPadding,
+                  ),
                   decoration: pw.BoxDecoration(
                     color: surface,
                     border: pw.Border.all(
-                      color: _pdfColor('E2E8F0'),
-                      width: 0.55,
+                      color: _pdfColor(theme.colors.border),
+                      width: theme.tables.borderWidth,
                     ),
-                    borderRadius: const pw.BorderRadius.all(
-                      pw.Radius.circular(5),
+                    borderRadius: pw.BorderRadius.all(
+                      pw.Radius.circular(theme.radius.card),
                     ),
                   ),
                   child: pw.Column(
@@ -682,21 +708,25 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                       _text(
                         item.label,
                         style: pw.TextStyle(
-                          fontSize: node.compact ? 7 : 8,
+                          fontSize: compact
+                              ? theme.typography.captionSize
+                              : theme.typography.labelSize,
                           color: muted,
                         ),
-                        fontWeight: DocumentFontWeight.medium,
+                        fontWeight: theme.typography.labelWeight,
                       ),
-                      pw.SizedBox(height: node.compact ? 3 : 5),
+                      pw.SizedBox(height: theme.spacing.elementGap),
                       _text(
                         _valueText(item.value),
                         direction: item.direction,
                         style: pw.TextStyle(
-                          fontSize: node.compact ? 8 : 9,
+                          fontSize: compact
+                              ? theme.typography.bodySize
+                              : theme.typography.sectionSize,
                           fontWeight: pw.FontWeight.bold,
                           color: textColor,
                         ),
-                        fontWeight: DocumentFontWeight.semiBold,
+                        fontWeight: theme.typography.sectionWeight,
                       ),
                     ],
                   ),
@@ -713,29 +743,42 @@ final class PdfDocumentRenderer implements DocumentRenderer {
 
   pw.Widget _statusBannerWidget(
     DocumentStatusBanner node,
-    DocumentBranding? branding,
+    DocumentThemeDefinition theme,
   ) {
-    final (toneColor, toneSurface) = _toneColors(node.tone, branding);
-    final textColor = _pdfColor(branding?.textColor ?? '172033');
-    final muted = _pdfColor(branding?.mutedTextColor ?? '64748B');
+    final (toneColor, toneSurface) = _toneColors(node.tone, theme);
+    final textColor = _pdfColor(theme.colors.textPrimary);
+    final muted = _pdfColor(theme.colors.textMuted);
     return pw.Container(
-      margin: const pw.EdgeInsets.symmetric(vertical: 6),
-      padding: const pw.EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      margin: pw.EdgeInsets.symmetric(vertical: theme.spacing.blockGap / 2),
+      padding: pw.EdgeInsets.symmetric(
+        horizontal: theme.spacing.cardPadding,
+        vertical: theme.spacing.elementGap + 2,
+      ),
       decoration: pw.BoxDecoration(
         color: toneSurface,
-        border: pw.Border.all(color: toneColor, width: 0.65),
-        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(5)),
+        border: pw.Border.all(
+          color: toneColor,
+          width: theme.tables.borderWidth,
+        ),
+        borderRadius: pw.BorderRadius.all(
+          pw.Radius.circular(theme.radius.callout),
+        ),
       ),
       child: pw.Row(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Container(
-            width: 3,
-            height: 24,
-            margin: const pw.EdgeInsets.only(right: 9, top: 1),
+            width: theme.metrics.accentBarHeight,
+            height: theme.typography.titleSize,
+            margin: pw.EdgeInsets.only(
+              right: theme.spacing.elementGap + 4,
+              top: 1,
+            ),
             decoration: pw.BoxDecoration(
               color: toneColor,
-              borderRadius: const pw.BorderRadius.all(pw.Radius.circular(2)),
+              borderRadius: pw.BorderRadius.all(
+                pw.Radius.circular(theme.radius.badge),
+              ),
             ),
           ),
           pw.Expanded(
@@ -746,17 +789,20 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                   node.label,
                   style: pw.TextStyle(
                     color: textColor,
-                    fontSize: 9,
+                    fontSize: theme.typography.bodySize,
                     fontWeight: pw.FontWeight.bold,
                   ),
-                  fontWeight: DocumentFontWeight.semiBold,
+                  fontWeight: theme.typography.sectionWeight,
                 ),
                 if (node.detail != null)
                   pw.Padding(
-                    padding: const pw.EdgeInsets.only(top: 3),
+                    padding: pw.EdgeInsets.only(top: theme.spacing.elementGap),
                     child: _text(
                       node.detail!,
-                      style: pw.TextStyle(fontSize: 8, color: muted),
+                      style: pw.TextStyle(
+                        fontSize: theme.typography.captionSize,
+                        color: muted,
+                      ),
                     ),
                   ),
               ],
@@ -769,12 +815,12 @@ final class PdfDocumentRenderer implements DocumentRenderer {
 
   pw.Widget _financialSummaryWidget(
     DocumentFinancialSummary node,
-    DocumentBranding? branding,
+    DocumentThemeDefinition theme,
   ) {
-    final primary = _pdfColor(branding?.primaryColor ?? '0D7A5F');
-    final surface = _pdfColor(branding?.surfaceColor ?? 'F8FAFC');
-    final textColor = _pdfColor(branding?.textColor ?? '172033');
-    final muted = _pdfColor(branding?.mutedTextColor ?? '64748B');
+    final primary = _pdfColor(theme.colors.primary);
+    final surface = _pdfColor(theme.colors.surfaceSubtle);
+    final textColor = _pdfColor(theme.colors.textPrimary);
+    final muted = _pdfColor(theme.colors.textMuted);
     final rows = <pw.Widget>[];
 
     for (final line in node.lines) {
@@ -786,17 +832,22 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         pw.Container(
           width: double.infinity,
           padding: pw.EdgeInsets.symmetric(
-            horizontal: 10,
-            vertical: isTotal ? 9 : 6,
+            horizontal: theme.spacing.cardPadding,
+            vertical: isTotal
+                ? theme.spacing.elementGap + 3
+                : theme.spacing.elementGap,
           ),
           decoration: pw.BoxDecoration(
             color: isTotal ? surface : null,
             border: isTotal
                 ? pw.Border(
-                    top: pw.BorderSide(color: primary, width: 1.1),
+                    top: pw.BorderSide(
+                      color: primary,
+                      width: theme.tables.borderWidth * 2,
+                    ),
                     bottom: pw.BorderSide(
-                      color: _pdfColor('E2E8F0'),
-                      width: 0.45,
+                      color: _pdfColor(theme.colors.border),
+                      width: theme.tables.borderWidth,
                     ),
                   )
                 : null,
@@ -812,40 +863,51 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                       line.label,
                       style: pw.TextStyle(
                         color: isSecondary ? muted : textColor,
-                        fontSize: isTotal ? 10 : 8.5,
+                        fontSize: isTotal
+                            ? theme.typography.sectionSize
+                            : theme.typography.bodySize,
                         fontWeight: isTotal
                             ? pw.FontWeight.bold
                             : pw.FontWeight.normal,
                       ),
                       fontWeight: isTotal
-                          ? DocumentFontWeight.semiBold
-                          : DocumentFontWeight.medium,
+                          ? theme.typography.sectionWeight
+                          : theme.typography.labelWeight,
                     ),
                     if (line.note != null)
                       pw.Padding(
-                        padding: const pw.EdgeInsets.only(top: 2),
+                        padding: pw.EdgeInsets.only(
+                          top: theme.spacing.elementGap / 2,
+                        ),
                         child: _text(
                           line.note!,
-                          style: pw.TextStyle(fontSize: 7, color: muted),
+                          style: pw.TextStyle(
+                            fontSize: theme.typography.captionSize,
+                            color: muted,
+                          ),
                         ),
                       ),
                   ],
                 ),
               ),
-              pw.SizedBox(width: 12),
+              pw.SizedBox(width: theme.spacing.blockGap),
               _text(
                 _valueText(line.value),
                 textAlign: pw.TextAlign.right,
                 style: pw.TextStyle(
-                  color: isOutstanding ? _pdfColor('B91C1C') : textColor,
-                  fontSize: isTotal ? 13 : 9,
+                  color: isOutstanding
+                      ? _pdfColor(theme.colors.danger)
+                      : textColor,
+                  fontSize: isTotal
+                      ? theme.typography.metricValueSize
+                      : theme.typography.bodySize,
                   fontWeight: isTotal || isOutstanding
                       ? pw.FontWeight.bold
                       : pw.FontWeight.normal,
                 ),
                 fontWeight: isTotal || isOutstanding
-                    ? DocumentFontWeight.bold
-                    : DocumentFontWeight.medium,
+                    ? theme.typography.metricWeight
+                    : theme.typography.bodyWeight,
               ),
             ],
           ),
@@ -854,55 +916,76 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     }
 
     return pw.Container(
-      margin: const pw.EdgeInsets.symmetric(vertical: 8),
+      margin: pw.EdgeInsets.symmetric(vertical: theme.spacing.blockGap),
       decoration: pw.BoxDecoration(
-        color: PdfColors.white,
-        border: pw.Border.all(color: _pdfColor('CBD5E1'), width: 0.7),
-        borderRadius: const pw.BorderRadius.all(pw.Radius.circular(6)),
+        color: _pdfColor(theme.colors.surface),
+        border: pw.Border.all(
+          color: _pdfColor(theme.colors.border),
+          width: theme.tables.borderWidth,
+        ),
+        borderRadius: pw.BorderRadius.all(
+          pw.Radius.circular(theme.radius.card),
+        ),
       ),
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.stretch,
         children: [
           pw.Container(
-            height: 4,
+            height: theme.metrics.accentBarHeight,
             decoration: pw.BoxDecoration(
               color: primary,
-              borderRadius: const pw.BorderRadius.only(
-                topLeft: pw.Radius.circular(6),
-                topRight: pw.Radius.circular(6),
+              borderRadius: pw.BorderRadius.only(
+                topLeft: pw.Radius.circular(theme.radius.card),
+                topRight: pw.Radius.circular(theme.radius.card),
               ),
             ),
           ),
           if (node.title != null)
             pw.Padding(
-              padding: const pw.EdgeInsets.fromLTRB(10, 9, 10, 4),
+              padding: pw.EdgeInsets.fromLTRB(
+                theme.spacing.cardPadding,
+                theme.spacing.elementGap + 3,
+                theme.spacing.cardPadding,
+                theme.spacing.elementGap,
+              ),
               child: _text(
                 node.title!,
                 style: pw.TextStyle(
                   color: primary,
-                  fontSize: 10,
+                  fontSize: theme.typography.sectionSize,
                   fontWeight: pw.FontWeight.bold,
                 ),
-                fontWeight: DocumentFontWeight.semiBold,
+                fontWeight: theme.typography.sectionWeight,
               ),
             ),
           ...rows,
-          pw.SizedBox(height: 3),
+          pw.SizedBox(height: theme.spacing.elementGap),
         ],
       ),
     );
   }
 
-  pw.Widget _calloutWidget(DocumentCallout node, DocumentBranding? branding) {
-    final (toneColor, toneSurface) = _toneColors(node.tone, branding);
-    final textColor = _pdfColor(branding?.textColor ?? '172033');
-    final muted = _pdfColor(branding?.mutedTextColor ?? '64748B');
+  pw.Widget _calloutWidget(
+    DocumentCallout node,
+    DocumentThemeDefinition theme,
+  ) {
+    final (toneColor, toneSurface) = _toneColors(node.tone, theme);
+    final textColor = _pdfColor(theme.colors.textPrimary);
+    final muted = _pdfColor(theme.colors.textMuted);
     return pw.Container(
-      margin: const pw.EdgeInsets.symmetric(vertical: 6),
-      padding: const pw.EdgeInsets.all(10),
+      margin: pw.EdgeInsets.symmetric(vertical: theme.spacing.blockGap / 2),
+      padding: pw.EdgeInsets.all(theme.spacing.cardPadding),
       decoration: pw.BoxDecoration(
         color: toneSurface,
-        border: pw.Border(left: pw.BorderSide(color: toneColor, width: 3)),
+        border: pw.Border(
+          left: pw.BorderSide(
+            color: toneColor,
+            width: theme.metrics.accentBarHeight,
+          ),
+        ),
+        borderRadius: pw.BorderRadius.all(
+          pw.Radius.circular(theme.radius.callout),
+        ),
       ),
       child: pw.Column(
         crossAxisAlignment: pw.CrossAxisAlignment.start,
@@ -911,13 +994,19 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             node.title,
             style: pw.TextStyle(
               color: textColor,
-              fontSize: 9,
+              fontSize: theme.typography.bodySize,
               fontWeight: pw.FontWeight.bold,
             ),
-            fontWeight: DocumentFontWeight.semiBold,
+            fontWeight: theme.typography.sectionWeight,
           ),
-          pw.SizedBox(height: 4),
-          _text(node.body, style: pw.TextStyle(color: muted, fontSize: 8.5)),
+          pw.SizedBox(height: theme.spacing.elementGap),
+          _text(
+            node.body,
+            style: pw.TextStyle(
+              color: muted,
+              fontSize: theme.typography.bodySize,
+            ),
+          ),
         ],
       ),
     );
@@ -925,26 +1014,28 @@ final class PdfDocumentRenderer implements DocumentRenderer {
 
   (PdfColor, PdfColor) _toneColors(
     DocumentStatusTone tone,
-    DocumentBranding? branding,
-  ) => switch (tone) {
-    DocumentStatusTone.neutral => (_pdfColor('64748B'), _pdfColor('F1F5F9')),
-    DocumentStatusTone.info => (
-      _pdfColor(branding?.accentColor ?? '2563EB'),
-      _pdfColor('EFF6FF'),
-    ),
-    DocumentStatusTone.success => (
-      _pdfColor(branding?.primaryColor ?? '0D7A5F'),
-      _pdfColor('ECFDF5'),
-    ),
-    DocumentStatusTone.warning => (_pdfColor('B45309'), _pdfColor('FFFBEB')),
-    DocumentStatusTone.danger => (_pdfColor('B91C1C'), _pdfColor('FEF2F2')),
-  };
+    DocumentThemeDefinition theme,
+  ) {
+    final color = switch (tone) {
+      DocumentStatusTone.neutral => _pdfColor(theme.colors.textMuted),
+      DocumentStatusTone.info => _pdfColor(theme.colors.info),
+      DocumentStatusTone.success => _pdfColor(theme.colors.success),
+      DocumentStatusTone.warning => _pdfColor(theme.colors.warning),
+      DocumentStatusTone.danger => _pdfColor(theme.colors.danger),
+    };
+    return (color, PdfThemeTokens.solidTint(color, 0.07));
+  }
 
-  pw.Widget _dividerWidget(DocumentDivider node) => pw.Container(
+  pw.Widget _dividerWidget(
+    DocumentDivider node,
+    DocumentThemeDefinition theme,
+  ) => pw.Container(
     width: double.infinity,
-    height: node.thickness,
-    margin: pw.EdgeInsets.symmetric(vertical: node.spacing),
-    color: _pdfColor(node.color),
+    height: node.thickness ?? theme.tables.borderWidth,
+    margin: pw.EdgeInsets.symmetric(
+      vertical: node.spacing ?? theme.spacing.blockGap,
+    ),
+    color: _pdfColor(node.color ?? theme.colors.border),
   );
 
   pw.Widget _imageWidget(DocumentImage node) {
@@ -1163,15 +1254,10 @@ final class PdfDocumentRenderer implements DocumentRenderer {
   pw.Widget _metricGridWidget(
     List<DocumentMetric> metrics,
     int columns,
-    DocumentBranding? branding,
+    DocumentThemeDefinition theme,
     PdfSectionComponents sections,
   ) {
-    final palette = [
-      sections.tokens.primary,
-      sections.tokens.secondary,
-      sections.tokens.accent,
-      sections.tokens.deepPrimary,
-    ];
+    final palette = theme.charts.palette.map(_pdfColor).toList(growable: false);
     final rows = <pw.Widget>[];
     for (var start = 0; start < metrics.length; start += columns) {
       final row = metrics.skip(start).take(columns).toList();
@@ -1182,7 +1268,7 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             for (var i = 0; i < row.length; i++)
               pw.Expanded(
                 child: pw.Padding(
-                  padding: const pw.EdgeInsets.all(4),
+                  padding: pw.EdgeInsets.all(theme.spacing.elementGap / 2),
                   child: sections.buildKpiCard(
                     label: row[i].label,
                     value: _valueText(row[i].value),
@@ -1200,38 +1286,56 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     return pw.Column(children: rows);
   }
 
-  List<pw.Widget> _chartWidgets(DocumentChart chart) {
+  List<pw.Widget> _chartWidgets(
+    DocumentChart chart,
+    DocumentThemeDefinition theme,
+  ) {
     final categories = chart.series.first.points;
+    final typography = theme.typography;
+    final charts = theme.charts;
     final widgets = <pw.Widget>[
       pw.Header(
         level: 2,
         child: _text(
           chart.title,
-          style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold),
-          fontWeight: DocumentFontWeight.semiBold,
+          style: pw.TextStyle(
+            fontSize: typography.sectionSize,
+            fontWeight: pw.FontWeight.bold,
+            color: _pdfColor(theme.colors.textPrimary),
+          ),
+          fontWeight: typography.sectionWeight,
         ),
       ),
       if (chart.subtitle != null)
         _paragraph(
           chart.subtitle!,
-          style: const pw.TextStyle(fontSize: 8, color: PdfColors.grey600),
+          style: pw.TextStyle(
+            fontSize: typography.captionSize,
+            color: _pdfColor(theme.colors.textMuted),
+          ),
         ),
-      pw.SvgImage(svg: _chartSvg(chart), height: 180),
+      pw.SvgImage(
+        svg: _chartSvg(chart, theme),
+        height: charts.height,
+      ),
     ];
 
     if (chart.type == DocumentChartType.bar ||
         chart.type == DocumentChartType.line) {
       widgets.add(
         pw.Padding(
-          padding: const pw.EdgeInsets.only(top: 4),
+          padding: pw.EdgeInsets.only(top: theme.spacing.elementGap),
           child: pw.Wrap(
-            spacing: 8,
-            runSpacing: 3,
+            spacing: charts.legendGap,
+            runSpacing: theme.spacing.elementGap,
             children: categories
                 .map(
                   (point) => _text(
                     point.label,
-                    style: const pw.TextStyle(fontSize: 7),
+                    style: pw.TextStyle(
+                      fontSize: typography.captionSize,
+                      color: _pdfColor(theme.colors.textMuted),
+                    ),
                   ),
                 )
                 .toList(),
@@ -1243,44 +1347,51 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     if (chart.showLegend) {
       widgets.add(
         pw.Padding(
-          padding: const pw.EdgeInsets.symmetric(vertical: 8),
+          padding: pw.EdgeInsets.symmetric(vertical: charts.legendGap),
           child: pw.Wrap(
-            spacing: 12,
-            runSpacing: 5,
-            children: chart.series
-                .map(
-                  (series) => pw.Row(
-                    mainAxisSize: pw.MainAxisSize.min,
-                    children: [
-                      pw.Container(
-                        width: 7,
-                        height: 7,
-                        decoration: pw.BoxDecoration(
-                          color: _pdfColor(series.color),
-                          shape: pw.BoxShape.circle,
-                        ),
-                      ),
-                      pw.SizedBox(width: 4),
-                      _text(
-                        series.label,
-                        style: const pw.TextStyle(fontSize: 8),
-                        fontWeight: DocumentFontWeight.medium,
-                      ),
-                    ],
+            spacing: charts.legendGap,
+            runSpacing: charts.legendGap,
+            children: chart.series.asMap().entries.map((entry) {
+              final series = entry.value;
+              final colorHex = series.color ??
+                  charts.palette[entry.key % charts.palette.length];
+              return pw.Row(
+                mainAxisSize: pw.MainAxisSize.min,
+                children: [
+                  pw.Container(
+                    width: theme.typography.captionSize,
+                    height: theme.typography.captionSize,
+                    decoration: pw.BoxDecoration(
+                      color: _pdfColor(colorHex),
+                      shape: pw.BoxShape.circle,
+                    ),
                   ),
-                )
-                .toList(),
+                  pw.SizedBox(width: theme.spacing.elementGap),
+                  _text(
+                    series.label,
+                    style: pw.TextStyle(
+                      fontSize: typography.captionSize,
+                      color: _pdfColor(theme.colors.textSecondary),
+                    ),
+                    fontWeight: typography.labelWeight,
+                  ),
+                ],
+              );
+            }).toList(),
           ),
         ),
       );
     }
 
-    widgets.add(_chartDataTable(chart));
-    widgets.add(pw.SizedBox(height: 12));
+    widgets.add(_chartDataTable(chart, theme));
+    widgets.add(pw.SizedBox(height: theme.spacing.sectionGap));
     return widgets;
   }
 
-  pw.Widget _chartDataTable(DocumentChart chart) {
+  pw.Widget _chartDataTable(
+    DocumentChart chart,
+    DocumentThemeDefinition theme,
+  ) {
     final isCircular =
         chart.type == DocumentChartType.pie ||
         chart.type == DocumentChartType.donut;
@@ -1288,71 +1399,100 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     final rows = <pw.TableRow>[
       pw.TableRow(
         repeat: true,
+        decoration: pw.BoxDecoration(
+          color: _pdfColor(theme.tables.headerBackground),
+        ),
         children: [
-          _chartTableCell(isCircular ? 'Category' : 'Period', true),
+          _chartTableCell(isCircular ? 'Category' : 'Period', true, theme),
           for (final series in chart.series)
-            _chartTableCell(isCircular ? 'Value' : series.label, true),
+            _chartTableCell(isCircular ? 'Value' : series.label, true, theme),
         ],
       ),
       for (var index = 0; index < categories.length; index++)
         pw.TableRow(
           children: [
-            _chartTableCell(categories[index].label, false),
+            _chartTableCell(categories[index].label, false, theme),
             for (final series in chart.series)
               _chartTableCell(
                 series.points[index].displayValue ??
                     series.points[index].value.toString(),
                 false,
+                theme,
               ),
           ],
         ),
     ];
     return pw.Padding(
-      padding: const pw.EdgeInsets.only(top: 5),
+      padding: pw.EdgeInsets.only(top: theme.spacing.elementGap),
       child: pw.Table(
-        border: const pw.TableBorder(
-          horizontalInside: pw.BorderSide(color: PdfColors.grey300, width: 0.3),
-        ),
+        border: theme.tables.showBorders
+            ? pw.TableBorder(
+                horizontalInside: pw.BorderSide(
+                  color: _pdfColor(theme.tables.border),
+                  width: theme.tables.borderWidth,
+                ),
+                bottom: pw.BorderSide(
+                  color: _pdfColor(theme.tables.border),
+                  width: theme.tables.borderWidth,
+                ),
+              )
+            : null,
         children: rows,
       ),
     );
   }
 
-  pw.Widget _chartTableCell(String value, bool header) => pw.Padding(
-    padding: const pw.EdgeInsets.symmetric(vertical: 3, horizontal: 4),
+  pw.Widget _chartTableCell(
+    String value,
+    bool header,
+    DocumentThemeDefinition theme,
+  ) => pw.Padding(
+    padding: pw.EdgeInsets.symmetric(
+      vertical: theme.tables.verticalPadding,
+      horizontal: theme.tables.horizontalPadding,
+    ),
     child: _text(
       value,
       style: pw.TextStyle(
-        fontSize: 7,
+        fontSize: header
+            ? theme.tables.headerFontSize
+            : theme.tables.cellFontSize,
         fontWeight: header ? pw.FontWeight.bold : pw.FontWeight.normal,
+        color: _pdfColor(
+          header ? theme.tables.headerText : theme.tables.cellText,
+        ),
       ),
       fontWeight: header
-          ? DocumentFontWeight.semiBold
-          : DocumentFontWeight.regular,
+          ? theme.typography.tableHeaderWeight
+          : theme.typography.tableCellWeight,
     ),
   );
 
-  String _chartSvg(DocumentChart chart) {
+  String _chartSvg(
+    DocumentChart chart,
+    DocumentThemeDefinition theme,
+  ) {
     const width = 600.0;
-    const height = 240.0;
-    const left = 32.0;
+    final height = theme.charts.height;
+    const left = 34.0;
     const right = 16.0;
-    const top = 16.0;
+    const top = 14.0;
     const bottom = 22.0;
     final plotWidth = width - left - right;
     final plotHeight = height - top - bottom;
     final buffer = StringBuffer(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="240" viewBox="0 0 600 240">',
+      '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="$height" viewBox="0 0 600 $height">',
     );
+    buffer.write('<rect width="600" height="$height" fill="#${theme.charts.background}"/>');
 
     if (chart.type == DocumentChartType.pie ||
         chart.type == DocumentChartType.donut) {
       final points = chart.series.single.points;
       final total = points.fold<double>(0, (sum, point) => sum + point.value);
       var angle = -math.pi / 2;
-      const cx = 300.0;
-      const cy = 120.0;
-      const radius = 100.0;
+      final cx = width / 2;
+      final cy = height / 2;
+      final radius = math.min(width, height) * 0.39;
       for (var index = 0; index < points.length; index++) {
         final sweep = points[index].value / total * math.pi * 2;
         if (sweep > 0) {
@@ -1362,14 +1502,18 @@ final class PdfDocumentRenderer implements DocumentRenderer {
           final x2 = cx + radius * math.cos(end);
           final y2 = cy + radius * math.sin(end);
           final largeArc = sweep > math.pi ? 1 : 0;
+          final color = theme.charts.palette[index % theme.charts.palette.length];
           buffer.write(
-            '<path d="M $cx $cy L $x1 $y1 A $radius $radius 0 $largeArc 1 $x2 $y2 Z" fill="#${_pieColor(index)}"/>',
+            '<path d="M $cx $cy L $x1 $y1 A $radius $radius 0 $largeArc 1 $x2 $y2 Z" fill="#$color"/>',
           );
         }
         angle += sweep;
       }
       if (chart.type == DocumentChartType.donut) {
-        buffer.write('<circle cx="$cx" cy="$cy" r="52" fill="#FFFFFF"/>');
+        final innerRadius = radius * theme.charts.donutHoleRatio;
+        buffer.write(
+          '<circle cx="$cx" cy="$cy" r="$innerRadius" fill="#${theme.charts.background}"/>',
+        );
       }
     } else {
       final allValues = chart.series
@@ -1381,19 +1525,16 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         minValue = minValue < 0 ? minValue : 0;
         maxValue = maxValue > 0 ? maxValue : 0;
       }
-      if (minValue == maxValue) {
-        maxValue = minValue + 1;
-      }
+      if (minValue == maxValue) maxValue = minValue + 1;
       final range = maxValue - minValue;
-      double yFor(double value) {
-        return top + (maxValue - value) / range * plotHeight;
-      }
+      double yFor(double value) =>
+          top + (maxValue - value) / range * plotHeight;
 
       if (chart.showGrid) {
         for (var line = 0; line <= 4; line++) {
           final y = top + plotHeight * line / 4;
           buffer.write(
-            '<line x1="$left" y1="$y" x2="${width - right}" y2="$y" stroke="#D7DEE7" stroke-width="1"/>',
+            '<line x1="$left" y1="$y" x2="${width - right}" y2="$y" stroke="#${theme.charts.grid}" stroke-width="${theme.charts.lineWidth * 0.55}"/>',
           );
         }
       }
@@ -1402,36 +1543,31 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         final groupWidth = plotWidth / count;
         final barWidth = math.min(34.0, groupWidth / (chart.series.length + 1));
         final baseline = yFor(0);
-        for (
-          var seriesIndex = 0;
-          seriesIndex < chart.series.length;
-          seriesIndex++
-        ) {
+        for (var seriesIndex = 0; seriesIndex < chart.series.length; seriesIndex++) {
           final series = chart.series[seriesIndex];
-          for (
-            var pointIndex = 0;
-            pointIndex < series.points.length;
-            pointIndex++
-          ) {
+          final color = series.color ??
+              theme.charts.palette[seriesIndex % theme.charts.palette.length];
+          for (var pointIndex = 0; pointIndex < series.points.length; pointIndex++) {
             final value = series.points[pointIndex].value;
-            final x =
-                left +
+            final x = left +
                 groupWidth * pointIndex +
                 groupWidth / 2 +
                 (seriesIndex - (chart.series.length - 1) / 2) * barWidth -
                 barWidth / 2;
             final y = yFor(value);
             buffer.write(
-              '<rect x="$x" y="${math.min(y, baseline)}" width="$barWidth" height="${math.max(1, (baseline - y).abs())}" rx="3" fill="#${series.color}"/>',
+              '<rect x="$x" y="${math.min(y, baseline)}" width="$barWidth" height="${math.max(1, (baseline - y).abs())}" rx="${theme.charts.barRadius}" fill="#$color"/>',
             );
           }
         }
       } else {
-        for (final series in chart.series) {
+        for (var seriesIndex = 0; seriesIndex < chart.series.length; seriesIndex++) {
+          final series = chart.series[seriesIndex];
+          final color = series.color ??
+              theme.charts.palette[seriesIndex % theme.charts.palette.length];
           final points = <String>[];
           for (var index = 0; index < series.points.length; index++) {
-            final x =
-                left +
+            final x = left +
                 (series.points.length == 1
                     ? plotWidth / 2
                     : plotWidth * index / (series.points.length - 1));
@@ -1446,12 +1582,12 @@ final class PdfDocumentRenderer implements DocumentRenderer {
               )
               .join(' ');
           buffer.write(
-            '<path d="$path" fill="none" stroke="#${series.color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+            '<path d="$path" fill="none" stroke="#$color" stroke-width="${theme.charts.lineWidth}" stroke-linecap="round" stroke-linejoin="round"/>',
           );
           for (final point in points) {
             final coordinates = point.split(',');
             buffer.write(
-              '<circle cx="${coordinates[0]}" cy="${coordinates[1]}" r="5" fill="#${series.color}"/>',
+              '<circle cx="${coordinates[0]}" cy="${coordinates[1]}" r="${theme.charts.pointRadius}" fill="#$color"/>',
             );
           }
         }
@@ -1459,11 +1595,6 @@ final class PdfDocumentRenderer implements DocumentRenderer {
     }
     buffer.write('</svg>');
     return buffer.toString();
-  }
-
-  String _pieColor(int index) {
-    const colors = ['0D7A5F', '2563EB', 'D97706', '7C3AED', 'DB2777', '0891B2'];
-    return colors[index % colors.length];
   }
 
   PdfColor _pdfColor(String hex) {

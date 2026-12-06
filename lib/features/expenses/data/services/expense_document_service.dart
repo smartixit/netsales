@@ -147,6 +147,12 @@ class ExpenseDocumentService {
       ],
     );
 
+    final pageProfile = DocumentPageProfile.a4Portrait(
+      marginTop: 42,
+      marginRight: 36,
+      marginBottom: 44,
+      marginLeft: 36,
+    );
     final template = DocumentTemplateDefinition(
       id: TemplateId('netsales.expense-voucher.official'),
       version: TemplateVersion(major: 1, minor: 0, patch: 0),
@@ -161,21 +167,19 @@ class ExpenseDocumentService {
         TemplateCapability.watermark,
         TemplateCapability.portraitPage,
       ]),
-      isDefault: true,
+      theme: DocumentThemeDefinition.executiveEditorial,
+      pageProfile: pageProfile,
       layout: DocumentTemplateLayout.standard,
     );
 
-    return DocumentEnginePdfService.instance.render(
+    final artifact = await DocumentEnginePdfService.instance.render(
       snapshot: snapshot,
       template: template,
       options: DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(
-          marginTop: 42,
-          marginRight: 36,
-          marginBottom: 44,
-          marginLeft: 36,
-        ),
         generatedAt: generatedAt,
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'مستند مالي رسمي',
         headerText: 'NetSales · سند صرف ${expense.displayReference}',
         footerText: 'مستند مالي رسمي — بيانات المصروف المعتمدة',
         watermark: DocumentWatermark(
@@ -189,6 +193,7 @@ class ExpenseDocumentService {
         maxPages: 20,
       ),
     );
+    return artifact.bytes;
   }
 
   Future<bool> printExpense(ExpenseEntity expense) async {

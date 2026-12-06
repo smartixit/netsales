@@ -280,20 +280,22 @@ class BillingReportDocumentService {
         TemplateCapability.watermark,
         TemplateCapability.portraitPage,
       ]),
-      isDefault: true,
+      theme: DocumentThemeDefinition.executiveEditorial,
+      pageProfile: DocumentPageProfile.a4Portrait(
+        marginTop: 38,
+        marginRight: 36,
+        marginBottom: 42,
+        marginLeft: 36,
+      ),
       layout: DocumentTemplateLayout.executive,
     );
-    final bytes = await DocumentEnginePdfService.instance.render(
+    final artifact = await DocumentEnginePdfService.instance.render(
           snapshot: snapshot,
           template: template,
           options: DocumentRenderOptions(
-            pageProfile: DocumentPageProfile.a4Portrait(
-              marginTop: 38,
-              marginRight: 36,
-              marginBottom: 42,
-              marginLeft: 36,
-            ),
             generatedAt: generatedAt,
+            showPageNumbers: true,
+            documentClassification: isArabic ? 'تقرير فوترة داخلي' : 'Internal billing report',
             coverPage: true,
             coverTitle: isArabic ? 'تقرير الفوترة التنفيذي' : 'Executive Billing Report',
             coverSubtitle: reportLabel,
@@ -324,7 +326,7 @@ class BillingReportDocumentService {
       );
     }
     return FileExportService.instance.saveFile(
-      bytes: bytes,
+      bytes: artifact.bytes,
       fileName: 'Billing-$reportType-Summary',
       extension: 'pdf',
       folderName: 'Reports',

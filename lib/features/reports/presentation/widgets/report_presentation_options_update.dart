@@ -11,7 +11,9 @@ ReportPresentationOptions copyReportPresentationOptions(
   ReportTemplateSelection? template,
   bool clearTemplate = false,
   String? languageTag,
+  bool clearLanguageTag = false,
   String? pageProfileId,
+  bool clearPageProfileId = false,
   bool? includeMetrics,
   bool? includeCharts,
 }) {
@@ -22,8 +24,12 @@ ReportPresentationOptions copyReportPresentationOptions(
         ? null
         : groupByFieldId ?? current.groupByFieldId,
     template: clearTemplate ? null : template ?? current.template,
-    languageTag: languageTag ?? current.languageTag,
-    pageProfileId: pageProfileId ?? current.pageProfileId,
+    languageTag: clearLanguageTag
+        ? null
+        : languageTag ?? current.languageTag,
+    pageProfileId: clearPageProfileId
+        ? null
+        : pageProfileId ?? current.pageProfileId,
     includeMetrics: includeMetrics ?? current.includeMetrics,
     includeCharts: includeCharts ?? current.includeCharts,
   );

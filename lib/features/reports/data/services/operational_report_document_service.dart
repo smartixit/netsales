@@ -1,14 +1,11 @@
 import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
 
-import 'dart:typed_data';
-
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/services/document_engine_pdf_service.dart';
-import 'package:netsales/core/services/file_export_service.dart';
 import 'package:netsales/core/presentation/reports/operational_report_chart_label_mapper.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_summary.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
-import 'package:printing/printing.dart';
+import 'package:netsales/features/reports/data/services/operational_report_document_template_registry.dart';
 
 /// Builds a branded executive PDF from server-calculated report aggregates.
 /// Detailed row exports remain available through the server CSV export job.
@@ -18,7 +15,8 @@ class OperationalReportDocumentService {
   static final OperationalReportDocumentService instance =
       OperationalReportDocumentService._();
 
-  Future<Uint8List> generateSummaryPdf({
+  Future<DocumentArtifact> generateSummaryArtifact({
+    required ReportDefinition definition,
     required OperationalReportType type,
     required String pageProfileId,
     required OperationalReportSummary summary,
@@ -36,7 +34,12 @@ class OperationalReportDocumentService {
     );
     final logoBytes = branding.logoBytes!;
 
-    final pageProfile = _resolvePageProfile(pageProfileId);
+    final template = OperationalReportDocumentTemplateRegistry.resolve(
+      type: type,
+      definition: definition,
+      presentation: presentation,
+      pageProfileId: pageProfileId,
+    );
 
     final generatedAt = DateTime.now();
     final snapshot = _buildSnapshot(
@@ -51,9 +54,10 @@ class OperationalReportDocumentService {
 
     return DocumentEnginePdfService.instance.render(
       snapshot: snapshot,
-      template: _template(type, presentation),
+      template: template,
       options: DocumentRenderOptions(
-        pageProfile: pageProfile,
+        showPageNumbers: true,
+        documentClassification: 'تقرير تشغيلي داخلي',
         generatedAt: generatedAt,
         coverPage: true,
         coverTitle: 'التقرير التنفيذي',
@@ -67,7 +71,6 @@ class OperationalReportDocumentService {
           if (_hasText(scopeLabel)) 'النطاق': scopeLabel!.trim(),
           'تاريخ الإصدار': _date(generatedAt),
         },
-        showPageNumbers: true,
         headerText: '$normalizedOrganization · ${_reportTitle(summary, type)}',
         footerText:
             'ملخص تنفيذي محسوب على كامل النتائج المطابقة للفلاتر المحددة',
@@ -84,111 +87,6 @@ class OperationalReportDocumentService {
     );
   }
 
-  Future<FileExportResult> exportAndSaveSummary({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
-  }) async {
-    final bytes = await generateSummaryPdf(
-      type: type,
-      pageProfileId: pageProfileId,
-      summary: summary,
-      organizationName: organizationName,
-      logoUrl: logoUrl,
-      activeFilters: activeFilters,
-      scopeLabel: scopeLabel,
-      presentation: presentation,
-    );
-    return FileExportService.instance.saveFile(
-      bytes: bytes,
-      fileName: 'ملخص_${type.wireValue}',
-      extension: 'pdf',
-      folderName: 'Reports',
-      namingStrategy: const FileNamingStrategy(appPrefix: 'NetSales_REP'),
-      autoOpen: true,
-      showFeedback: false,
-    );
-  }
-
-  Future<bool> shareSummary({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
-  }) async {
-    final bytes = await generateSummaryPdf(
-      type: type,
-      pageProfileId: pageProfileId,
-      summary: summary,
-      organizationName: organizationName,
-      logoUrl: logoUrl,
-      activeFilters: activeFilters,
-      scopeLabel: scopeLabel,
-      presentation: presentation,
-    );
-    return FileExportService.instance.shareBytes(
-      bytes: bytes,
-      fileName: 'ملخص_${type.wireValue}',
-      extension: 'pdf',
-      namingStrategy: const FileNamingStrategy(appPrefix: 'NetSales_REP'),
-    );
-  }
-
-  Future<bool> printSummary({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
-  }) async {
-    final bytes = await generateSummaryPdf(
-      type: type,
-      pageProfileId: pageProfileId,
-      summary: summary,
-      organizationName: organizationName,
-      logoUrl: logoUrl,
-      activeFilters: activeFilters,
-      scopeLabel: scopeLabel,
-      presentation: presentation,
-    );
-    return Printing.layoutPdf(
-      onLayout: (_) async => bytes,
-      name: 'ملخص_${type.wireValue}.pdf',
-    );
-  }
-
-  DocumentPageProfile _resolvePageProfile(String pageProfileId) {
-    return switch (pageProfileId) {
-      'a4-portrait' => DocumentPageProfile.a4Portrait(
-        marginTop: 38,
-        marginRight: 36,
-        marginBottom: 42,
-        marginLeft: 36,
-      ),
-      'a4-landscape' => DocumentPageProfile.a4Landscape(
-        marginTop: 34,
-        marginRight: 34,
-        marginBottom: 38,
-        marginLeft: 34,
-      ),
-      _ => throw UnsupportedError(
-        'ملف الصفحة غير مدعوم في محرك المستندات: $pageProfileId',
-      ),
-    };
-  }
-
   DocumentSnapshot _buildSnapshot({
     required OperationalReportType type,
     required OperationalReportSummary summary,
@@ -201,6 +99,15 @@ class OperationalReportDocumentService {
     final metrics = presentation.includeMetrics
         ? summary.metrics
         : const <OperationalReportMetric>[];
+    if (metrics.length > 20) {
+      throw StateError('عدد مؤشرات التقرير يتجاوز السعة المعلنة للمحرك.');
+    }
+    final financialMetrics = metrics
+        .where((metric) => metric.isCurrency)
+        .toList(growable: false);
+    if (financialMetrics.length > 12) {
+      throw StateError('عدد المؤشرات المالية يتجاوز السعة المعلنة للملخص المالي.');
+    }
     final requiresCurrency =
         (presentation.includeMetrics && summary.metrics.any((metric) => metric.isCurrency)) ||
         (presentation.includeCharts &&
@@ -258,7 +165,7 @@ class OperationalReportDocumentService {
         subtitle: 'تقرير تنفيذي صادر عن NetSales',
         reference: type.wireValue,
         locale: DocumentLocale(
-          languageTag: presentation.languageTag ?? 'ar',
+          languageTag: presentation.languageTag!,
           direction: DocumentTextDirection.rightToLeft,
         ),
         createdAt: generatedAt,
@@ -316,9 +223,7 @@ class OperationalReportDocumentService {
               if (metrics.any((metric) => metric.isCurrency))
                 DocumentFinancialSummary(
                   title: 'ملخص القيم المالية',
-                  lines: metrics
-                      .where((metric) => metric.isCurrency)
-                      .take(12)
+                  lines: financialMetrics
                       .map(
                         (metric) => DocumentFinancialLine(
                           label: metric.label,
@@ -352,59 +257,68 @@ class OperationalReportDocumentService {
     );
   }
 
-  DocumentTemplateDefinition _template(
-    OperationalReportType type,
-    ReportPresentationOptions presentation,
-  ) => DocumentTemplateDefinition(
-        id: presentation.template?.id ??
-            TemplateId('netsales.operational-report.${type.wireValue}.executive'),
-        version: presentation.template?.version ??
-            TemplateVersion(major: 1, minor: 0, patch: 0),
-        documentTypeId: DocumentTypeId('netsales.operational-report'),
-        displayName: 'NetSales Executive Operational Report',
-        description: 'Official Arabic executive report summary',
-        supportedLocaleTags: [presentation.languageTag ?? 'ar'],
-        capabilities: TemplateCapabilities([
-          TemplateCapability.pageNumbering,
-          TemplateCapability.repeatingHeader,
-          TemplateCapability.repeatingFooter,
-          TemplateCapability.tables,
-          TemplateCapability.metrics,
-          TemplateCapability.charts,
-          TemplateCapability.coverPage,
-          TemplateCapability.watermark,
-          TemplateCapability.portraitPage,
-          TemplateCapability.landscapePage,
-        ]),
-        isDefault: true,
-        layout: DocumentTemplateLayout.executive,
-      );
-
   static List<DocumentNode> _buildSummaryCharts(
     OperationalReportType type,
     OperationalReportSummary summary,
   ) {
     final nodes = <DocumentNode>[];
-    final chartValues = summary.charts;
     final rawCurrencyCode = summary.values['currency_code'];
-    final currencyCode = rawCurrencyCode is String &&
-            RegExp(r'^[A-Z]{3}$').hasMatch(rawCurrencyCode.trim())
-        ? rawCurrencyCode.trim()
-        : null;
+    final hasCurrencyCode = rawCurrencyCode is String &&
+        RegExp(r'^[A-Z]{3}$').hasMatch(rawCurrencyCode.trim());
+    final currencyCode = hasCurrencyCode ? rawCurrencyCode.trim() : null;
+    final rawCharts = summary.values['charts'];
 
-    for (var index = 0; index < summary.chartSlots.length; index++) {
-      final slot = summary.chartSlots[index];
-      final rawPoints = chartValues[slot.id] ?? const <Map<String, dynamic>>[];
-      if (slot.valueKey == 'amount' && currencyCode == null) continue;
+    if (summary.chartSlots.isNotEmpty && rawCharts is! Map) {
+      throw StateError('استجابة التقرير لا تحتوي على بيانات الرسوم المعلنة.');
+    }
+
+    for (final slot in summary.chartSlots) {
+      if (rawCharts is! Map || !rawCharts.containsKey(slot.id)) {
+        throw StateError('بيانات الرسم ${slot.id} غير موجودة في استجابة الخادم.');
+      }
+      final rawSlotPoints = rawCharts[slot.id];
+      if (rawSlotPoints is! List) {
+        throw StateError('صيغة بيانات الرسم ${slot.id} غير صالحة.');
+      }
+      if (rawSlotPoints.isEmpty) continue;
+      if (slot.valueKey == 'amount' && currencyCode == null) {
+        throw StateError(
+          'رمز العملة مفقود للرسم المالي ${slot.id}؛ لم يتم إسقاط الرسم.',
+        );
+      }
+
+      final chartType = switch (slot.chartType) {
+        'bar' => DocumentChartType.bar,
+        'line' => DocumentChartType.line,
+        'pie' => DocumentChartType.pie,
+        'donut' => DocumentChartType.donut,
+        _ => throw UnsupportedError(
+            'نوع الرسم غير مدعوم دون تحويل: ${slot.chartType}',
+          ),
+      };
 
       final points = <DocumentChartPoint>[];
-      for (final raw in rawPoints) {
+      for (var index = 0; index < rawSlotPoints.length; index++) {
+        final rawItem = rawSlotPoints[index];
+        if (rawItem is! Map) {
+          throw StateError('نقطة الرسم ${slot.id} رقم ${index + 1} غير صالحة.');
+        }
+        final raw = Map<String, dynamic>.from(rawItem);
         final rawValue = raw[slot.valueKey];
         final value = rawValue is num
             ? rawValue.toDouble()
             : double.tryParse(rawValue?.toString() ?? '');
+        if (value == null || !value.isFinite) {
+          throw StateError(
+            'قيمة الرسم ${slot.id} رقم ${index + 1} لا يمكن تمثيلها بدقة.',
+          );
+        }
         final rawLabel = raw[slot.labelKey]?.toString().trim() ?? '';
-        if (value == null || !value.isFinite || rawLabel.isEmpty) continue;
+        if (rawLabel.isEmpty) {
+          throw StateError(
+            'تسمية نقطة الرسم ${slot.id} رقم ${index + 1} مفقودة.',
+          );
+        }
         points.add(
           DocumentChartPoint(
             label: OperationalReportChartLabelMapper.resolve(
@@ -417,24 +331,23 @@ class OperationalReportDocumentService {
         );
       }
 
-      final chartType = switch (slot.chartType) {
-        'line' => DocumentChartType.line,
-        'pie' => DocumentChartType.pie,
-        'donut' => DocumentChartType.donut,
-        _ => DocumentChartType.bar,
-      };
       final maxPoints =
           chartType == DocumentChartType.pie ||
               chartType == DocumentChartType.donut
           ? 12
           : 24;
-      if (points.isEmpty ||
-          points.length > maxPoints ||
-          ((chartType == DocumentChartType.pie ||
-                  chartType == DocumentChartType.donut) &&
-              (points.any((point) => point.value < 0) ||
-                  points.every((point) => point.value == 0)))) {
-        continue;
+      if (points.length > maxPoints) {
+        throw StateError(
+          'الرسم ${slot.id} يتجاوز عدد النقاط المدعوم لهذا النوع.',
+        );
+      }
+      if ((chartType == DocumentChartType.pie ||
+              chartType == DocumentChartType.donut) &&
+          (points.any((point) => point.value < 0) ||
+              points.every((point) => point.value == 0))) {
+        throw StateError(
+          'قيم الرسم الدائري ${slot.id} غير صالحة للتمثيل.',
+        );
       }
 
       final chartTitle = slot.valueKey == 'amount'
@@ -457,7 +370,6 @@ class OperationalReportDocumentService {
             DocumentChartSeries(
               id: slot.id,
               label: chartTitle,
-              color: '059669',
               points: points,
             ),
           ],
@@ -466,7 +378,6 @@ class OperationalReportDocumentService {
     }
     return nodes;
   }
-
 
   static String _reportTitle(
     OperationalReportSummary summary,

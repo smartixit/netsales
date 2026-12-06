@@ -102,7 +102,11 @@ final class DocumentRenderOptions {
     required this.maxPages,
   }) : coverMetadata = Map<String, String>.unmodifiable(coverMetadata) {
     if (documentClassification.trim().isEmpty) {
-      throw ArgumentError.value(documentClassification, 'documentClassification', 'Must not be empty.');
+      throw ArgumentError.value(
+        documentClassification,
+        'documentClassification',
+        'Must not be empty.',
+      );
     }
     if (maxPages < 1 || maxPages > 1000) {
       throw ArgumentError.value(

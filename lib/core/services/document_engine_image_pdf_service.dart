@@ -92,7 +92,8 @@ class DocumentEngineImagePdfService {
             ? TemplateCapability.landscapePage
             : TemplateCapability.portraitPage,
       ]),
-      isDefault: true,
+      theme: DocumentThemeDefinition.executiveEditorial,
+      pageProfile: profile,
       layout: DocumentTemplateLayout.standard,
     );
 
@@ -104,9 +105,10 @@ class DocumentEngineImagePdfService {
       snapshot: snapshot,
       template: template,
       options: DocumentRenderOptions(
-        pageProfile: profile,
         generatedAt: generatedAt,
         showPageNumbers: false,
+        coverPage: false,
+        documentClassification: 'Image export',
         maxPages: 1,
       ),
     );

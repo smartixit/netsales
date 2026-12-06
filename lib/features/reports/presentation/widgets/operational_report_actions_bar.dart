@@ -109,21 +109,27 @@ class OperationalReportActionsBar extends StatelessWidget {
               onPressed: pdfBusy || !hasSummary
                   ? null
                   : () async {
-                      final bytes = await controller
-                          .generateSummaryPdfPreviewBytes();
-                      if (bytes == null || !context.mounted) return;
+                      final artifact = await controller
+                          .generateSummaryPdfPreviewArtifact();
+                      if (artifact == null || !context.mounted) return;
                       final type = controller.selectedType.value;
                       await OperationalReportPdfPreviewSheet.show(
                         context,
-                        bytes: bytes,
+                        bytes: artifact.bytes,
                         title: type != null
                             ? controller.reportLabel(type)
                             : 'معاينة التقرير',
                         fileName:
                             'تقرير_${type?.wireValue ?? 'operational'}.pdf',
-                        onSave: controller.exportSummaryPdf,
-                        onShare: controller.shareSummaryPdf,
-                        onPrint: controller.printSummaryPdf,
+                        onSave: () => controller.exportSummaryPdf(
+                          artifact: artifact,
+                        ),
+                        onShare: () => controller.shareSummaryPdf(
+                          artifact: artifact,
+                        ),
+                        onPrint: () => controller.printSummaryPdf(
+                          artifact: artifact,
+                        ),
                       );
                     },
               loading: pdfBusy,

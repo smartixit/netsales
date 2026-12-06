@@ -205,6 +205,12 @@ class InvoiceDocumentService {
       ],
     );
 
+    final pageProfile = DocumentPageProfile.a4Landscape(
+      marginTop: 42,
+      marginRight: 32,
+      marginBottom: 44,
+      marginLeft: 32,
+    );
     final template = DocumentTemplateDefinition(
       id: TemplateId('netsales.invoice.official'),
       version: TemplateVersion(major: 1, minor: 0, patch: 0),
@@ -219,21 +225,19 @@ class InvoiceDocumentService {
         TemplateCapability.watermark,
         TemplateCapability.landscapePage,
       ]),
-      isDefault: true,
+      theme: DocumentThemeDefinition.executiveEditorial,
+      pageProfile: pageProfile,
       layout: DocumentTemplateLayout.standard,
     );
 
-    return DocumentEnginePdfService.instance.render(
+    final artifact = await DocumentEnginePdfService.instance.render(
       snapshot: snapshot,
       template: template,
       options: DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Landscape(
-          marginTop: 42,
-          marginRight: 32,
-          marginBottom: 44,
-          marginLeft: 32,
-        ),
         generatedAt: generatedAt,
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'مستند مالي رسمي',
         headerText: 'NetSales · فاتورة ${invoice.displayReference}',
         footerText: 'مستند مالي رسمي — بيانات الفاتورة المعتمدة',
         watermark: DocumentWatermark(
@@ -247,6 +251,7 @@ class InvoiceDocumentService {
         maxPages: 20,
       ),
     );
+    return artifact.bytes;
   }
 
   Future<bool> printInvoice(InvoiceEntity invoice) async {

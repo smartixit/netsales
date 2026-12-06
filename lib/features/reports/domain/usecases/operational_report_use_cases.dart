@@ -62,7 +62,8 @@ class GenerateOperationalReportSummaryPdfPreviewUseCase {
   const GenerateOperationalReportSummaryPdfPreviewUseCase(this.repository);
   final OperationalReportRepository repository;
 
-  Future<Uint8List> call({
+  Future<DocumentArtifact> call({
+    required ReportDefinition definition,
     required OperationalReportType type,
     required String pageProfileId,
     required OperationalReportSummary summary,
@@ -72,6 +73,7 @@ class GenerateOperationalReportSummaryPdfPreviewUseCase {
     String? scopeLabel,
     required ReportPresentationOptions presentation,
   }) => repository.generateSummaryPdfPreview(
+    definition: definition,
     type: type,
     pageProfileId: pageProfileId,
     summary: summary,
@@ -112,23 +114,11 @@ class SaveOperationalReportSummaryPdfUseCase {
   final OperationalReportRepository repository;
 
   Future<bool> call({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
+    required DocumentArtifact artifact,
+    required String fileName,
   }) => repository.saveSummaryPdf(
-    type: type,
-    pageProfileId: pageProfileId,
-    summary: summary,
-    organizationName: organizationName,
-    logoUrl: logoUrl,
-    activeFilters: activeFilters,
-    scopeLabel: scopeLabel,
-    presentation: presentation,
+    artifact: artifact,
+    fileName: fileName,
   );
 }
 
@@ -166,23 +156,11 @@ class ShareOperationalReportSummaryPdfUseCase {
   final OperationalReportRepository repository;
 
   Future<bool> call({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
+    required DocumentArtifact artifact,
+    required String fileName,
   }) => repository.shareSummaryPdf(
-    type: type,
-    pageProfileId: pageProfileId,
-    summary: summary,
-    organizationName: organizationName,
-    logoUrl: logoUrl,
-    activeFilters: activeFilters,
-    scopeLabel: scopeLabel,
-    presentation: presentation,
+    artifact: artifact,
+    fileName: fileName,
   );
 }
 
@@ -191,23 +169,11 @@ class PrintOperationalReportSummaryPdfUseCase {
   final OperationalReportRepository repository;
 
   Future<bool> call({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
+    required DocumentArtifact artifact,
+    required String fileName,
   }) => repository.printSummaryPdf(
-    type: type,
-    pageProfileId: pageProfileId,
-    summary: summary,
-    organizationName: organizationName,
-    logoUrl: logoUrl,
-    activeFilters: activeFilters,
-    scopeLabel: scopeLabel,
-    presentation: presentation,
+    artifact: artifact,
+    fileName: fileName,
   );
 }
 

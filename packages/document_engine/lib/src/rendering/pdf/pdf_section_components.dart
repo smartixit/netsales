@@ -7,9 +7,7 @@ import 'document_font_weight.dart';
 import 'pdf_chrome_builder.dart';
 import 'pdf_theme_tokens.dart';
 
-/// Builds enterprise-grade body components for PDF documents:
-/// gradient section title bars, top-ribbon KPI cards, and borderless-side
-/// financial tables with rounded headers.
+/// Shared visual adapters for document section titles, KPIs, and tables.
 final class PdfSectionComponents {
   const PdfSectionComponents({
     required this.tokens,
@@ -21,20 +19,21 @@ final class PdfSectionComponents {
   final PdfShapedTextFn buildText;
   final bool isRtl;
 
-  DocumentTextDirection get _dir =>
-      isRtl ? DocumentTextDirection.rightToLeft : DocumentTextDirection.leftToRight;
+  DocumentTextDirection get _dir => isRtl
+      ? DocumentTextDirection.rightToLeft
+      : DocumentTextDirection.leftToRight;
 
-  /// Gradient section title bar with rounded top corners.
   pw.Widget buildSectionTitleBar(String title) {
+    final theme = tokens.theme;
     return pw.Container(
       width: double.infinity,
       margin: pw.EdgeInsets.only(
-        top: tokens.theme.spacing.sectionGap,
-        bottom: tokens.theme.spacing.blockGap,
+        top: theme.spacing.sectionGap,
+        bottom: theme.spacing.blockGap,
       ),
       padding: pw.EdgeInsets.symmetric(
-        horizontal: tokens.theme.spacing.cardPadding,
-        vertical: tokens.theme.spacing.elementGap,
+        horizontal: theme.spacing.cardPadding,
+        vertical: theme.spacing.elementGap + 2,
       ),
       decoration: pw.BoxDecoration(
         gradient: pw.LinearGradient(
@@ -42,9 +41,9 @@ final class PdfSectionComponents {
           begin: isRtl ? pw.Alignment.centerRight : pw.Alignment.centerLeft,
           end: isRtl ? pw.Alignment.centerLeft : pw.Alignment.centerRight,
         ),
-        borderRadius: const pw.BorderRadius.only(
-          topLeft: pw.Radius.circular(tokens.theme.radius.section),
-          topRight: pw.Radius.circular(tokens.theme.radius.section),
+        borderRadius: pw.BorderRadius.only(
+          topLeft: pw.Radius.circular(theme.radius.section),
+          topRight: pw.Radius.circular(theme.radius.section),
         ),
       ),
       child: buildText(
@@ -52,30 +51,30 @@ final class PdfSectionComponents {
         direction: _dir,
         fontWeight: DocumentFontWeight.bold,
         style: pw.TextStyle(
-          fontSize: tokens.theme.typography.sectionSize,
+          fontSize: theme.typography.sectionSize,
           color: tokens.white,
         ),
       ),
     );
   }
 
-  /// KPI card with a 3.5pt top accent ribbon, dot indicator, and crisp value.
   pw.Widget buildKpiCard({
     required String label,
     required String value,
     String? caption,
     required PdfColor accentColor,
   }) {
+    final theme = tokens.theme;
     return pw.Container(
-      margin: pw.EdgeInsets.symmetric(vertical: tokens.theme.spacing.elementGap),
+      margin: pw.EdgeInsets.symmetric(vertical: theme.spacing.elementGap / 2),
       decoration: pw.BoxDecoration(
-        color: PdfColors.white,
+        color: tokens.surface,
         border: pw.Border.all(
           color: tokens.border,
-          width: tokens.theme.tables.borderWidth,
+          width: theme.tables.borderWidth,
         ),
         borderRadius: pw.BorderRadius.all(
-          pw.Radius.circular(tokens.theme.radius.card),
+          pw.Radius.circular(theme.radius.card),
         ),
       ),
       child: pw.Column(
@@ -83,16 +82,17 @@ final class PdfSectionComponents {
         mainAxisSize: pw.MainAxisSize.min,
         children: [
           pw.Container(
-            height: tokens.theme.metrics.accentBarHeight,
+            height: theme.metrics.accentBarHeight,
             decoration: pw.BoxDecoration(
               color: accentColor,
-              borderRadius: const pw.BorderRadius.vertical(
-                top: pw.Radius.circular(tokens.theme.radius.card),
+              borderRadius: pw.BorderRadius.only(
+                topLeft: pw.Radius.circular(theme.radius.card),
+                topRight: pw.Radius.circular(theme.radius.card),
               ),
             ),
           ),
           pw.Padding(
-            padding: pw.EdgeInsets.all(tokens.theme.spacing.cardPadding),
+            padding: pw.EdgeInsets.all(theme.spacing.cardPadding),
             child: pw.Column(
               crossAxisAlignment: pw.CrossAxisAlignment.start,
               mainAxisSize: pw.MainAxisSize.min,
@@ -100,46 +100,48 @@ final class PdfSectionComponents {
                 pw.Row(
                   children: [
                     pw.Container(
-                      width: 5,
-                      height: 5,
+                      width: theme.metrics.iconSize / 2,
+                      height: theme.metrics.iconSize / 2,
                       decoration: pw.BoxDecoration(
                         color: accentColor,
                         shape: pw.BoxShape.circle,
                       ),
                     ),
-                    pw.SizedBox(width: tokens.theme.spacing.elementGap),
+                    pw.SizedBox(width: theme.spacing.elementGap),
                     pw.Expanded(
                       child: buildText(
                         label,
                         direction: _dir,
                         fontWeight: DocumentFontWeight.medium,
                         style: pw.TextStyle(
-                          fontSize: tokens.theme.metrics.labelSize,
+                          fontSize: theme.metrics.labelSize,
                           color: tokens.textMuted,
                         ),
                       ),
                     ),
                   ],
                 ),
-                pw.SizedBox(height: tokens.theme.metrics.labelValueGap),
+                pw.SizedBox(height: theme.metrics.labelValueGap),
                 buildText(
                   value,
                   direction: DocumentTextDirection.auto,
                   fontWeight: DocumentFontWeight.bold,
                   style: pw.TextStyle(
-                    fontSize: tokens.theme.metrics.valueSize,
+                    fontSize: theme.metrics.valueSize,
                     color: tokens.textPrimary,
                   ),
                 ),
                 if (caption != null)
                   pw.Padding(
-                    padding: pw.EdgeInsets.only(top: tokens.theme.spacing.elementGap),
+                    padding: pw.EdgeInsets.only(
+                      top: theme.spacing.elementGap,
+                    ),
                     child: buildText(
                       caption,
                       direction: _dir,
                       fontWeight: DocumentFontWeight.regular,
                       style: pw.TextStyle(
-                        fontSize: tokens.theme.metrics.captionSize,
+                        fontSize: theme.metrics.captionSize,
                         color: tokens.textMuted,
                       ),
                     ),
@@ -152,31 +154,28 @@ final class PdfSectionComponents {
     );
   }
 
-  /// Borderless-side financial table with rounded header and clean horizontal rules.
   pw.Widget buildTable({
     required List<DocumentTableColumn> columns,
     required List<DocumentTableRow> rows,
     required DocumentTableStyle style,
     required String Function(dynamic value) formatValue,
   }) {
+    final theme = tokens.theme;
     final weights = style.columnWeights;
-    final compact = style.compact ?? tokens.theme.tables.compactRows;
-    final stripedRows = style.stripedRows ?? tokens.theme.tables.stripedRows;
-    final showBorders = style.showBorders ?? tokens.theme.tables.showBorders;
-    final headerColor = style.headerColor == null
-        ? tokens.theme.tables.headerBackground
-        : style.headerColor!;
-    final alternateRowColor = style.alternateRowColor == null
-        ? tokens.theme.tables.alternateRowBackground
-        : style.alternateRowColor!;
+    final compact = style.compact ?? theme.tables.compactRows;
+    final stripedRows = style.stripedRows ?? theme.tables.stripedRows;
+    final showBorders = style.showBorders ?? theme.tables.showBorders;
+    final headerColor = style.headerColor ?? theme.tables.headerBackground;
+    final alternateRowColor =
+        style.alternateRowColor ?? theme.tables.alternateRowBackground;
     final tableRows = <pw.TableRow>[
       pw.TableRow(
         repeat: true,
         decoration: pw.BoxDecoration(
           color: PdfThemeTokens.parseHex(headerColor),
           borderRadius: pw.BorderRadius.only(
-            topLeft: pw.Radius.circular(tokens.theme.radius.table),
-            topRight: pw.Radius.circular(tokens.theme.radius.table),
+            topLeft: pw.Radius.circular(theme.radius.table),
+            topRight: pw.Radius.circular(theme.radius.table),
           ),
         ),
         children: [
@@ -190,20 +189,24 @@ final class PdfSectionComponents {
             ),
         ],
       ),
-      for (var rowIdx = 0; rowIdx < rows.length; rowIdx++)
+      for (var rowIndex = 0; rowIndex < rows.length; rowIndex++)
         pw.TableRow(
-          decoration: stripedRows && rowIdx.isOdd
-              ? pw.BoxDecoration(color: PdfThemeTokens.parseHex(alternateRowColor))
+          decoration: stripedRows && rowIndex.isOdd
+              ? pw.BoxDecoration(
+                  color: PdfThemeTokens.parseHex(alternateRowColor),
+                )
               : pw.BoxDecoration(color: tokens.surface),
           children: [
-            for (var colIdx = 0; colIdx < rows[rowIdx].cells.length; colIdx++)
+            for (var columnIndex = 0;
+                columnIndex < rows[rowIndex].cells.length;
+                columnIndex++)
               _buildTableCell(
-                text: formatValue(rows[rowIdx].cells[colIdx].value),
-                alignment: columns[colIdx].alignment,
+                text: formatValue(rows[rowIndex].cells[columnIndex].value),
+                alignment: columns[columnIndex].alignment,
                 isHeader: false,
-                compact: style.compact,
+                compact: compact,
                 direction:
-                    rows[rowIdx].cells[colIdx].direction ??
+                    rows[rowIndex].cells[columnIndex].direction ??
                     DocumentTextDirection.auto,
               ),
           ],
@@ -215,14 +218,14 @@ final class PdfSectionComponents {
           ? pw.TableBorder(
               horizontalInside: pw.BorderSide(
                 color: tokens.borderLight,
-                width: tokens.theme.tables.borderWidth,
+                width: theme.tables.borderWidth,
               ),
               left: pw.BorderSide.none,
               right: pw.BorderSide.none,
               top: pw.BorderSide.none,
               bottom: pw.BorderSide(
                 color: tokens.primary,
-                width: tokens.theme.tables.borderWidth,
+                width: theme.tables.borderWidth,
               ),
             )
           : null,
@@ -243,6 +246,7 @@ final class PdfSectionComponents {
     required bool compact,
     required DocumentTextDirection direction,
   }) {
+    final theme = tokens.theme;
     final textAlign = switch (alignment) {
       DocumentCellAlignment.leading =>
         isRtl ? pw.TextAlign.right : pw.TextAlign.left,
@@ -254,8 +258,14 @@ final class PdfSectionComponents {
 
     return pw.Padding(
       padding: pw.EdgeInsets.symmetric(
-        horizontal: tokens.theme.tables.horizontalPadding,
-        vertical: tokens.theme.tables.verticalPadding,
+        horizontal: compact
+            ? theme.tables.horizontalPadding * 0.8
+            : theme.tables.horizontalPadding,
+        vertical: isHeader
+            ? theme.tables.verticalPadding
+            : compact
+                ? theme.tables.verticalPadding * 0.8
+                : theme.tables.verticalPadding,
       ),
       child: buildText(
         text,
@@ -266,11 +276,11 @@ final class PdfSectionComponents {
             : DocumentFontWeight.regular,
         style: pw.TextStyle(
           fontSize: isHeader
-              ? tokens.theme.tables.headerFontSize
-              : tokens.theme.tables.cellFontSize,
+              ? theme.tables.headerFontSize
+              : theme.tables.cellFontSize,
           color: isHeader
-              ? PdfThemeTokens.parseHex(tokens.theme.tables.headerText)
-              : PdfThemeTokens.parseHex(tokens.theme.tables.cellText),
+              ? PdfThemeTokens.parseHex(theme.tables.headerText)
+              : PdfThemeTokens.parseHex(theme.tables.cellText),
         ),
       ),
     );

@@ -34,7 +34,8 @@ abstract interface class OperationalReportRepository {
     required ReportCriteria criteria,
   });
 
-  Future<Uint8List> generateSummaryPdfPreview({
+  Future<DocumentArtifact> generateSummaryPdfPreview({
+    required ReportDefinition definition,
     required OperationalReportType type,
     required String pageProfileId,
     required OperationalReportSummary summary,
@@ -55,36 +56,18 @@ abstract interface class OperationalReportRepository {
   Future<OperationalReportExport> getExportStatus(String exportId);
 
   Future<bool> saveSummaryPdf({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
+    required DocumentArtifact artifact,
+    required String fileName,
   });
 
   Future<bool> shareSummaryPdf({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
+    required DocumentArtifact artifact,
+    required String fileName,
   });
 
   Future<bool> printSummaryPdf({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
+    required DocumentArtifact artifact,
+    required String fileName,
   });
 
   Future<bool> saveDetailedPdf({
