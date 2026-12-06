@@ -22,13 +22,6 @@ class CommercialPresentationCoordinator {
         ? link.displayPosName
         : link.displayNetworkName;
     final items = <CustomBottomSheetActionItem>[
-      CustomBottomSheetActionItem(
-        title: isNetworkView
-            ? 'عرض ملف نقطة البيع المعتمد'
-            : 'عرض ملف مزود الشبكة المعتمد',
-        icon: isNetworkView ? Icons.storefront_outlined : Icons.hub_outlined,
-        onTap: () => openPartnerDetails(link),
-      ),
       if (controller.canViewRelationshipLifecycle)
         CustomBottomSheetActionItem(
           title: 'الاتفاقيات وسجل أحداث العلاقة',
