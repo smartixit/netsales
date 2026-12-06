@@ -218,6 +218,7 @@ void main() {
     () {
       final summary = OperationalReportSummary(
         {
+          'currency_code': 'YER',
           'charts': {
             'unsupported': [
               {'period': '2026-12-01', 'amount': 10},
