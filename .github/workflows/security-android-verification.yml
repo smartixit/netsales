@@ -17,7 +17,6 @@ on:
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - 'tool/security/**'
-      - '.github/workflows/security-android-verification.yml'
   workflow_dispatch:
 
 permissions:

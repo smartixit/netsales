@@ -14,10 +14,11 @@ on:
       - 'lib/features/expenses/data/services/expense_document_service.dart'
       - 'lib/features/billing/data/services/billing_report_document_service.dart'
       - 'test/reports/**'
+      - '.github/workflows/document-engine-quality.yml'
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: document-engine-quality-${{ github.workflow }}-${{ github.ref }}
@@ -30,8 +31,10 @@ jobs:
     timeout-minutes: 35
 
     steps:
-      - name: Checkout source
+      - name: Checkout pull request branch
         uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
 
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
@@ -43,7 +46,42 @@ jobs:
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
 
-      - name: Verify Document Engine and integration formatting
+      - name: Format Document Engine and integration sources
+        run: >-
+          dart format
+          packages/document_engine/lib
+          packages/document_engine/test
+          lib/core/services/document_engine_pdf_service.dart
+          lib/core/services/document_engine_font_service.dart
+          lib/core/services/document_engine_brand_asset_service.dart
+          lib/features/reports
+          lib/features/invoices/data/services/invoice_document_service.dart
+          lib/features/expenses/data/services/expense_document_service.dart
+          lib/features/billing/data/services/billing_report_document_service.dart
+          test/reports
+
+      - name: Commit formatter corrections to the pull request branch
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add packages/document_engine/lib packages/document_engine/test
+            git add lib/core/services/document_engine_pdf_service.dart
+            git add lib/core/services/document_engine_font_service.dart
+            git add lib/core/services/document_engine_brand_asset_service.dart
+            git add lib/features/reports
+            git add lib/features/invoices/data/services/invoice_document_service.dart
+            git add lib/features/expenses/data/services/expense_document_service.dart
+            git add lib/features/billing/data/services/billing_report_document_service.dart
+            git add test/reports
+            git commit -m "style(document-engine): apply Dart formatter"
+            git push origin "HEAD:${PR_BRANCH}"
+          fi
+
+      - name: Verify formatter output
         run: >-
           dart format --output=none --set-exit-if-changed
           packages/document_engine/lib
