@@ -19,11 +19,7 @@ class BillingTrialEligibilityModel extends BillingTrialEligibilityEntity {
     return BillingTrialEligibilityModel(
       purchaseReady: BillingModelValues.boolean(json['purchase_ready']),
       trialEligible: BillingModelValues.boolean(trial['eligible']),
-      blockers: (json['purchase_blockers'] is List
-              ? json['purchase_blockers'] as List
-              : const [])
-          .map((value) => value.toString())
-          .toList(growable: false),
+      blockers: BillingModelValues.strings(json['purchase_blockers']),
       reasonCode: BillingModelValues.string(trial['reason_code']),
       trial: policy.isEmpty ? null : BillingTrialPolicyModel.fromJson(policy),
     );
