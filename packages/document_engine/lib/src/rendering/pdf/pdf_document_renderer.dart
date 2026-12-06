@@ -627,6 +627,11 @@ final class PdfDocumentRenderer implements DocumentRenderer {
             nodeIndex + 1 < section.nodes.length &&
             section.nodes[nodeIndex + 1] is DocumentChart) {
           final chart = section.nodes[++nodeIndex] as DocumentChart;
+          widgets.add(
+            pw.NewPage(
+              freeSpace: _chartOpeningSpace(template.theme, hasSectionTitle: true),
+            ),
+          );
           widgets.addAll(
             _chartWidgets(
               chart,
@@ -692,6 +697,14 @@ final class PdfDocumentRenderer implements DocumentRenderer {
               ),
             );
           case DocumentChart():
+            widgets.add(
+              pw.NewPage(
+                freeSpace: _chartOpeningSpace(
+                  template.theme,
+                  hasSectionTitle: false,
+                ),
+              ),
+            );
             widgets.addAll(
               _chartWidgets(node, template.theme, sections, isRtl: isRtl),
             );
@@ -1346,6 +1359,25 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       );
     }
     return pw.Column(children: rows);
+  }
+
+  double _chartOpeningSpace(
+    DocumentThemeDefinition theme, {
+    required bool hasSectionTitle,
+  }) {
+    final titleHeight = theme.typography.sectionSize * 1.5;
+    final subtitleHeight = theme.typography.captionSize * 1.5;
+    final sectionTitleHeight = hasSectionTitle
+        ? theme.typography.sectionSize +
+              theme.spacing.sectionGap +
+              theme.spacing.blockGap
+        : 0.0;
+    return theme.charts.height +
+        titleHeight +
+        subtitleHeight +
+        sectionTitleHeight +
+        theme.spacing.elementGap * 2 +
+        24;
   }
 
   List<pw.Widget> _chartWidgets(
