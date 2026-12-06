@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
-import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
-import 'package:netsales/widgets/cards/custom_surface_card.dart';
-import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_statement_currency_card.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
+import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
-import 'package:netsales/widgets/indicators/custom_interactive_amount_text.dart';
 
 class BillingStatementSection extends StatelessWidget {
   const BillingStatementSection({required this.controller, super.key});
@@ -16,26 +16,55 @@ class BillingStatementSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+
     return Obx(() {
       final statement = controller.statementData.value;
       final rawBalances = statement?['balances_by_currency'];
       final balances = rawBalances is List
           ? rawBalances
                 .whereType<Map<String, dynamic>>()
-                .map((row) => Map<String, dynamic>.from(row))
                 .toList(growable: false)
           : const <Map<String, dynamic>>[];
-      final period = statement?['period'];
-      final periodData = period is Map
-          ? Map<String, dynamic>.from(period)
+      final rawPeriod = statement?['period'];
+      final period = rawPeriod is Map
+          ? Map<String, dynamic>.from(rawPeriod)
           : const <String, dynamic>{};
+      final from = period['from']?.toString();
+      final to = period['to']?.toString();
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(4, 18, 4, 8),
-            child: Text('ملخص الذمم والأرصدة', style: AppTypography.titleMedium),
+            padding: EdgeInsetsDirectional.only(
+              top: AppSpacing.lg,
+              bottom: AppSpacing.md,
+              start: AppSpacing.xs,
+              end: AppSpacing.xs,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('كشف الذمم والأرصدة', style: AppTypography.titleMedium),
+                AppSpacing.vXxs,
+                Text(
+                  'كل عملة معروضة في رصيد مستقل دون جمع أرصدة العملات المختلفة.',
+                  style: AppTypography.bodySmall.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                if (from != null || to != null) ...[
+                  AppSpacing.vXs,
+                  Text(
+                    'الفترة: \${from ?? '—'} – \${to ?? '—'}',
+                    style: AppTypography.caption.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            ),
           ),
           if (controller.isStatementLoading.value && statement == null)
             const CustomStateView.loading(
@@ -43,10 +72,11 @@ class BillingStatementSection extends StatelessWidget {
               skeleton: CustomStateSkeleton(
                 layout: CustomStateSkeletonLayout.list,
                 itemCount: 2,
-                cardHeight: 112,
+                cardHeight: 180,
               ),
             )
-          else if (controller.statementError.value != null && statement == null)
+          else if (controller.statementError.value != null &&
+              statement == null)
             CustomErrorState.compact(
               title: 'تعذر تحميل كشف النشاط',
               subtitle: controller.statementError.value,
@@ -56,112 +86,13 @@ class BillingStatementSection extends StatelessWidget {
             const CustomEmptyState.compact(
               title: 'لا توجد حركة مالية مسجلة ضمن الفترة المعروضة',
             )
-          else ...[
-            Padding(
-              padding: const EdgeInsetsDirectional.fromSTEB(4, 0, 4, 8),
-              child: Text(
-                'الفترة: ${periodData['from']?.toString() ?? '—'} – ${periodData['to']?.toString() ?? '—'}',
-                style: AppTypography.bodySmall,
-              ),
-            ),
-            ...balances.map((balance) {
-              final rawCurrency = balance['currency'];
-              final currency = rawCurrency is Map
-                  ? Map<String, dynamic>.from(rawCurrency)
-                  : const <String, dynamic>{};
-              final code = currency['code']?.toString();
-              final places = (currency['decimal_places'] as num?)?.toInt() ?? 2;
-  
-              return CustomSurfaceCard(
-                margin: const EdgeInsets.all(4),
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Padding(
-                      padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 14, 4),
-                      child: Text(
-                        '${currency['name']?.toString() ?? 'العملة'} (${code ?? '—'})',
-                        style: AppTypography.titleSmall,
-                      ),
-                    ),
-                    CustomInfoListTile(
-                      title: const Text('الذمم الافتتاحية'),
-                      trailing: CustomInteractiveAmountText(
-                        amount: balance['opening_receivable'] ?? '—',
-                        currencyCode: code,
-                        decimalPlaces: places,
-                        enableTooltip: false,
-                        trailingText: code,
-                      ),
-                    ),
-                    CustomInfoListTile(
-                      title: const Text('الفواتير الصادرة'),
-                      trailing: CustomInteractiveAmountText(
-                        amount: balance['invoiced'] ?? '—',
-                        currencyCode: code,
-                        decimalPlaces: places,
-                        enableTooltip: false,
-                        trailingText: code,
-                      ),
-                    ),
-                    CustomInfoListTile(
-                      title: const Text('المدفوعات المعتمدة'),
-                      trailing: CustomInteractiveAmountText(
-                        amount: balance['verified_payments'] ?? '—',
-                        currencyCode: code,
-                        decimalPlaces: places,
-                        enableTooltip: false,
-                        trailingText: code,
-                      ),
-                    ),
-                    CustomInfoListTile(
-                      title: const Text('الإشعارات المطبقة'),
-                      trailing: CustomInteractiveAmountText(
-                        amount: balance['credits_applied'] ?? '—',
-                        currencyCode: code,
-                        decimalPlaces: places,
-                        enableTooltip: false,
-                        trailingText: code,
-                      ),
-                    ),
-                    CustomInfoListTile(
-                      title: const Text('الذمم المستحقة'),
-                      trailing: CustomInteractiveAmountText(
-                        amount: balance['closing_receivable'] ?? '—',
-                        currencyCode: code,
-                        decimalPlaces: places,
-                        enableTooltip: false,
-                        trailingText: code,
-                      ),
-                    ),
-                    CustomInfoListTile(
-                      title: const Text('رصيد العميل الدائن'),
-                      trailing: CustomInteractiveAmountText(
-                        amount: balance['closing_customer_credit'] ?? '—',
-                        currencyCode: code,
-                        decimalPlaces: places,
-                        enableTooltip: false,
-                        trailingText: code,
-                      ),
-                    ),
-                    CustomInfoListTile(
-                      title: const Text('رصيد قابل للاسترداد'),
-                      trailing: CustomInteractiveAmountText(
-                        amount: balance['closing_refundable_credit'] ?? '—',
-                        currencyCode: code,
-                        decimalPlaces: places,
-                        enableTooltip: false,
-                        trailingText: code,
-                      ),
-                    ),
-                  ],
-                ),
-              );
-            }),
-          ],
+          else
+            for (final balance in balances) ...[
+              BillingStatementCurrencyCard(balance: balance),
+              AppSpacing.vMd,
+            ],
         ],
-        );
+      );
     });
   }
 }
