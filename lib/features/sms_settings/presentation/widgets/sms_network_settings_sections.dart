@@ -31,9 +31,7 @@ class SmsNetworkIdentityCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: .5),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: .5)),
         boxShadow: [
           BoxShadow(
             color: colors.shadow.withValues(alpha: .035),
@@ -203,10 +201,8 @@ class SmsSettingsStatusNotice extends StatelessWidget {
                 AppSpacing.vXs,
                 Text(
                   message,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    height: 1.45,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.onSurfaceVariant, height: 1.45),
                 ),
               ],
             ),
@@ -290,10 +286,7 @@ class SmsNotificationPreferencesSection extends StatelessWidget {
 }
 
 class _SmsPreferenceGroup extends StatelessWidget {
-  const _SmsPreferenceGroup({
-    required this.title,
-    required this.children,
-  });
+  const _SmsPreferenceGroup({required this.title, required this.children});
 
   final String title;
   final List<Widget> children;
@@ -306,9 +299,7 @@ class _SmsPreferenceGroup extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: .55),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: .55)),
         boxShadow: [
           BoxShadow(
             color: colors.shadow.withValues(alpha: .025),

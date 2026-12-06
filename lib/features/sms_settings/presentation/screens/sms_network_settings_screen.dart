@@ -135,8 +135,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                     const SmsSettingsStatusNotice(
                       icon: Icons.pause_circle_outline_rounded,
                       title: 'الشبكة غير نشطة',
-                      message:
-                          'إعدادات الرسائل متاحة للعرض فقط حتى إعادة تنشيط الشبكة.',
+                      message: 'إعدادات الرسائل متاحة للعرض فقط حتى إعادة تنشيط الشبكة.',
                       isWarning: true,
                     ),
                   ],
@@ -145,8 +144,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                     const SmsSettingsStatusNotice(
                       icon: Icons.sms_failed_outlined,
                       title: 'خدمة الرسائل متوقفة من المنصة',
-                      message:
-                          'لن يتم إرسال الرسائل أو اختبار البوابة حتى يعيد مسؤول المنصة تفعيل الخدمة.',
+                      message: 'لن يتم إرسال الرسائل أو اختبار البوابة حتى يعيد مسؤول المنصة تفعيل الخدمة.',
                       isWarning: true,
                     ),
                   ],
@@ -157,15 +155,12 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                     value: settings.isEnabled,
                     icon: Icons.sms_outlined,
                     enabled: canEdit,
-                    onChanged: canEdit
-                        ? controller.updateNetworkEnabled
-                        : null,
+                    onChanged: canEdit ? controller.updateNetworkEnabled : null,
                   ),
                   AppSpacing.vXl,
                   const SmsSettingsSectionHeading(
                     title: 'أنواع الإشعارات',
-                    subtitle:
-                        'اختر الأحداث التي تستدعي إرسال رسالة نصية لمستخدمي الشبكة.',
+                    subtitle: 'اختر الأحداث التي تستدعي إرسال رسالة نصية لمستخدمي الشبكة.',
                     icon: Icons.notifications_active_outlined,
                   ),
                   AppSpacing.vSm,
@@ -177,8 +172,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                   AppSpacing.vLg,
                   const SmsSettingsSectionHeading(
                     title: 'بوابة الإرسال',
-                    subtitle:
-                        'بيانات الاتصال بحساب بوابة الرسائل والجهاز المرتبط بها.',
+                    subtitle: 'بيانات الاتصال بحساب بوابة الرسائل والجهاز المرتبط بها.',
                     icon: Icons.settings_input_antenna_outlined,
                   ),
                   AppSpacing.vSm,

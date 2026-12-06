@@ -35,9 +35,7 @@ class SmsNetworkGatewaySettingsCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: .5),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: .5)),
       ),
       child: settings.useCustomGateway
           ? Column(
@@ -90,8 +88,7 @@ class SmsNetworkGatewaySettingsCard extends StatelessWidget {
                   const SmsSettingsStatusNotice(
                     icon: Icons.info_outline_rounded,
                     title: 'بيانات الاعتماد غير مكتملة',
-                    message:
-                        'أدخل اسم مستخدم وكلمة مرور صالحين لحساب بوابة الرسائل حتى يتمكن الخادم من استخراج رموز المصادقة تلقائيًا.',
+                    message: 'أدخل اسم مستخدم وكلمة مرور صالحين لحساب بوابة الرسائل حتى يتمكن الخادم من استخراج رموز المصادقة تلقائيًا.',
                     isWarning: true,
                   ),
                   AppSpacing.vMd,
@@ -121,9 +118,10 @@ class SmsNetworkGatewaySettingsCard extends StatelessWidget {
                             final uri = Uri.tryParse(normalized);
                             if (uri == null ||
                                 uri.host.isEmpty ||
-                                !{'http', 'https'}.contains(
-                                  uri.scheme.toLowerCase(),
-                                )) {
+                                !{
+                                  'http',
+                                  'https',
+                                }.contains(uri.scheme.toLowerCase())) {
                               return 'أدخل رابطًا صحيحًا يبدأ بـ https://';
                             }
                             return null;
@@ -221,9 +219,8 @@ class SmsNetworkGatewaySettingsCard extends StatelessWidget {
                 Text(
                   'تتم إدارة رموز الوصول والتجديد تلقائيًا وبشكل آمن بواسطة الخادم.',
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.onSurfaceVariant),
                 ),
               ],
             )
@@ -242,16 +239,14 @@ class SmsNetworkGatewaySettingsCard extends StatelessWidget {
                     children: [
                       Text(
                         'بوابة النظام العامة',
-                        style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
+                        style: Theme.of(context).textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.w700),
                       ),
                       AppSpacing.vXs,
                       Text(
                         'هذه الشبكة تستخدم بوابة الرسائل التي اعتمدها مسؤول المنصة. لا يمكن تغيير نوع البوابة أو بيانات اعتمادها من هذه الشاشة.',
-                        style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                        style: Theme.of(context).textTheme.bodySmall
+                            ?.copyWith(color: colors.onSurfaceVariant),
                       ),
                     ],
                   ),
