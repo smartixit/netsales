@@ -61,7 +61,7 @@ class BillingOverviewQuotaSection extends StatelessWidget {
             crossAxisCount: columns,
             crossAxisSpacing: AppSpacing.md,
             mainAxisSpacing: AppSpacing.md,
-            mainAxisExtent: 202,
+            mainAxisExtent: 232,
           ),
           itemBuilder: (context, index) {
             final feature = features[index];
@@ -71,7 +71,7 @@ class BillingOverviewQuotaSection extends StatelessWidget {
                 : const <String, dynamic>{};
 
             return CustomSurfaceCard(
-              padding: EdgeInsets.all(AppSpacing.lg),
+              padding: EdgeInsets.all(AppSpacing.md),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
@@ -104,9 +104,8 @@ class BillingOverviewQuotaSection extends StatelessWidget {
                     ],
                   ),
                   AppSpacing.vMd,
-                  Expanded(
-                    child: BillingResourceQuotaIndicator(quota: quota),
-                  ),
+                  AppSpacing.vXs,
+                  BillingResourceQuotaIndicator(quota: quota),
                 ],
               ),
             );

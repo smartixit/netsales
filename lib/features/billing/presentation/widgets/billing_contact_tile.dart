@@ -106,6 +106,7 @@ class BillingContactTile extends StatelessWidget {
                 CustomButton.text(
                   text: 'تعيين أساسية',
                   size: AppButtonSize.small,
+                  foregroundColor: colors.primary,
                   onPressed: () => controller.updateContact(
                     contact.contactId,
                     BillingAccountContactInputEntity(
@@ -121,6 +122,7 @@ class BillingContactTile extends StatelessWidget {
                 text: 'تعديل',
                 size: AppButtonSize.small,
                 prefix: Icons.edit_outlined,
+                foregroundColor: colors.primary,
                 onPressed: () => BillingDialogs.editContact(controller, contact),
               ),
               CustomButton.text(

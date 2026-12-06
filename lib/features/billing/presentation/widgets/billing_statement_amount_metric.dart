@@ -27,17 +27,24 @@ class BillingStatementAmountMetric extends StatelessWidget {
       children: [
         Text(
           label,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: AppTypography.labelSmall.copyWith(
             color: colors.onSurfaceVariant,
           ),
         ),
         AppSpacing.vXxs,
-        CustomInteractiveAmountText(
-          amount: amount ?? '—',
-          currencyCode: currencyCode,
-          decimalPlaces: decimalPlaces,
-          enableTooltip: false,
-          trailingText: currencyCode,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          alignment: AlignmentDirectional.centerStart,
+          child: CustomInteractiveAmountText(
+            amount: amount ?? '—',
+            style: AppTypography.titleSmall,
+            currencyCode: currencyCode,
+            decimalPlaces: decimalPlaces,
+            enableTooltip: false,
+            trailingText: currencyCode,
+          ),
         ),
       ],
     );

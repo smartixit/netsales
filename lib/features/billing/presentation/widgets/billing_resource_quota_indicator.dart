@@ -25,30 +25,37 @@ class BillingResourceQuotaIndicator extends StatelessWidget {
     final progressColor = exhausted ? colors.error : colors.primary;
 
     return Column(
+      mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text('الاستهلاك الفعلي', style: AppTypography.labelMedium),
-        AppSpacing.vXs,
-        Wrap(
-          spacing: AppSpacing.md,
-          runSpacing: AppSpacing.xs,
-          children: [
-            Text('المستخدم: $used', style: AppTypography.bodySmall),
-            Text(
-              unlimited ? 'الحد الأقصى: غير محدود' : 'الحد الأقصى: ${limit ?? '—'}',
-              style: AppTypography.bodySmall,
-            ),
-            Text(
-              unlimited ? 'المتبقي: غير محدود' : 'المتبقي: ${remaining ?? '—'}',
-              style: AppTypography.bodySmall.copyWith(
-                color: exhausted ? colors.error : colors.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ],
+        Text(
+          'الاستهلاك الفعلي',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.labelMedium,
         ),
+        AppSpacing.vXxs,
+        Text(
+          unlimited ? '$used مستخدم' : '$used / ${limit ?? '—'}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.titleSmall,
+        ),
+        AppSpacing.vXxs,
+        Text(
+          unlimited ? 'غير محدود' : 'المتبقي: ${remaining ?? '—'}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: AppTypography.bodySmall.copyWith(
+            color: exhausted ? colors.error : colors.onSurfaceVariant,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        AppSpacing.vXxs,
         Text(
           exhausted ? 'الحصة مستنفدة' : 'الحصة غير مستنفدة',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: AppTypography.labelSmall.copyWith(
             color: exhausted ? colors.error : colors.success,
             fontWeight: FontWeight.w600,
@@ -58,29 +65,18 @@ class BillingResourceQuotaIndicator extends StatelessWidget {
           AppSpacing.vXs,
           ClipRRect(
             borderRadius: BorderRadius.circular(99),
-            child: LayoutBuilder(
-              builder: (context, constraints) => Stack(
-                children: [
-                  Container(
-                    height: 6.h,
-                    width: constraints.maxWidth,
-                    color: colors.surfaceContainerHighest,
-                  ),
-                  Container(
-                    height: 6.h,
-                    width: constraints.maxWidth * progress,
-                    decoration: BoxDecoration(
-                      color: progressColor,
-                      borderRadius: BorderRadius.circular(99),
-                    ),
-                  ),
-                ],
-              ),
+            child: LinearProgressIndicator(
+              value: progress,
+              minHeight: 6.h,
+              backgroundColor: colors.surfaceContainerHighest,
+              valueColor: AlwaysStoppedAnimation<Color>(progressColor),
             ),
           ),
           AppSpacing.vXxs,
           Text(
             '${percentage?.toStringAsFixed(1) ?? '0.0'}% من الحصة مستخدم',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
             style: AppTypography.caption.copyWith(
               color: exhausted ? colors.error : colors.onSurfaceVariant,
             ),

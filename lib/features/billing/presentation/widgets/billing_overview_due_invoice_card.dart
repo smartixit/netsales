@@ -220,6 +220,7 @@ class BillingOverviewDueInvoiceCard extends StatelessWidget {
             children: [
               CustomButton.text(
                 text: 'التفاصيل',
+                foregroundColor: colors.primary,
                 onPressed: onDetails,
               ),
               if (canSubmitPayment && hasPaymentMethods)
