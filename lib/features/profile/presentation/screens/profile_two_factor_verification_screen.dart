@@ -19,7 +19,7 @@ class ProfileTwoFactorVerificationScreen extends GetView<Profile2faController> {
       onBackPressed: () => Get.back<void>(),
       maxWidth: AppBreakpoints.maxFormWidth,
       applyDefaultContentPadding: true,
-    body: Column(
+      body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           OtpVerificationHeader(
