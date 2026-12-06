@@ -9,11 +9,11 @@ class MembershipCardActionBar extends StatelessWidget {
   const MembershipCardActionBar({
     super.key,
     required this.onDetails,
-    required this.onMoreActions,
+    this.onMoreActions,
   });
 
   final VoidCallback onDetails;
-  final VoidCallback onMoreActions;
+  final VoidCallback? onMoreActions;
 
   @override
   Widget build(BuildContext context) {
@@ -30,16 +30,18 @@ class MembershipCardActionBar extends StatelessWidget {
             onPressed: onDetails,
           ),
         ),
-        AppSpacing.hXs,
-        CustomButton.icon(
-          icon: Icons.more_horiz_rounded,
-          tooltip: 'المزيد من الخيارات',
-          dimension: 38.r,
-          backgroundColor: colors.surfaceContainer,
-          foregroundColor: colors.onSurfaceVariant,
-          borderColor: colors.outlineVariant.withValues(alpha: .6),
-          onPressed: onMoreActions,
-        ),
+        if (onMoreActions != null) ...[
+          AppSpacing.hXs,
+          CustomButton.icon(
+            icon: Icons.more_horiz_rounded,
+            tooltip: 'المزيد من الخيارات',
+            dimension: 38.r,
+            backgroundColor: colors.surfaceContainer,
+            foregroundColor: colors.onSurfaceVariant,
+            borderColor: colors.outlineVariant.withValues(alpha: .6),
+            onPressed: onMoreActions,
+          ),
+        ],
       ],
     );
   }
