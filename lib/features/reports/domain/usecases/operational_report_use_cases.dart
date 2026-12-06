@@ -1,4 +1,6 @@
 import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_operation_result.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_file_save_result.dart';
 
 import 'dart:typed_data';
 
@@ -56,6 +58,31 @@ class GetOperationalReportSummaryUseCase {
   );
 }
 
+class GenerateOperationalReportSummaryPdfPreviewUseCase {
+  const GenerateOperationalReportSummaryPdfPreviewUseCase(this.repository);
+  final OperationalReportRepository repository;
+
+  Future<Uint8List> call({
+    required OperationalReportType type,
+    required String pageProfileId,
+    required OperationalReportSummary summary,
+    required String organizationName,
+    String? logoUrl,
+    required List<OperationalReportFilterDisplay> activeFilters,
+    String? scopeLabel,
+    required ReportPresentationOptions presentation,
+  }) => repository.generateSummaryPdfPreview(
+    type: type,
+    pageProfileId: pageProfileId,
+    summary: summary,
+    organizationName: organizationName,
+    logoUrl: logoUrl,
+    activeFilters: activeFilters,
+    scopeLabel: scopeLabel,
+    presentation: presentation,
+  );
+}
+
 class RequestOperationalReportExportUseCase {
   const RequestOperationalReportExportUseCase(this.repository);
   final OperationalReportRepository repository;
@@ -92,6 +119,7 @@ class SaveOperationalReportSummaryPdfUseCase {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   }) => repository.saveSummaryPdf(
     type: type,
     pageProfileId: pageProfileId,
@@ -100,6 +128,7 @@ class SaveOperationalReportSummaryPdfUseCase {
     logoUrl: logoUrl,
     activeFilters: activeFilters,
     scopeLabel: scopeLabel,
+    presentation: presentation,
   );
 }
 
@@ -144,6 +173,7 @@ class ShareOperationalReportSummaryPdfUseCase {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   }) => repository.shareSummaryPdf(
     type: type,
     pageProfileId: pageProfileId,
@@ -152,6 +182,7 @@ class ShareOperationalReportSummaryPdfUseCase {
     logoUrl: logoUrl,
     activeFilters: activeFilters,
     scopeLabel: scopeLabel,
+    presentation: presentation,
   );
 }
 
@@ -167,6 +198,7 @@ class PrintOperationalReportSummaryPdfUseCase {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   }) => repository.printSummaryPdf(
     type: type,
     pageProfileId: pageProfileId,
@@ -175,6 +207,7 @@ class PrintOperationalReportSummaryPdfUseCase {
     logoUrl: logoUrl,
     activeFilters: activeFilters,
     scopeLabel: scopeLabel,
+    presentation: presentation,
   );
 }
 
@@ -182,6 +215,16 @@ class DownloadOperationalReportExportUseCase {
   const DownloadOperationalReportExportUseCase(this.repository);
   final OperationalReportRepository repository;
   Future<Uint8List?> call(String url) => repository.downloadExport(url);
+}
+
+class SaveOperationalReportCsvFileUseCase {
+  const SaveOperationalReportCsvFileUseCase(this.repository);
+  final OperationalReportRepository repository;
+
+  Future<OperationalReportFileSaveResult> call({
+    required Uint8List bytes,
+    required String fileName,
+  }) => repository.saveExportFile(bytes: bytes, fileName: fileName);
 }
 
 class GetOperationalReportPresetsUseCase {
@@ -197,7 +240,7 @@ class GetOperationalReportPresetsUseCase {
 class SaveOperationalReportPresetUseCase {
   const SaveOperationalReportPresetUseCase(this.repository);
   final OperationalReportRepository repository;
-  Future<SavedReportPreset> call({
+  Future<OperationalReportOperationResult<SavedReportPreset>> call({
     required OperationalReportType type,
     required int networkId,
     int? posId,
@@ -219,7 +262,7 @@ class SaveOperationalReportPresetUseCase {
 class UpdateOperationalReportPresetUseCase {
   const UpdateOperationalReportPresetUseCase(this.repository);
   final OperationalReportRepository repository;
-  Future<SavedReportPreset> call({
+  Future<OperationalReportOperationResult<SavedReportPreset>> call({
     required String presetId,
     required OperationalReportType type,
     required int networkId,
@@ -243,7 +286,7 @@ class UpdateOperationalReportPresetUseCase {
 class DeleteOperationalReportPresetUseCase {
   const DeleteOperationalReportPresetUseCase(this.repository);
   final OperationalReportRepository repository;
-  Future<void> call({
+  Future<OperationalReportOperationResult<bool>> call({
     required String presetId,
     required OperationalReportType type,
     required int networkId,

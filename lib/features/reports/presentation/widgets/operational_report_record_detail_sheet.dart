@@ -12,22 +12,29 @@ class OperationalReportRecordDetailSheet extends StatelessWidget {
   const OperationalReportRecordDetailSheet({
     required this.record,
     required this.title,
+    required this.columnLabels,
     super.key,
   });
 
   final OperationalReportRecord record;
   final String title;
+  final Map<String, String> columnLabels;
 
   static Future<void> show(
     BuildContext context, {
     required OperationalReportRecord record,
     required String title,
+    required Map<String, String> columnLabels,
   }) => showModalBottomSheet<void>(
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
     builder: (_) =>
-        OperationalReportRecordDetailSheet(record: record, title: title),
+        OperationalReportRecordDetailSheet(
+          record: record,
+          title: title,
+          columnLabels: columnLabels,
+        ),
   );
 
   @override
@@ -90,7 +97,7 @@ class OperationalReportRecordDetailSheet extends StatelessWidget {
                     if (i > 0) const CustomDetailInfoDivider(),
                     CustomDetailInfoTile(
                       icon: Icons.label_outline_rounded,
-                      label: entries[i].key,
+                      label: columnLabels[entries[i].key] ?? entries[i].key,
                       value: entries[i].value.toString(),
                     ),
                   ],

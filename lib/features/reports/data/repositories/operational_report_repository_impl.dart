@@ -1,8 +1,11 @@
 import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_operation_result.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_file_save_result.dart';
 
 import 'dart:typed_data';
 
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/services/file_export_service.dart';
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/reports/data/datasources/operational_report_remote_data_source.dart';
@@ -171,6 +174,29 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
   }
 
   @override
+  Future<Uint8List> generateSummaryPdfPreview({
+    required OperationalReportType type,
+    required String pageProfileId,
+    required OperationalReportSummary summary,
+    required String organizationName,
+    String? logoUrl,
+    required List<OperationalReportFilterDisplay> activeFilters,
+    String? scopeLabel,
+    required ReportPresentationOptions presentation,
+  }) {
+    return OperationalReportDocumentService.instance.generateSummaryPdf(
+      type: type,
+      pageProfileId: pageProfileId,
+      summary: summary,
+      organizationName: organizationName,
+      logoUrl: logoUrl,
+      activeFilters: activeFilters,
+      scopeLabel: scopeLabel,
+      presentation: presentation,
+    );
+  }
+
+  @override
   Future<bool> saveSummaryPdf({
     required OperationalReportType type,
     required String pageProfileId,
@@ -179,6 +205,7 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   }) async {
     final result = await OperationalReportDocumentService.instance
         .exportAndSaveSummary(
@@ -189,6 +216,7 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
           logoUrl: logoUrl,
           activeFilters: activeFilters,
           scopeLabel: scopeLabel,
+          presentation: presentation,
         );
     if (!result.isSuccess) {
       throw AppException(
@@ -208,6 +236,7 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   }) {
     return OperationalReportDocumentService.instance.shareSummary(
       type: type,
@@ -217,6 +246,7 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
       logoUrl: logoUrl,
       activeFilters: activeFilters,
       scopeLabel: scopeLabel,
+      presentation: presentation,
     );
   }
 
@@ -229,6 +259,7 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
     String? logoUrl,
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
+    required ReportPresentationOptions presentation,
   }) {
     return OperationalReportDocumentService.instance.printSummary(
       type: type,
@@ -238,6 +269,7 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
       logoUrl: logoUrl,
       activeFilters: activeFilters,
       scopeLabel: scopeLabel,
+      presentation: presentation,
     );
   }
 
@@ -301,7 +333,7 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
         details: response.errors,
       );
     }
-    return response.data!;
+    return response.data!.copyWith(operationMessage: response.message);
   }
 
   @override
@@ -316,7 +348,7 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
         details: response.errors,
       );
     }
-    return response.data!;
+    return response.data!.copyWith(operationMessage: response.message);
   }
 
   Map<String, dynamic> _presetScope(
@@ -367,7 +399,7 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
   }
 
   @override
-  Future<SavedReportPreset> savePreset({
+  Future<OperationalReportOperationResult<SavedReportPreset>> savePreset({
     required OperationalReportType type,
     required int networkId,
     int? posId,
@@ -396,11 +428,14 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
         details: response.errors,
       );
     }
-    return response.data!;
+    return OperationalReportOperationResult<SavedReportPreset>(
+      data: response.data!,
+      message: response.message,
+    );
   }
 
   @override
-  Future<SavedReportPreset> updatePreset({
+  Future<OperationalReportOperationResult<SavedReportPreset>> updatePreset({
     required String presetId,
     required OperationalReportType type,
     required int networkId,
@@ -431,11 +466,14 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
         details: response.errors,
       );
     }
-    return response.data!;
+    return OperationalReportOperationResult<SavedReportPreset>(
+      data: response.data!,
+      message: response.message,
+    );
   }
 
   @override
-  Future<void> deletePreset({
+  Future<OperationalReportOperationResult<bool>> deletePreset({
     required String presetId,
     required OperationalReportType type,
     required int networkId,
@@ -454,10 +492,34 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
         details: response.errors,
       );
     }
+    return OperationalReportOperationResult<bool>(
+      data: true,
+      message: response.message,
+    );
   }
 
   @override
   Future<Uint8List?> downloadExport(String url) {
     return remoteDataSource.downloadExport(url);
+  }
+
+  @override
+  Future<OperationalReportFileSaveResult> saveExportFile({
+    required Uint8List bytes,
+    required String fileName,
+  }) async {
+    final result = await FileExportService.instance.saveFile(
+      bytes: bytes,
+      fileName: fileName,
+      extension: 'csv',
+      folderName: 'Reports',
+      namingStrategy: FileNamingStrategy.report,
+      autoOpen: false,
+      showFeedback: false,
+    );
+    return OperationalReportFileSaveResult(
+      isSuccess: result.isSuccess,
+      errorMessage: result.errorMessage,
+    );
   }
 }

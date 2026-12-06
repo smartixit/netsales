@@ -19,7 +19,11 @@ class OperationalReportSummaryStrip extends StatelessWidget {
     final metrics = summary.metrics;
     if (metrics.isEmpty) return const SizedBox.shrink();
 
-    final currencyCode = summary.values['currency_code']?.toString() ?? 'YER';
+    final rawCurrencyCode = summary.values['currency_code'];
+    final currencyCode = rawCurrencyCode is String &&
+            RegExp(r'^[A-Z]{3}$').hasMatch(rawCurrencyCode.trim())
+        ? rawCurrencyCode.trim()
+        : '';
     final colors = context.colors;
     final palette = <Color>[
       colors.primary,
@@ -115,7 +119,16 @@ class _ReportKpiTile extends StatelessWidget {
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: AlignmentDirectional.centerStart,
-            child: metric.isCurrency
+            child: metric.isCurrency && currencyCode.isEmpty
+                ? Text(
+                    'غير متاح',
+                    maxLines: 1,
+                    style: AppTypography.labelLarge.copyWith(
+                      color: colors.error,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  )
+                : metric.isCurrency
                 ? CustomInteractiveAmountText(
                     amount: metric.value,
                     currencyCode: currencyCode,

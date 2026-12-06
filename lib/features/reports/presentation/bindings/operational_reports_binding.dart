@@ -48,9 +48,25 @@ class OperationalReportsBinding extends Bindings {
         fenix: true,
       );
     }
+    if (!Get.isRegistered<GenerateOperationalReportSummaryPdfPreviewUseCase>()) {
+      Get.lazyPut<GenerateOperationalReportSummaryPdfPreviewUseCase>(
+        () => GenerateOperationalReportSummaryPdfPreviewUseCase(
+          Get.find<OperationalReportRepository>(),
+        ),
+        fenix: true,
+      );
+    }
     if (!Get.isRegistered<RequestOperationalReportExportUseCase>()) {
       Get.lazyPut<RequestOperationalReportExportUseCase>(
         () => RequestOperationalReportExportUseCase(
+          Get.find<OperationalReportRepository>(),
+        ),
+        fenix: true,
+      );
+    }
+    if (!Get.isRegistered<SaveOperationalReportCsvFileUseCase>()) {
+      Get.lazyPut<SaveOperationalReportCsvFileUseCase>(
+        () => SaveOperationalReportCsvFileUseCase(
           Get.find<OperationalReportRepository>(),
         ),
         fenix: true,
@@ -143,12 +159,16 @@ class OperationalReportsBinding extends Bindings {
               Get.find<GetOperationalReportCatalogUseCase>(),
           getReportUseCase: Get.find<GetOperationalReportUseCase>(),
           getSummaryUseCase: Get.find<GetOperationalReportSummaryUseCase>(),
+          generateSummaryPdfPreviewUseCase:
+              Get.find<GenerateOperationalReportSummaryPdfPreviewUseCase>(),
           requestExportUseCase:
               Get.find<RequestOperationalReportExportUseCase>(),
           getExportStatusUseCase:
               Get.find<GetOperationalReportExportStatusUseCase>(),
           downloadExportUseCase:
               Get.find<DownloadOperationalReportExportUseCase>(),
+          saveExportFileUseCase:
+              Get.find<SaveOperationalReportCsvFileUseCase>(),
           getNetworkPosListUseCase: Get.find<GetNetworkPosListUseCase>(),
           saveSummaryPdfUseCase:
               Get.find<SaveOperationalReportSummaryPdfUseCase>(),

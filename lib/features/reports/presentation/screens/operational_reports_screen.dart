@@ -8,11 +8,15 @@ import 'package:netsales/features/reports/domain/entities/operational_report_typ
 import 'package:netsales/features/reports/presentation/widgets/operational_report_actions_bar.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_active_filters_strip.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_records_list.dart';
+import 'package:netsales/features/reports/presentation/widgets/operational_report_scope_selector.dart';
+import 'package:netsales/features/reports/presentation/widgets/operational_report_export_status_panel.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_studio_workspace.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_summary_and_charts.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_type_selector.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
+import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
+import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 import 'package:netsales/widgets/indicators/custom_segmented_bar.dart';
 
@@ -55,7 +59,7 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
 
     final content = Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 860),
+        constraints: const BoxConstraints(maxWidth: 1320),
         child: Padding(
           padding: EdgeInsets.all(AppSpacing.cardPadding),
           child: Column(
@@ -73,6 +77,32 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
               ],
               Expanded(
                 child: Obx(() {
+                  if (!controller.hasNetworkScope) {
+                    return const CustomEmptyState.boxed(
+                      title: 'حدد مساحة العمل أولاً',
+                      subtitle:
+                          'اختر شبكة أو نقطة بيع مصرحاً بها حتى يمكن تحميل تقاريرها.',
+                      icon: Icons.business_outlined,
+                    );
+                  }
+                  if (controller.isLoadingCatalog.value) {
+                    return const CustomStateView.loading(
+                      presentation: CustomStatePresentation.skeletonOnly,
+                      skeleton: CustomStateSkeleton(
+                        layout: CustomStateSkeletonLayout.list,
+                        itemCount: 4,
+                        cardHeight: 72,
+                      ),
+                    );
+                  }
+                  final catalogFailure = controller.catalogError.value;
+                  if (catalogFailure != null) {
+                    return CustomErrorState.compact(
+                      title: 'تعذر تحميل تعريفات التقارير',
+                      subtitle: catalogFailure,
+                      onRetry: controller.retryReportCatalog,
+                    );
+                  }
                   final types = controller.availableTypes;
                   if (types.isEmpty) {
                     return const CustomEmptyState.boxed(
@@ -80,14 +110,6 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
                       subtitle:
                           'لا توجد لديك صلاحية لعرض أي من التقارير التشغيلية في مساحة العمل الحالية.',
                       icon: Icons.lock_outline_rounded,
-                    );
-                  }
-                  if (!controller.hasNetworkScope) {
-                    return const CustomEmptyState.boxed(
-                      title: 'حدد مساحة العمل أولاً',
-                      subtitle:
-                          'اختر شبكة أو نقطة بيع مصرحاً بها حتى يمكن تحميل تقاريرها.',
-                      icon: Icons.business_outlined,
                     );
                   }
                   final entry = controller.selectedReportEntry;
@@ -105,7 +127,10 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
                         controller: controller,
                         types: types,
                       ),
-                      AppSpacing.vMd,
+                      AppSpacing.vSm,
+                      OperationalReportScopeSelector(controller: controller),
+                      OperationalReportExportStatusPanel(controller: controller),
+                      AppSpacing.vXs,
                       CustomSegmentedBar(
                         selectedIndex: controller.activeReportPane.value,
                         onSegmentChanged: controller.selectReportPane,

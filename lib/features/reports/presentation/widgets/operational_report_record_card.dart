@@ -17,6 +17,7 @@ import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_record.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_record_detail_sheet.dart';
+import 'package:netsales/features/reports/presentation/mappers/operational_report_record_card_mapper.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/cards/custom_card_info_bar.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
@@ -26,174 +27,24 @@ class OperationalReportRecordCard extends StatelessWidget {
     required this.record,
     required this.type,
     required this.currencyCode,
+    required this.columnLabels,
     super.key,
   });
 
   final OperationalReportRecord record;
   final OperationalReportType type;
   final String currencyCode;
-
-  String _first(List<String> keys, {String fallback = '—'}) {
-    for (final key in keys) {
-      final value = record.textAt(key, fallback: '');
-      if (value.isNotEmpty) return value;
-    }
-    return fallback;
-  }
-
-  EnumPresentation _statusPresentation(String value) {
-    final normalized = value.trim();
-    if (normalized.isEmpty || normalized == '—') {
-      return EnumPresentation.unknown(fallbackLabel: 'غير متاح');
-    }
-
-    final presentation = switch (type) {
-      OperationalReportType.sales =>
-        EnumPresentationRegistry.resolveInvoicePaymentStatus(
-          InvoicePaymentStatus.fromWire(normalized),
-        ),
-      OperationalReportType.networkWallet || OperationalReportType.posWallet =>
-        EnumPresentationRegistry.resolveWalletOperationType(
-          WalletOperationType.fromWire(normalized),
-        ),
-      OperationalReportType.requests =>
-        EnumPresentationRegistry.resolveRequestStatus(
-          RequestStatus.fromWire(normalized),
-        ),
-      OperationalReportType.debtAging => _debtAgingPresentation(normalized),
-      OperationalReportType.expenses => EnumPresentation(
-        label: normalized,
-        tone: SemanticTone.neutral,
-        icon: Icons.receipt_long_outlined,
-      ),
-      _ => EnumPresentation.unknown(rawValue: normalized),
-    };
-
-    return presentation.isKnown
-        ? presentation
-        : EnumPresentation.unknown(rawValue: normalized);
-  }
-
-  EnumPresentation _debtAgingPresentation(String value) {
-    final bucket = ReceivableAgingBucket.fromWire(value);
-    if (bucket.isKnown) {
-      return EnumPresentationRegistry.resolveReceivableAgingBucket(bucket);
-    }
-    final paymentStatus = InvoicePaymentStatus.fromWire(value);
-    final presentation = EnumPresentationRegistry.resolveInvoicePaymentStatus(
-      paymentStatus,
-    );
-    return presentation.isKnown
-        ? presentation
-        : EnumPresentation.unknown(rawValue: value);
-  }
-
-  String _date(String key) => _dateFirst([key]);
-
-  String _dateFirst(List<String> keys) {
-    for (final key in keys) {
-      final raw = record.valueAt(key);
-      if (raw == null) continue;
-      final parsed = DateTime.tryParse(raw.toString());
-      return parsed == null ? raw.toString() : DateFormatter.date(parsed);
-    }
-    return '—';
-  }
-
-  String _saleTypeLabel(String value) {
-    final presentation = EnumPresentationRegistry.resolveSaleType(
-      SaleType.fromWire(value),
-    );
-    return presentation.isKnown ? presentation.label : value;
-  }
-
-  String _amount(String key) {
-    final raw = record.valueAt(key);
-    if (raw == null) return '—';
-    final rowCurrency = record.textAt('currency_code', fallback: '');
-    final effectiveCurrency = rowCurrency.isEmpty ? currencyCode : rowCurrency;
-    final formatted = AmountFormatter.format(raw.toString());
-    return effectiveCurrency.isEmpty
-        ? formatted
-        : '$formatted $effectiveCurrency';
-  }
+  final Map<String, String> columnLabels;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final descriptor = switch (type) {
-      OperationalReportType.sales => (
-        reference: _first(['invoice_uuid', 'invoice_id']),
-        party: _first(['pos_name', 'created_by_name']),
-        date: _date('invoice_date'),
-        amount: _amount('invoice_total_amount'),
-        status: _first(['payment_status']),
-        detail:
-            'المسدّد: ${_amount('paid_amount')}  •  المتبقي: ${_amount('remaining_amount')}',
-      ),
-      OperationalReportType.expenses => (
-        reference: _first(['expense_uuid', 'expense_id']),
-        party: _first(['created_by_name'], fallback: 'مصروف الشبكة'),
-        date: _date('expense_date'),
-        amount: _amount('expense_total_amount'),
-        status: 'مصروف تشغيلي',
-        detail: _first(['items'], fallback: 'سند مصروف الشبكة'),
-      ),
-      OperationalReportType.networkWallet => (
-        reference: _first(['log_id']),
-        party: _first(['wallet_uuid', 'log_statement']),
-        date: _date('log_date'),
-        amount: _amount('log_amount'),
-        status: _first(['log_operation']),
-        detail: _first(['created_by_name'], fallback: 'حركة محفظة الشبكة'),
-      ),
-      OperationalReportType.posWallet => (
-        reference: _first(['log_id']),
-        party: _first(['pos_name', 'wallet_uuid', 'log_statement']),
-        date: _date('log_date'),
-        amount: _amount('log_amount'),
-        status: _first(['log_operation_type']),
-        detail: _first(['log_statement'], fallback: 'حركة محفظة نقطة البيع'),
-      ),
-      OperationalReportType.debtAging => (
-        reference: _first(['invoice_uuid', 'invoice_id']),
-        party: _first(['pos_name', 'pos_id']),
-        date: _date('invoice_date'),
-        amount: _amount('remaining_amount'),
-        status: _first(['aging_bucket', 'payment_status']),
-        detail:
-            'إجمالي الفاتورة: ${_amount('invoice_total_amount')}  •  عمر الدين: ${_first(['age_days'])} يوم',
-      ),
-      OperationalReportType.requests => (
-        reference: _first(['request_uuid', 'request_id']),
-        party: _first(['pos_name', 'pos_id']),
-        date: _date('request_date'),
-        amount: _amount('request_total_amount'),
-        status: _first(['status']),
-        detail: _saleTypeLabel(_first(['sale_type'])),
-      ),
-      _ => (
-        reference: _first(['reference', 'uuid', 'id', 'log_id']),
-        party: _first(['name', 'pos_name', 'network_name', 'created_by_name']),
-        date: _dateFirst([
-          'date',
-          'created_at',
-          'log_date',
-          'invoice_date',
-          'request_date',
-        ]),
-        amount: _amount('amount'),
-        status: _first([
-          'status',
-          'payment_status',
-          'log_operation',
-          'log_operation_type',
-        ]),
-        detail: _first(['description', 'statement', 'log_statement']),
-      ),
-    };
-
-    final statusPresentation = _statusPresentation(descriptor.status);
+    final descriptor = OperationalReportRecordCardMapper.map(
+      record: record,
+      type: type,
+      currencyCode: currencyCode,
+    );
+    final statusPresentation = descriptor.statusPresentation;
     final toneColor = statusPresentation.tone.resolveColor(colors);
 
     return CustomSurfaceCard(
@@ -201,6 +52,7 @@ class OperationalReportRecordCard extends StatelessWidget {
         context,
         record: record,
         title: descriptor.party,
+        columnLabels: columnLabels,
       ),
       padding: EdgeInsets.all(AppSpacing.md),
       borderColor: toneColor.withValues(alpha: 0.25),

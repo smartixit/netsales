@@ -10,12 +10,11 @@ import 'package:get/get.dart';
 import 'package:netsales/core/constants/api_constants.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
-import 'package:netsales/core/services/file_export_service.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_network_pos_list_use_case.dart';
-import 'package:netsales/features/reports/data/services/operational_report_document_service.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_export.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_limits.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_catalog.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_record.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
@@ -29,9 +28,11 @@ class OperationalReportsController extends GetxController {
     required this.getReportCatalogUseCase,
     required this.getReportUseCase,
     required this.getSummaryUseCase,
+    required this.generateSummaryPdfPreviewUseCase,
     required this.requestExportUseCase,
     required this.getExportStatusUseCase,
     required this.downloadExportUseCase,
+    required this.saveExportFileUseCase,
     required this.getNetworkPosListUseCase,
     required this.saveSummaryPdfUseCase,
     required this.saveDetailedPdfUseCase,
@@ -46,13 +47,18 @@ class OperationalReportsController extends GetxController {
   final GetOperationalReportCatalogUseCase getReportCatalogUseCase;
   final GetOperationalReportUseCase getReportUseCase;
   final Rxn<OperationalReportCatalog> catalog = Rxn<OperationalReportCatalog>();
+  final isLoadingCatalog = false.obs;
+  final catalogError = RxnString();
   final Rx<ReportCriteria> criteria = ReportCriteria().obs;
   final Rx<ReportPresentationOptions> presentation =
       ReportPresentationOptions().obs;
   final GetOperationalReportSummaryUseCase getSummaryUseCase;
+  final GenerateOperationalReportSummaryPdfPreviewUseCase
+  generateSummaryPdfPreviewUseCase;
   final RequestOperationalReportExportUseCase requestExportUseCase;
   final GetOperationalReportExportStatusUseCase getExportStatusUseCase;
   final DownloadOperationalReportExportUseCase downloadExportUseCase;
+  final SaveOperationalReportCsvFileUseCase saveExportFileUseCase;
   final GetNetworkPosListUseCase getNetworkPosListUseCase;
   final SaveOperationalReportSummaryPdfUseCase saveSummaryPdfUseCase;
   final SaveOperationalReportDetailedPdfUseCase saveDetailedPdfUseCase;
@@ -77,6 +83,8 @@ class OperationalReportsController extends GetxController {
   final posOptions = <NetworkPosLinkEntity>[].obs;
   final nextCursor = RxnString();
   final posCursor = RxnString();
+  final hasMorePosOptions = false.obs;
+  final isPosContextExpanded = false.obs;
 
   final isLoading = false.obs;
   final isLoadingMore = false.obs;
@@ -91,6 +99,7 @@ class OperationalReportsController extends GetxController {
   final exportJob = Rxn<OperationalReportExport>();
 
   Timer? _criteriaDebounce;
+  Timer? _exportStatusTimer;
   final Map<String, TextEditingController> _criteriaTextControllers = {};
   final Map<String, RxnString> _choiceValues = {};
   int _requestRevision = 0;
@@ -113,6 +122,20 @@ class OperationalReportsController extends GetxController {
   bool get hasMorePos => posCursor.value?.trim().isNotEmpty ?? false;
   bool get hasNetworkScope => _networkId != null;
   bool get hasPosScope => _workspacePosId != null;
+  bool get canSelectPosForReport =>
+      _isNetworkWorkspace &&
+      selectedReportEntry?.access.supportedScopes.contains('pos') == true &&
+      selectedReportEntry?.access.posSelection != 'forbidden';
+  bool get isPosSelectionRequired =>
+      canSelectPosForReport &&
+      selectedReportEntry?.access.posSelection == 'required';
+  String get posSearchQuery => _posSearchQuery;
+  String get selectedPosDisplayName {
+    final id = selectedPosId.value;
+    if (id == null) return 'جميع نقاط البيع';
+    final link = posOptions.firstWhereOrNull((item) => item.posId == id);
+    return link?.displayPosName ?? 'نقطة بيع #$id';
+  }
 
   String get reportOrganizationName {
     final value = _organizationName?.trim();
@@ -121,8 +144,12 @@ class OperationalReportsController extends GetxController {
 
   String? get reportLogoUrl => _logoUrl;
 
-  String get reportCurrencyCode =>
-      summary.value?.values['currency_code']?.toString() ?? '';
+  String get reportCurrencyCode {
+    final raw = summary.value?.values['currency_code'];
+    if (raw is! String) return '';
+    final normalized = raw.trim();
+    return RegExp(r'^[A-Z]{3}$').hasMatch(normalized) ? normalized : '';
+  }
 
   String get reportScopeLabel {
     if (!_isNetworkWorkspace) return 'نقطة البيع الحالية';
@@ -329,6 +356,8 @@ class OperationalReportsController extends GetxController {
       return false;
     }
 
+    isLoadingCatalog.value = true;
+    catalogError.value = null;
     try {
       final result = await getReportCatalogUseCase(
         networkId: networkId,
@@ -339,20 +368,44 @@ class OperationalReportsController extends GetxController {
       }
       catalog.value = result;
       return true;
-    } catch (_) {
+    } catch (error) {
       if (scopeRevision == _scopeRevision && networkId == _networkId) {
         catalog.value = null;
+        catalogError.value = AppException.sanitizeMessage(
+          error,
+          fallback: 'تعذر تحميل كتالوج التقارير.',
+        );
       }
       rethrow;
+    } finally {
+      if (scopeRevision == _scopeRevision) {
+        isLoadingCatalog.value = false;
+      }
+    }
+  }
+
+  Future<void> retryReportCatalog() async {
+    final revision = _scopeRevision;
+    try {
+      final loaded = await _loadReportCatalog(scopeRevision: revision);
+      if (!loaded || revision != _scopeRevision) return;
+      final types = availableTypes;
+      if (types.isEmpty) {
+        selectedType.value = null;
+        return;
+      }
+      final currentType = selectedType.value;
+      selectedType.value = types.contains(currentType) ? currentType : types.first;
+      await loadReport(refresh: true);
+      if (revision == _scopeRevision) await loadSavedPresets();
+    } catch (_) {
+      // catalogError carries the server-safe message for the retry state.
     }
   }
 
   void _invalidateExportActions() {
     ++_exportActionRevision;
     ++_documentActionRevision;
-    exportJob.value = null;
-    isExportActionRunning.value = false;
-    isCheckingExport.value = false;
     isPdfActionRunning.value = false;
   }
 
@@ -428,6 +481,13 @@ class OperationalReportsController extends GetxController {
     ++_requestRevision;
     ++_posRevision;
     _invalidateExportActions();
+    isExportActionRunning.value = false;
+    _exportStatusTimer?.cancel();
+    _exportStatusTimer = null;
+    exportJob.value = null;
+    isCheckingExport.value = false;
+    isPosContextExpanded.value = false;
+    catalogError.value = null;
     savedPresets.clear();
     isLoadingPresets.value = false;
     isSavingPreset.value = false;
@@ -455,6 +515,7 @@ class OperationalReportsController extends GetxController {
       selectedPosId.value = posId;
       posOptions.clear();
       posCursor.value = null;
+      hasMorePosOptions.value = false;
       posError.value = null;
     } else {
       selectedPosId.value = null;
@@ -503,6 +564,7 @@ class OperationalReportsController extends GetxController {
     ++_exportActionRevision;
     ++_documentActionRevision;
     _criteriaDebounce?.cancel();
+    _exportStatusTimer?.cancel();
     for (final controller in _criteriaTextControllers.values) {
       controller.dispose();
     }
@@ -528,17 +590,24 @@ class OperationalReportsController extends GetxController {
     for (final controller in _criteriaTextControllers.values) {
       controller.clear();
     }
-    exportJob.value = null;
     await loadReport(refresh: true);
     await loadSavedPresets();
   }
 
   Future<void> selectPos(int? posId) async {
-    if (selectedPosId.value == posId) return;
+    if (selectedPosId.value == posId) {
+      isPosContextExpanded.value = false;
+      return;
+    }
     selectedPosId.value = posId;
+    isPosContextExpanded.value = false;
     _invalidateExportActions();
     await loadReport(refresh: true);
     await loadSavedPresets();
+  }
+
+  void togglePosContextExpansion() {
+    isPosContextExpanded.toggle();
   }
 
   Future<void> loadSavedPresets() async {
@@ -625,14 +694,14 @@ class OperationalReportsController extends GetxController {
         posId == _queryPosId;
 
     var succeeded = false;
-    var successMessage = 'تم حفظ تكوين التقرير ضمن نطاق العمل الحالي.';
+    var successMessage = '';
     isSavingPreset.value = true;
     try {
       await _beginActionLoading('جارٍ حفظ إعداد التقرير...');
       final existing = savedPresets.firstWhereOrNull(
         (item) => item.name.toLowerCase() == normalizedName.toLowerCase(),
       );
-      final saved = existing == null
+      final operationResult = existing == null
           ? await savePresetUseCase(
               type: type,
               networkId: networkId,
@@ -654,12 +723,11 @@ class OperationalReportsController extends GetxController {
             );
       if (!isCurrentScope()) return;
 
+      final saved = operationResult.data;
       savedPresets.removeWhere((item) => item.id == saved.id);
       savedPresets.insert(0, saved);
       succeeded = true;
-      successMessage = existing == null
-          ? 'تم حفظ إعداد التقرير بنجاح.'
-          : 'تم تحديث إعداد التقرير بنجاح.';
+      successMessage = operationResult.message;
     } on AppException catch (error) {
       if (isCurrentScope()) {
         CustomSnackbar.show(
@@ -686,7 +754,7 @@ class OperationalReportsController extends GetxController {
       await _endActionLoading();
     }
 
-    if (succeeded && isCurrentScope()) {
+    if (succeeded && isCurrentScope() && successMessage.trim().isNotEmpty) {
       try {
         await CustomAnimationOverlay.showSuccess(message: successMessage);
       } catch (_) {
@@ -727,10 +795,11 @@ class OperationalReportsController extends GetxController {
         posId == _queryPosId;
 
     var succeeded = false;
+    var successMessage = '';
     isDeletingPreset.value = true;
     try {
       await _beginActionLoading('جارٍ حذف الإعداد المحفوظ...');
-      await deletePresetUseCase(
+      final operationResult = await deletePresetUseCase(
         presetId: preset.id,
         type: type,
         networkId: networkId,
@@ -739,6 +808,7 @@ class OperationalReportsController extends GetxController {
       if (isCurrentScope()) {
         savedPresets.removeWhere((item) => item.id == preset.id);
         succeeded = true;
+        successMessage = operationResult.message;
       }
     } on AppException catch (error) {
       if (isCurrentScope()) {
@@ -766,11 +836,9 @@ class OperationalReportsController extends GetxController {
       await _endActionLoading();
     }
 
-    if (succeeded && isCurrentScope()) {
+    if (succeeded && isCurrentScope() && successMessage.trim().isNotEmpty) {
       try {
-        await CustomAnimationOverlay.showSuccess(
-          message: 'تم حذف إعداد التقرير بنجاح.',
-        );
+        await CustomAnimationOverlay.showSuccess(message: successMessage);
       } catch (_) {
         // The delete request already succeeded.
       }
@@ -825,6 +893,7 @@ class OperationalReportsController extends GetxController {
       posError.value = null;
       posOptions.clear();
       posCursor.value = null;
+      hasMorePosOptions.value = false;
     } else {
       isLoadingMorePos.value = true;
       posError.value = null;
@@ -844,10 +913,7 @@ class OperationalReportsController extends GetxController {
         result.items.where((item) => item.posId > 0 && known.add(item.posId)),
       );
       posCursor.value = result.nextCursor;
-      if (selectedPosId.value != null &&
-          !posOptions.any((item) => item.posId == selectedPosId.value)) {
-        selectedPosId.value = null;
-      }
+      hasMorePosOptions.value = result.nextCursor?.trim().isNotEmpty ?? false;
     } catch (error) {
       if (revision == _posRevision) {
         posError.value = AppException.sanitizeMessage(
@@ -1033,6 +1099,7 @@ class OperationalReportsController extends GetxController {
       );
       if (refresh) {
         errorMessage.value = message;
+        summaryError.value = message;
       } else {
         loadMoreError.value = message;
       }
@@ -1052,6 +1119,7 @@ class OperationalReportsController extends GetxController {
     if (type == null ||
         networkId == null ||
         isExportActionRunning.value ||
+        exportJob.value?.isPending == true ||
         !canExport) {
       return;
     }
@@ -1066,15 +1134,11 @@ class OperationalReportsController extends GetxController {
 
     final actionRevision = ++_exportActionRevision;
     final criteriaSnapshot = criteria.value;
-    bool isCurrentRequest() =>
-        actionRevision == _exportActionRevision &&
-        scopeRevision == _scopeRevision &&
-        type == selectedType.value &&
-        networkId == _networkId &&
-        posId == _queryPosId &&
-        identical(criteriaSnapshot, criteria.value);
+    bool isCurrentScope() =>
+        scopeRevision == _scopeRevision && networkId == _networkId;
 
-    var succeeded = false;
+    var acceptedJob = false;
+    OperationalReportExport? accepted;
     isExportActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ إرسال طلب تجهيز ملف التقرير...');
@@ -1084,11 +1148,15 @@ class OperationalReportsController extends GetxController {
         posId: posId,
         criteria: criteriaSnapshot,
       );
-      if (!isCurrentRequest()) return;
-      exportJob.value = result;
-      succeeded = true;
+      if (!isCurrentScope()) return;
+      accepted = result.copyWith(
+        reportType: type.wireValue,
+        reportTypeLabel: reportLabel(type),
+      );
+      exportJob.value = accepted;
+      acceptedJob = true;
     } on AppException catch (error) {
-      if (isCurrentRequest()) {
+      if (isCurrentScope() && actionRevision == _exportActionRevision) {
         CustomSnackbar.show(
           title: 'تعذر طلب التصدير',
           message: error.message,
@@ -1096,7 +1164,7 @@ class OperationalReportsController extends GetxController {
         );
       }
     } catch (error) {
-      if (isCurrentRequest()) {
+      if (isCurrentScope() && actionRevision == _exportActionRevision) {
         CustomSnackbar.show(
           title: 'تعذر طلب التصدير',
           message: AppException.sanitizeMessage(
@@ -1107,25 +1175,44 @@ class OperationalReportsController extends GetxController {
         );
       }
     } finally {
-      if (isCurrentRequest()) isExportActionRunning.value = false;
+      if (isCurrentScope()) isExportActionRunning.value = false;
       await _endActionLoading();
     }
 
-    if (succeeded && isCurrentRequest()) {
-      try {
-        await CustomAnimationOverlay.showSuccess(
-          message: 'تم استلام طلب التصدير وإرساله للمعالجة.',
-        );
-      } catch (_) {
-        // The export job was accepted by the server.
+    if (acceptedJob && isCurrentScope() && accepted != null) {
+      _scheduleExportStatusPolling();
+      final message = accepted.operationMessage?.trim();
+      if (message != null && message.isNotEmpty) {
+        try {
+          await CustomAnimationOverlay.showSuccess(message: message);
+        } catch (_) {
+          // The export request was accepted by the server.
+        }
       }
     }
+  }
+
+  void _scheduleExportStatusPolling() {
+    _exportStatusTimer?.cancel();
+    if (exportJob.value?.isPending != true) return;
+    _exportStatusTimer = Timer.periodic(
+      const Duration(seconds: 6),
+      (_) {
+        if (exportJob.value?.isPending != true) {
+          _exportStatusTimer?.cancel();
+          _exportStatusTimer = null;
+          return;
+        }
+        unawaited(refreshExportStatus(silent: true));
+      },
+    );
   }
 
   Future<Uint8List?> generateSummaryPdfPreviewBytes() async {
     final type = selectedType.value;
     final data = summary.value;
     final pageProfileId = selectedPageProfileId;
+    final presentationSnapshot = presentation.value;
     if (type == null ||
         data == null ||
         pageProfileId == null ||
@@ -1136,7 +1223,7 @@ class OperationalReportsController extends GetxController {
 
     isPdfActionRunning.value = true;
     try {
-      return await OperationalReportDocumentService.instance.generateSummaryPdf(
+      return await generateSummaryPdfPreviewUseCase(
         type: type,
         pageProfileId: pageProfileId,
         summary: data,
@@ -1146,11 +1233,15 @@ class OperationalReportsController extends GetxController {
           activeFilterDisplays,
         ),
         scopeLabel: reportScopeLabel,
+        presentation: presentationSnapshot,
       );
     } catch (error) {
       CustomSnackbar.show(
         title: 'تعذر تجهيز معاينة PDF',
-        message: error.toString(),
+        message: AppException.sanitizeMessage(
+          error,
+          fallback: 'تعذر تجهيز معاينة التقرير.',
+        ),
         type: SnackType.error,
       );
       return null;
@@ -1188,6 +1279,7 @@ class OperationalReportsController extends GetxController {
         identical(criteriaSnapshot, criteria.value) &&
         identical(presentationSnapshot, presentation.value);
 
+    var succeeded = false;
     isPdfActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ إنشاء ملف PDF للملخص...');
@@ -1199,14 +1291,9 @@ class OperationalReportsController extends GetxController {
         logoUrl: logoUrl,
         activeFilters: filters,
         scopeLabel: scopeLabel,
+        presentation: presentationSnapshot,
       );
-      if (isCurrentAction()) {
-        CustomSnackbar.show(
-          title: 'تم إنشاء ملخص PDF',
-          message: 'حُفظ الملخص التنفيذي في مجلد Reports.',
-          type: SnackType.success,
-        );
-      }
+      if (isCurrentAction()) succeeded = true;
     } catch (error) {
       if (isCurrentAction()) {
         CustomSnackbar.show(
@@ -1222,6 +1309,16 @@ class OperationalReportsController extends GetxController {
       if (isCurrentAction()) isPdfActionRunning.value = false;
 
       await _endActionLoading();
+    }
+
+    if (succeeded && isCurrentAction()) {
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'حُفظ الملخص التنفيذي في مجلد Reports.',
+        );
+      } catch (_) {
+        // The PDF was saved; a presentation failure does not change the result.
+      }
     }
   }
 
@@ -1254,6 +1351,18 @@ class OperationalReportsController extends GetxController {
       return;
     }
 
+    final reportedRowCount = summaryBefore.values['record_count'];
+    if (reportedRowCount is num &&
+        reportedRowCount > OperationalReportLimits.maxDetailedPdfRows) {
+      CustomSnackbar.show(
+        title: 'التقرير يتجاوز حد PDF التفصيلي',
+        message:
+            'يحتوي التقرير على $reportedRowCount سجلاً. الحد الأقصى لمستند PDF هو ${OperationalReportLimits.maxDetailedPdfRows} سجل؛ استخدم تصدير CSV للتفاصيل الكاملة.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
     final documentRevision = ++_documentActionRevision;
     final scopeRevision = _scopeRevision;
     final organizationName = reportOrganizationName;
@@ -1262,6 +1371,7 @@ class OperationalReportsController extends GetxController {
       activeFilterDisplays,
     );
     final scopeSnapshot = reportScopeLabel;
+    var succeeded = false;
     isPdfActionRunning.value = true;
 
     try {
@@ -1329,12 +1439,7 @@ class OperationalReportsController extends GetxController {
           documentRevision == _documentActionRevision &&
           scopeRevision == _scopeRevision &&
           selectedType.value == type) {
-        CustomSnackbar.show(
-          title: 'تم إنشاء التقرير التفصيلي',
-          message:
-              'حُفظ ملف PDF شاملاً السجلات المطابقة وإعدادات العرض المحددة.',
-          type: SnackType.success,
-        );
+        succeeded = true;
       }
     } catch (error) {
       if (documentRevision != _documentActionRevision ||
@@ -1359,6 +1464,20 @@ class OperationalReportsController extends GetxController {
       }
 
       await _endActionLoading();
+    }
+
+    if (succeeded &&
+        documentRevision == _documentActionRevision &&
+        scopeRevision == _scopeRevision &&
+        selectedType.value == type) {
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message:
+              'حُفظ ملف PDF شاملاً السجلات المطابقة وإعدادات العرض المحددة.',
+        );
+      } catch (_) {
+        // The PDF was saved; a presentation failure does not change the result.
+      }
     }
   }
 
@@ -1481,6 +1600,7 @@ class OperationalReportsController extends GetxController {
         identical(criteriaSnapshot, criteria.value) &&
         identical(presentationSnapshot, presentation.value);
 
+    var succeeded = false;
     isPdfActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ تجهيز ملف PDF للمشاركة...');
@@ -1492,14 +1612,9 @@ class OperationalReportsController extends GetxController {
         logoUrl: logoUrl,
         activeFilters: filters,
         scopeLabel: scopeLabel,
+        presentation: presentationSnapshot,
       );
-      if (shared && isCurrentAction()) {
-        CustomSnackbar.show(
-          title: 'تم تجهيز المستند للمشاركة',
-          message: 'تم إنشاء ملخص PDF وفتح نافذة المشاركة.',
-          type: SnackType.success,
-        );
-      }
+      if (shared && isCurrentAction()) succeeded = true;
     } catch (error) {
       if (isCurrentAction()) {
         CustomSnackbar.show(
@@ -1515,6 +1630,16 @@ class OperationalReportsController extends GetxController {
       if (isCurrentAction()) isPdfActionRunning.value = false;
 
       await _endActionLoading();
+    }
+
+    if (succeeded && isCurrentAction()) {
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'تم إنشاء ملخص PDF وفتح نافذة المشاركة.',
+        );
+      } catch (_) {
+        // Share completed; a presentation failure does not reverse the action.
+      }
     }
   }
 
@@ -1547,6 +1672,7 @@ class OperationalReportsController extends GetxController {
         identical(criteriaSnapshot, criteria.value) &&
         identical(presentationSnapshot, presentation.value);
 
+    var succeeded = false;
     isPdfActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ تجهيز التقرير للطباعة...');
@@ -1558,14 +1684,9 @@ class OperationalReportsController extends GetxController {
         logoUrl: logoUrl,
         activeFilters: filters,
         scopeLabel: scopeLabel,
+        presentation: presentationSnapshot,
       );
-      if (printed && isCurrentAction()) {
-        CustomSnackbar.show(
-          title: 'تم فتح نافذة الطباعة',
-          message: 'أُرسل ملخص التقرير إلى خدمة الطباعة.',
-          type: SnackType.success,
-        );
-      }
+      if (printed && isCurrentAction()) succeeded = true;
     } catch (error) {
       if (isCurrentAction()) {
         CustomSnackbar.show(
@@ -1582,32 +1703,45 @@ class OperationalReportsController extends GetxController {
 
       await _endActionLoading();
     }
+
+    if (succeeded && isCurrentAction()) {
+      try {
+        await CustomAnimationOverlay.showSuccess(
+          message: 'أُرسل ملخص التقرير إلى خدمة الطباعة.',
+        );
+      } catch (_) {
+        // Print handoff completed; a presentation failure does not reverse it.
+      }
+    }
   }
 
-  Future<void> refreshExportStatus() async {
+  Future<void> refreshExportStatus({bool silent = false}) async {
     final job = exportJob.value;
     if (job == null || isCheckingExport.value) return;
 
-    final actionRevision = _exportActionRevision;
     final scopeRevision = _scopeRevision;
     bool isCurrentJob() =>
-        actionRevision == _exportActionRevision &&
         scopeRevision == _scopeRevision &&
         exportJob.value?.exportId == job.exportId;
     isCheckingExport.value = true;
 
     try {
-      await _beginActionLoading('جارٍ التحقق من حالة التصدير وتنزيل الملف...');
       final status = await getExportStatusUseCase(job.exportId);
       if (!isCurrentJob()) return;
-      exportJob.value = status;
+      final updatedStatus = status.copyWith(
+        reportType: status.reportType ?? job.reportType,
+        reportTypeLabel: status.reportTypeLabel ?? job.reportTypeLabel,
+        isDownloaded: job.isDownloaded,
+      );
+      exportJob.value = updatedStatus;
 
-      if (status.isReady) {
-        // Never pass a server-supplied absolute URL to the authenticated
-        // Dio client. Build the download path from the trusted API route and
-        // the opaque export identifier returned by this API.
+      if (updatedStatus.isReady) {
+        _exportStatusTimer?.cancel();
+        _exportStatusTimer = null;
+        if (job.isDownloaded && silent) return;
+
         final url = ApiConstants.operationalReportExportDownload(
-          status.exportId,
+          updatedStatus.exportId,
         );
         final bytes = await downloadExportUseCase(url);
         if (!isCurrentJob()) return;
@@ -1615,43 +1749,58 @@ class OperationalReportsController extends GetxController {
           throw const AppException('التصدير جاهز لكن تعذر تنزيل الملف.');
         }
 
-        final type = selectedType.value;
-        final fileName =
-            'تقرير_${type?.wireValue ?? 'تشغيلي'}_${DateTime.now().millisecondsSinceEpoch}';
-        final result = await FileExportService.instance.saveFile(
+        final fileType = updatedStatus.reportType ??
+            selectedType.value?.wireValue ??
+            'operational';
+        final result = await saveExportFileUseCase(
           bytes: bytes,
-          fileName: fileName,
-          extension: 'csv',
-          folderName: 'Reports',
-          namingStrategy: FileNamingStrategy.report,
-          autoOpen: false,
-          showFeedback: false,
+          fileName:
+              'تقرير_${fileType}_${DateTime.now().millisecondsSinceEpoch}',
         );
         if (!isCurrentJob()) return;
         if (!result.isSuccess) {
           throw AppException(result.errorMessage ?? 'تعذر حفظ ملف التقرير.');
         }
+        exportJob.value = updatedStatus.copyWith(isDownloaded: true);
         CustomSnackbar.show(
           title: 'اكتمل تصدير التقرير',
           message: 'تم تنزيل ملف CSV إلى مجلد Reports.',
           type: SnackType.success,
         );
-      } else if (status.isFailed) {
-        CustomSnackbar.show(
-          title: 'فشل تجهيز التقرير',
-          message:
-              status.failureCode ?? status.statusLabel ?? 'تعذر إنشاء الملف.',
-          type: SnackType.error,
-        );
+      } else if (updatedStatus.isFailed) {
+        _exportStatusTimer?.cancel();
+        _exportStatusTimer = null;
+        if (!silent) {
+          CustomSnackbar.show(
+            title: 'فشل تجهيز التقرير',
+            message: updatedStatus.failureCode ??
+                updatedStatus.statusLabel ??
+                'تعذر إنشاء الملف.',
+            type: SnackType.error,
+          );
+        }
+      } else if (updatedStatus.isExpired) {
+        _exportStatusTimer?.cancel();
+        _exportStatusTimer = null;
+        if (!silent) {
+          CustomSnackbar.show(
+            title: 'انتهت صلاحية ملف التقرير',
+            message: updatedStatus.statusLabel ?? 'انتهت صلاحية ملف التصدير.',
+            type: SnackType.warning,
+          );
+        }
       } else {
-        CustomSnackbar.show(
-          title: 'التقرير قيد التجهيز',
-          message: status.statusLabel ?? 'لم يكتمل تجهيز الملف بعد.',
-          type: SnackType.info,
-        );
+        _scheduleExportStatusPolling();
+        if (!silent) {
+          CustomSnackbar.show(
+            title: 'التقرير قيد التجهيز',
+            message: updatedStatus.statusLabel ?? 'لم يكتمل تجهيز الملف بعد.',
+            type: SnackType.info,
+          );
+        }
       }
     } catch (error) {
-      if (isCurrentJob()) {
+      if (isCurrentJob() && !silent) {
         CustomSnackbar.show(
           title: 'تعذر تحديث حالة التصدير',
           message: AppException.sanitizeMessage(
@@ -1663,8 +1812,8 @@ class OperationalReportsController extends GetxController {
       }
     } finally {
       if (isCurrentJob()) isCheckingExport.value = false;
-
-      await _endActionLoading();
     }
   }
+
+
 }
