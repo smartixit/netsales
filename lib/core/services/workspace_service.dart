@@ -280,14 +280,16 @@ class WorkspaceService extends GetxService {
         (scope != RoleScope.network && scope != RoleScope.pos)) {
       return false;
     }
-    final currentUser = Get.isRegistered<SessionService>()
-        ? SessionService.to.currentUser
-        : null;
-    final membership = currentUser?.workspaceMemberships
-        .firstWhereOrNull(
-          (item) => item.scope == scope && item.tenantId == tenantId,
-        );
-    if (membership != null) return membership.permissions.contains(permission);
+    final hasSession = Get.isRegistered<SessionService>();
+    final currentUser = hasSession ? SessionService.to.currentUser : null;
+    if (hasSession && currentUser == null) return false;
+    if (currentUser != null) {
+      final membership = currentUser.workspaceMemberships.firstWhereOrNull(
+        (item) => item.scope == scope && item.tenantId == tenantId,
+      );
+      return membership != null && membership.permissions.contains(permission);
+    }
+    // Isolated service tests may bind a context without bootstrapping auth.
     return PermissionService.to.canForTenant(scope, tenantId, permission);
   }
 
