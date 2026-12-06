@@ -5,6 +5,7 @@ import 'package:netsales/features/billing/data/datasources/billing_remote_data_s
 import 'package:netsales/features/billing/data/repositories/billing_repository_impl.dart';
 import 'package:netsales/features/billing/data/services/billing_report_document_service.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
+import 'package:netsales/features/billing/domain/services/billing_report_document_exporter.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_reports_controller.dart';
@@ -26,10 +27,14 @@ class BillingBinding extends Bindings {
       () => BillingUseCases(Get.find<BillingRepository>()),
       fenix: true,
     );
+    registerLazyIfAbsent<BillingReportDocumentExporter>(
+      () => BillingReportDocumentService.instance,
+      fenix: true,
+    );
     registerLazyIfAbsent<BillingReportsController>(
       () => BillingReportsController(
         useCases: Get.find<BillingUseCases>(),
-        documentExporter: BillingReportDocumentService.instance,
+        documentExporter: Get.find<BillingReportDocumentExporter>(),
         networkId: () =>
             Get.find<NetworkWorkspaceController>().selectedNetworkId.value,
         networkIdSignal:
