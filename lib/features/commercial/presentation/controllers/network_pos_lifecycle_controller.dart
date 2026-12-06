@@ -103,6 +103,8 @@ class NetworkPosLifecycleController extends GetxController {
   final isLoadingTrashedDiscounts = true.obs;
   final isLoadingMoreTrashedDiscounts = false.obs;
   final isSaving = false.obs;
+  final restoringLinkIds = <int>{}.obs;
+  final restoringDiscountIds = <int>{}.obs;
   final errorMessage = RxnString();
   final eventsErrorMessage = RxnString();
   final archiveErrorMessage = RxnString();
@@ -430,22 +432,21 @@ class NetworkPosLifecycleController extends GetxController {
   }
 
   Future<void> restorePackageDiscount(PackagePosDiscountEntity discount) async {
-    if (!canRestoreDiscount || isSavingDiscount.value) return;
+    final discountId = discount.discountId;
+    if (!canRestoreDiscount || !restoringDiscountIds.add(discountId)) return;
 
+    var succeeded = false;
     try {
-      isSavingDiscount.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري استعادة خصم الباقة...',
       );
-      await restorePackagePosDiscountUseCase(discount.discountId);
+      await restorePackagePosDiscountUseCase(discountId);
       trashedPackageDiscounts.removeWhere(
-        (item) => item.discountId == discount.discountId,
+        (item) => item.discountId == discountId,
       );
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تمت استعادة خصم الباقة بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر استعادة خصم الباقة',
@@ -462,7 +463,13 @@ class NetworkPosLifecycleController extends GetxController {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-      isSavingDiscount.value = false;
+      restoringDiscountIds.remove(discountId);
+    }
+
+    if (succeeded) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تمت استعادة خصم الباقة بنجاح.',
+      );
     }
   }
 
@@ -668,6 +675,7 @@ class NetworkPosLifecycleController extends GetxController {
   Future<void> toggleDiscount(PackagePosDiscountEntity discount) async {
     if (!canToggleDiscount || isSavingDiscount.value) return;
 
+    var succeeded = false;
     try {
       isSavingDiscount.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -676,9 +684,7 @@ class NetworkPosLifecycleController extends GetxController {
       await togglePackagePosDiscountStatusUseCase(discount.discountId);
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تحديث حالة الخصم بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر تحديث حالة الخصم',
@@ -697,6 +703,12 @@ class NetworkPosLifecycleController extends GetxController {
       }
       isSavingDiscount.value = false;
     }
+
+    if (succeeded) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تحديث حالة الخصم بنجاح.',
+      );
+    }
   }
 
   Future<void> deleteDiscount(PackagePosDiscountEntity discount) async {
@@ -709,6 +721,7 @@ class NetworkPosLifecycleController extends GetxController {
     ).showDialog();
     if (confirmed != true) return;
 
+    var succeeded = false;
     try {
       isSavingDiscount.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -717,9 +730,7 @@ class NetworkPosLifecycleController extends GetxController {
       await deletePackagePosDiscountUseCase(discount.discountId);
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم حذف خصم الباقة بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر حذف الخصم',
@@ -737,6 +748,12 @@ class NetworkPosLifecycleController extends GetxController {
         await CustomAnimationOverlay.hide();
       }
       isSavingDiscount.value = false;
+    }
+
+    if (succeeded) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حذف خصم الباقة بنجاح.',
+      );
     }
   }
 
@@ -804,21 +821,18 @@ class NetworkPosLifecycleController extends GetxController {
   }
 
   Future<void> restoreLink(NetworkPosLinkEntity link) async {
-    if (!canRestoreLinks || isSaving.value) return;
+    final linkId = link.networkPosId;
+    if (!canRestoreLinks || !restoringLinkIds.add(linkId)) return;
 
+    var succeeded = false;
     try {
-      isSaving.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري استعادة العلاقة التجارية...',
       );
-      await restoreLinkUseCase(link.networkPosId);
-      archivedLinks.removeWhere(
-        (item) => item.networkPosId == link.networkPosId,
-      );
+      await restoreLinkUseCase(linkId);
+      archivedLinks.removeWhere((item) => item.networkPosId == linkId);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تمت استعادة العلاقة التجارية بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر استعادة العلاقة التجارية',
@@ -835,7 +849,13 @@ class NetworkPosLifecycleController extends GetxController {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-      isSaving.value = false;
+      restoringLinkIds.remove(linkId);
+    }
+
+    if (succeeded) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تمت استعادة العلاقة التجارية بنجاح.',
+      );
     }
   }
 
@@ -1041,6 +1061,7 @@ class NetworkPosLifecycleController extends GetxController {
   ) async {
     if (isSaving.value || !canManageAgreements) return;
 
+    var succeeded = false;
     try {
       isSaving.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -1049,7 +1070,7 @@ class NetworkPosLifecycleController extends GetxController {
       await action();
       await loadAgreements(refresh: true);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(message: success);
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر تنفيذ إجراء الاتفاقية',
@@ -1067,6 +1088,10 @@ class NetworkPosLifecycleController extends GetxController {
         await CustomAnimationOverlay.hide();
       }
       isSaving.value = false;
+    }
+
+    if (succeeded) {
+      await CustomAnimationOverlay.showSuccess(message: success);
     }
   }
 
