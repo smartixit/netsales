@@ -20,12 +20,12 @@ class CommercialKpiStrip extends StatelessWidget {
 
     return Obx(() => CustomStatusSummaryStrip(
       cards: [
-        CustomKpiCardData(label: 'الكل', count: controller.totalPartnersCount,
+        CustomKpiCardData(label: 'المحمّل', count: controller.totalPartnersCount,
           icon: Icons.all_inbox_rounded, accentColor: colors.primary, statusKey: null),
-        CustomKpiCardData(label: active.label, count: controller.activePartnersCount,
+        CustomKpiCardData(label: 'نشط (المحمّل)', count: controller.activePartnersCount,
           icon: active.icon ?? Icons.check_circle_rounded,
           accentColor: active.tone.color(context), statusKey: '1'),
-        CustomKpiCardData(label: inactive.label, count: controller.inactivePartnersCount,
+        CustomKpiCardData(label: 'غير نشط (المحمّل)', count: controller.inactivePartnersCount,
           icon: inactive.icon ?? Icons.pause_circle_rounded,
           accentColor: inactive.tone.color(context), statusKey: '0'),
       ],

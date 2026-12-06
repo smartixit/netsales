@@ -41,6 +41,18 @@ void main() {
     expect(violations, isEmpty, reason: 'Commercial controllers must not construct or return presentation widgets.');
   });
 
+  test('relationship lifecycle controller does not build dialogs or form widgets', () {
+    final source = File(
+      'lib/features/commercial/presentation/controllers/network_pos_lifecycle_controller.dart',
+    ).readAsStringSync();
+
+    expect(source, isNot(contains('CustomDialog')));
+    expect(source, isNot(contains('CustomDropdown')));
+    expect(source, isNot(contains('CustomTextField')));
+    expect(source, isNot(contains('openDiscountEditor')));
+    expect(source, isNot(contains('openDraftEditor')));
+  });
+
   test('commercial uses one shared action bar for Network and POS', () {
     expect(
       File('lib/features/commercial/presentation/widgets/commercial_partner_action_bar.dart').existsSync(),

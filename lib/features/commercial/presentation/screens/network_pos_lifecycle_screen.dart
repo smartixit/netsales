@@ -8,6 +8,7 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_agreement_entity.dart';
 import 'package:netsales/features/commercial/presentation/controllers/network_pos_lifecycle_controller.dart';
+import 'package:netsales/features/commercial/presentation/flows/network_pos_lifecycle_presentation_coordinator.dart';
 import 'package:netsales/widgets/badges/custom_chip.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
@@ -187,6 +188,7 @@ class NetworkPosLifecycleScreen extends GetView<NetworkPosLifecycleController> {
                   indicatorColor: context.colors.primary,
                   labelColor: context.colors.onPrimary,
                   unselectedLabelColor: context.colors.onSurfaceVariant,
+                  onTabChanged: controller.loadTab,
                 ),
               ),
           ],
@@ -214,6 +216,7 @@ class _PinnedTabBarDelegate extends SliverPersistentHeaderDelegate {
     required this.indicatorColor,
     required this.labelColor,
     required this.unselectedLabelColor,
+    required this.onTabChanged,
   });
 
   final List<Tab> tabs;
@@ -222,6 +225,7 @@ class _PinnedTabBarDelegate extends SliverPersistentHeaderDelegate {
   final Color indicatorColor;
   final Color labelColor;
   final Color unselectedLabelColor;
+  final ValueChanged<int> onTabChanged;
 
   @override
   double get minExtent => 64;
@@ -252,6 +256,7 @@ class _PinnedTabBarDelegate extends SliverPersistentHeaderDelegate {
             border: Border.all(color: borderColor),
           ),
           child: TabBar(
+            onTap: onTabChanged,
             tabs: tabs,
             isScrollable: true,
             tabAlignment: TabAlignment.center,
@@ -314,6 +319,8 @@ class _LifecycleAgreementsTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lifecyclePresentation =
+        NetworkPosLifecyclePresentationCoordinator(controller);
     return Obx(() {
       if (controller.isLoadingAgreements.value &&
           controller.agreements.isEmpty) {
@@ -336,7 +343,7 @@ class _LifecycleAgreementsTab extends StatelessWidget {
               prefix: Icons.add_rounded,
               onPressed: controller.isSaving.value
                   ? null
-                  : controller.openDraftEditor,
+                  : lifecyclePresentation.openDraftEditor,
             ),
             AppSpacing.vMd,
           ],
@@ -386,6 +393,8 @@ class _LifecycleAgreementCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lifecyclePresentation =
+        NetworkPosLifecyclePresentationCoordinator(controller);
     final statusLabel = switch (agreement.validityState) {
       'EXPIRED' => 'منتهية الصلاحية',
       'SCHEDULED' => 'مجدولة',
@@ -483,12 +492,14 @@ class _LifecycleAgreementCard extends StatelessWidget {
                     text: 'تعديل المسودة',
                     prefix: Icons.edit_outlined,
                     onPressed: () =>
-                        controller.openDraftEditor(agreement: agreement),
+                        lifecyclePresentation.openDraftEditor(
+                          agreement: agreement,
+                        ),
                   ),
                   CustomButton.primary(
                     text: 'اعتماد',
                     prefix: Icons.verified_outlined,
-                    onPressed: () => controller.activate(agreement),
+                    onPressed: () => lifecyclePresentation.activate(agreement),
                   ),
                 ],
               ),
@@ -499,7 +510,7 @@ class _LifecycleAgreementCard extends StatelessWidget {
               CustomButton.secondary(
                 text: 'إنهاء الاتفاقية',
                 prefix: Icons.stop_circle_outlined,
-                onPressed: () => controller.terminate(agreement),
+                onPressed: () => lifecyclePresentation.terminate(agreement),
               ),
             ],
           ],
@@ -674,6 +685,8 @@ class _LifecycleCatalogTab extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final lifecyclePresentation =
+        NetworkPosLifecyclePresentationCoordinator(controller);
     return Obx(
       () => _LifecycleTabScrollWrapper(
         children: [
@@ -825,7 +838,7 @@ class _LifecycleCatalogTab extends StatelessWidget {
                         controller.isLoadingPackages.value ||
                         controller.packages.isEmpty
                     ? null
-                    : controller.openDiscountEditor,
+                    : lifecyclePresentation.openDiscountEditor,
               ),
               AppSpacing.vSm,
             ],
@@ -944,7 +957,7 @@ class _LifecycleCatalogTab extends StatelessWidget {
                                 prefix: Icons.edit_outlined,
                                 onPressed: controller.isSavingDiscount.value
                                     ? null
-                                    : () => controller.openDiscountEditor(
+                                    : () => lifecyclePresentation.openDiscountEditor(
                                         discount: discount,
                                       ),
                               ),
@@ -964,7 +977,9 @@ class _LifecycleCatalogTab extends StatelessWidget {
                                 prefix: Icons.delete_outline,
                                 onPressed: controller.isSavingDiscount.value
                                     ? null
-                                    : () => controller.deleteDiscount(discount),
+                                    : () => lifecyclePresentation.deleteDiscount(
+                                      discount,
+                                    ),
                               ),
                           ],
                         ),
@@ -1067,7 +1082,10 @@ class _LifecycleArchiveTab extends StatelessWidget {
                       CustomButton.secondary(
                         text: 'استعادة العلاقة',
                         prefix: Icons.restore_rounded,
-                        onPressed: controller.isSaving.value
+                        onPressed:
+                            controller.restoringLinkIds.contains(
+                              link.networkPosId,
+                            )
                             ? null
                             : () => controller.restoreLink(link),
                       ),
@@ -1141,10 +1159,12 @@ class _LifecycleArchiveTab extends StatelessWidget {
                         CustomButton.secondary(
                           text: 'استعادة الخصم',
                           prefix: Icons.restore_rounded,
-                          onPressed: controller.isSavingDiscount.value
+                          onPressed:
+                              controller.restoringDiscountIds.contains(
+                                discount.discountId,
+                              )
                               ? null
-                              : () =>
-                                    controller.restorePackageDiscount(discount),
+                              : () => controller.restorePackageDiscount(discount),
                         ),
                       ],
                     ],

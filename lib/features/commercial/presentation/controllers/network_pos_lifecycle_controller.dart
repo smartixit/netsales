@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
@@ -26,9 +27,6 @@ import 'package:netsales/features/commercial/domain/usecases/restore_network_pos
 import 'package:netsales/features/commercial/domain/usecases/terminate_network_pos_agreement_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/update_network_pos_agreement_draft_use_case.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
-import 'package:netsales/widgets/dialogs/custom_dialog.dart';
-import 'package:netsales/widgets/inputs/custom_dropdown.dart';
-import 'package:netsales/widgets/inputs/custom_text_field.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class NetworkPosLifecycleController extends GetxController {
@@ -103,6 +101,8 @@ class NetworkPosLifecycleController extends GetxController {
   final isLoadingTrashedDiscounts = true.obs;
   final isLoadingMoreTrashedDiscounts = false.obs;
   final isSaving = false.obs;
+  final restoringLinkIds = <int>{}.obs;
+  final restoringDiscountIds = <int>{}.obs;
   final errorMessage = RxnString();
   final eventsErrorMessage = RxnString();
   final archiveErrorMessage = RxnString();
@@ -132,6 +132,7 @@ class NetworkPosLifecycleController extends GetxController {
   int _eventsRevision = 0;
   int _archiveRevision = 0;
   int _discountsRevision = 0;
+  final Set<int> _loadedTabs = <int>{};
 
   bool get canViewAgreements => PermissionService.to.can(
     isNetworkScope
@@ -187,14 +188,32 @@ class NetworkPosLifecycleController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    if (canViewAgreements) loadAgreements();
-    if (canViewEvents) loadEvents();
-    if (canViewArchive) loadArchivedLinks();
-    if (canViewPackageCatalog) loadPackages();
-    if (canViewDiscounts) {
-      loadPackageDiscounts();
-      loadTrashedPackageDiscounts();
+    loadTab(0);
+  }
+
+  /// Loads a lifecycle section only when its tab is first visited.
+  void loadTab(int index) {
+    final loaders = <Future<void> Function()>[];
+    if (canViewAgreements) loaders.add(loadAgreements);
+    if (canViewEvents) loaders.add(loadEvents);
+    if (canViewCatalog) {
+      loaders.add(() async {
+        final requests = <Future<void>>[];
+        if (canViewPackageCatalog) requests.add(loadPackages());
+        if (canViewDiscounts) {
+          requests
+            ..add(loadPackageDiscounts())
+            ..add(loadTrashedPackageDiscounts());
+        }
+        await Future.wait(requests);
+      });
     }
+    if (canViewArchive) loaders.add(loadArchivedLinks);
+
+    if (index < 0 || index >= loaders.length || !_loadedTabs.add(index)) {
+      return;
+    }
+    unawaited(loaders[index]());
   }
 
   Future<void> loadAgreements({bool refresh = false}) async {
@@ -430,22 +449,21 @@ class NetworkPosLifecycleController extends GetxController {
   }
 
   Future<void> restorePackageDiscount(PackagePosDiscountEntity discount) async {
-    if (!canRestoreDiscount || isSavingDiscount.value) return;
+    final discountId = discount.discountId;
+    if (!canRestoreDiscount || !restoringDiscountIds.add(discountId)) return;
 
+    var succeeded = false;
     try {
-      isSavingDiscount.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري استعادة خصم الباقة...',
       );
-      await restorePackagePosDiscountUseCase(discount.discountId);
+      await restorePackagePosDiscountUseCase(discountId);
       trashedPackageDiscounts.removeWhere(
-        (item) => item.discountId == discount.discountId,
+        (item) => item.discountId == discountId,
       );
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تمت استعادة خصم الباقة بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر استعادة خصم الباقة',
@@ -462,7 +480,13 @@ class NetworkPosLifecycleController extends GetxController {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-      isSavingDiscount.value = false;
+      restoringDiscountIds.remove(discountId);
+    }
+
+    if (succeeded) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تمت استعادة خصم الباقة بنجاح.',
+      );
     }
   }
 
@@ -504,73 +528,6 @@ class NetworkPosLifecycleController extends GetxController {
     return packageId == null ? 'باقة غير محددة' : 'باقة #$packageId';
   }
 
-  void openDiscountEditor({PackagePosDiscountEntity? discount}) {
-    if (discount == null && !canCreateDiscount) return;
-    if (discount == null && packages.isEmpty) {
-      CustomSnackbar.show(
-        title: 'لا توجد باقات',
-        message: 'لا توجد باقات نشطة في الشبكة لتخصيص خصم عليها.',
-        type: SnackType.warning,
-      );
-      return;
-    }
-    if (discount != null && !canEditDiscount) return;
-    selectedPackageId.value = discount?.packageId;
-    discountCashController.text = discount?.discountCash.toString() ?? '';
-    discountCreditController.text = discount?.discountCredit.toString() ?? '';
-    discountStartController.text = discount?.startDate?.toIso8601String() ?? '';
-    discountEndController.text = discount?.endDate?.toIso8601String() ?? '';
-    Get.dialog<void>(
-      CustomDialog(
-        type: DialogType.custom,
-        title: discount == null ? 'تخصيص خصم للباقة' : 'تعديل خصم نقطة البيع',
-        confirmLabel: 'حفظ الخصم',
-        cancelLabel: 'إلغاء',
-        maxWidth: 620,
-        autoCloseOnConfirm: false,
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (discount == null)
-                CustomDropdown<int>(
-                  label: 'الباقة',
-                  hint: 'اختر الباقة',
-                  rxValue: selectedPackageId,
-                  items: packages
-                      .map(
-                        (item) => DropdownItem<int>(
-                          value: item.packageId,
-                          child: Text(item.packageName),
-                        ),
-                      )
-                      .toList(growable: false),
-                )
-              else
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text('الباقة: ${packageNameFor(discount.packageId)}'),
-                ),
-              _agreementField(discountCashController, 'نسبة الخصم النقدي %'),
-              _agreementField(discountCreditController, 'نسبة الخصم الآجل %'),
-              _agreementField(
-                discountStartController,
-                'بداية السريان (اختياري)',
-                required: false,
-              ),
-              _agreementField(
-                discountEndController,
-                'نهاية السريان (اختياري)',
-                required: false,
-              ),
-            ],
-          ),
-        ),
-        onConfirm: () => saveDiscount(discount: discount),
-      ),
-    );
-  }
-
   Future<void> saveDiscount({PackagePosDiscountEntity? discount}) async {
     if (isSavingDiscount.value ||
         (discount == null && !canCreateDiscount) ||
@@ -605,6 +562,7 @@ class NetworkPosLifecycleController extends GetxController {
       return;
     }
 
+    var succeeded = false;
     try {
       isSavingDiscount.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -633,18 +591,9 @@ class NetworkPosLifecycleController extends GetxController {
       } else {
         await updatePackagePosDiscountUseCase(discount.discountId, payload);
       }
-      // Close the loading route before dismissing the editor dialog.
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
-      Get.back<void>();
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(
-        message: discount == null
-            ? 'تم إنشاء خصم الباقة بنجاح.'
-            : 'تم تحديث خصم الباقة بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر حفظ خصم الباقة',
@@ -663,11 +612,21 @@ class NetworkPosLifecycleController extends GetxController {
       }
       isSavingDiscount.value = false;
     }
+
+    if (succeeded) {
+      Get.back<void>();
+      await CustomAnimationOverlay.showSuccess(
+        message: discount == null
+            ? 'تم إنشاء خصم الباقة بنجاح.'
+            : 'تم تحديث خصم الباقة بنجاح.',
+      );
+    }
   }
 
   Future<void> toggleDiscount(PackagePosDiscountEntity discount) async {
     if (!canToggleDiscount || isSavingDiscount.value) return;
 
+    var succeeded = false;
     try {
       isSavingDiscount.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -676,9 +635,7 @@ class NetworkPosLifecycleController extends GetxController {
       await togglePackagePosDiscountStatusUseCase(discount.discountId);
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم تحديث حالة الخصم بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر تحديث حالة الخصم',
@@ -697,18 +654,18 @@ class NetworkPosLifecycleController extends GetxController {
       }
       isSavingDiscount.value = false;
     }
+
+    if (succeeded) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم تحديث حالة الخصم بنجاح.',
+      );
+    }
   }
 
   Future<void> deleteDiscount(PackagePosDiscountEntity discount) async {
     if (!canDeleteDiscount || isSavingDiscount.value) return;
-    final confirmed = await CustomDialog.confirmation(
-      title: 'حذف الخصم',
-      message: 'سيتم حذف الخصم المخصص لهذه الباقة من العلاقة. لن يتم حذف الباقة أو بيانات نقطة البيع.',
-      confirmLabel: 'حذف الخصم',
-      onConfirm: () {},
-    ).showDialog();
-    if (confirmed != true) return;
 
+    var succeeded = false;
     try {
       isSavingDiscount.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -717,9 +674,7 @@ class NetworkPosLifecycleController extends GetxController {
       await deletePackagePosDiscountUseCase(discount.discountId);
       await loadPackageDiscounts(refresh: true);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم حذف خصم الباقة بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر حذف الخصم',
@@ -737,6 +692,12 @@ class NetworkPosLifecycleController extends GetxController {
         await CustomAnimationOverlay.hide();
       }
       isSavingDiscount.value = false;
+    }
+
+    if (succeeded) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تم حذف خصم الباقة بنجاح.',
+      );
     }
   }
 
@@ -804,21 +765,18 @@ class NetworkPosLifecycleController extends GetxController {
   }
 
   Future<void> restoreLink(NetworkPosLinkEntity link) async {
-    if (!canRestoreLinks || isSaving.value) return;
+    final linkId = link.networkPosId;
+    if (!canRestoreLinks || !restoringLinkIds.add(linkId)) return;
 
+    var succeeded = false;
     try {
-      isSaving.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري استعادة العلاقة التجارية...',
       );
-      await restoreLinkUseCase(link.networkPosId);
-      archivedLinks.removeWhere(
-        (item) => item.networkPosId == link.networkPosId,
-      );
+      await restoreLinkUseCase(linkId);
+      archivedLinks.removeWhere((item) => item.networkPosId == linkId);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تمت استعادة العلاقة التجارية بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر استعادة العلاقة التجارية',
@@ -835,7 +793,13 @@ class NetworkPosLifecycleController extends GetxController {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-      isSaving.value = false;
+      restoringLinkIds.remove(linkId);
+    }
+
+    if (succeeded) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تمت استعادة العلاقة التجارية بنجاح.',
+      );
     }
   }
 
@@ -866,63 +830,6 @@ class NetworkPosLifecycleController extends GetxController {
     }
   }
 
-  void openDraftEditor({NetworkPosAgreementEntity? agreement}) {
-    if (!canManageAgreements) return;
-    titleController.text = agreement?.title ?? '';
-    referenceController.text = agreement?.reference ?? '';
-    termsController.text = agreement?.terms ?? '';
-    startsAtController.text = agreement?.startsAt ?? '';
-    endsAtController.text = agreement?.endsAt ?? '';
-    Get.dialog<void>(
-      CustomDialog(
-        type: DialogType.custom,
-        title: agreement == null
-            ? 'إنشاء مسودة اتفاقية'
-            : 'تعديل مسودة الاتفاقية',
-        confirmLabel: 'حفظ المسودة',
-        cancelLabel: 'إلغاء',
-        maxWidth: 640,
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _agreementField(titleController, 'عنوان الاتفاقية'),
-              _agreementField(referenceController, 'المرجع', required: false),
-              _agreementField(termsController, 'الشروط والأحكام', lines: 5),
-              _agreementField(
-                startsAtController,
-                'بداية السريان (YYYY-MM-DD HH:mm:ss)',
-                required: false,
-              ),
-              _agreementField(
-                endsAtController,
-                'نهاية السريان (YYYY-MM-DD HH:mm:ss)',
-                required: false,
-              ),
-            ],
-          ),
-        ),
-        autoCloseOnConfirm: false,
-        onConfirm: () => saveDraft(agreement: agreement),
-      ),
-    );
-  }
-
-  Widget _agreementField(
-    TextEditingController fieldController,
-    String label, {
-    bool required = true,
-    int lines = 1,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: CustomTextField(
-      controller: fieldController,
-      label: label,
-      maxLines: lines,
-      isRequired: required,
-    ),
-  );
-
   Future<void> saveDraft({NetworkPosAgreementEntity? agreement}) async {
     if (isSaving.value || !canManageAgreements) return;
     final title = titleController.text.trim();
@@ -936,6 +843,7 @@ class NetworkPosLifecycleController extends GetxController {
       return;
     }
 
+    var succeeded = false;
     try {
       isSaving.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -965,18 +873,9 @@ class NetworkPosLifecycleController extends GetxController {
           payload: payload,
         );
       }
-      // Close the loading route before dismissing the agreement editor.
-      if (CustomAnimationOverlay.isShowing) {
-        await CustomAnimationOverlay.hide();
-      }
-      Get.back<void>();
       await loadAgreements(refresh: true);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(
-        message: agreement == null
-            ? 'تم إنشاء مسودة الاتفاقية بنجاح.'
-            : 'تم تحديث مسودة الاتفاقية بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر حفظ مسودة الاتفاقية',
@@ -995,52 +894,24 @@ class NetworkPosLifecycleController extends GetxController {
       }
       isSaving.value = false;
     }
+
+    if (succeeded) {
+      Get.back<void>();
+      await CustomAnimationOverlay.showSuccess(
+        message: agreement == null
+            ? 'تم إنشاء مسودة الاتفاقية بنجاح.'
+            : 'تم تحديث مسودة الاتفاقية بنجاح.',
+      );
+    }
   }
 
-  Future<void> activate(NetworkPosAgreementEntity agreement) async {
-    if (!canManageAgreements) return;
-    final confirmed = await CustomDialog.confirmation(
-      title: 'اعتماد الاتفاقية',
-      message:
-          'سيتم اعتماد الإصدار ${agreement.version} كاتفاقية نشطة للعلاقة. لا يمكن تعديل الإصدار بعد اعتماده.',
-      confirmLabel: 'اعتماد الاتفاقية',
-      onConfirm: () {},
-    ).showDialog();
-    if (confirmed != true) return;
-    await _runAgreementAction(
-      () => activateUseCase(
-        networkPosId: networkPosId,
-        agreementId: agreement.agreementId,
-      ),
-      'تم اعتماد الاتفاقية.',
-    );
-  }
-
-  Future<void> terminate(NetworkPosAgreementEntity agreement) async {
-    if (!canManageAgreements) return;
-    final confirmed = await CustomDialog.confirmation(
-      title: 'إنهاء الاتفاقية',
-      message:
-          'سيتم إنهاء الاتفاقية النشطة. لن تُحذف بياناتها أو سجل اعتمادها.',
-      confirmLabel: 'إنهاء الاتفاقية',
-      onConfirm: () {},
-    ).showDialog();
-    if (confirmed != true) return;
-    await _runAgreementAction(
-      () => terminateUseCase(
-        networkPosId: networkPosId,
-        agreementId: agreement.agreementId,
-      ),
-      'تم إنهاء الاتفاقية.',
-    );
-  }
-
-  Future<void> _runAgreementAction(
+  Future<void> runAgreementAction(
     Future<NetworkPosAgreementEntity> Function() action,
     String success,
   ) async {
     if (isSaving.value || !canManageAgreements) return;
 
+    var succeeded = false;
     try {
       isSaving.value = true;
       await CustomAnimationOverlay.showLoading(
@@ -1049,7 +920,7 @@ class NetworkPosLifecycleController extends GetxController {
       await action();
       await loadAgreements(refresh: true);
       await loadEvents(refresh: true);
-      await CustomAnimationOverlay.showSuccess(message: success);
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذر تنفيذ إجراء الاتفاقية',
@@ -1067,6 +938,10 @@ class NetworkPosLifecycleController extends GetxController {
         await CustomAnimationOverlay.hide();
       }
       isSaving.value = false;
+    }
+
+    if (succeeded) {
+      await CustomAnimationOverlay.showSuccess(message: success);
     }
   }
 

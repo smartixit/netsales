@@ -195,7 +195,7 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                     serverLabel: pos.statusLabel,
                   ),
                   isArchived: controller.showArchived.value,
-                  isRestoring: controller.isRestoring.value,
+                  isRestoring: controller.restoringPosIds.contains(pos.posId),
                   onTap: controller.showArchived.value
                       ? null
                       : () async {

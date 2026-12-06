@@ -35,7 +35,7 @@ class NetworkDirectoryController extends GetxController {
   final searchQuery = ''.obs;
   final statusFilter = RxnString();
   final showArchived = false.obs;
-  final isRestoring = false.obs;
+  final restoringNetworkIds = <int>{}.obs;
 
   String? _nextCursor;
   Timer? _debounce;
@@ -86,20 +86,19 @@ class NetworkDirectoryController extends GetxController {
   }
 
   Future<void> restoreNetwork(NetworkEntity network) async {
-    if (!canRestore || isRestoring.value) return;
+    final networkId = network.networkId;
+    if (!canRestore || !restoringNetworkIds.add(networkId)) return;
 
+    var succeeded = false;
     try {
-      isRestoring.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري استعادة الشبكة...',
       );
-      await _restoreUseCase(network.networkId);
+      await _restoreUseCase(networkId);
       if (showArchived.value) {
-        networks.removeWhere((item) => item.networkId == network.networkId);
+        networks.removeWhere((item) => item.networkId == networkId);
       }
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تمت استعادة الشبكة بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذرت الاستعادة',
@@ -116,7 +115,13 @@ class NetworkDirectoryController extends GetxController {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-      isRestoring.value = false;
+      restoringNetworkIds.remove(networkId);
+    }
+
+    if (succeeded) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تمت استعادة الشبكة بنجاح.',
+      );
     }
   }
 

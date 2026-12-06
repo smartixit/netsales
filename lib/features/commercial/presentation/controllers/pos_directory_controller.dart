@@ -35,7 +35,7 @@ class PosDirectoryController extends GetxController {
   final searchQuery = ''.obs;
   final statusFilter = RxnString();
   final showArchived = false.obs;
-  final isRestoring = false.obs;
+  final restoringPosIds = <int>{}.obs;
 
   String? _nextCursor;
   Timer? _debounce;
@@ -85,20 +85,19 @@ class PosDirectoryController extends GetxController {
   }
 
   Future<void> restorePos(PosEntity pos) async {
-    if (!canRestore || isRestoring.value) return;
+    final posId = pos.posId;
+    if (!canRestore || !restoringPosIds.add(posId)) return;
 
+    var succeeded = false;
     try {
-      isRestoring.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري استعادة نقطة البيع...',
       );
-      await _restoreUseCase(pos.posId);
+      await _restoreUseCase(posId);
       if (showArchived.value) {
-        points.removeWhere((item) => item.posId == pos.posId);
+        points.removeWhere((item) => item.posId == posId);
       }
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تمت استعادة نقطة البيع بنجاح.',
-      );
+      succeeded = true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         title: 'تعذرت الاستعادة',
@@ -115,7 +114,13 @@ class PosDirectoryController extends GetxController {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-      isRestoring.value = false;
+      restoringPosIds.remove(posId);
+    }
+
+    if (succeeded) {
+      await CustomAnimationOverlay.showSuccess(
+        message: 'تمت استعادة نقطة البيع بنجاح.',
+      );
     }
   }
 
