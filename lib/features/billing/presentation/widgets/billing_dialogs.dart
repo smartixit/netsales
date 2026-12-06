@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/core/enums/billing_status.dart';
+import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/enums/billing_subscription_event_type.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/services/file_picker_service.dart';
@@ -625,6 +627,8 @@ class BillingDialogs {
                   final periodLabel = periodStart == null && periodEnd == null
                       ? null
                       : '${periodStart ?? '—'} – ${periodEnd ?? '—'}';
+                  final unit = meter['unit']?.toString().trim();
+                  final quantity = row['quantity']?.toString() ?? '0';
 
                   return CustomInfoListTile(
                     padding: const EdgeInsetsDirectional.symmetric(
@@ -640,7 +644,10 @@ class BillingDialogs {
                         ? null
                         : Text('الفترة: $periodLabel'),
                     trailing: Text(
-                      row['quantity']?.toString() ?? '0',
+                      [
+                        quantity,
+                        if (unit != null && unit.isNotEmpty) unit,
+                      ].join(' '),
                       style: AppTypography.titleSmall,
                     ),
                   );
@@ -664,10 +671,21 @@ class BillingDialogs {
                   final fromStatus =
                       event['from_status']?.toString().trim();
                   final toStatus = event['to_status']?.toString().trim();
+                  final fromStatusLabel =
+                      fromStatus == null || fromStatus.isEmpty
+                      ? null
+                      : EnumPresentationRegistry.resolveBillingStatus(
+                          BillingStatus.fromWire(fromStatus),
+                        ).label;
+                  final toStatusLabel =
+                      toStatus == null || toStatus.isEmpty
+                      ? null
+                      : EnumPresentationRegistry.resolveBillingStatus(
+                          BillingStatus.fromWire(toStatus),
+                        ).label;
                   final transition = [
-                    if (fromStatus != null && fromStatus.isNotEmpty)
-                      fromStatus,
-                    if (toStatus != null && toStatus.isNotEmpty) toStatus,
+                    if (fromStatusLabel != null) fromStatusLabel,
+                    if (toStatusLabel != null) toStatusLabel,
                   ].join('  ←  ');
                   final isCancellation =
                       eventKind == BillingSubscriptionEventType.cancellationScheduled ||
