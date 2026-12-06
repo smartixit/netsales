@@ -34,7 +34,7 @@ void main() {
   });
 
   test('renders a representative Arabic PDF for visual inspection', () async {
-    const documentType = DocumentTypeId('report.summary');
+    final documentType = DocumentTypeId('report.summary');
     final template = DocumentTemplateDefinition(
       id: TemplateId('report.summary.visual-audit'),
       version: TemplateVersion(major: 1, minor: 0, patch: 0),
