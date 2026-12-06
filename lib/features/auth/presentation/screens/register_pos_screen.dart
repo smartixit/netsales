@@ -23,15 +23,8 @@ class RegisterPosScreen extends GetView<RegisterPosController> {
       showBackButton: true,
       onBackPressed: controller.goToLogin,
       maxWidth: AppBreakpoints.maxFormWidth,
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.appBarHeight + AppSpacing.md,
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.md,
-        ),
-        child: Form(
+      applyDefaultContentPadding: true,
+      body: Form(
           key: controller.formKey,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
