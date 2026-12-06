@@ -25,10 +25,7 @@ void main() {
                     padding: const EdgeInsets.all(8),
                     child: CommercialPartnerActionBar(
                       isNetworkView: true,
-                      isActive: true,
                       onViewDetails: () {},
-                      onToggleStatus: () {},
-                      onDelete: () {},
                       onMoreActions: () {},
                     ),
                   ),
@@ -42,7 +39,8 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.text('ملف نقطة البيع'), findsOneWidget);
-      expect(find.byTooltip('تجميد الارتباط التجاري'), findsOneWidget);
+      expect(find.byTooltip('المزيد من الخيارات'), findsOneWidget);
+      expect(find.byTooltip('تجميد الارتباط التجاري'), findsNothing);
     });
   }
 
@@ -65,7 +63,6 @@ void main() {
                   padding: const EdgeInsets.all(8),
                   child: CommercialPartnerActionBar(
                     isNetworkView: false,
-                    isActive: true,
                     onViewDetails: () {},
                     onMoreActions: () {},
                   ),
