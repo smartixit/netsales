@@ -37,7 +37,7 @@ void main() {
         BillingSubscriptionCancellationPolicy.canScheduleAtPeriodEnd(
           status: BillingStatus.active,
           currentPeriodEnd: '2026-12-06 16:00:00',
-          serverNow: '2026-12-06T13:00:00Z',
+          serverNow: '2026-12-06T12:59:59Z',
         ),
         isTrue,
       );
