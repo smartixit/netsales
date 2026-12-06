@@ -5,7 +5,10 @@ import 'package:netsales/core/services/file_picker_service.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/domain/entities/billing_amount_parser.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_trial_policy_summary.dart';
+import 'package:netsales/widgets/cards/custom_surface_card.dart';
+import 'package:netsales/widgets/indicators/custom_interactive_amount_text.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_invoice_details_content.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_status_badge.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/inputs/custom_dropdown.dart';
 import 'package:netsales/widgets/inputs/custom_amount_field.dart';
@@ -325,24 +328,53 @@ class BillingDialogs {
                       selectedId,
                 );
                 final requiresProof = selectedMethod?['requires_proof'] == true;
-                if (!requiresProof) return const SizedBox.shrink();
+                final rawInstructions =
+                    selectedMethod?['instructions']?.toString().trim();
+                final instructions = rawInstructions == null ||
+                        rawInstructions.isEmpty
+                    ? null
+                    : rawInstructions;
 
-                return CustomFilePicker.single(
-                  key: ValueKey(selectedId),
-                  initialFile: controller.paymentProof.value,
-                  onFileChanged: (file) => controller.paymentProof.value = file,
-                  preset: FileTypePreset.custom,
-                  allowedExtensions: const [
-                    'pdf',
-                    'jpg',
-                    'jpeg',
-                    'png',
-                    'webp',
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (instructions != null) ...[
+                      CustomSurfaceCard(
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'تعليمات وسيلة الدفع',
+                              style: AppTypography.titleSmall,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(instructions),
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (requiresProof)
+                      CustomFilePicker.single(
+                        key: ValueKey(selectedId),
+                        initialFile: controller.paymentProof.value,
+                        onFileChanged: (file) =>
+                            controller.paymentProof.value = file,
+                        preset: FileTypePreset.custom,
+                        allowedExtensions: const [
+                          'pdf',
+                          'jpg',
+                          'jpeg',
+                          'png',
+                          'webp',
+                        ],
+                        maxFileSizeBytes: 8 * 1024 * 1024,
+                        label: 'إثبات الدفع (مطلوب)',
+                        hint: 'PDF أو JPG أو PNG أو WEBP، بحد أقصى 8MB',
+                        displayMode: FilePickerDisplayMode.button,
+                      ),
                   ],
-                  maxFileSizeBytes: 8 * 1024 * 1024,
-                  label: 'إثبات الدفع (مطلوب)',
-                  hint: 'PDF أو JPG أو PNG أو WEBP، بحد أقصى 8MB',
-                  displayMode: FilePickerDisplayMode.button,
                 );
               }),
               const SizedBox(height: 8),
@@ -507,6 +539,64 @@ class BillingDialogs {
                 BillingTrialPolicySummary(trial: trial),
               ],
               const SizedBox(height: 10),
+              Text('فواتير الاشتراك', style: AppTypography.titleSmall),
+              if (controller.subscriptionInvoices.isEmpty)
+                const Padding(
+                  padding: EdgeInsetsDirectional.only(top: 8),
+                  child: Text('لا توجد فواتير مرتبطة بهذا الاشتراك.'),
+                )
+              else
+                ...controller.subscriptionInvoices.map((invoice) {
+                  final rawCurrency = invoice['currency'];
+                  final currency = rawCurrency is Map
+                      ? Map<String, dynamic>.from(rawCurrency)
+                      : const <String, dynamic>{};
+                  final currencyCode = currency['code']?.toString();
+                  final decimalPlaces =
+                      (currency['decimal_places'] as num?)?.toInt() ?? 2;
+
+                  return CustomSurfaceCard(
+                    margin: const EdgeInsetsDirectional.only(top: 8),
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                invoice['invoice_number']?.toString() ??
+                                    'فاتورة',
+                                style: AppTypography.titleSmall,
+                              ),
+                              const SizedBox(height: 5),
+                              BillingStatusBadge(
+                                status: invoice['status']?.toString(),
+                                serverLabel:
+                                    invoice['status_label']?.toString(),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text('المتبقي', style: AppTypography.labelSmall),
+                            CustomInteractiveAmountText(
+                              amount: invoice['remaining'] ?? '—',
+                              currencyCode: currencyCode,
+                              decimalPlaces: decimalPlaces,
+                              enableTooltip: false,
+                              trailingText: currencyCode,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+              const SizedBox(height: 10),
               Text('الاستخدام المسجل', style: AppTypography.titleSmall),
               ...controller.usageRows.map(
                 (row) => Text(
@@ -605,20 +695,25 @@ class BillingDialogs {
 
   static Future<void> cancelSubscription(
     BillingController controller,
-    int id,
-  ) async {
+    int id, {
+    bool allowPeriodEnd = true,
+  }) async {
     final accepted = await CustomDialog.show(
       type: DialogType.danger,
       title: 'إلغاء الاشتراك',
-      message: 'اختر توقيت الإلغاء. الإلغاء الفوري ينهي الاستحقاقات وفق سياسة الخادم ولا يمكن التراجع عنه من هذه الشاشة.',
+      message: allowPeriodEnd
+          ? 'اختر توقيت الإلغاء. الإلغاء الفوري ينهي الاستحقاقات وفق سياسة الخادم ولا يمكن التراجع عنه من هذه الشاشة.'
+          : 'هذه الحالة لا تسمح بجدولة الإلغاء لنهاية الفترة. سيؤدي التأكيد إلى الإلغاء الفوري وإنهاء الاستحقاقات وفق سياسة الخادم.',
       confirmLabel: 'إلغاء فوري',
       cancelLabel: 'رجوع',
-      secondaryActionLabel: 'نهاية الفترة',
+      secondaryActionLabel: allowPeriodEnd ? 'نهاية الفترة' : null,
       onConfirm: () => controller.cancel(id, atPeriodEnd: false),
-      onSecondaryAction: () {
-        Get.back(result: true);
-        controller.cancel(id, atPeriodEnd: true);
-      },
+      onSecondaryAction: allowPeriodEnd
+          ? () {
+              Get.back(result: true);
+              controller.cancel(id, atPeriodEnd: true);
+            }
+          : null,
     );
     // إجراء الإلغاء الفوري يتم في onConfirm بعد إغلاق الحوار.
     if (accepted == true) return;
