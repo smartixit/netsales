@@ -32,7 +32,7 @@ class OperationalReportDocumentService {
       tagline: 'التقارير التشغيلية — NetSales',
       logoUrl: logoUrl,
     );
-    final logoBytes = branding.logoBytes!;
+    final logoBytes = branding.logoBytes;
 
     final template = OperationalReportDocumentTemplateRegistry.resolve(
       type: type,
@@ -74,13 +74,15 @@ class OperationalReportDocumentService {
         headerText: '$normalizedOrganization · ${_reportTitle(summary, type)}',
         footerText:
             'ملخص تنفيذي محسوب على كامل النتائج المطابقة للفلاتر المحددة',
-        watermark: DocumentWatermark(
-          imageBytes: logoBytes,
-          opacity: 0.06,
-          angleRadians: 0,
-          widthFactor: 0.54,
-          heightFactor: 0.42,
-        ),
+        watermark: logoBytes == null
+            ? null
+            : DocumentWatermark(
+                imageBytes: logoBytes,
+                opacity: 0.06,
+                angleRadians: 0,
+                widthFactor: 0.54,
+                heightFactor: 0.42,
+              ),
         branding: branding,
         maxPages: 20,
       ),

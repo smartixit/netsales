@@ -7,7 +7,9 @@ import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
 import 'package:netsales/core/services/share_service.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
+import 'package:netsales/core/themes/netsales_document_theme.dart';
 import 'package:netsales/features/expenses/domain/entities/expense_entity.dart';
+
 
 /// Official operational-expense voucher PDF generation and delivery.
 class ExpenseDocumentService {
@@ -20,6 +22,8 @@ class ExpenseDocumentService {
       tagline: 'المستندات المالية الرسمية',
       logoUrl: expense.networkLogo,
     );
+
+    final watermarkLogo = branding.logoBytes ?? branding.appLogoBytes;
 
     final info = <DocumentInfoItem>[
       DocumentInfoItem(
@@ -167,7 +171,7 @@ class ExpenseDocumentService {
         TemplateCapability.watermark,
         TemplateCapability.portraitPage,
       ]),
-      theme: DocumentThemeDefinition.executiveEditorial,
+      theme: NetSalesDocumentThemes.executiveEditorial,
       pageProfile: pageProfile,
       layout: DocumentTemplateLayout.standard,
     );
@@ -182,13 +186,15 @@ class ExpenseDocumentService {
         documentClassification: 'مستند مالي رسمي',
         headerText: 'NetSales · سند صرف ${expense.displayReference}',
         footerText: 'مستند مالي رسمي — بيانات المصروف المعتمدة',
-        watermark: DocumentWatermark(
-          imageBytes: branding.logoBytes!,
-          opacity: 0.055,
-          angleRadians: -0.6108652381980153,
-          widthFactor: 0.52,
-          heightFactor: 0.42,
-        ),
+        watermark: watermarkLogo == null
+            ? null
+            : DocumentWatermark(
+                imageBytes: watermarkLogo,
+                opacity: 0.055,
+                angleRadians: -0.6108652381980153,
+                widthFactor: 0.52,
+                heightFactor: 0.42,
+              ),
         branding: branding,
         maxPages: 20,
       ),

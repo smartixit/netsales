@@ -14,6 +14,7 @@ import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_network_pos_list_use_case.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_export.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_document_preview.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_limits.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_catalog.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_record.dart';
@@ -28,7 +29,7 @@ class OperationalReportsController extends GetxController {
     required this.getReportCatalogUseCase,
     required this.getReportUseCase,
     required this.getSummaryUseCase,
-    required this.generateSummaryPdfPreviewUseCase,
+    required this.generateSummaryDocumentPreviewUseCase,
     required this.requestExportUseCase,
     required this.getExportStatusUseCase,
     required this.downloadExportUseCase,
@@ -53,8 +54,8 @@ class OperationalReportsController extends GetxController {
   final Rx<ReportPresentationOptions> presentation =
       ReportPresentationOptions().obs;
   final GetOperationalReportSummaryUseCase getSummaryUseCase;
-  final GenerateOperationalReportSummaryPdfPreviewUseCase
-  generateSummaryPdfPreviewUseCase;
+  final GenerateOperationalReportSummaryDocumentPreviewUseCase
+  generateSummaryDocumentPreviewUseCase;
   final RequestOperationalReportExportUseCase requestExportUseCase;
   final GetOperationalReportExportStatusUseCase getExportStatusUseCase;
   final DownloadOperationalReportExportUseCase downloadExportUseCase;
@@ -117,16 +118,17 @@ class OperationalReportsController extends GetxController {
   bool _scopeConfigured = false;
   String? _organizationName;
   String? _logoUrl;
-  DocumentArtifact? _summaryArtifact;
-  OperationalReportType? _summaryArtifactType;
-  ReportDefinition? _summaryArtifactDefinition;
-  OperationalReportSummary? _summaryArtifactSummary;
-  ReportCriteria? _summaryArtifactCriteria;
-  ReportPresentationOptions? _summaryArtifactPresentation;
-  String? _summaryArtifactPageProfileId;
-  String? _summaryArtifactOrganizationName;
-  String? _summaryArtifactLogoUrl;
-  int? _summaryArtifactScopeRevision;
+  OperationalReportDocumentPreview? _summaryDocumentPreview;
+  OperationalReportType? _summaryDocumentPreviewType;
+  ReportDefinition? _summaryDocumentPreviewDefinition;
+  OperationalReportSummary? _summaryDocumentPreviewSummary;
+  ReportCriteria? _summaryDocumentPreviewCriteria;
+  ReportPresentationOptions? _summaryDocumentPreviewPresentation;
+  String? _summaryDocumentPreviewPageProfileId;
+  String? _summaryDocumentPreviewOrganizationName;
+  String? _summaryDocumentPreviewLogoUrl;
+  int? _summaryDocumentPreviewScopeRevision;
+  String? _summaryDocumentPreviewContentFingerprint;
 
   bool get hasMore => nextCursor.value?.trim().isNotEmpty ?? false;
   bool get hasMorePos => posCursor.value?.trim().isNotEmpty ?? false;
@@ -1218,7 +1220,49 @@ class OperationalReportsController extends GetxController {
     );
   }
 
-  Future<DocumentArtifact> _resolveSummaryArtifact({
+  String _summaryPreviewContentFingerprint({
+    required List<OperationalReportFilterDisplay> activeFilters,
+    required String? scopeLabel,
+  }) => jsonEncode({
+    'scopeLabel': scopeLabel,
+    'filters': activeFilters
+        .map(
+          (filter) => {
+            'id': filter.id,
+            'label': filter.label,
+            'value': filter.value,
+          },
+        )
+        .toList(growable: false),
+  });
+
+  bool _isCurrentSummaryDocumentPreview(
+    OperationalReportDocumentPreview preview,
+  ) {
+    final type = selectedType.value;
+    final definition = selectedReportEntry?.definition;
+    final data = summary.value;
+    final pageProfileId = selectedPageProfileId;
+    if (type == null || definition == null || data == null) return false;
+
+    final contentFingerprint = _summaryPreviewContentFingerprint(
+      activeFilters: activeFilterDisplays,
+      scopeLabel: reportScopeLabel,
+    );
+    return identical(preview, _summaryDocumentPreview) &&
+        _summaryDocumentPreviewType == type &&
+        identical(_summaryDocumentPreviewDefinition, definition) &&
+        identical(_summaryDocumentPreviewSummary, data) &&
+        identical(_summaryDocumentPreviewCriteria, criteria.value) &&
+        identical(_summaryDocumentPreviewPresentation, presentation.value) &&
+        _summaryDocumentPreviewPageProfileId == pageProfileId &&
+        _summaryDocumentPreviewOrganizationName == reportOrganizationName &&
+        _summaryDocumentPreviewLogoUrl == reportLogoUrl &&
+        _summaryDocumentPreviewScopeRevision == _scopeRevision &&
+        _summaryDocumentPreviewContentFingerprint == contentFingerprint;
+  }
+
+  Future<OperationalReportDocumentPreview> _resolveSummaryDocumentPreview({
     required OperationalReportType type,
     required ReportDefinition definition,
     required String pageProfileId,
@@ -1231,21 +1275,26 @@ class OperationalReportsController extends GetxController {
     required String? scopeLabel,
     required int scopeRevision,
   }) async {
-    final cached = _summaryArtifact;
-    final isCachedArtifactCurrent =
+    final contentFingerprint = _summaryPreviewContentFingerprint(
+      activeFilters: activeFilters,
+      scopeLabel: scopeLabel,
+    );
+    final cached = _summaryDocumentPreview;
+    final isCachedPreviewCurrent =
         cached != null &&
-        _summaryArtifactType == type &&
-        identical(_summaryArtifactDefinition, definition) &&
-        identical(_summaryArtifactSummary, summary) &&
-        identical(_summaryArtifactCriteria, criteria) &&
-        identical(_summaryArtifactPresentation, presentation) &&
-        _summaryArtifactPageProfileId == pageProfileId &&
-        _summaryArtifactOrganizationName == organizationName &&
-        _summaryArtifactLogoUrl == logoUrl &&
-        _summaryArtifactScopeRevision == scopeRevision;
-    if (isCachedArtifactCurrent) return cached;
+        _summaryDocumentPreviewType == type &&
+        identical(_summaryDocumentPreviewDefinition, definition) &&
+        identical(_summaryDocumentPreviewSummary, summary) &&
+        identical(_summaryDocumentPreviewCriteria, criteria) &&
+        identical(_summaryDocumentPreviewPresentation, presentation) &&
+        _summaryDocumentPreviewPageProfileId == pageProfileId &&
+        _summaryDocumentPreviewOrganizationName == organizationName &&
+        _summaryDocumentPreviewLogoUrl == logoUrl &&
+        _summaryDocumentPreviewScopeRevision == scopeRevision &&
+        _summaryDocumentPreviewContentFingerprint == contentFingerprint;
+    if (isCachedPreviewCurrent) return cached;
 
-    final artifact = await generateSummaryPdfPreviewUseCase(
+    final preview = await generateSummaryDocumentPreviewUseCase(
       definition: definition,
       type: type,
       pageProfileId: pageProfileId,
@@ -1268,20 +1317,21 @@ class OperationalReportsController extends GetxController {
       );
     }
 
-    _summaryArtifact = artifact;
-    _summaryArtifactType = type;
-    _summaryArtifactDefinition = definition;
-    _summaryArtifactSummary = summary;
-    _summaryArtifactCriteria = criteria;
-    _summaryArtifactPresentation = presentation;
-    _summaryArtifactPageProfileId = pageProfileId;
-    _summaryArtifactOrganizationName = organizationName;
-    _summaryArtifactLogoUrl = logoUrl;
-    _summaryArtifactScopeRevision = scopeRevision;
-    return artifact;
+    _summaryDocumentPreview = preview;
+    _summaryDocumentPreviewType = type;
+    _summaryDocumentPreviewDefinition = definition;
+    _summaryDocumentPreviewSummary = summary;
+    _summaryDocumentPreviewCriteria = criteria;
+    _summaryDocumentPreviewPresentation = presentation;
+    _summaryDocumentPreviewPageProfileId = pageProfileId;
+    _summaryDocumentPreviewOrganizationName = organizationName;
+    _summaryDocumentPreviewLogoUrl = logoUrl;
+    _summaryDocumentPreviewScopeRevision = scopeRevision;
+    _summaryDocumentPreviewContentFingerprint = contentFingerprint;
+    return preview;
   }
 
-  Future<DocumentArtifact?> generateSummaryPdfPreviewArtifact() async {
+  Future<OperationalReportDocumentPreview?> generateSummaryDocumentPreview() async {
     final type = selectedType.value;
     final entry = selectedReportEntry;
     final data = summary.value;
@@ -1315,7 +1365,7 @@ class OperationalReportsController extends GetxController {
     final scopeLabel = reportScopeLabel;
     isPdfActionRunning.value = true;
     try {
-      return await _resolveSummaryArtifact(
+      return await _resolveSummaryDocumentPreview(
         type: type,
         definition: entry.definition,
         pageProfileId: pageProfileId,
@@ -1343,10 +1393,7 @@ class OperationalReportsController extends GetxController {
     }
   }
 
-  Future<Uint8List?> generateSummaryPdfPreviewBytes() async =>
-      (await generateSummaryPdfPreviewArtifact())?.bytes;
-
-  Future<void> exportSummaryPdf({DocumentArtifact? artifact}) async {
+  Future<void> exportSummaryPdf({OperationalReportDocumentPreview? preview}) async {
     final type = selectedType.value;
     final data = summary.value;
     final pageProfileId = selectedPageProfileId;
@@ -1359,7 +1406,7 @@ class OperationalReportsController extends GetxController {
         definition == null) {
       return;
     }
-    if (artifact != null && !identical(artifact, _summaryArtifact)) {
+    if (preview != null && !_isCurrentSummaryDocumentPreview(preview)) {
       CustomSnackbar.show(
         title: 'المعاينة لم تعد صالحة',
         message: 'تغيرت إعدادات التقرير بعد المعاينة؛ أعد فتح المعاينة قبل تنفيذ الإجراء.',
@@ -1389,7 +1436,7 @@ class OperationalReportsController extends GetxController {
     isPdfActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ إنشاء ملف PDF للملخص...');
-      final resolvedArtifact = artifact ?? await _resolveSummaryArtifact(
+      final resolvedPreview = preview ?? await _resolveSummaryDocumentPreview(
         type: type,
         definition: definition,
         pageProfileId: pageProfileId,
@@ -1403,7 +1450,7 @@ class OperationalReportsController extends GetxController {
         scopeRevision: scopeRevision,
       );
       await saveSummaryPdfUseCase(
-        artifact: resolvedArtifact,
+        artifact: resolvedPreview.artifact,
         fileName: 'ملخص_${type.wireValue}',
       );
       if (isCurrentAction()) succeeded = true;
@@ -1684,7 +1731,9 @@ class OperationalReportsController extends GetxController {
     return records;
   }
 
-  Future<void> shareSummaryPdf({DocumentArtifact? artifact}) async {
+  Future<void> shareSummaryPdf({
+    OperationalReportDocumentPreview? preview,
+  }) async {
     final type = selectedType.value;
     final data = summary.value;
     final pageProfileId = selectedPageProfileId;
@@ -1697,7 +1746,7 @@ class OperationalReportsController extends GetxController {
         definition == null) {
       return;
     }
-    if (artifact != null && !identical(artifact, _summaryArtifact)) {
+    if (preview != null && !_isCurrentSummaryDocumentPreview(preview)) {
       CustomSnackbar.show(
         title: 'المعاينة لم تعد صالحة',
         message: 'تغيرت إعدادات التقرير بعد المعاينة؛ أعد فتح المعاينة قبل تنفيذ الإجراء.',
@@ -1727,7 +1776,7 @@ class OperationalReportsController extends GetxController {
     isPdfActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ تجهيز ملف PDF للمشاركة...');
-      final resolvedArtifact = artifact ?? await _resolveSummaryArtifact(
+      final resolvedPreview = preview ?? await _resolveSummaryDocumentPreview(
         type: type,
         definition: definition,
         pageProfileId: pageProfileId,
@@ -1741,7 +1790,7 @@ class OperationalReportsController extends GetxController {
         scopeRevision: scopeRevision,
       );
       final shared = await shareSummaryPdfUseCase(
-        artifact: resolvedArtifact,
+        artifact: resolvedPreview.artifact,
         fileName: 'ملخص_${type.wireValue}',
       );
       if (shared && isCurrentAction()) succeeded = true;
@@ -1773,7 +1822,9 @@ class OperationalReportsController extends GetxController {
     }
   }
 
-  Future<void> printSummaryPdf({DocumentArtifact? artifact}) async {
+  Future<void> printSummaryPdf({
+    OperationalReportDocumentPreview? preview,
+  }) async {
     final type = selectedType.value;
     final data = summary.value;
     final pageProfileId = selectedPageProfileId;
@@ -1786,7 +1837,7 @@ class OperationalReportsController extends GetxController {
         definition == null) {
       return;
     }
-    if (artifact != null && !identical(artifact, _summaryArtifact)) {
+    if (preview != null && !_isCurrentSummaryDocumentPreview(preview)) {
       CustomSnackbar.show(
         title: 'المعاينة لم تعد صالحة',
         message: 'تغيرت إعدادات التقرير بعد المعاينة؛ أعد فتح المعاينة قبل تنفيذ الإجراء.',
@@ -1816,7 +1867,7 @@ class OperationalReportsController extends GetxController {
     isPdfActionRunning.value = true;
     try {
       await _beginActionLoading('جارٍ تجهيز التقرير للطباعة...');
-      final resolvedArtifact = artifact ?? await _resolveSummaryArtifact(
+      final resolvedPreview = preview ?? await _resolveSummaryDocumentPreview(
         type: type,
         definition: definition,
         pageProfileId: pageProfileId,
@@ -1830,7 +1881,7 @@ class OperationalReportsController extends GetxController {
         scopeRevision: scopeRevision,
       );
       final printed = await printSummaryPdfUseCase(
-        artifact: resolvedArtifact,
+        artifact: resolvedPreview.artifact,
         fileName: 'ملخص_${type.wireValue}',
       );
       if (printed && isCurrentAction()) succeeded = true;

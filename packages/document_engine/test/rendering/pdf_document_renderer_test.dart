@@ -4,7 +4,8 @@ import 'dart:typed_data';
 
 import 'package:document_engine/document_engine.dart';
 import 'package:document_engine/document_engine_flutter.dart';
-import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_test/flutter_test.dart';import '../support/document_test_theme.dart';
+
 
 void main() {
   const b64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=';
@@ -99,7 +100,7 @@ void main() {
       TemplateCapability.portraitPage,
       TemplateCapability.landscapePage,
     }),
-    theme: DocumentThemeDefinition.executiveEditorial,
+    theme: documentTestTheme,
     pageProfile: DocumentPageProfile.a4Portrait(),
     layout: DocumentTemplateLayout.standard,
   );

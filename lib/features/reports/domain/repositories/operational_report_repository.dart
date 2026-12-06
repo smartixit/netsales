@@ -11,6 +11,7 @@ import 'package:netsales/features/reports/domain/entities/operational_report_rec
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_summary.dart';
 import 'package:document_engine/document_engine.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_document_preview.dart';
 
 abstract interface class OperationalReportRepository {
   Future<OperationalReportCatalog> getCatalog({
@@ -34,7 +35,7 @@ abstract interface class OperationalReportRepository {
     required ReportCriteria criteria,
   });
 
-  Future<DocumentArtifact> generateSummaryPdfPreview({
+  Future<OperationalReportDocumentPreview> generateSummaryDocumentPreview({
     required ReportDefinition definition,
     required OperationalReportType type,
     required String pageProfileId,

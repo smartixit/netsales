@@ -1,5 +1,5 @@
 import 'package:document_engine/document_engine.dart';
-
+import 'package:netsales/core/themes/netsales_document_theme.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 
 /// Resolves server-declared operational report template references to local,
@@ -10,8 +10,6 @@ import 'package:netsales/features/reports/domain/entities/operational_report_typ
 /// No selection is inferred when the presentation contract is incomplete.
 final class OperationalReportDocumentTemplateRegistry {
   OperationalReportDocumentTemplateRegistry._();
-
-  static final TemplateRegistry _registry = TemplateRegistry();
 
   static DocumentTemplateDefinition resolve({
     required OperationalReportType type,
@@ -52,17 +50,7 @@ final class OperationalReportDocumentTemplateRegistry {
       );
     }
 
-    final pageProfile = switch (pageProfileId) {
-      'a4-portrait' => DocumentPageProfile.a4Portrait(
-        marginTop: 38,
-        marginRight: 36,
-        marginBottom: 42,
-        marginLeft: 36,
-      ),
-      _ => throw UnsupportedError(
-          'ملف الصفحة ليس له تعريف بصري مسجل: $pageProfileId',
-        ),
-    };
+    final pageProfile = _pageProfile(pageProfileId);
 
     final expectedId =
         'netsales.operational-report.${type.wireValue}.executive';
@@ -77,56 +65,71 @@ final class OperationalReportDocumentTemplateRegistry {
       );
     }
 
-    var registered = _registry.find(
+    final pageCapability =
+        pageProfile.orientation == DocumentPageOrientation.portrait
+            ? TemplateCapability.portraitPage
+            : TemplateCapability.landscapePage;
+    final registry = TemplateRegistry();
+    final template = DocumentTemplateDefinition(
       id: selected.id,
       version: selected.version,
+      documentTypeId: DocumentTypeId('netsales.operational-report'),
+      displayName: 'NetSales ${type.wireValue} Executive Report',
+      description: 'Versioned operational report document design.',
+      supportedLocaleTags: definition.supportedLocaleTags,
+      capabilities: TemplateCapabilities({
+        TemplateCapability.coverPage,
+        TemplateCapability.repeatingHeader,
+        TemplateCapability.repeatingFooter,
+        TemplateCapability.pageNumbering,
+        TemplateCapability.tables,
+        TemplateCapability.metrics,
+        TemplateCapability.charts,
+        TemplateCapability.watermark,
+        pageCapability,
+      }),
+      theme: NetSalesDocumentThemes.executiveEditorial,
+      pageProfile: pageProfile,
+      layout: DocumentTemplateLayout.executive,
     );
-    if (registered == null) {
-      registered = DocumentTemplateDefinition(
-        id: selected.id,
-        version: selected.version,
-        documentTypeId: DocumentTypeId('netsales.operational-report'),
-        displayName: 'NetSales ${type.wireValue} Executive Report',
-        description: 'Versioned operational report document design.',
-        supportedLocaleTags: definition.supportedLocaleTags,
-        capabilities: TemplateCapabilities({
-          TemplateCapability.coverPage,
-          TemplateCapability.repeatingHeader,
-          TemplateCapability.repeatingFooter,
-          TemplateCapability.pageNumbering,
-          TemplateCapability.tables,
-          TemplateCapability.metrics,
-          TemplateCapability.charts,
-          TemplateCapability.watermark,
-          TemplateCapability.portraitPage,
-        }),
-        theme: DocumentThemeDefinition.executiveEditorial,
-        pageProfile: pageProfile,
-        layout: DocumentTemplateLayout.executive,
-      );
-      _registry.register(registered);
-    } else {
-      if (registered.documentTypeId !=
-          DocumentTypeId('netsales.operational-report')) {
-        throw StateError('نوع المستند المسجل للقالب غير صحيح.');
-      }
-      if (registered.pageProfile.widthPoints != pageProfile.widthPoints ||
-          registered.pageProfile.heightPoints != pageProfile.heightPoints ||
-          registered.pageProfile.marginTop != pageProfile.marginTop ||
-          registered.pageProfile.marginRight != pageProfile.marginRight ||
-          registered.pageProfile.marginBottom != pageProfile.marginBottom ||
-          registered.pageProfile.marginLeft != pageProfile.marginLeft) {
-        throw StateError(
-          'تعريف حجم الصفحة لا يطابق إصدار القالب المسجل.',
-        );
-      }
-      if (!registered.supportsLocale(languageTag)) {
-        throw UnsupportedError(
-          'اللغة غير مسجلة لإصدار القالب: $languageTag',
-        );
-      }
-    }
+    registry.register(template);
 
-    return _registry.require(id: selected.id, version: selected.version);
+    return registry.require(id: selected.id, version: selected.version);
   }
+  static DocumentPageProfile _pageProfile(String id) => switch (id) {
+    'a4-portrait' => DocumentPageProfile.a4Portrait(
+      marginTop: 38,
+      marginRight: 36,
+      marginBottom: 42,
+      marginLeft: 36,
+    ),
+    'a4-landscape' => DocumentPageProfile.a4Landscape(
+      marginTop: 38,
+      marginRight: 36,
+      marginBottom: 42,
+      marginLeft: 36,
+    ),
+    'a5-portrait' => DocumentPageProfile.a5Portrait(
+      marginTop: 28,
+      marginRight: 28,
+      marginBottom: 32,
+      marginLeft: 28,
+    ),
+    'a5-landscape' => DocumentPageProfile.a5Landscape(
+      marginTop: 28,
+      marginRight: 28,
+      marginBottom: 32,
+      marginLeft: 28,
+    ),
+    'letter-portrait' => DocumentPageProfile.letterPortrait(
+      marginTop: 38,
+      marginRight: 36,
+      marginBottom: 42,
+      marginLeft: 36,
+    ),
+    _ => throw UnsupportedError(
+      'ملف الصفحة ليس له تعريف بصري مسجل: $id',
+    ),
+  };
+
 }

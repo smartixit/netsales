@@ -1455,8 +1455,8 @@ final class PdfDocumentRenderer implements DocumentRenderer {
       value,
       style: pw.TextStyle(
         fontSize: header
-            ? theme.tables.headerFontSize
-            : theme.tables.cellFontSize,
+            ? theme.typography.tableHeaderSize
+            : theme.typography.tableCellSize,
         fontWeight: header ? pw.FontWeight.bold : pw.FontWeight.normal,
         color: _pdfColor(
           header ? theme.tables.headerText : theme.tables.cellText,

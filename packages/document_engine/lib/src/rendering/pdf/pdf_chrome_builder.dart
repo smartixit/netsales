@@ -17,7 +17,7 @@ typedef PdfShapedTextFn = pw.Widget Function(
 });
 
 /// Builds the executive PDF page chrome: Full-bleed cover page, 3-zone
-/// balanced running header, 2-row NetSales colophon footer, and straight
+/// balanced running header, 2-row configurable document colophon footer, and straight
 /// centered watermark.
 final class PdfChromeBuilder {
   const PdfChromeBuilder({
@@ -47,9 +47,10 @@ final class PdfChromeBuilder {
     final radius = tokens.theme.radius;
     final entries = options.coverMetadata.entries.toList();
     final branding = options.branding;
-    final orgName = branding?.organizationName ?? 'NetSales';
+    final orgName = branding?.organizationName;
     final tagline = branding?.tagline?.trim() ?? '';
-    final systemBadge = branding?.systemBadgeText ?? 'NETSALES  |  نت سيلز';
+    final systemBadge = branding?.systemBadgeText;
+    final footerSystemName = branding?.systemName;
 
     return pw.FullPage(
       ignoreMargins: true,
@@ -125,15 +126,16 @@ final class PdfChromeBuilder {
                               crossAxisAlignment: pw.CrossAxisAlignment.start,
                               mainAxisSize: pw.MainAxisSize.min,
                               children: [
-                                buildText(
-                                  orgName,
-                                  direction: _dir,
-                                  fontWeight: DocumentFontWeight.bold,
-                                  style: pw.TextStyle(
-                                    fontSize: typography.titleSize,
-                                    color: PdfColors.white,
+                                if (orgName != null)
+                                  buildText(
+                                    orgName,
+                                    direction: _dir,
+                                    fontWeight: DocumentFontWeight.bold,
+                                    style: pw.TextStyle(
+                                      fontSize: typography.titleSize,
+                                      color: PdfColors.white,
+                                    ),
                                   ),
-                                ),
                                 if (tagline.isNotEmpty)
                                   pw.Padding(
                                     padding: const pw.EdgeInsets.only(top: 2),
@@ -157,15 +159,16 @@ final class PdfChromeBuilder {
                       ),
                     ),
                     pw.SizedBox(width: 12),
-                    buildText(
-                      systemBadge,
-                      direction: DocumentTextDirection.leftToRight,
-                      fontWeight: DocumentFontWeight.semiBold,
-                      style: pw.TextStyle(
-                        fontSize: typography.labelSize,
-                        color: PdfColors.white,
+                    if (systemBadge != null)
+                      buildText(
+                        systemBadge,
+                        direction: DocumentTextDirection.leftToRight,
+                        fontWeight: DocumentFontWeight.semiBold,
+                        style: pw.TextStyle(
+                          fontSize: typography.labelSize,
+                          color: PdfColors.white,
+                        ),
                       ),
-                    ),
                   ],
                 ),
               ),
@@ -309,11 +312,13 @@ final class PdfChromeBuilder {
                       ),
                     ),
                     buildText(
-                      '${branding?.systemName ?? 'NetSales'} · ${_formatTimestamp(options.generatedAt)}',
+                      footerSystemName == null
+                          ? _formatTimestamp(options.generatedAt)
+                          : '$footerSystemName · ${_formatTimestamp(options.generatedAt)}',
                       direction: DocumentTextDirection.auto,
                       fontWeight: DocumentFontWeight.regular,
                       style: pw.TextStyle(
-                        fontSize: 8,
+                        fontSize: chrome.footerFontSize,
                         color: PdfThemeTokens.solidTint(tokens.primary, 0.2),
                       ),
                     ),
@@ -339,7 +344,7 @@ final class PdfChromeBuilder {
     final typography = tokens.theme.typography;
     final radius = tokens.theme.radius;
     final branding = options.branding;
-    final orgName = branding?.organizationName ?? 'NetSales';
+    final orgName = branding?.organizationName;
     final tagline = branding?.tagline?.trim() ?? '';
     final category = options.reportCategory?.trim();
     final period = options.reportingPeriod?.trim();
@@ -383,15 +388,16 @@ final class PdfChromeBuilder {
                     crossAxisAlignment: pw.CrossAxisAlignment.start,
                     mainAxisSize: pw.MainAxisSize.min,
                     children: [
-                      buildText(
-                        orgName,
-                        direction: _dir,
-                        fontWeight: DocumentFontWeight.bold,
-                        style: pw.TextStyle(
-                          fontSize: typography.labelSize,
-                          color: tokens.textPrimary,
+                      if (orgName != null)
+                        buildText(
+                          orgName,
+                          direction: _dir,
+                          fontWeight: DocumentFontWeight.bold,
+                          style: pw.TextStyle(
+                            fontSize: typography.labelSize,
+                            color: tokens.textPrimary,
+                          ),
                         ),
-                      ),
                       if (tagline.isNotEmpty)
                         buildText(
                           tagline,
@@ -482,7 +488,7 @@ final class PdfChromeBuilder {
   }
 
   // ══════════════════════════════════════════════════════════════
-  //  2-ROW ENTERPRISE COLOPHON FOOTER (WITH EXPLICIT NETSALES BRAND)
+  //  2-ROW ENTERPRISE COLOPHON FOOTER (WITH HOST-SUPPLIED BRANDING)
   // ══════════════════════════════════════════════════════════════
 
   pw.Widget buildRunningFooter(
@@ -494,8 +500,12 @@ final class PdfChromeBuilder {
     final spacing = tokens.theme.spacing;
     final radius = tokens.theme.radius;
     final branding = options.branding;
-    final systemName = branding?.systemName ?? 'NetSales';
+    final systemName = branding?.systemName;
+    final footerAttribution = branding?.footerAttribution;
     final appLogo = branding?.appLogoBytes ?? branding?.logoBytes;
+    final defaultFooterText = systemName == null
+        ? _formatTimestamp(options.generatedAt)
+        : '$systemName · ${_formatTimestamp(options.generatedAt)}';
 
     return pw.Container(
       margin: pw.EdgeInsets.only(top: chrome.footerTopGap),
@@ -514,7 +524,7 @@ final class PdfChromeBuilder {
             children: [
               pw.Expanded(
                 child: buildText(
-                  footerText ?? '$systemName · ${_formatTimestamp(options.generatedAt)}',
+                  footerText ?? defaultFooterText,
                   direction: _dir,
                   fontWeight: DocumentFontWeight.regular,
                   style: pw.TextStyle(
@@ -550,57 +560,58 @@ final class PdfChromeBuilder {
             ],
           ),
           pw.SizedBox(height: spacing.elementGap),
-          // Explicit NetSales Attribution Row
-          pw.Row(
-            mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
-            crossAxisAlignment: pw.CrossAxisAlignment.center,
-            children: [
-              pw.Row(
-                mainAxisSize: pw.MainAxisSize.min,
-                children: [
-                  if (appLogo != null) ...[
-                    pw.Container(
-                      width: 18,
-                      height: 18,
-                      padding: const pw.EdgeInsets.all(1.5),
-                      decoration: pw.BoxDecoration(
-                        border: pw.Border.all(
-                          color: tokens.border,
-                          width: 0.5,
+          if (appLogo != null || footerAttribution != null)
+            pw.Row(
+              mainAxisAlignment: pw.MainAxisAlignment.spaceBetween,
+              crossAxisAlignment: pw.CrossAxisAlignment.center,
+              children: [
+                pw.Row(
+                  mainAxisSize: pw.MainAxisSize.min,
+                  children: [
+                    if (appLogo != null) ...[
+                      pw.Container(
+                        width: 18,
+                        height: 18,
+                        padding: const pw.EdgeInsets.all(1.5),
+                        decoration: pw.BoxDecoration(
+                          border: pw.Border.all(
+                            color: tokens.border,
+                            width: 0.5,
+                          ),
+                          borderRadius: const pw.BorderRadius.all(
+                            pw.Radius.circular(3),
+                          ),
                         ),
-                        borderRadius: const pw.BorderRadius.all(
-                          pw.Radius.circular(3),
+                        child: pw.Image(
+                          pw.MemoryImage(appLogo),
+                          fit: pw.BoxFit.contain,
                         ),
                       ),
-                      child: pw.Image(
-                        pw.MemoryImage(appLogo),
-                        fit: pw.BoxFit.contain,
+                      pw.SizedBox(width: 6),
+                    ],
+                    if (footerAttribution != null)
+                      buildText(
+                        footerAttribution,
+                        direction: _dir,
+                        fontWeight: DocumentFontWeight.medium,
+                        style: pw.TextStyle(
+                          fontSize: chrome.footerFontSize,
+                          color: tokens.textMuted,
+                        ),
                       ),
-                    ),
-                    pw.SizedBox(width: 6),
                   ],
-                  buildText(
-                    'تم إنشاء هذا التقرير بواسطة نظام $systemName للمبيعات والشبكات',
-                    direction: _dir,
-                    fontWeight: DocumentFontWeight.medium,
-                    style: pw.TextStyle(
-                      fontSize: chrome.footerFontSize,
-                      color: tokens.textMuted,
-                    ),
-                  ),
-                ],
-              ),
-              buildText(
-                _formatTimestamp(options.generatedAt),
-                direction: DocumentTextDirection.leftToRight,
-                fontWeight: DocumentFontWeight.regular,
-                style: pw.TextStyle(
-                  fontSize: chrome.footerFontSize,
-                  color: tokens.textMuted,
                 ),
-              ),
-            ],
-          ),
+                buildText(
+                  _formatTimestamp(options.generatedAt),
+                  direction: DocumentTextDirection.leftToRight,
+                  fontWeight: DocumentFontWeight.regular,
+                  style: pw.TextStyle(
+                    fontSize: chrome.footerFontSize,
+                    color: tokens.textMuted,
+                  ),
+                ),
+              ],
+            ),
         ],
       ),
     );

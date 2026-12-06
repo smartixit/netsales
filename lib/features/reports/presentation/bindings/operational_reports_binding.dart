@@ -48,9 +48,9 @@ class OperationalReportsBinding extends Bindings {
         fenix: true,
       );
     }
-    if (!Get.isRegistered<GenerateOperationalReportSummaryPdfPreviewUseCase>()) {
-      Get.lazyPut<GenerateOperationalReportSummaryPdfPreviewUseCase>(
-        () => GenerateOperationalReportSummaryPdfPreviewUseCase(
+    if (!Get.isRegistered<GenerateOperationalReportSummaryDocumentPreviewUseCase>()) {
+      Get.lazyPut<GenerateOperationalReportSummaryDocumentPreviewUseCase>(
+        () => GenerateOperationalReportSummaryDocumentPreviewUseCase(
           Get.find<OperationalReportRepository>(),
         ),
         fenix: true,
@@ -159,8 +159,8 @@ class OperationalReportsBinding extends Bindings {
               Get.find<GetOperationalReportCatalogUseCase>(),
           getReportUseCase: Get.find<GetOperationalReportUseCase>(),
           getSummaryUseCase: Get.find<GetOperationalReportSummaryUseCase>(),
-          generateSummaryPdfPreviewUseCase:
-              Get.find<GenerateOperationalReportSummaryPdfPreviewUseCase>(),
+          generateSummaryDocumentPreviewUseCase:
+              Get.find<GenerateOperationalReportSummaryDocumentPreviewUseCase>(),
           requestExportUseCase:
               Get.find<RequestOperationalReportExportUseCase>(),
           getExportStatusUseCase:

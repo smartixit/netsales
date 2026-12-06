@@ -2,6 +2,8 @@
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
+import 'package:netsales/core/themes/netsales_document_theme.dart';
+
 
 /// Branded Arabic executive PDF summaries for Billing reports.
 /// Financial totals are consumed from the API response and never recalculated here.
@@ -34,7 +36,7 @@ class BillingReportDocumentService {
           ? 'تقارير الاشتراكات والفوترة'
           : 'Subscription and Billing Reports',
     );
-    final logo = branding.logoBytes!;
+    final logo = branding.logoBytes ?? branding.appLogoBytes;
     if (rows.length > 1500) {
       throw StateError(
         'يتجاوز التقرير الحد الآمن لملف PDF؛ استخدم تصدير CSV الكامل.',
@@ -280,7 +282,7 @@ class BillingReportDocumentService {
         TemplateCapability.watermark,
         TemplateCapability.portraitPage,
       ]),
-      theme: DocumentThemeDefinition.executiveEditorial,
+      theme: NetSalesDocumentThemes.executiveEditorial,
       pageProfile: DocumentPageProfile.a4Portrait(
         marginTop: 38,
         marginRight: 36,
@@ -309,13 +311,15 @@ class BillingReportDocumentService {
             footerText: isArabic
                 ? 'تقرير فوترة — بيانات معتمدة من الخادم'
                 : 'Billing report — server-authoritative data',
-            watermark: DocumentWatermark(
-              imageBytes: logo,
-              opacity: 0.075,
-              angleRadians: -0.6108652381980153,
-              widthFactor: 0.58,
-              heightFactor: 0.46,
-            ),
+            watermark: logo == null
+                ? null
+                : DocumentWatermark(
+                    imageBytes: logo,
+                    opacity: 0.075,
+                    angleRadians: -0.6108652381980153,
+                    widthFactor: 0.58,
+                    heightFactor: 0.46,
+                  ),
             branding: branding,
             maxPages: 100,
           ),

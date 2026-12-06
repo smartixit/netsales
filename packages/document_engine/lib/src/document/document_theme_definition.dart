@@ -36,136 +36,14 @@ final class DocumentThemeDefinition {
   final DocumentTableTokens tables;
   final DocumentPageChromeTokens pageChrome;
 
-  /// Explicitly named NetSales executive visual system, version 1.0.0.
-  ///
-  /// This is a design preset, not a runtime fallback. A template must select
-  /// and store this (or another complete definition) explicitly.
-  static final DocumentThemeDefinition executiveEditorial =
-      DocumentThemeDefinition(
-        id: 'netsales.document.executive-editorial',
-        version: '1.0.0',
-        colors: DocumentColorTokens(
-          primary: '0D7A5F',
-          secondary: '159B86',
-          accent: 'D6A64F',
-          canvas: 'F4F7F6',
-          surface: 'FFFFFF',
-          surfaceSubtle: 'F7FAF9',
-          textPrimary: '172B26',
-          textSecondary: '435750',
-          textMuted: '71817A',
-          border: 'DCE6E1',
-          borderSubtle: 'EAF0ED',
-          success: '16835D',
-          warning: 'B7791F',
-          danger: 'C44747',
-          info: '3975A8',
-          white: 'FFFFFF',
-        ),
-        typography: DocumentTypographyTokens(
-          fontFamily: 'IBM',
-          displaySize: 25,
-          titleSize: 19,
-          sectionSize: 12.5,
-          bodySize: 9.5,
-          labelSize: 8,
-          captionSize: 7.2,
-          metricValueSize: 16,
-          tableHeaderSize: 8,
-          tableCellSize: 8,
-          lineHeight: 1.38,
-          displayWeight: DocumentTextWeight.bold,
-          titleWeight: DocumentTextWeight.bold,
-          sectionWeight: DocumentTextWeight.semiBold,
-          bodyWeight: DocumentTextWeight.regular,
-          labelWeight: DocumentTextWeight.medium,
-          metricWeight: DocumentTextWeight.bold,
-          tableHeaderWeight: DocumentTextWeight.semiBold,
-          tableCellWeight: DocumentTextWeight.regular,
-        ),
-        spacing: DocumentSpacingTokens(
-          pageInset: 34,
-          sectionGap: 14,
-          blockGap: 9,
-          elementGap: 5,
-          cardPadding: 10,
-          compactCardPadding: 7,
-          tableHorizontal: 7,
-          tableVertical: 6,
-          chartPadding: 10,
-          coverInset: 38,
-        ),
-        radius: DocumentRadiusTokens(
-          card: 8,
-          section: 6,
-          table: 6,
-          badge: 20,
-          callout: 6,
-        ),
-        metrics: DocumentMetricTokens(
-          accentBarHeight: 3.5,
-          iconSize: 13,
-          labelSize: 8.2,
-          valueSize: 15.5,
-          captionSize: 7.2,
-          labelValueGap: 6,
-          verticalPadding: 8,
-        ),
-        charts: DocumentChartTokens(
-          palette: const [
-            '0D7A5F',
-            '159B86',
-            'D6A64F',
-            '3975A8',
-            '8A6CB0',
-            'C66B55',
-          ],
-          background: 'FFFFFF',
-          grid: 'E6EEEA',
-          axisText: '71817A',
-          lineWidth: 2,
-          pointRadius: 2.8,
-          barRadius: 3,
-          donutHoleRatio: 0.58,
-          legendGap: 8,
-          height: 190,
-        ),
-        tables: DocumentTableTokens(
-          headerBackground: 'EAF2EE',
-          alternateRowBackground: 'F7FAF9',
-          headerText: '203A31',
-          cellText: '263B34',
-          border: 'DCE6E1',
-          headerFontSize: 8,
-          cellFontSize: 8,
-          horizontalPadding: 7,
-          verticalPadding: 6,
-          borderWidth: 0.55,
-          stripedRows: true,
-          showBorders: true,
-          compactRows: false,
-        ),
-        pageChrome: DocumentPageChromeTokens(
-          coverTopBandHeight: 8,
-          coverBottomBandHeight: 34,
-          coverTitleSize: 27,
-          coverSubtitleSize: 13,
-          coverMetadataKeyWidth: 118,
-          runningHeaderLogoSize: 26,
-          runningHeaderGap: 9,
-          runningHeaderBottomGap: 12,
-          footerTopGap: 8,
-          footerFontSize: 7,
-          pageNumberFontSize: 7,
-          coverShowBrandBadge: true,
-        ),
-      );
+
 }
 
 /// Semantic color palette shared by every renderer.
 final class DocumentColorTokens {
   DocumentColorTokens({
     required this.primary,
+    required this.primaryDeep,
     required this.secondary,
     required this.accent,
     required this.canvas,
@@ -184,6 +62,7 @@ final class DocumentColorTokens {
   }) {
     for (final entry in <String, String>{
       'primary': primary,
+      'primaryDeep': primaryDeep,
       'secondary': secondary,
       'accent': accent,
       'canvas': canvas,
@@ -205,6 +84,7 @@ final class DocumentColorTokens {
   }
 
   final String primary;
+  final String primaryDeep;
   final String secondary;
   final String accent;
   final String canvas;
@@ -292,8 +172,6 @@ final class DocumentSpacingTokens {
     required this.elementGap,
     required this.cardPadding,
     required this.compactCardPadding,
-    required this.tableHorizontal,
-    required this.tableVertical,
     required this.chartPadding,
     required this.coverInset,
   }) {
@@ -304,8 +182,6 @@ final class DocumentSpacingTokens {
       'elementGap': elementGap,
       'cardPadding': cardPadding,
       'compactCardPadding': compactCardPadding,
-      'tableHorizontal': tableHorizontal,
-      'tableVertical': tableVertical,
       'chartPadding': chartPadding,
       'coverInset': coverInset,
     });
@@ -317,8 +193,6 @@ final class DocumentSpacingTokens {
   final double elementGap;
   final double cardPadding;
   final double compactCardPadding;
-  final double tableHorizontal;
-  final double tableVertical;
   final double chartPadding;
   final double coverInset;
 }
@@ -440,8 +314,6 @@ final class DocumentTableTokens {
     required this.headerText,
     required this.cellText,
     required this.border,
-    required this.headerFontSize,
-    required this.cellFontSize,
     required this.horizontalPadding,
     required this.verticalPadding,
     required this.borderWidth,
@@ -455,8 +327,6 @@ final class DocumentTableTokens {
     _requireHex(cellText, 'tables.cellText');
     _requireHex(border, 'tables.border');
     _requirePositiveValues(<String, double>{
-      'headerFontSize': headerFontSize,
-      'cellFontSize': cellFontSize,
       'horizontalPadding': horizontalPadding,
       'verticalPadding': verticalPadding,
       'borderWidth': borderWidth,
@@ -468,8 +338,6 @@ final class DocumentTableTokens {
   final String headerText;
   final String cellText;
   final String border;
-  final double headerFontSize;
-  final double cellFontSize;
   final double horizontalPadding;
   final double verticalPadding;
   final double borderWidth;

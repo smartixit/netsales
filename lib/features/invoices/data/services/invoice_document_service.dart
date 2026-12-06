@@ -8,7 +8,9 @@ import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
 import 'package:netsales/core/services/share_service.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
+import 'package:netsales/core/themes/netsales_document_theme.dart';
 import 'package:netsales/features/invoices/domain/entities/invoice_entity.dart';
+
 
 /// Official invoice PDF generation, printing, sharing, and saving.
 class InvoiceDocumentService {
@@ -21,6 +23,7 @@ class InvoiceDocumentService {
       tagline: 'المستندات المالية الرسمية',
       logoUrl: invoice.networkLogo,
     );
+    final watermarkLogo = branding.logoBytes ?? branding.appLogoBytes;
     final status = EnumPresentationRegistry.resolveInvoicePaymentStatus(
       invoice.paymentStatus,
       serverLabel: invoice.paymentStatusLabel,
@@ -225,7 +228,7 @@ class InvoiceDocumentService {
         TemplateCapability.watermark,
         TemplateCapability.landscapePage,
       ]),
-      theme: DocumentThemeDefinition.executiveEditorial,
+      theme: NetSalesDocumentThemes.executiveEditorial,
       pageProfile: pageProfile,
       layout: DocumentTemplateLayout.standard,
     );
@@ -240,13 +243,15 @@ class InvoiceDocumentService {
         documentClassification: 'مستند مالي رسمي',
         headerText: 'NetSales · فاتورة ${invoice.displayReference}',
         footerText: 'مستند مالي رسمي — بيانات الفاتورة المعتمدة',
-        watermark: DocumentWatermark(
-          imageBytes: branding.logoBytes!,
-          opacity: 0.055,
-          angleRadians: -0.6108652381980153,
-          widthFactor: 0.52,
-          heightFactor: 0.42,
-        ),
+        watermark: watermarkLogo == null
+            ? null
+            : DocumentWatermark(
+                imageBytes: watermarkLogo,
+                opacity: 0.055,
+                angleRadians: -0.6108652381980153,
+                widthFactor: 0.52,
+                heightFactor: 0.42,
+              ),
         branding: branding,
         maxPages: 20,
       ),

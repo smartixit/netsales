@@ -8,7 +8,7 @@ final class PdfThemeTokens {
     : primary = parseHex(theme.colors.primary),
       secondary = parseHex(theme.colors.secondary),
       accent = parseHex(theme.colors.accent),
-      deepPrimary = darken(parseHex(theme.colors.primary), 0.38),
+      deepPrimary = parseHex(theme.colors.primaryDeep),
       canvas = parseHex(theme.colors.canvas),
       surface = parseHex(theme.colors.surface),
       surfaceAlt = parseHex(theme.colors.surfaceSubtle),
@@ -51,15 +51,6 @@ final class PdfThemeTokens {
     final g = color.green * factor + (1.0 - factor);
     final b = color.blue * factor + (1.0 - factor);
     return PdfColor(r, g, b);
-  }
-
-  static PdfColor darken(PdfColor color, double amount) {
-    final factor = (1.0 - amount).clamp(0.0, 1.0);
-    return PdfColor(
-      color.red * factor,
-      color.green * factor,
-      color.blue * factor,
-    );
   }
 
   static PdfColor parseHex(String hex) {

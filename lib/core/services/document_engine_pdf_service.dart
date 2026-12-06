@@ -29,6 +29,7 @@ class DocumentEnginePdfService {
       tagline: tagline,
       systemName: 'NetSales',
       systemBadgeText: 'NETSALES  |  نت سيلز',
+      footerAttribution: 'تم إنشاء هذا المستند بواسطة نظام NetSales للمبيعات والشبكات',
       logoBytes: logo,
       appLogoBytes: appLogo,
       fonts: await fonts.loadArabicBrandingFonts(),

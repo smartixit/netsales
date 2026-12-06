@@ -9,6 +9,7 @@ import 'package:printing/printing.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/services/file_export_service.dart';
 import 'package:document_engine/document_engine.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_document_preview.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/reports/data/datasources/operational_report_remote_data_source.dart';
 import 'package:netsales/features/reports/data/models/operational_report_record_model.dart';
@@ -176,7 +177,7 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
   }
 
   @override
-  Future<DocumentArtifact> generateSummaryPdfPreview({
+  Future<OperationalReportDocumentPreview> generateSummaryDocumentPreview({
     required ReportDefinition definition,
     required OperationalReportType type,
     required String pageProfileId,
@@ -187,7 +188,7 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
     String? scopeLabel,
     required ReportPresentationOptions presentation,
   }) {
-    return OperationalReportDocumentService.instance.generateSummaryArtifact(
+    return OperationalReportDocumentService.instance.generateSummaryPreview(
       definition: definition,
       type: type,
       pageProfileId: pageProfileId,

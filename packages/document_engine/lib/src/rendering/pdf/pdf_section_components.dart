@@ -217,7 +217,7 @@ final class PdfSectionComponents {
       border: showBorders
           ? pw.TableBorder(
               horizontalInside: pw.BorderSide(
-                color: tokens.borderLight,
+                color: PdfThemeTokens.parseHex(theme.tables.border),
                 width: theme.tables.borderWidth,
               ),
               left: pw.BorderSide.none,
@@ -276,8 +276,8 @@ final class PdfSectionComponents {
             : DocumentFontWeight.regular,
         style: pw.TextStyle(
           fontSize: isHeader
-              ? theme.tables.headerFontSize
-              : theme.tables.cellFontSize,
+              ? theme.typography.tableHeaderSize
+              : theme.typography.tableCellSize,
           color: isHeader
               ? PdfThemeTokens.parseHex(theme.tables.headerText)
               : PdfThemeTokens.parseHex(theme.tables.cellText),

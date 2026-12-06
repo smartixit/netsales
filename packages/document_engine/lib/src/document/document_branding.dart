@@ -27,8 +27,9 @@ final class DocumentBranding {
   DocumentBranding({
     required String organizationName,
     this.tagline,
-    this.systemName = 'NetSales',
-    this.systemBadgeText = 'NETSALES  |  نت سيلز',
+    this.systemName,
+    this.systemBadgeText,
+    this.footerAttribution,
     Uint8List? logoBytes,
     Uint8List? appLogoBytes,
     Map<DocumentFontRole, Uint8List> fonts = const {},
@@ -47,6 +48,20 @@ final class DocumentBranding {
         'Must contain 1-180 characters when supplied.',
       );
     }
+    for (final entry in <String, String?>{
+      'systemName': systemName,
+      'systemBadgeText': systemBadgeText,
+      'footerAttribution': footerAttribution,
+    }.entries) {
+      if (entry.value != null &&
+          (entry.value!.trim().isEmpty || entry.value!.length > 180)) {
+        throw ArgumentError.value(
+          entry.value,
+          entry.key,
+          'Must contain 1-180 characters when supplied.',
+        );
+      }
+    }
 
     final totalFontBytes = _fonts.values.fold<int>(
       0,
@@ -61,8 +76,9 @@ final class DocumentBranding {
 
   final String organizationName;
   final String? tagline;
-  final String systemName;
-  final String systemBadgeText;
+  final String? systemName;
+  final String? systemBadgeText;
+  final String? footerAttribution;
   final Uint8List? _logoBytes;
   final Uint8List? _appLogoBytes;
   final Map<DocumentFontRole, Uint8List> _fonts;
