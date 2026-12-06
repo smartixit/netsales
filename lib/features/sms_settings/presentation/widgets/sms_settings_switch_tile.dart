@@ -14,6 +14,7 @@ class SmsSettingsSwitchTile extends StatelessWidget {
     required this.onChanged,
     this.enabled = true,
     this.icon,
+    this.compact = false,
   });
 
   final String title;
@@ -22,11 +23,43 @@ class SmsSettingsSwitchTile extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
   final bool enabled;
   final IconData? icon;
+  final bool compact;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
     final theme = Theme.of(context);
+
+    if (compact) {
+      return Padding(
+        padding: EdgeInsetsDirectional.symmetric(
+          horizontal: AppSpacing.md,
+          vertical: AppSpacing.sm,
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Text(
+                title,
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: enabled
+                      ? colors.onSurface
+                      : colors.onSurfaceVariant,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            AppSpacing.hSm,
+            CustomSwitch(
+              value: value,
+              enabled: enabled,
+              onChanged: enabled ? onChanged : null,
+            ),
+          ],
+        ),
+      );
+    }
+
     return Container(
       padding: EdgeInsetsDirectional.fromSTEB(
         AppSpacing.md,
