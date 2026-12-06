@@ -5,7 +5,6 @@ import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/membership/presentation/controllers/base_memberships_controller.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_bar.dart';
-import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 
 /// شريط البحث والتصفية الموحد للعضويات.
 class MembershipSearchFilterBar extends StatelessWidget {
