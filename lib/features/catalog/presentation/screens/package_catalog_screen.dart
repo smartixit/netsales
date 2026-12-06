@@ -29,7 +29,7 @@ class PackageCatalogScreen extends GetView<PackageCatalogController> {
   @override
   Widget build(BuildContext context) {
     final content = CustomRefreshablePage.slivers(
-      embedded: true,
+      embedded: embedded,
       onRefresh: controller.refreshCatalog,
       onLoadMore: controller.loadMorePackages,
       hasMore: controller.hasMore,
@@ -181,6 +181,11 @@ class PackageCatalogScreen extends GetView<PackageCatalogController> {
 
     if (embedded) return content;
 
-    return CustomAppScaffold(appBarTitle: 'كتالوج الباقات', body: content);
+    return CustomAppScaffold(
+      appBarTitle: 'كتالوج الباقات',
+      applyDefaultContentPadding: true,
+      embedded: embedded,
+      body: content,
+    );
   }
 }
