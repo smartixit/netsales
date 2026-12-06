@@ -33,12 +33,13 @@ class SmsNetworkSettingsController extends GetxController {
   final RxBool isTesting = false.obs;
   final RxBool isMutating = false.obs;
   final RxnString errorMessage = RxnString();
+
+  final GlobalKey<FormState> gatewayFormKey = GlobalKey<FormState>();
+  final GlobalKey<FormState> testPhoneFormKey = GlobalKey<FormState>();
   final phoneController = TextEditingController();
   final baseUrlController = TextEditingController();
   final usernameController = TextEditingController();
   final passwordController = TextEditingController();
-  final apiTokenController = TextEditingController();
-  final refreshTokenController = TextEditingController();
   final deviceIdController = TextEditingController();
 
   int _revision = 0;
@@ -55,8 +56,6 @@ class SmsNetworkSettingsController extends GetxController {
     baseUrlController.dispose();
     usernameController.dispose();
     passwordController.dispose();
-    apiTokenController.dispose();
-    refreshTokenController.dispose();
     deviceIdController.dispose();
     super.onClose();
   }
@@ -161,36 +160,44 @@ class SmsNetworkSettingsController extends GetxController {
   }
 
   Future<void> saveGateway() async {
-    if (isMutating.value) return;
+    if (isClosed || isMutating.value) return;
+    if (gatewayFormKey.currentState?.validate() != true) return;
 
+    final currentGateway = settings.value?.customGateway;
     final username = usernameController.text.trim();
     final password = passwordController.text;
+    final hasStoredToken =
+        currentGateway?.hasApiToken == true ||
+        currentGateway?.hasRefreshToken == true;
+    final hasSavedPassword = currentGateway?.hasPassword == true;
+    final previousUsername = currentGateway?.username?.trim() ?? '';
+    final usernameChanged =
+        username.isNotEmpty && username != previousUsername;
+    final canReuseSavedPassword = hasSavedPassword && !usernameChanged;
+
+    if (!hasStoredToken &&
+        (username.isEmpty || (password.isEmpty && !canReuseSavedPassword))) {
+      CustomSnackbar.show(
+        title: 'بيانات اعتماد البوابة غير مكتملة',
+        message: 'أدخل اسم المستخدم وكلمة المرور لحساب بوابة الرسائل.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
     final result = await _updateSettings(
       SmsNetworkSettingsUpdateEntity.gateway(
         SmsGatewaySettingsUpdateEntity(
           baseUrl: baseUrlController.text.trim(),
-          username: username,
-          deviceId: deviceIdController.text.trim(),
-          authType: username.isNotEmpty && password.isNotEmpty
-              ? 'basic'
-              : 'bearer',
+          username: username.isEmpty ? null : username,
           password: password.isEmpty ? null : password,
-          apiToken: apiTokenController.text.trim().isEmpty
-              ? null
-              : apiTokenController.text.trim(),
-          refreshToken: refreshTokenController.text.trim().isEmpty
-              ? null
-              : refreshTokenController.text.trim(),
+          deviceId: deviceIdController.text.trim(),
         ),
       ),
       loadingMessage: 'جاري حفظ إعدادات بوابة الرسائل...',
     );
 
-    if (result && !isClosed) {
-      passwordController.clear();
-      apiTokenController.clear();
-      refreshTokenController.clear();
-    }
+    if (result && !isClosed) passwordController.clear();
   }
 
   Future<void> testGateway() async {
@@ -264,6 +271,7 @@ class SmsNetworkSettingsController extends GetxController {
   void _syncGatewayControllers(SmsNetworkSettingsEntity value) {
     baseUrlController.text = value.customGateway.baseUrl;
     usernameController.text = value.customGateway.username ?? '';
+    passwordController.clear();
     deviceIdController.text = value.customGateway.deviceId ?? '';
   }
 }
