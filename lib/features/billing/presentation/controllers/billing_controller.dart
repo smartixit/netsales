@@ -630,8 +630,8 @@ class BillingController extends GetxController {
       }
 
       account.value = results[0] as BillingAccountEntity;
-      entitlements.value = _object(results[1]);
-      paymentMethods.assignAll(_rows(results[2]));
+      entitlements.value = _object(results[1] as BillingPayload);
+      paymentMethods.assignAll(_rows(results[2] as BillingPayload));
 
       if (selectedPaymentMethodId.value == null ||
           !paymentMethods.any(
