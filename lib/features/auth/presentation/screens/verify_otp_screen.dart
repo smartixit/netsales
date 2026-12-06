@@ -22,15 +22,8 @@ class VerifyOtpScreen extends GetView<VerifyOtpController> {
       showBackButton: true,
       onBackPressed: controller.goToChangePhone,
       maxWidth: AppBreakpoints.maxFormWidth,
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.appBarHeight + AppSpacing.md,
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.md,
-        ),
-        child: Column(
+      applyDefaultContentPadding: true,
+      body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             // 1. قسم الترويسة ورقم الهاتف المقنع
