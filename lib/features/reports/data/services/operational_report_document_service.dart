@@ -1,8 +1,8 @@
-import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
-
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/presentation/reports/operational_report_chart_label_mapper.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_document_preview.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_summary.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/features/reports/data/services/operational_report_document_template_registry.dart';
@@ -15,7 +15,7 @@ class OperationalReportDocumentService {
   static final OperationalReportDocumentService instance =
       OperationalReportDocumentService._();
 
-  Future<DocumentArtifact> generateSummaryArtifact({
+  Future<OperationalReportDocumentPreview> generateSummaryPreview({
     required ReportDefinition definition,
     required OperationalReportType type,
     required String pageProfileId,
@@ -52,7 +52,7 @@ class OperationalReportDocumentService {
       presentation: presentation,
     );
 
-    return DocumentEnginePdfService.instance.render(
+    final artifact = await DocumentEnginePdfService.instance.render(
       snapshot: snapshot,
       template: template,
       options: DocumentRenderOptions(
@@ -86,6 +86,12 @@ class OperationalReportDocumentService {
         branding: branding,
         maxPages: 20,
       ),
+    );
+    return OperationalReportDocumentPreview(
+      snapshot: snapshot,
+      template: template,
+      branding: branding,
+      artifact: artifact,
     );
   }
 
