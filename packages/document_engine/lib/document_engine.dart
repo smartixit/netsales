@@ -7,6 +7,7 @@ export 'src/core/template_id.dart';
 export 'src/core/template_version.dart';
 export 'src/document/document_locale.dart';
 export 'src/document/document_branding.dart';
+export 'src/document/document_theme_definition.dart';
 export 'src/document/document_metadata.dart';
 export 'src/document/document_node.dart';
 export 'src/document/document_section.dart';

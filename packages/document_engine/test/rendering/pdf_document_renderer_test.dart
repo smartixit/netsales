@@ -99,6 +99,9 @@ void main() {
       TemplateCapability.portraitPage,
       TemplateCapability.landscapePage,
     }),
+    theme: DocumentThemeDefinition.executiveEditorial,
+    pageProfile: DocumentPageProfile.a4Portrait(),
+    layout: DocumentTemplateLayout.standard,
   );
 
   DocumentSnapshot snapshot({
@@ -160,15 +163,16 @@ void main() {
   }
 
   DocumentRenderOptions options({
-    DocumentPageProfile? pageProfile,
     bool showPageNumbers = true,
     String? headerText,
     String? footerText,
   }) {
     return DocumentRenderOptions(
-      pageProfile: pageProfile ?? DocumentPageProfile.a4Portrait(),
       generatedAt: DateTime.utc(2026, 11, 9, 10),
       showPageNumbers: showPageNumbers,
+      coverPage: false,
+      documentClassification: 'Internal report',
+      maxPages: 100,
       headerText: headerText,
       footerText: footerText,
     );
@@ -214,6 +218,8 @@ void main() {
         displayName: 'Executive summary',
         supportedLocaleTags: const ['en'],
         capabilities: template.capabilities,
+        theme: template.theme,
+        pageProfile: template.pageProfile,
         layout: DocumentTemplateLayout.executive,
       );
       final compact = DocumentTemplateDefinition(
@@ -223,6 +229,8 @@ void main() {
         displayName: 'Compact summary',
         supportedLocaleTags: const ['en'],
         capabilities: template.capabilities,
+        theme: template.theme,
+        pageProfile: template.pageProfile,
         layout: DocumentTemplateLayout.compact,
       );
 
@@ -363,6 +371,9 @@ void main() {
         ...template.capabilities.values,
         TemplateCapability.images,
       ]),
+      theme: template.theme,
+      pageProfile: template.pageProfile,
+      layout: DocumentTemplateLayout.standard,
     );
     final result = await renderer.render(
       snapshot: snapshot(
@@ -377,12 +388,14 @@ void main() {
       ),
       template: imageTemplate,
       options: DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
         generatedAt: DateTime.utc(2026, 11, 9, 10),
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         branding: DocumentBranding(
           organizationName: 'Northstar Labs',
           logoBytes: png,
-          primaryColor: '123456',
         ),
       ),
     );
@@ -400,13 +413,14 @@ void main() {
       snapshot: snapshot(),
       template: template,
       options: DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
         generatedAt: DateTime.utc(2026, 11, 9, 10),
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         branding: DocumentBranding(
           organizationName: 'Northstar Labs',
           tagline: 'Business intelligence',
-          primaryColor: '123456',
-          textColor: '101820',
         ),
       ),
     );
@@ -440,8 +454,11 @@ void main() {
       snapshot: snapshot(),
       template: template,
       options: DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
         generatedAt: DateTime.utc(2026, 11, 9, 10),
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         watermark: DocumentWatermark(
           imageBytes: Uint8List.fromList(base64.decode(b64)),
         ),
@@ -524,20 +541,28 @@ void main() {
     final rtlOptions = <DocumentRenderOptions>[
       options(headerText: 'تقرير المبيعات'),
       DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
         generatedAt: DateTime.utc(2026, 11, 9, 10),
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         firstPageFooterText: 'نسخة داخلية',
       ),
       DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
         generatedAt: DateTime.utc(2026, 11, 9, 10),
+        showPageNumbers: true,
         coverPage: true,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         coverTitle: 'Quarterly report',
         coverMetadata: const {'الجهة': 'شركة النور'},
       ),
       DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
         generatedAt: DateTime.utc(2026, 11, 9, 10),
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         branding: DocumentBranding(
           organizationName: 'شركة النور',
           tagline: 'Business services',
@@ -596,6 +621,9 @@ void main() {
       displayName: 'Invoice',
       supportedLocaleTags: const ['en'],
       capabilities: template.capabilities,
+      theme: template.theme,
+      pageProfile: template.pageProfile,
+      layout: DocumentTemplateLayout.standard,
     );
 
     final result = await renderer.render(
@@ -625,6 +653,9 @@ void main() {
           TemplateCapability.pageNumbering,
           TemplateCapability.portraitPage,
         }),
+        theme: template.theme,
+        pageProfile: DocumentPageProfile.a4Portrait(),
+        layout: DocumentTemplateLayout.standard,
       );
 
       final result = await renderer.render(
@@ -632,7 +663,7 @@ void main() {
           nodes: const [DocumentParagraph(text: 'Short report')],
         ),
         template: portraitOnly,
-        options: options(pageProfile: DocumentPageProfile.a4Landscape()),
+        options: options(),
       );
 
       expect(result, isA<DocumentRenderFailure>());
@@ -769,8 +800,10 @@ void main() {
     );
     expect(
       () => DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
         generatedAt: DateTime.utc(2026),
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
         maxPages: 0,
       ),
       throwsArgumentError,
@@ -881,9 +914,11 @@ void main() {
         ),
         template: template,
         options: DocumentRenderOptions(
-          pageProfile: DocumentPageProfile.a4Portrait(),
           generatedAt: DateTime.utc(2026, 11, 9, 10),
+          showPageNumbers: true,
           coverPage: true,
+          documentClassification: 'Confidential report',
+          maxPages: 100,
           coverTitle: 'Quarterly report',
           coverSubtitle: 'Executive summary',
           coverMetadata: const {'Period': 'Q3 2026', 'Prepared by': 'NetSales'},
@@ -963,9 +998,10 @@ void main() {
   test('includes the cover page in the configured maximum page count', () {
     expect(
       () => DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
         generatedAt: DateTime.utc(2026),
+        showPageNumbers: true,
         coverPage: true,
+        documentClassification: 'Internal document',
         coverTitle: 'Cover',
         maxPages: 1,
       ),

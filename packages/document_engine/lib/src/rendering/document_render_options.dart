@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import '../document/document_branding.dart';
-import 'document_page_profile.dart';
 
 /// Image watermark supplied by the host application.
 ///
@@ -84,14 +83,13 @@ final class DocumentWatermark {
 /// system clock or derives a document date.
 final class DocumentRenderOptions {
   DocumentRenderOptions({
-    required this.pageProfile,
     required this.generatedAt,
-    this.showPageNumbers = true,
+    required this.showPageNumbers,
     this.headerText,
     this.footerText,
     this.firstPageHeaderText,
     this.firstPageFooterText,
-    this.coverPage = false,
+    required this.coverPage,
     this.watermark,
     this.branding,
     this.coverTitle,
@@ -99,10 +97,13 @@ final class DocumentRenderOptions {
     this.reportCategory,
     this.reportingPeriod,
     this.reportReferenceCode,
-    this.documentClassification = 'وثيقة رسمية معتمدة',
+    required this.documentClassification,
     Map<String, String> coverMetadata = const {},
-    this.maxPages = 100,
+    required this.maxPages,
   }) : coverMetadata = Map<String, String>.unmodifiable(coverMetadata) {
+    if (documentClassification.trim().isEmpty) {
+      throw ArgumentError.value(documentClassification, 'documentClassification', 'Must not be empty.');
+    }
     if (maxPages < 1 || maxPages > 1000) {
       throw ArgumentError.value(
         maxPages,
@@ -126,7 +127,6 @@ final class DocumentRenderOptions {
     }
   }
 
-  final DocumentPageProfile pageProfile;
   final DateTime generatedAt;
   final bool showPageNumbers;
   final String? headerText;

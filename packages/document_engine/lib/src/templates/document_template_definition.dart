@@ -1,12 +1,14 @@
 import '../core/document_type_id.dart';
 import '../core/template_id.dart';
 import '../core/template_version.dart';
+import '../rendering/document_page_profile.dart';
+import '../document/document_theme_definition.dart';
 import 'template_capabilities.dart';
 
-/// PDF composition strategy selected by a concrete template.
+/// PDF/Flutter composition strategy selected by one exact template version.
 enum DocumentTemplateLayout { standard, executive, compact, receipt }
 
-/// Immutable metadata describing one exact template version.
+/// Immutable metadata and visual contract describing one exact template.
 final class DocumentTemplateDefinition {
   DocumentTemplateDefinition({
     required this.id,
@@ -15,11 +17,19 @@ final class DocumentTemplateDefinition {
     required String displayName,
     required Iterable<String> supportedLocaleTags,
     required this.capabilities,
+    required this.theme,
+    required this.pageProfile,
+    required this.layout,
     this.description,
     this.isDefault = false,
-    this.layout = DocumentTemplateLayout.standard,
   }) : displayName = _requireText(displayName, 'displayName'),
-       supportedLocaleTags = _normalizeLocaleTags(supportedLocaleTags);
+       supportedLocaleTags = _normalizeLocaleTags(supportedLocaleTags) {
+    if (this.supportedLocaleTags.isEmpty) {
+      throw ArgumentError(
+        'A document template must declare at least one supported locale.',
+      );
+    }
+  }
 
   final TemplateId id;
   final TemplateVersion version;
@@ -28,15 +38,16 @@ final class DocumentTemplateDefinition {
   final String? description;
   final Set<String> supportedLocaleTags;
   final TemplateCapabilities capabilities;
+  final DocumentThemeDefinition theme;
+  final DocumentPageProfile pageProfile;
   final bool isDefault;
 
-  /// Controls real renderer composition, not merely template metadata.
+  /// Controls intentional composition, not merely template metadata.
   final DocumentTemplateLayout layout;
 
   String get versionedKey => '${id.value}@$version';
 
   bool supportsLocale(String languageTag) {
-    if (supportedLocaleTags.isEmpty) return true;
     final normalized = languageTag.toLowerCase();
     return supportedLocaleTags.any((supported) {
       final candidate = supported.toLowerCase();
@@ -55,11 +66,12 @@ final class DocumentTemplateDefinition {
     final normalized = <String>{};
     for (final value in values) {
       final tag = value.trim();
-      if (!RegExp(r'^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$').hasMatch(tag)) {
+      if (tag != value ||
+          !RegExp(r'^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$').hasMatch(tag)) {
         throw ArgumentError.value(
           value,
           'supportedLocaleTags',
-          'Contains an invalid language tag.',
+          'Contains an invalid or untrimmed language tag.',
         );
       }
       normalized.add(tag);

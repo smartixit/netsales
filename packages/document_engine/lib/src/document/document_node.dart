@@ -96,11 +96,11 @@ enum DocumentCellAlignment { leading, center, trailing, decimal }
 /// Presentation hints for a structured table. Values remain supplied by the host.
 final class DocumentTableStyle {
   DocumentTableStyle({
-    this.stripedRows = false,
-    this.compact = false,
-    this.showBorders = true,
-    this.headerColor = 'F1F5F9',
-    this.alternateRowColor = 'F8FAFC',
+    this.stripedRows,
+    this.compact,
+    this.showBorders,
+    this.headerColor,
+    this.alternateRowColor,
     Iterable<double>? columnWeights,
   }) : columnWeights = columnWeights == null
            ? null
@@ -109,8 +109,10 @@ final class DocumentTableStyle {
                maxLength: 100,
                fieldName: 'columnWeights',
              ) {
-    _validateColor(headerColor, 'headerColor');
-    _validateColor(alternateRowColor, 'alternateRowColor');
+    if (headerColor != null) _validateColor(headerColor!, 'headerColor');
+    if (alternateRowColor != null) {
+      _validateColor(alternateRowColor!, 'alternateRowColor');
+    }
     if (this.columnWeights != null &&
         (this.columnWeights!.isEmpty ||
             this.columnWeights!.any(
@@ -124,11 +126,11 @@ final class DocumentTableStyle {
     }
   }
 
-  final bool stripedRows;
-  final bool compact;
-  final bool showBorders;
-  final String headerColor;
-  final String alternateRowColor;
+  final bool? stripedRows;
+  final bool? compact;
+  final bool? showBorders;
+  final String? headerColor;
+  final String? alternateRowColor;
   final List<double>? columnWeights;
 
   static void _validateColor(String value, String name) {
@@ -267,7 +269,7 @@ final class DocumentChartSeries {
     required String id,
     required String label,
     required Iterable<DocumentChartPoint> points,
-    this.color = '0D7A5F',
+    this.color,
   }) : id = validateStableIdentifier(id, parameterName: 'seriesId'),
        label = _requireText(label, 'label'),
        points = copyBoundedDocumentList(
@@ -278,7 +280,7 @@ final class DocumentChartSeries {
     if (this.points.isEmpty) {
       throw ArgumentError('A chart series must contain at least one point.');
     }
-    if (!RegExp(r'^[0-9A-Fa-f]{6}$').hasMatch(color)) {
+    if (color != null && !RegExp(r'^[0-9A-Fa-f]{6}$').hasMatch(color!)) {
       throw ArgumentError.value(
         color,
         'color',
@@ -290,7 +292,7 @@ final class DocumentChartSeries {
   final String id;
   final String label;
   final List<DocumentChartPoint> points;
-  final String color;
+  final String? color;
 
   static String _requireText(String value, String name) {
     if (value.trim().isEmpty) {
@@ -675,21 +677,23 @@ final class DocumentCallout extends DocumentNode {
 
 /// A restrained visual separator between document composition blocks.
 final class DocumentDivider extends DocumentNode {
-  DocumentDivider({this.color = 'CBD5E1', this.thickness = 0.6, this.spacing = 8}) {
-    if (!RegExp(r'^[0-9A-Fa-f]{6}$').hasMatch(color)) {
+  DocumentDivider({this.color, this.thickness, this.spacing}) {
+    if (color != null && !RegExp(r'^[0-9A-Fa-f]{6}$').hasMatch(color!)) {
       throw ArgumentError.value(color, 'color', 'Use a six-digit RGB hex value.');
     }
-    if (!thickness.isFinite || thickness <= 0 || thickness > 4) {
+    if (thickness != null &&
+        (!thickness!.isFinite || thickness! <= 0 || thickness! > 4)) {
       throw ArgumentError.value(thickness, 'thickness', 'Must be in (0, 4].');
     }
-    if (!spacing.isFinite || spacing < 0 || spacing > 40) {
+    if (spacing != null &&
+        (!spacing!.isFinite || spacing! < 0 || spacing! > 40)) {
       throw ArgumentError.value(spacing, 'spacing', 'Must be in [0, 40].');
     }
   }
 
-  final String color;
-  final double thickness;
-  final double spacing;
+  final String? color;
+  final double? thickness;
+  final double? spacing;
 }
 
 String _requireSemanticDocumentText(

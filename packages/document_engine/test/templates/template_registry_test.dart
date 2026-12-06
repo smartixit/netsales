@@ -22,6 +22,9 @@ void main() {
         TemplateCapability.pageNumbering,
         TemplateCapability.portraitPage,
       }),
+      theme: DocumentThemeDefinition.executiveEditorial,
+      pageProfile: DocumentPageProfile.a4Portrait(),
+      layout: DocumentTemplateLayout.standard,
       isDefault: isDefault,
     );
   }

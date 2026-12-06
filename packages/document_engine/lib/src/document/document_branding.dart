@@ -29,12 +29,6 @@ final class DocumentBranding {
     this.tagline,
     this.systemName = 'NetSales',
     this.systemBadgeText = 'NETSALES  |  نت سيلز',
-    this.primaryColor = '059669',
-    this.secondaryColor = '0D9488',
-    this.accentColor = '10B981',
-    this.surfaceColor = 'F8FAFC',
-    this.textColor = '0F172A',
-    this.mutedTextColor = '64748B',
     Uint8List? logoBytes,
     Uint8List? appLogoBytes,
     Map<DocumentFontRole, Uint8List> fonts = const {},
@@ -53,12 +47,6 @@ final class DocumentBranding {
         'Must contain 1-180 characters when supplied.',
       );
     }
-    _validateColor(primaryColor, 'primaryColor');
-    _validateColor(secondaryColor, 'secondaryColor');
-    _validateColor(accentColor, 'accentColor');
-    _validateColor(surfaceColor, 'surfaceColor');
-    _validateColor(textColor, 'textColor');
-    _validateColor(mutedTextColor, 'mutedTextColor');
 
     final totalFontBytes = _fonts.values.fold<int>(
       0,
@@ -75,12 +63,6 @@ final class DocumentBranding {
   final String? tagline;
   final String systemName;
   final String systemBadgeText;
-  final String primaryColor;
-  final String secondaryColor;
-  final String accentColor;
-  final String surfaceColor;
-  final String textColor;
-  final String mutedTextColor;
   final Uint8List? _logoBytes;
   final Uint8List? _appLogoBytes;
   final Map<DocumentFontRole, Uint8List> _fonts;
@@ -117,12 +99,6 @@ final class DocumentBranding {
       );
     }
     return normalized;
-  }
-
-  static void _validateColor(String value, String name) {
-    if (!RegExp(r'^[0-9A-Fa-f]{6}$').hasMatch(value)) {
-      throw ArgumentError.value(value, name, 'Use six-digit RGB hex.');
-    }
   }
 
   static Uint8List? _copyImage(Uint8List? source) {
