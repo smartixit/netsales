@@ -61,6 +61,7 @@ abstract class BaseMembershipsController extends GetxController {
   String? _lastRequestedSearch;
   String? _lastRequestedStatus;
   int? _lastRequestedTenantId;
+  int? _lastRolesTenantId;
   int _totalMembersCount = 0;
   int _activeMembersCount = 0;
   int _suspendedMembersCount = 0;
@@ -220,9 +221,14 @@ abstract class BaseMembershipsController extends GetxController {
     final tenantId = resolvedTenantId;
     if (tenantId == null) {
       assignableRoles.clear();
+      _lastRolesTenantId = null;
       rolesErrorMessage.value = 'تعذر تحديد الكيان لتحميل الأدوار المتاحة.';
       isLoadingRoles.value = false;
       return;
+    }
+    if (_lastRolesTenantId != tenantId) {
+      assignableRoles.clear();
+      _lastRolesTenantId = tenantId;
     }
     isLoadingRoles.value = true;
     rolesErrorMessage.value = null;
