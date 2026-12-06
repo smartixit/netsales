@@ -9,6 +9,7 @@ import 'package:netsales/features/billing/presentation/controllers/billing_contr
 import 'package:netsales/features/billing/domain/entities/billing_amount_parser.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_trial_policy_summary.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
+import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
 import 'package:netsales/widgets/indicators/custom_interactive_amount_text.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_invoice_details_content.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_status_badge.dart';
@@ -684,8 +685,8 @@ class BillingDialogs {
                           BillingStatus.fromWire(toStatus),
                         ).label;
                   final transition = [
-                    if (fromStatusLabel != null) fromStatusLabel,
-                    if (toStatusLabel != null) toStatusLabel,
+                    ?fromStatusLabel,
+                    ?toStatusLabel,
                   ].join('  ←  ');
                   final isCancellation =
                       eventKind == BillingSubscriptionEventType.cancellationScheduled ||
