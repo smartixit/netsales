@@ -62,72 +62,72 @@ class NetworkExpenseFormScreen extends GetView<NetworkExpenseFormController> {
             constraints: const BoxConstraints(
               maxWidth: AppBreakpoints.maxFormWidth,
             ),
-                child: Form(
-                    key: controller.formKey,
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        // 1. ترويسة الصفحة القيادية
-                        CustomPageHeroCard(
-                          title: controller.isEditMode
-                              ? 'تعديل بيانات المصروف التشغيلي'
-                              : 'مساحة تسجيل المصروفات التشغيلية',
-                          subtitle: controller.isEditMode
-                              ? 'عدّل بنود المصروف أو المرفقات؛ سيتم تسوية فارق الرصيد تلقائياً في محفظة الشبكة.'
-                              : 'أضف بنود المصروف والمرفقات؛ سيتم الخصم تلقائياً وبشكل فوري من محفظة الشبكة.',
-                          icon: Icons.receipt_long_rounded,
-                        ),
-                        AppSpacing.vLg,
+            child: Form(
+                key: controller.formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    // 1. ترويسة الصفحة القيادية
+                    CustomPageHeroCard(
+                      title: controller.isEditMode
+                          ? 'تعديل بيانات المصروف التشغيلي'
+                          : 'مساحة تسجيل المصروفات التشغيلية',
+                      subtitle: controller.isEditMode
+                          ? 'عدّل بنود المصروف أو المرفقات؛ سيتم تسوية فارق الرصيد تلقائياً في محفظة الشبكة.'
+                          : 'أضف بنود المصروف والمرفقات؛ سيتم الخصم تلقائياً وبشكل فوري من محفظة الشبكة.',
+                      icon: Icons.receipt_long_rounded,
+                    ),
+                    AppSpacing.vLg,
 
-                        // 2. تاريخ المصروف (يوم التقويم فقط)
-                        CustomSectionContainer(
-                          icon: Icons.calendar_today_rounded,
-                          title: 'بيانات التاريخ',
-                          child: CustomDatePickerField.single(
-                            label: 'تاريخ المصروف',
-                            hint: 'حدد اليوم الذي وقع فيه المصروف',
-                            value: controller.selectedDate.value,
-                            enableTime: false,
-                            isRequired: true,
-                            dialogTitle: 'تحديد تاريخ المصروف',
-                            onChanged: (picked) {
-                              if (picked != null) {
-                                controller.setDate(picked);
-                              }
-                            },
-                          ),
-                        ),
-                        AppSpacing.vLg,
+                    // 2. تاريخ المصروف (يوم التقويم فقط)
+                    CustomSectionContainer(
+                      icon: Icons.calendar_today_rounded,
+                      title: 'بيانات التاريخ',
+                      child: CustomDatePickerField.single(
+                        label: 'تاريخ المصروف',
+                        hint: 'حدد اليوم الذي وقع فيه المصروف',
+                        value: controller.selectedDate.value,
+                        enableTime: false,
+                        isRequired: true,
+                        dialogTitle: 'تحديد تاريخ المصروف',
+                        onChanged: (picked) {
+                          if (picked != null) {
+                            controller.setDate(picked);
+                          }
+                        },
+                      ),
+                    ),
+                    AppSpacing.vLg,
 
-                        // 3. مقطع بنود المصروف التفاعلي
-                        const ExpenseFormItemsSection(),
-                        AppSpacing.vLg,
+                    // 3. مقطع بنود المصروف التفاعلي
+                    const ExpenseFormItemsSection(),
+                    AppSpacing.vLg,
 
-                        // 4. مرفقات الإيصالات والمستندات: اختيار سريع ومعاينة وحذف
-                        CustomSectionContainer(
-                          icon: Icons.attach_file_rounded,
-                          title: 'المرفقات والمستندات',
-                          child: CustomFilePicker(
-                            maxFiles: 3,
-                            preset: FileTypePreset.anySafe,
-                            displayMode: FilePickerDisplayMode.dropzone,
-                            label: 'الملفات المختارة',
-                            hint: 'التقط صورة للإيصال أو اختر صوراً ومستندات (حتى 3 ملفات).',
-                            existingFiles: controller.existingAttachmentItems,
-                            onExistingFileTap: (item) {
-                              if (item.url.trim().isEmpty) return;
-                              final type = item.isImage
-                                  ? MediaGalleryType.image
-                                  : item.isPdf
-                                  ? MediaGalleryType.pdf
-                                  : MediaGalleryType.document;
-                              MediaGalleryViewer.showSingle(
-                                context,
-                                MediaGalleryItemModel(
-                                  url: item.url,
-                                  title: item.name,
-                                  type: type,
-                                ),
+                    // 4. مرفقات الإيصالات والمستندات: اختيار سريع ومعاينة وحذف
+                    CustomSectionContainer(
+                      icon: Icons.attach_file_rounded,
+                      title: 'المرفقات والمستندات',
+                      child: CustomFilePicker(
+                        maxFiles: 3,
+                        preset: FileTypePreset.anySafe,
+                        displayMode: FilePickerDisplayMode.dropzone,
+                        label: 'الملفات المختارة',
+                        hint: 'التقط صورة للإيصال أو اختر صوراً ومستندات (حتى 3 ملفات).',
+                        existingFiles: controller.existingAttachmentItems,
+                        onExistingFileTap: (item) {
+                          if (item.url.trim().isEmpty) return;
+                          final type = item.isImage
+                              ? MediaGalleryType.image
+                              : item.isPdf
+                              ? MediaGalleryType.pdf
+                              : MediaGalleryType.document;
+                          MediaGalleryViewer.showSingle(
+                            context,
+                            MediaGalleryItemModel(
+                              url: item.url,
+                              title: item.name,
+                              type: type,
+                            ),
                               );
                             },
                             onExistingFileRemoved: (item) =>
