@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/enums/billing_status.dart';
 import 'package:netsales/core/models/app_picked_file_model.dart';
 import 'package:netsales/core/utils/idempotency_helper.dart';
@@ -618,6 +619,11 @@ class BillingController extends GetxController {
     } finally {
       if (currentRevision == _revision) isLoading.value = false;
     }
+  }
+
+  void openReports() {
+    if (isClosed) return;
+    Get.toNamed<void>(AppRoutes.networkBillingReports);
   }
 
   Future<void> selectWorkspaceTab(int index) async {
