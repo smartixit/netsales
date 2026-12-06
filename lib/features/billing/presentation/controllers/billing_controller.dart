@@ -130,6 +130,7 @@ class BillingController extends GetxController {
       : int.tryParse(value?.toString() ?? '') ?? 0;
 
   Map<String, dynamic>? get outstandingInvoice =>
+      payableInvoice ??
       invoices.firstWhereOrNull(
         (invoice) => _minorAmount(invoice['remaining_minor']) > 0,
       );
