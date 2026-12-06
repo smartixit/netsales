@@ -105,6 +105,60 @@ class BillingAccountProfileSection extends StatelessWidget {
             ],
           ),
         ),
+        if (controller.availableAccountCurrencies.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          CustomSurfaceCard(
+            margin: const EdgeInsets.all(4),
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  'حساب بعملة أخرى',
+                  style: AppTypography.titleSmall,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'ينشأ لكل عملة حساب مستقل، وتبقى أرصدته وحركاته منفصلة عن بقية العملات.',
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 12),
+                CustomDropdown<int>(
+                  items: controller.availableAccountCurrencies
+                      .map(
+                        (currency) => DropdownItem<int>(
+                          value: (currency['currency_id'] as num).toInt(),
+                          child: Text(
+                            currency['code']?.toString() ??
+                                currency['name']?.toString() ??
+                                'عملة',
+                          ),
+                        ),
+                      )
+                      .toList(growable: false),
+                  rxValue: controller.selectedCurrencyId,
+                  onChanged: (value) =>
+                      controller.selectedCurrencyId.value = value,
+                  label: 'عملة الحساب الجديد',
+                  hint: 'اختر عملة غير مستخدمة',
+                ),
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: CustomButton.outline(
+                    text: 'إنشاء حساب',
+                    prefix: Icons.add_business_outlined,
+                    loading: controller.isMutating.value,
+                    onPressed: controller.selectedCurrencyId.value == null ||
+                            controller.isMutating.value
+                        ? null
+                        : controller.createAccount,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
       ],
     );
   }
