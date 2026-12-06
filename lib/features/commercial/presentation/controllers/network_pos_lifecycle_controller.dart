@@ -27,9 +27,6 @@ import 'package:netsales/features/commercial/domain/usecases/restore_network_pos
 import 'package:netsales/features/commercial/domain/usecases/terminate_network_pos_agreement_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/update_network_pos_agreement_draft_use_case.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
-import 'package:netsales/widgets/dialogs/custom_dialog.dart';
-import 'package:netsales/widgets/inputs/custom_dropdown.dart';
-import 'package:netsales/widgets/inputs/custom_text_field.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class NetworkPosLifecycleController extends GetxController {
@@ -531,72 +528,7 @@ class NetworkPosLifecycleController extends GetxController {
     return packageId == null ? 'باقة غير محددة' : 'باقة #$packageId';
   }
 
-  void openDiscountEditor({PackagePosDiscountEntity? discount}) {
-    if (discount == null && !canCreateDiscount) return;
-    if (discount == null && packages.isEmpty) {
-      CustomSnackbar.show(
-        title: 'لا توجد باقات',
-        message: 'لا توجد باقات نشطة في الشبكة لتخصيص خصم عليها.',
-        type: SnackType.warning,
-      );
-      return;
-    }
-    if (discount != null && !canEditDiscount) return;
-    selectedPackageId.value = discount?.packageId;
-    discountCashController.text = discount?.discountCash.toString() ?? '';
-    discountCreditController.text = discount?.discountCredit.toString() ?? '';
-    discountStartController.text = discount?.startDate?.toIso8601String() ?? '';
-    discountEndController.text = discount?.endDate?.toIso8601String() ?? '';
-    Get.dialog<void>(
-      CustomDialog(
-        type: DialogType.custom,
-        title: discount == null ? 'تخصيص خصم للباقة' : 'تعديل خصم نقطة البيع',
-        confirmLabel: 'حفظ الخصم',
-        cancelLabel: 'إلغاء',
-        maxWidth: 620,
-        autoCloseOnConfirm: false,
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (discount == null)
-                CustomDropdown<int>(
-                  label: 'الباقة',
-                  hint: 'اختر الباقة',
-                  rxValue: selectedPackageId,
-                  items: packages
-                      .map(
-                        (item) => DropdownItem<int>(
-                          value: item.packageId,
-                          child: Text(item.packageName),
-                        ),
-                      )
-                      .toList(growable: false),
-                )
-              else
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text('الباقة: ${packageNameFor(discount.packageId)}'),
-                ),
-              _agreementField(discountCashController, 'نسبة الخصم النقدي %'),
-              _agreementField(discountCreditController, 'نسبة الخصم الآجل %'),
-              _agreementField(
-                discountStartController,
-                'بداية السريان (اختياري)',
-                required: false,
-              ),
-              _agreementField(
-                discountEndController,
-                'نهاية السريان (اختياري)',
-                required: false,
-              ),
-            ],
-          ),
-        ),
-        onConfirm: () => saveDiscount(discount: discount),
-      ),
-    );
-  }
+
 
   Future<void> saveDiscount({PackagePosDiscountEntity? discount}) async {
     if (isSavingDiscount.value ||
@@ -907,62 +839,7 @@ class NetworkPosLifecycleController extends GetxController {
     }
   }
 
-  void openDraftEditor({NetworkPosAgreementEntity? agreement}) {
-    if (!canManageAgreements) return;
-    titleController.text = agreement?.title ?? '';
-    referenceController.text = agreement?.reference ?? '';
-    termsController.text = agreement?.terms ?? '';
-    startsAtController.text = agreement?.startsAt ?? '';
-    endsAtController.text = agreement?.endsAt ?? '';
-    Get.dialog<void>(
-      CustomDialog(
-        type: DialogType.custom,
-        title: agreement == null
-            ? 'إنشاء مسودة اتفاقية'
-            : 'تعديل مسودة الاتفاقية',
-        confirmLabel: 'حفظ المسودة',
-        cancelLabel: 'إلغاء',
-        maxWidth: 640,
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _agreementField(titleController, 'عنوان الاتفاقية'),
-              _agreementField(referenceController, 'المرجع', required: false),
-              _agreementField(termsController, 'الشروط والأحكام', lines: 5),
-              _agreementField(
-                startsAtController,
-                'بداية السريان (YYYY-MM-DD HH:mm:ss)',
-                required: false,
-              ),
-              _agreementField(
-                endsAtController,
-                'نهاية السريان (YYYY-MM-DD HH:mm:ss)',
-                required: false,
-              ),
-            ],
-          ),
-        ),
-        autoCloseOnConfirm: false,
-        onConfirm: () => saveDraft(agreement: agreement),
-      ),
-    );
-  }
 
-  Widget _agreementField(
-    TextEditingController fieldController,
-    String label, {
-    bool required = true,
-    int lines = 1,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: CustomTextField(
-      controller: fieldController,
-      label: label,
-      maxLines: lines,
-      isRequired: required,
-    ),
-  );
 
   Future<void> saveDraft({NetworkPosAgreementEntity? agreement}) async {
     if (isSaving.value || !canManageAgreements) return;
@@ -1039,45 +916,9 @@ class NetworkPosLifecycleController extends GetxController {
     }
   }
 
-  Future<void> activate(NetworkPosAgreementEntity agreement) async {
-    if (!canManageAgreements) return;
-    final confirmed = await CustomDialog.confirmation(
-      title: 'اعتماد الاتفاقية',
-      message:
-          'سيتم اعتماد الإصدار ${agreement.version} كاتفاقية نشطة للعلاقة. لا يمكن تعديل الإصدار بعد اعتماده.',
-      confirmLabel: 'اعتماد الاتفاقية',
-      onConfirm: () {},
-    ).showDialog();
-    if (confirmed != true) return;
-    await _runAgreementAction(
-      () => activateUseCase(
-        networkPosId: networkPosId,
-        agreementId: agreement.agreementId,
-      ),
-      'تم اعتماد الاتفاقية.',
-    );
-  }
 
-  Future<void> terminate(NetworkPosAgreementEntity agreement) async {
-    if (!canManageAgreements) return;
-    final confirmed = await CustomDialog.confirmation(
-      title: 'إنهاء الاتفاقية',
-      message:
-          'سيتم إنهاء الاتفاقية النشطة. لن تُحذف بياناتها أو سجل اعتمادها.',
-      confirmLabel: 'إنهاء الاتفاقية',
-      onConfirm: () {},
-    ).showDialog();
-    if (confirmed != true) return;
-    await _runAgreementAction(
-      () => terminateUseCase(
-        networkPosId: networkPosId,
-        agreementId: agreement.agreementId,
-      ),
-      'تم إنهاء الاتفاقية.',
-    );
-  }
 
-  Future<void> _runAgreementAction(
+  Future<void> runAgreementAction(
     Future<NetworkPosAgreementEntity> Function() action,
     String success,
   ) async {
