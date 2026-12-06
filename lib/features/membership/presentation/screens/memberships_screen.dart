@@ -197,24 +197,9 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
               return MembershipCard(
                 key: ValueKey<String>('workspace-member-${member.id}'),
                 member: member,
-                onDetails: () => actions.openMemberDetails(member),
                 actions: MembershipCardActionBar(
-                  isNetworkView: controller.isNetworkView,
-                  isActive: member.isActive,
-                  isOwner: member.isOwner,
                   onDetails: () => actions.openMemberDetails(member),
                   onMoreActions: () => actions.showMemberActions(member),
-                  onChangeRole:
-                      controller.canChangeMemberRole && !member.isOwner
-                      ? () => actions.openChangeRoleSheet(member)
-                      : null,
-                  onToggleStatus:
-                      controller.canChangeMemberStatus && !member.isOwner
-                      ? () => actions.promptToggleMemberStatus(member)
-                      : null,
-                  onRemove: controller.canRemoveMember && !member.isOwner
-                      ? () => actions.promptRemoveMember(member)
-                      : null,
                 ),
               );
             }, childCount: memberCount == 0 ? 0 : memberCount * 2 - 1),
