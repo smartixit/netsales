@@ -109,6 +109,25 @@ class BillingController extends GetxController {
   RxList<Map<String, dynamic>> get creditNotes => creditNotesPage.items;
   RxList<Map<String, dynamic>> get refunds => refundsPage.items;
 
+  List<Map<String, dynamic>> get availableAccountCurrencies {
+    final usedCurrencyIds = <int>{};
+    for (final billingAccount in accounts) {
+      final rawCurrency = billingAccount['default_currency'];
+      if (rawCurrency is Map) {
+        final currencyId = rawCurrency['currency_id'];
+        if (currencyId is num) usedCurrencyIds.add(currencyId.toInt());
+      }
+    }
+
+    return currencies
+        .where((currency) {
+          final currencyId = currency['currency_id'];
+          return currencyId is num &&
+              !usedCurrencyIds.contains(currencyId.toInt());
+        })
+        .toList(growable: false);
+  }
+
   final paymentMethods = <Map<String, dynamic>>[].obs;
   final selectedPaymentMethodId = RxnInt();
   final paymentProof = Rxn<AppPickedFileModel>();
@@ -359,9 +378,19 @@ class BillingController extends GetxController {
 
       accounts.assignAll(_rows(results[0]));
       currencies.assignAll(_rows(results[1]));
-      if (selectedCurrencyId.value == null && currencies.isNotEmpty) {
-        selectedCurrencyId.value = (currencies.first['currency_id'] as num)
-            .toInt();
+
+      final availableCurrencies = accounts.isEmpty
+          ? currencies
+          : availableAccountCurrencies;
+      final selectedCurrencyIsAvailable = availableCurrencies.any(
+        (currency) =>
+            (currency['currency_id'] as num?)?.toInt() ==
+            selectedCurrencyId.value,
+      );
+      if (availableCurrencies.isNotEmpty &&
+          !selectedCurrencyIsAvailable) {
+        selectedCurrencyId.value =
+            (availableCurrencies.first['currency_id'] as num).toInt();
       }
 
       if (accounts.isEmpty) {
