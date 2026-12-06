@@ -121,7 +121,9 @@ class MembershipPresentationCoordinator {
 
   void openChangeRoleSheet(WorkspaceMemberEntity member) {
     if (!controller.canChangeMemberRole || member.isOwner) return;
-    if (controller.isLoadingRoles.value || controller.assignableRoles.isEmpty) {
+    if (controller.isLoadingRoles.value ||
+        controller.assignableRoles.isEmpty ||
+        controller.rolesErrorMessage.value != null) {
       CustomSnackbar.show(title: 'الأدوار غير متاحة', message: controller.rolesErrorMessage.value ?? 'تعذر تحميل الأدوار المتاحة. أعد المحاولة قبل تغيير الدور.', type: SnackType.warning);
       return;
     }
