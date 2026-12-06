@@ -259,8 +259,16 @@ class BillingDialogs {
 
     if (invoiceId == null ||
         invoice['can_submit_payment'] != true ||
-        availableMinor <= 0 ||
-        controller.paymentMethods.isEmpty) {
+        availableMinor <= 0) {
+      return;
+    }
+    if (controller.paymentMethods.isEmpty) {
+      await CustomDialog.show(
+        type: DialogType.warning,
+        title: 'لا تتوفر وسيلة دفع',
+        message: 'لا توجد وسيلة دفع نشطة متاحة بعملة هذه الفاتورة حالياً.',
+        confirmLabel: 'حسناً',
+      );
       return;
     }
 
