@@ -120,6 +120,7 @@ class BillingController extends GetxController {
   final selectedAccountId = RxnInt();
 
   final subscriptionDetails = Rxn<Map<String, dynamic>>();
+  final subscriptionInvoices = <Map<String, dynamic>>[].obs;
   final invoiceDetails = Rxn<Map<String, dynamic>>();
   final invoiceDetailsError = RxnString();
   final isInvoiceDetailsLoading = false.obs;
@@ -142,15 +143,18 @@ class BillingController extends GetxController {
     refundsPage,
   ];
 
-  List<Map<String, dynamic>> _rows(BillingPayload payload) {
-    dynamic value =
-        payload.data['data'] ?? payload.data['items'] ?? payload.data;
-    if (value is Map<String, dynamic>) {
+  List<Map<String, dynamic>> _rows(BillingPayload payload) =>
+      _rowsFromValue(
+        payload.data['data'] ?? payload.data['items'] ?? payload.data,
+      );
+
+  List<Map<String, dynamic>> _rowsFromValue(dynamic value) {
+    if (value is Map) {
       value = value['data'] ?? value['items'];
     }
     if (value is! List) return const [];
     return value
-        .whereType<Map<String, dynamic>>()
+        .whereType<Map>()
         .map((row) => Map<String, dynamic>.from(row))
         .toList(growable: false);
   }
@@ -284,6 +288,7 @@ class BillingController extends GetxController {
     _detailsRevision++;
     _detailsSubscriptionId = null;
     subscriptionDetails.value = null;
+    subscriptionInvoices.clear();
     eventsPage.reset();
     usagePage.reset();
   }
@@ -407,18 +412,20 @@ class BillingController extends GetxController {
     required String successMessage,
     required String errorTitle,
     required String errorFallback,
-    required Future<void> Function() mutation,
+    required Future<BillingPayload> Function() mutation,
     Future<void> Function()? refreshAfterSuccess,
   }) async {
     if (isMutating.value || isClosed) return;
 
     var succeeded = false;
     var refreshFailed = false;
+    String? serverSuccessMessage;
     isMutating.value = true;
     try {
       try {
         await CustomAnimationOverlay.showLoading(message: loadingMessage);
-        await mutation();
+        final result = await mutation();
+        serverSuccessMessage = result.message;
         succeeded = true;
       } on AppException catch (error) {
         if (!isClosed) {
@@ -459,7 +466,11 @@ class BillingController extends GetxController {
       }
 
       try {
-        await CustomAnimationOverlay.showSuccess(message: successMessage);
+        await CustomAnimationOverlay.showSuccess(
+          message: serverSuccessMessage?.trim().isNotEmpty == true
+              ? serverSuccessMessage!
+              : successMessage,
+        );
       } catch (_) {
         CustomSnackbar.show(
           title: 'تم تنفيذ العملية',
@@ -490,9 +501,7 @@ class BillingController extends GetxController {
       successMessage: 'تم إنشاء حساب الفوترة بنجاح.',
       errorTitle: 'تعذر إنشاء حساب الفوترة',
       errorFallback: 'تعذر إنشاء حساب الفوترة.',
-      mutation: () async {
-        await useCases.createAccount(network, currencyId);
-      },
+      mutation: () => useCases.createAccount(network, currencyId),
       refreshAfterSuccess: load,
     );
   }
@@ -860,6 +869,7 @@ class BillingController extends GetxController {
       } else {
         eventsPage.reset();
       }
+      subscriptionInvoices.assignAll(_rowsFromValue(detail['invoices']));
       usagePage.replace(_page(values[1]));
     } catch (error) {
       if (detailsRevision == _detailsRevision) {
@@ -908,9 +918,7 @@ class BillingController extends GetxController {
       successMessage: 'تم تحديث حساب الفوترة بنجاح.',
       errorTitle: 'تعذر تحديث حساب الفوترة',
       errorFallback: 'تعذر تحديث حساب الفوترة.',
-      mutation: () async {
-        await useCases.updateAccount(id, data);
-      },
+      mutation: () => useCases.updateAccount(id, data),
       refreshAfterSuccess: loadAccountData,
     );
   }
@@ -924,9 +932,7 @@ class BillingController extends GetxController {
       successMessage: 'تمت إضافة جهة الاتصال بنجاح.',
       errorTitle: 'تعذرت إضافة جهة الاتصال',
       errorFallback: 'تعذرت إضافة جهة الاتصال.',
-      mutation: () async {
-        await useCases.createContact(id, data);
-      },
+      mutation: () => useCases.createContact(id, data),
       refreshAfterSuccess: loadAccountData,
     );
   }
@@ -940,9 +946,7 @@ class BillingController extends GetxController {
       successMessage: 'تم تحديث جهة الاتصال بنجاح.',
       errorTitle: 'تعذر تحديث جهة الاتصال',
       errorFallback: 'تعذر تحديث جهة الاتصال.',
-      mutation: () async {
-        await useCases.updateContact(id, contactId, data);
-      },
+      mutation: () => useCases.updateContact(id, contactId, data),
       refreshAfterSuccess: loadAccountData,
     );
   }
@@ -956,9 +960,7 @@ class BillingController extends GetxController {
       successMessage: 'تم حذف جهة الاتصال بنجاح.',
       errorTitle: 'تعذر حذف جهة الاتصال',
       errorFallback: 'تعذر حذف جهة الاتصال.',
-      mutation: () async {
-        await useCases.deleteContact(id, contactId);
-      },
+      mutation: () => useCases.deleteContact(id, contactId),
       refreshAfterSuccess: loadAccountData,
     );
   }
@@ -975,9 +977,7 @@ class BillingController extends GetxController {
       successMessage: 'تم إنشاء الاشتراك بنجاح.',
       errorTitle: 'تعذر إنشاء الاشتراك',
       errorFallback: 'تعذر إنشاء الاشتراك.',
-      mutation: () async {
-        await useCases.purchase(id, priceId);
-      },
+      mutation: () => useCases.purchase(id, priceId),
       refreshAfterSuccess: () async {
         await loadAccountData();
         if (subscriptionsWereLoaded) await refreshSubscriptions();
@@ -1003,7 +1003,7 @@ class BillingController extends GetxController {
       errorFallback: 'تعذر تسجيل طلب الدفع.',
       mutation: () async {
         final key = IdempotencyHelper.generate('billing-payment');
-        await useCases.recordPayment(
+        return useCases.recordPayment(
           invoiceId,
           paymentMethodId,
           amountMinor,
@@ -1033,9 +1033,7 @@ class BillingController extends GetxController {
           : 'تم إلغاء الاشتراك بنجاح.',
       errorTitle: 'تعذر إلغاء الاشتراك',
       errorFallback: 'تعذر إلغاء الاشتراك.',
-      mutation: () async {
-        await useCases.cancel(id, atPeriodEnd);
-      },
+      mutation: () => useCases.cancel(id, atPeriodEnd),
       refreshAfterSuccess: () async {
         await loadAccountData();
         if (subscriptionsWereLoaded) await refreshSubscriptions();
