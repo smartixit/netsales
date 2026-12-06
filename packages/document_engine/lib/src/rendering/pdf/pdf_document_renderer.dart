@@ -1146,10 +1146,10 @@ final class PdfDocumentRenderer implements DocumentRenderer {
         pw.Padding(
           padding: const pw.EdgeInsets.only(top: 4),
           child: _text(
-          node.caption!,
-          textAlign: pw.TextAlign.center,
-          style: const pw.TextStyle(fontSize: 8),
-        ),
+            node.caption!,
+            textAlign: pw.TextAlign.center,
+            style: const pw.TextStyle(fontSize: 8),
+          ),
         ),
     ],
   );
