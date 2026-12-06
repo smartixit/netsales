@@ -4,7 +4,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/services/url_launcher_service.dart';
-import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
@@ -57,35 +56,16 @@ class CustomWalletBalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
-
     return ClipRRect(
       borderRadius: BorderRadius.circular(AppRadius.xl),
       child: Stack(
         fit: StackFit.expand,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [colors.primary, colors.secondary],
-              ),
-            ),
-          ),
           Image.asset(
             'assets/images/wallet_bg.png',
             fit: BoxFit.cover,
             alignment: Alignment.center,
-            errorBuilder: (_, _, _) => DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [colors.primary, colors.secondary],
-                ),
-              ),
-            ),
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
           ),
           DecoratedBox(
             decoration: BoxDecoration(
