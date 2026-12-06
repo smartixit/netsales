@@ -57,11 +57,11 @@ class NetworkExpenseFormScreen extends GetView<NetworkExpenseFormController> {
           onAction: controller.canSubmit ? controller.submitExpense : null,
         ),
         body: Align(
-              alignment: Alignment.topCenter,
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(
-                  maxWidth: AppBreakpoints.maxFormWidth,
-                ),
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(
+              maxWidth: AppBreakpoints.maxFormWidth,
+            ),
                 child: Form(
                     key: controller.formKey,
                     child: Column(
