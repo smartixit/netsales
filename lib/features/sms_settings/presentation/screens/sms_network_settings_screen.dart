@@ -142,8 +142,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                     _StatusNotice(
                       icon: Icons.pause_circle_outline_rounded,
                       title: 'الشبكة غير نشطة',
-                      message:
-                          'إعدادات الرسائل متاحة للعرض فقط حتى إعادة تنشيط الشبكة.',
+                      message: 'إعدادات الرسائل متاحة للعرض فقط حتى إعادة تنشيط الشبكة.',
                       isWarning: true,
                     ),
                   ],
@@ -152,8 +151,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                     const _StatusNotice(
                       icon: Icons.sms_failed_outlined,
                       title: 'خدمة الرسائل متوقفة من المنصة',
-                      message:
-                          'لن يتم إرسال الرسائل أو اختبار البوابة حتى يعيد مسؤول المنصة تفعيل الخدمة.',
+                      message: 'لن يتم إرسال الرسائل أو اختبار البوابة حتى يعيد مسؤول المنصة تفعيل الخدمة.',
                       isWarning: true,
                     ),
                   ],
@@ -164,15 +162,12 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                     value: settings.isEnabled,
                     icon: Icons.sms_outlined,
                     enabled: canEdit,
-                    onChanged: canEdit
-                        ? controller.updateNetworkEnabled
-                        : null,
+                    onChanged: canEdit ? controller.updateNetworkEnabled : null,
                   ),
                   AppSpacing.vXl,
                   const _SmsSectionHeading(
                     title: 'أنواع الإشعارات',
-                    subtitle:
-                        'اختر الأحداث التي تستدعي إرسال رسالة نصية لمستخدمي الشبكة.',
+                    subtitle: 'اختر الأحداث التي تستدعي إرسال رسالة نصية لمستخدمي الشبكة.',
                     icon: Icons.notifications_active_outlined,
                   ),
                   AppSpacing.vSm,
@@ -183,7 +178,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                         title: 'سندات القبض',
                         compact: true,
                         value:
-                            settings.messageTypes[SmsMessagePreference.receipt] ??
+                            settings.messageTypes[SmsMessagePreference
+                                .receipt] ??
                             false,
                         enabled: canEdit,
                         onChanged: canEdit
@@ -198,7 +194,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                         title: 'سندات الدفع',
                         compact: true,
                         value:
-                            settings.messageTypes[SmsMessagePreference.payment] ??
+                            settings.messageTypes[SmsMessagePreference
+                                .payment] ??
                             false,
                         enabled: canEdit,
                         onChanged: canEdit
@@ -213,7 +210,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                         title: 'سحب نقطة البيع',
                         compact: true,
                         value:
-                            settings.messageTypes[SmsMessagePreference.posWithdraw] ??
+                            settings.messageTypes[SmsMessagePreference
+                                .posWithdraw] ??
                             false,
                         enabled: canEdit,
                         onChanged: canEdit
@@ -228,7 +226,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                         title: 'المصروفات',
                         compact: true,
                         value:
-                            settings.messageTypes[SmsMessagePreference.expense] ??
+                            settings.messageTypes[SmsMessagePreference
+                                .expense] ??
                             false,
                         enabled: canEdit,
                         onChanged: canEdit
@@ -243,7 +242,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                         title: 'فواتير المبيعات',
                         compact: true,
                         value:
-                            settings.messageTypes[SmsMessagePreference.saleInvoice] ??
+                            settings.messageTypes[SmsMessagePreference
+                                .saleInvoice] ??
                             false,
                         enabled: canEdit,
                         onChanged: canEdit
@@ -263,7 +263,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                         title: 'طلبات الباقات',
                         compact: true,
                         value:
-                            settings.messageTypes[SmsMessagePreference.voucherRequest] ??
+                            settings.messageTypes[SmsMessagePreference
+                                .voucherRequest] ??
                             false,
                         enabled: canEdit,
                         onChanged: canEdit
@@ -278,7 +279,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                         title: 'انخفاض الرصيد',
                         compact: true,
                         value:
-                            settings.messageTypes[SmsMessagePreference.lowBalance] ??
+                            settings.messageTypes[SmsMessagePreference
+                                .lowBalance] ??
                             false,
                         enabled: canEdit,
                         onChanged: canEdit
@@ -298,7 +300,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                         title: 'الملخص اليومي',
                         compact: true,
                         value:
-                            settings.messageTypes[SmsMessagePreference.dailySummary] ??
+                            settings.messageTypes[SmsMessagePreference
+                                .dailySummary] ??
                             false,
                         enabled: canEdit,
                         onChanged: canEdit
@@ -313,7 +316,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                         title: 'الملخص الشهري',
                         compact: true,
                         value:
-                            settings.messageTypes[SmsMessagePreference.monthlySummary] ??
+                            settings.messageTypes[SmsMessagePreference
+                                .monthlySummary] ??
                             false,
                         enabled: canEdit,
                         onChanged: canEdit
@@ -328,8 +332,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                   AppSpacing.vXl,
                   const _SmsSectionHeading(
                     title: 'بوابة الإرسال',
-                    subtitle:
-                        'بيانات الاتصال بحساب بوابة الرسائل والجهاز المرتبط بها.',
+                    subtitle: 'بيانات الاتصال بحساب بوابة الرسائل والجهاز المرتبط بها.',
                     icon: Icons.settings_input_antenna_outlined,
                   ),
                   AppSpacing.vSm,
@@ -408,8 +411,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                                 _StatusNotice(
                                   icon: Icons.info_outline_rounded,
                                   title: 'بيانات الاعتماد غير مكتملة',
-                                  message:
-                                      'أدخل اسم مستخدم وكلمة مرور صالحين لحساب بوابة الرسائل حتى يتمكن الخادم من استخراج رموز المصادقة تلقائيًا.',
+                                  message: 'أدخل اسم مستخدم وكلمة مرور صالحين لحساب بوابة الرسائل حتى يتمكن الخادم من استخراج رموز المصادقة تلقائيًا.',
                                   isWarning: true,
                                 ),
                                 AppSpacing.vMd,
@@ -428,35 +430,29 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                                       textInputAction: TextInputAction.next,
                                       isRequired: false,
                                       enabled: canEdit,
-                                      validator:
-                                          FormValidators.customTextValidator(
-                                            fieldName: 'رابط البوابة',
-                                            isRequired: false,
-                                            minLength: null,
-                                            maxLength: 255,
-                                            minWordsCount: null,
-                                            validator: (value) {
-                                              final normalized =
-                                                  value?.trim() ?? '';
-                                              if (normalized.isEmpty) {
-                                                return null;
-                                              }
-                                              final uri = Uri.tryParse(
-                                                normalized,
-                                              );
-                                              if (uri == null ||
-                                                  uri.host.isEmpty ||
-                                                  !{
-                                                    'http',
-                                                    'https',
-                                                  }.contains(
-                                                    uri.scheme.toLowerCase(),
-                                                  )) {
-                                                return 'أدخل رابطًا صحيحًا يبدأ بـ https://';
-                                              }
-                                              return null;
-                                            },
-                                          ),
+                                      validator: FormValidators.customTextValidator(
+                                        fieldName: 'رابط البوابة',
+                                        isRequired: false,
+                                        minLength: null,
+                                        maxLength: 255,
+                                        minWordsCount: null,
+                                        validator: (value) {
+                                          final normalized =
+                                              value?.trim() ?? '';
+                                          if (normalized.isEmpty) {
+                                            return null;
+                                          }
+                                          final uri = Uri.tryParse(normalized);
+                                          if (uri == null ||
+                                              uri.host.isEmpty ||
+                                              !{'http', 'https'}.contains(
+                                                uri.scheme.toLowerCase(),
+                                              )) {
+                                            return 'أدخل رابطًا صحيحًا يبدأ بـ https://';
+                                          }
+                                          return null;
+                                        },
+                                      ),
                                     ),
                                     AppSpacing.vSm,
                                     CustomTextField(
@@ -466,26 +462,23 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                                       textInputAction: TextInputAction.next,
                                       isRequired: false,
                                       enabled: canEdit,
-                                      validator:
-                                          FormValidators.customTextValidator(
-                                            fieldName: 'اسم المستخدم',
-                                            isRequired: false,
-                                            minLength: null,
-                                            maxLength: 100,
-                                            minWordsCount: null,
-                                            validator: (value) {
-                                              if (controller
-                                                      .passwordController
-                                                      .text
-                                                      .isNotEmpty &&
-                                                  (value ?? '')
-                                                      .trim()
-                                                      .isEmpty) {
-                                                return 'اسم المستخدم مطلوب عند إدخال كلمة المرور.';
-                                              }
-                                              return null;
-                                            },
-                                          ),
+                                      validator: FormValidators.customTextValidator(
+                                        fieldName: 'اسم المستخدم',
+                                        isRequired: false,
+                                        minLength: null,
+                                        maxLength: 100,
+                                        minWordsCount: null,
+                                        validator: (value) {
+                                          if (controller
+                                                  .passwordController
+                                                  .text
+                                                  .isNotEmpty &&
+                                              (value ?? '').trim().isEmpty) {
+                                            return 'اسم المستخدم مطلوب عند إدخال كلمة المرور.';
+                                          }
+                                          return null;
+                                        },
+                                      ),
                                     ),
                                     AppSpacing.vSm,
                                     CustomPasswordField(
@@ -496,46 +489,47 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                                           : 'كلمة مرور حساب البوابة',
                                       textInputAction: TextInputAction.next,
                                       enabled: canEdit,
-                                      validator:
-                                          FormValidators.customTextValidator(
-                                            fieldName: 'كلمة المرور',
-                                            isRequired: false,
-                                            minLength: null,
-                                            maxLength: 255,
-                                            minWordsCount: null,
-                                            validator: (value) {
-                                              final username = controller
-                                                  .usernameController
-                                                  .text
-                                                  .trim();
-                                              final previousUsername =
-                                                  settings.customGateway.username
-                                                      ?.trim() ??
-                                                  '';
-                                              final usernameChanged =
-                                                  username.isNotEmpty &&
-                                                  username != previousUsername;
-                                              final hasStoredToken =
-                                                  settings.customGateway
-                                                      .hasApiToken ||
-                                                  settings.customGateway
-                                                      .hasRefreshToken;
-                                              final hasSavedPassword =
-                                                  settings.customGateway
-                                                      .hasPassword;
-                                              if (usernameChanged &&
-                                                  (value ?? '').isEmpty) {
-                                                return 'أدخل كلمة المرور للحساب الجديد.';
-                                              }
-                                              if (username.isNotEmpty &&
-                                                  (value ?? '').isEmpty &&
-                                                  !hasSavedPassword &&
-                                                  !hasStoredToken) {
-                                                return 'كلمة المرور مطلوبة لإكمال بيانات الاعتماد.';
-                                              }
-                                              return null;
-                                            },
-                                          ),
+                                      validator: FormValidators.customTextValidator(
+                                        fieldName: 'كلمة المرور',
+                                        isRequired: false,
+                                        minLength: null,
+                                        maxLength: 255,
+                                        minWordsCount: null,
+                                        validator: (value) {
+                                          final username = controller
+                                              .usernameController
+                                              .text
+                                              .trim();
+                                          final previousUsername =
+                                              settings.customGateway.username
+                                                  ?.trim() ??
+                                              '';
+                                          final usernameChanged =
+                                              username.isNotEmpty &&
+                                              username != previousUsername;
+                                          final hasStoredToken =
+                                              settings
+                                                  .customGateway
+                                                  .hasApiToken ||
+                                              settings
+                                                  .customGateway
+                                                  .hasRefreshToken;
+                                          final hasSavedPassword = settings
+                                              .customGateway
+                                              .hasPassword;
+                                          if (usernameChanged &&
+                                              (value ?? '').isEmpty) {
+                                            return 'أدخل كلمة المرور للحساب الجديد.';
+                                          }
+                                          if (username.isNotEmpty &&
+                                              (value ?? '').isEmpty &&
+                                              !hasSavedPassword &&
+                                              !hasStoredToken) {
+                                            return 'كلمة المرور مطلوبة لإكمال بيانات الاعتماد.';
+                                          }
+                                          return null;
+                                        },
+                                      ),
                                     ),
                                     AppSpacing.vSm,
                                     CustomTextField(
@@ -560,7 +554,9 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                               AppSpacing.vMd,
                               CustomButton.primary(
                                 text: 'حفظ إعدادات البوابة',
-                                onPressed: canEdit ? controller.saveGateway : null,
+                                onPressed: canEdit
+                                    ? controller.saveGateway
+                                    : null,
                                 loading: controller.isSaving.value,
                                 width: double.infinity,
                               ),
@@ -604,9 +600,8 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                                           .textTheme
                                           .bodySmall
                                           ?.copyWith(
-                                            color: context
-                                                .colors
-                                                .onSurfaceVariant,
+                                            color:
+                                                context.colors.onSurfaceVariant,
                                           ),
                                     ),
                                   ],
@@ -650,9 +645,7 @@ class _NetworkIdentityCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: .5),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: .5)),
         boxShadow: [
           BoxShadow(
             color: colors.shadow.withValues(alpha: .035),
@@ -776,10 +769,7 @@ class _SmsSectionHeading extends StatelessWidget {
 }
 
 class _SmsPreferenceGroup extends StatelessWidget {
-  const _SmsPreferenceGroup({
-    required this.title,
-    required this.children,
-  });
+  const _SmsPreferenceGroup({required this.title, required this.children});
 
   final String title;
   final List<Widget> children;
@@ -792,9 +782,7 @@ class _SmsPreferenceGroup extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: .55),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: .55)),
         boxShadow: [
           BoxShadow(
             color: colors.shadow.withValues(alpha: .025),
@@ -887,10 +875,8 @@ class _StatusNotice extends StatelessWidget {
                 AppSpacing.vXs,
                 Text(
                   message,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    height: 1.45,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.onSurfaceVariant, height: 1.45),
                 ),
               ],
             ),

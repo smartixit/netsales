@@ -171,14 +171,12 @@ class SmsNetworkSettingsController extends GetxController {
         currentGateway?.hasRefreshToken == true;
     final hasSavedPassword = currentGateway?.hasPassword == true;
     final previousUsername = currentGateway?.username?.trim() ?? '';
-    final usernameChanged =
-        username.isNotEmpty && username != previousUsername;
+    final usernameChanged = username.isNotEmpty && username != previousUsername;
     final canReuseSavedPassword = hasSavedPassword && !usernameChanged;
 
     final hasValidCredentials =
         (hasStoredToken && !usernameChanged) ||
-        (username.isNotEmpty &&
-            (password.isNotEmpty || canReuseSavedPassword));
+        (username.isNotEmpty && (password.isNotEmpty || canReuseSavedPassword));
 
     if (!hasValidCredentials) {
       CustomSnackbar.show(
