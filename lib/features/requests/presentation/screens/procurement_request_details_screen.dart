@@ -105,10 +105,7 @@ class ProcurementRequestDetailsScreen
                 ),
               )
             : null,
-        body: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-
-          child: Align(
+        body: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
@@ -182,7 +179,7 @@ class ProcurementRequestDetailsScreen
                         : null,
                   ),
                   AppSpacing.vMd,
-
+  
                   // 2. شريط المؤشرات المالية والتشغيلية
                   CustomDocumentMetricsStrip(
                     metrics: [
@@ -223,7 +220,7 @@ class ProcurementRequestDetailsScreen
                       ),
                     ],
                   ),
-
+  
                   // 3. ملخص المقارنة في حالة وجود تعديلات بعد المراجعة
                   if (request.hasModificationSummary) ...[
                     AppSpacing.vMd,
@@ -231,7 +228,7 @@ class ProcurementRequestDetailsScreen
                       summary: request.modificationSummary!,
                     ),
                   ],
-
+  
                   // 4. بطاقة التنبيه للفاتورة المعتمدة
                   if (request.hasInvoice) ...[
                     AppSpacing.vMd,
@@ -240,7 +237,7 @@ class ProcurementRequestDetailsScreen
                     ),
                   ],
                   AppSpacing.vMd,
-
+  
                   // 5. مسار التدقيق والتسلسل الزمني لمراحل الطلب
                   CustomDocumentTimeline(
                     title: 'مسار دورة حياة الطلب والتدقيق',
@@ -294,7 +291,7 @@ class ProcurementRequestDetailsScreen
                     ],
                   ),
                   AppSpacing.vMd,
-
+  
                   // 6. بطاقة أطراف العملية التوريدية (الشبكة ونقطة البيع)
                   CustomDocumentPartiesCard(
                     title: 'أطراف العملية التوريدية',
@@ -324,7 +321,7 @@ class ProcurementRequestDetailsScreen
                     ),
                   ),
                   AppSpacing.vLg,
-
+  
                   // 7. عنوان قسم الباقات المفصلة
                   Row(
                     children: [
@@ -348,7 +345,7 @@ class ProcurementRequestDetailsScreen
                     ],
                   ),
                   AppSpacing.vSm,
-
+  
                   // 8. قائمة بطاقات الباقات المعتمدة الموحدة (DocumentPackageItemCard)
                   for (int i = 0; i < request.items.length; i++) ...[
                     if (i > 0) AppSpacing.vSm,
@@ -382,7 +379,7 @@ class ProcurementRequestDetailsScreen
                       ),
                     ),
                   ],
-
+  
                   // 9. بطاقة الملاحظات إن وجدت
                   if (request.hasNote) ...[
                     AppSpacing.vMd,
@@ -390,13 +387,12 @@ class ProcurementRequestDetailsScreen
                       notes: request.requestNote!.trim(),
                     ),
                   ],
-
+  
                   SizedBox(height: 24.h),
                 ],
               ),
             ),
           ),
-        ),
       );
     });
   }

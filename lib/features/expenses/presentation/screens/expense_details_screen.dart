@@ -141,9 +141,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
             ],
           ),
         ),
-        body: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          child: Align(
+        body: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
@@ -165,7 +163,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                     actorColor: colors.primary,
                   ),
                   AppSpacing.vMd,
-
+  
                   // 2. شريط المؤشرات المالية والتفقيط
                   CustomDocumentMetricsStrip(
                     amountForWords: expense.expenseTotalAmount,
@@ -200,7 +198,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                     ],
                   ),
                   AppSpacing.vMd,
-
+  
                   // 3. بطاقة أطراف السند والاعتماد
                   CustomDocumentPartiesCard(
                     title: 'بيانات الصرف والاعتماد',
@@ -219,7 +217,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                     ),
                   ),
                   AppSpacing.vLg,
-
+  
                   // 4. بنود المصروف التفصيلية داخل CustomSectionContainer
                   CustomSectionContainer(
                     icon: Icons.list_alt_rounded,
@@ -251,7 +249,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                       ],
                     ),
                   ),
-
+  
                   // 5. المرفقات والمستندات داخل CustomSectionContainer
                   if (expense.attachments.isNotEmpty) ...[
                     AppSpacing.vLg,
@@ -282,7 +280,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                       ),
                     ),
                   ],
-
+  
                   if (expense.expenseDate != null ||
                       expense.createdAt != null ||
                       expense.updatedAt != null) ...[
@@ -296,7 +294,7 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                             value: expense.formattedExpenseDate,
                             icon: Icons.event_available_rounded,
                           ),
-
+  
                         if (expense.updatedAt != null)
                           CustomDocumentAuditEntry(
                             label: 'آخر تحديث',
@@ -308,13 +306,12 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
                       onToggle: controller.toggleAuditExpanded,
                     ),
                   ],
-
+  
                   AppSpacing.vGiant,
                 ],
               ),
             ),
           ),
-        ),
       );
     });
   }

@@ -114,10 +114,7 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
             ],
           ),
         ),
-        body: SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          
-          child: Align(
+        body: Align(
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 760),
@@ -149,7 +146,7 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
                         : null,
                   ),
                   AppSpacing.vMd,
-
+  
                   // 2. شريط المؤشرات المالية والتشغيلية الموحد (CustomDocumentMetricsStrip)
                   CustomDocumentMetricsStrip(
                     metrics: [
@@ -197,7 +194,7 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
                     ],
                   ),
                   AppSpacing.vMd,
-
+  
                   // 3. بطاقة أطراف المعاملة المالية الرسمية (CustomDocumentPartiesCard)
                   CustomDocumentPartiesCard(
                     title: 'أطراف المعاملة المالية',
@@ -219,7 +216,7 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
                     ),
                   ),
                   AppSpacing.vLg,
-
+  
                   // 4. عنوان قسم الباقات المعتمدة
                   Row(
                     children: [
@@ -250,7 +247,7 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
                     ],
                   ),
                   AppSpacing.vSm,
-
+  
                   // 5. قائمة بطاقات الباقات المعتمدة الموحدة (DocumentPackageItemCard)
                   for (int i = 0; i < invoice.items.length; i++) ...[
                     if (i > 0) AppSpacing.vSm,
@@ -283,13 +280,12 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
                       ),
                     ),
                   ],
-
+  
                   SizedBox(height: 80.h),
                 ],
               ),
             ),
           ),
-        ),
       );
     });
   }
