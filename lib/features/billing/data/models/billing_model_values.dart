@@ -3,13 +3,23 @@ class BillingModelValues {
 
   static Map<String, dynamic> map(Object? value) {
     if (value is Map<String, dynamic>) return value;
-    if (value is Map) return Map<String, dynamic>.from(value);
+    if (value is Map<Object?, Object?>) {
+      return Map<String, dynamic>.from(value);
+    }
     return const {};
   }
 
   static List<Map<String, dynamic>> maps(Object? value) {
     if (value is! List) return const [];
-    return value.whereType<Map>().map(map).toList(growable: false);
+    return value
+        .whereType<Map<Object?, Object?>>()
+        .map(map)
+        .toList(growable: false);
+  }
+
+  static List<String> strings(Object? value) {
+    if (value is! List<Object?>) return const <String>[];
+    return value.map((item) => item.toString()).toList(growable: false);
   }
 
   static int integer(Object? value, {int fallback = 0}) {
@@ -36,8 +46,7 @@ class BillingModelValues {
     return fallback;
   }
 
-  static String? string(Object? value) =>
-      value == null ? null : value.toString();
+  static String? string(Object? value) => value?.toString();
 
   static String requiredString(Object? value, {String fallback = ''}) =>
       string(value) ?? fallback;
