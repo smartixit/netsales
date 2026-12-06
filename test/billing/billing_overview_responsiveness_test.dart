@@ -1,0 +1,326 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/core/themes/app_themes.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
+import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
+import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
+import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_account_profile_section.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_overview_due_invoice_card.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_overview_quota_section.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_overview_subscription_card.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_plan_card.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_statement_currency_card.dart';
+
+Widget _harness({
+  required double width,
+  required Widget child,
+}) {
+  return ScreenUtilInit(
+    designSize: const Size(375, 812),
+    minTextAdapt: true,
+    builder: (context, _) => MaterialApp(
+      theme: AppThemes.light,
+      darkTheme: AppThemes.dark,
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: width,
+            child: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: child,
+              ),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+void _setViewport(WidgetTester tester, double width) {
+  tester.view.physicalSize = Size(width * 2, 1800 * 2);
+  tester.view.devicePixelRatio = 2;
+}
+
+void main() {
+  const currency = BillingCurrencyEntity(
+    currencyId: 3,
+    code: 'YER',
+    name: 'الريال اليمني',
+    decimalPlaces: 2,
+  );
+
+  final account = BillingAccountEntity(
+    billingAccountId: 8,
+    networkId: 5,
+    accountNumber: 'BA-0008',
+    legalName: 'شبكة الواحة الذكية',
+    status: 'ACTIVE',
+    defaultCurrency: currency,
+    billingEmail: 'finance@example.com',
+    taxNumber: 'TAX-001',
+    billingAddress: 'صنعاء، اليمن',
+    paymentTermsDays: 14,
+    contacts: const [
+      BillingAccountContactEntity(
+        contactId: 19,
+        name: 'مسؤول الحسابات',
+        email: 'finance@example.com',
+        phone: '+967777000111',
+        isPrimary: true,
+        receivesInvoices: true,
+      ),
+    ],
+  );
+
+  late BillingController controller;
+
+  setUp(() {
+    controller = BillingController(
+      useCases: BillingUseCases(_UnusedBillingRepository()),
+      networkId: () => 5,
+    );
+    controller.accounts.add(account);
+  });
+
+  tearDown(() {
+    controller.onClose();
+  });
+
+  for (final width in [320.0, 360.0, 375.0, 430.0, 768.0, 1024.0, 1440.0]) {
+    testWidgets('Billing overview cards fit \${width.toInt()}dp', (
+      tester,
+    ) async {
+      _setViewport(tester, width);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        _harness(
+          width: width,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BillingOverviewSubscriptionCard(
+                subscription: {
+                  'billing_subscription_id': 74,
+                  'status': 'ACTIVE',
+                  'status_label': 'نشط',
+                  'current_period_start': '2026-12-01',
+                  'current_period_end': '2027-01-01',
+                  'plan': {'name': 'Growth', 'plan_key': 'growth'},
+                },
+                onOpenSubscription: () {},
+              ),
+              const SizedBox(height: 12),
+              BillingOverviewDueInvoiceCard(
+                invoice: {
+                  'invoice_id': 42,
+                  'invoice_number': 'INV-0042',
+                  'status': 'OPEN',
+                  'status_label': 'مستحقة',
+                  'remaining': '66000.00',
+                  'paid': '10000.00',
+                  'pending_payment': '12000.00',
+                  'available_to_submit': '54000.00',
+                  'can_submit_payment': true,
+                  'currency': {
+                    'currency_id': 3,
+                    'code': 'YER',
+                    'decimal_places': 2,
+                  },
+                },
+                currencyCode: 'YER',
+                decimalPlaces: 2,
+                canSubmitPayment: true,
+                hasPendingPayment: true,
+                hasPaymentMethods: true,
+                isMutating: false,
+                onDetails: () {},
+                onPay: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('اشتراك الشبكة الحالي'), findsOneWidget);
+      expect(find.text('المدفوع المعتمد'), findsOneWidget);
+    });
+  }
+
+  for (final width in [320.0, 375.0, 768.0, 1024.0, 1440.0]) {
+    testWidgets('Quota and statement cards fit \${width.toInt()}dp', (
+      tester,
+    ) async {
+      _setViewport(tester, width);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        _harness(
+          width: width,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BillingOverviewQuotaSection(
+                features: const [
+                  {
+                    'feature_key': 'max_pos',
+                    'name': 'نقاط البيع',
+                    'quota': {
+                      'used': 2,
+                      'limit': 5,
+                      'remaining': 3,
+                      'utilization_percent': 40.0,
+                      'unlimited': false,
+                      'exhausted': false,
+                    },
+                  },
+                  {
+                    'feature_key': 'max_members',
+                    'name': 'أعضاء الشبكة',
+                    'quota': {
+                      'used': 5,
+                      'limit': 20,
+                      'remaining': 15,
+                      'utilization_percent': 25.0,
+                      'unlimited': false,
+                      'exhausted': false,
+                    },
+                  },
+                  {
+                    'feature_key': 'reports_access',
+                    'name': 'التقارير',
+                    'quota': null,
+                  },
+                ],
+              ),
+              const SizedBox(height: 16),
+              BillingStatementCurrencyCard(
+                balance: {
+                  'opening_receivable': '1000.00',
+                  'invoiced': '5000.00',
+                  'verified_payments': '2000.00',
+                  'credits_applied': '500.00',
+                  'closing_receivable': '3500.00',
+                  'closing_customer_credit': '250.00',
+                  'closing_refundable_credit': '100.00',
+                  'currency': {
+                    'currency_id': 3,
+                    'code': 'YER',
+                    'name': 'الريال اليمني',
+                    'decimal_places': 2,
+                  },
+                },
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('الذمم المستحقة الختامية'), findsOneWidget);
+      expect(find.text('استخدام مزايا الخطة'), findsOneWidget);
+    });
+  }
+
+  for (final width in [320.0, 375.0, 768.0, 1024.0, 1440.0]) {
+    testWidgets('Account profile and plan cards fit \${width.toInt()}dp', (
+      tester,
+    ) async {
+      _setViewport(tester, width);
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      await tester.pumpWidget(
+        _harness(
+          width: width,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              BillingAccountProfileSection(
+                controller: controller,
+                account: account,
+              ),
+              const SizedBox(height: 16),
+              BillingPlanCard(
+                plan: {
+                  'plan_id': 4,
+                  'plan_key': 'growth',
+                  'name': 'Growth',
+                  'description': 'خطة تشغيلية متقدمة للشبكات.',
+                  'is_active': true,
+                  'current_version': {
+                    'version_number': 2,
+                    'features': [
+                      {
+                        'feature_key': 'max_pos',
+                        'name': 'نقاط البيع',
+                      },
+                      {
+                        'feature_key': 'max_members',
+                        'name': 'أعضاء الشبكة',
+                      },
+                    ],
+                    'prices': [
+                      {
+                        'price_id': 13,
+                        'unit_amount': '66000.00',
+                        'unit_amount_minor': 6600000,
+                        'billing_interval': 'MONTH',
+                        'billing_interval_label': 'شهري',
+                        'is_active': true,
+                        'currency': {
+                          'currency_id': 3,
+                          'code': 'YER',
+                          'decimal_places': 2,
+                        },
+                      },
+                      {
+                        'price_id': 14,
+                        'unit_amount': '66.00',
+                        'unit_amount_minor': 6600,
+                        'billing_interval': 'MONTH',
+                        'billing_interval_label': 'Monthly',
+                        'is_active': true,
+                        'currency': {
+                          'currency_id': 4,
+                          'code': 'USD',
+                          'decimal_places': 2,
+                        },
+                      },
+                    ],
+                  },
+                },
+                currencyId: 3,
+                isMutating: false,
+                onSelectPrice: (_) {},
+              ),
+            ],
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('بيانات حساب الفوترة'), findsOneWidget);
+      expect(find.text('جهات الاتصال'), findsOneWidget);
+      expect(find.text('شهري'), findsOneWidget);
+      expect(find.text('Monthly'), findsNothing);
+    });
+  }
+}
+
+class _UnusedBillingRepository implements BillingRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
