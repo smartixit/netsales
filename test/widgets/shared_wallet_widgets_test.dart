@@ -127,4 +127,78 @@ void main() {
       expect(buttonSize.width, greaterThan(buttonSize.height));
     });
   });
+
+  group('CustomWalletBalanceCard', () {
+    Widget buildWalletCard({
+      required double width,
+      String? secondaryLogoUrl,
+      VoidCallback? onAddRecord,
+    }) {
+      return SizedBox(
+        width: width,
+        child: CustomWalletBalanceCard(
+          title: 'محفظة نقطة البيع الرئيسية',
+          subtitle: 'ضمن شبكة الاختبار',
+          logoUrl: null,
+          secondaryLogoUrl: secondaryLogoUrl,
+          walletUuid: 'wallet-123456789',
+          balance: 125000,
+          currencyCode: 'ر.ي',
+          balanceLabel: 'الرصيد المتاح',
+          isBalanceHidden: false,
+          onToggleVisibility: () {},
+          onRefresh: () {},
+          onReport: () {},
+          onAddRecord: onAddRecord,
+        ),
+      );
+    }
+
+    testWidgets('uses the wallet image as its only background asset', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        buildTestApp(buildWalletCard(width: 340)),
+      );
+      await tester.pump();
+
+      final walletImage = tester.widgetList<Image>(
+        find.descendant(
+          of: find.byType(CustomWalletBalanceCard),
+          matching: find.byType(Image),
+        ),
+      ).where((image) => image.image is AssetImage).toList();
+
+      expect(walletImage, hasLength(1));
+      expect((walletImage.single.image as AssetImage).assetName,
+          'assets/images/wallet_bg.png');
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('keeps the balance hierarchy within narrow POS and network cards', (
+      tester,
+    ) async {
+      for (final configuration in [
+        (width: 280.0, secondaryLogoUrl: null, hasAddRecord: false),
+        (width: 340.0, secondaryLogoUrl: 'https://example.com/network.png', hasAddRecord: true),
+      ]) {
+        await tester.pumpWidget(
+          buildTestApp(
+            buildWalletCard(
+              width: configuration.width,
+              secondaryLogoUrl: configuration.secondaryLogoUrl,
+              onAddRecord: configuration.hasAddRecord ? () {} : null,
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(find.byType(CustomWalletBalanceCard), findsOneWidget);
+        expect(find.text('الرصيد المتاح'), findsOneWidget);
+        expect(find.text('إضافة سجل'), findsNWidgets(configuration.hasAddRecord ? 1 : 0));
+        expect(tester.takeException(), isNull);
+      }
+    });
+  });
+
 }
