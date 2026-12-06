@@ -64,6 +64,15 @@ class CustomWalletBalanceCard extends StatelessWidget {
       child: Stack(
         fit: StackFit.expand,
         children: [
+          DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [colors.primary, colors.secondary],
+              ),
+            ),
+          ),
           Image.asset(
             'assets/images/wallet_bg.png',
             fit: BoxFit.cover,
@@ -182,7 +191,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                const Spacer(),
+                SizedBox(height: AppSpacing.lg),
                 Text(
                   balanceLabel,
                   style: AppTypography.labelMedium.copyWith(
