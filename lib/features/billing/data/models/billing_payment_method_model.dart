@@ -17,8 +17,8 @@ class BillingPaymentMethodModel extends BillingPaymentMethodEntity {
   factory BillingPaymentMethodModel.fromJson(Map<String, dynamic> json) {
     final rawInstructions = json['instructions'];
     final instructions = switch (rawInstructions) {
-      List value => value.map((item) => item.toString()).toList(growable: false),
-      Map value => value.values.map((item) => item.toString()).toList(growable: false),
+      List<Object?> value => value.map((item) => item.toString()).toList(growable: false),
+      Map<Object?, Object?> value => value.values.map((item) => item.toString()).toList(growable: false),
       String value when value.trim().isNotEmpty => [value],
       _ => const <String>[],
     };
