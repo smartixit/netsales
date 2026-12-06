@@ -1,6 +1,7 @@
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/membership/data/datasources/membership_remote_data_source.dart';
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
+import 'package:netsales/features/membership/domain/entities/membership_operation_result.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
 import 'package:netsales/features/membership/domain/repositories/membership_repository.dart';
 
@@ -47,7 +48,7 @@ class MembershipRepositoryImpl implements MembershipRepository {
   }
 
   @override
-  Future<WorkspaceMemberEntity> addNetworkMember({
+  Future<MembershipOperationResult> addNetworkMember({
     required int networkId,
     required String phoneNumber,
     required int roleId,
@@ -61,11 +62,11 @@ class MembershipRepositoryImpl implements MembershipRepository {
         'status': status ?? 'ACTIVE',
       },
     );
-    return response.data!;
+    return MembershipOperationResult(message: response.message, member: response.data!);
   }
 
   @override
-  Future<WorkspaceMemberEntity> updateNetworkMemberRole({
+  Future<MembershipOperationResult> updateNetworkMemberRole({
     required int networkId,
     required int userId,
     required int roleId,
@@ -83,7 +84,7 @@ class MembershipRepositoryImpl implements MembershipRepository {
   }
 
   @override
-  Future<WorkspaceMemberEntity> updateNetworkMemberStatus({
+  Future<MembershipOperationResult> updateNetworkMemberStatus({
     required int networkId,
     required int userId,
     required String status,
@@ -101,18 +102,19 @@ class MembershipRepositoryImpl implements MembershipRepository {
   }
 
   @override
-  Future<void> removeNetworkMember({
+  Future<MembershipOperationResult> removeNetworkMember({
     required int networkId,
     required int userId,
     String? reason,
   }) async {
-    await _remoteDataSource.removeNetworkMember(
+    final response = await _remoteDataSource.removeNetworkMember(
       networkId,
       userId,
       data: {
         if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
       },
     );
+    return MembershipOperationResult(message: response.message);
   }
 
   // ── مساحة عمل نقطة البيع (POS Workspace) ──
@@ -148,7 +150,7 @@ class MembershipRepositoryImpl implements MembershipRepository {
   }
 
   @override
-  Future<WorkspaceMemberEntity> addPosMember({
+  Future<MembershipOperationResult> addPosMember({
     required int posId,
     required String phoneNumber,
     required int roleId,
@@ -166,7 +168,7 @@ class MembershipRepositoryImpl implements MembershipRepository {
   }
 
   @override
-  Future<WorkspaceMemberEntity> updatePosMemberRole({
+  Future<MembershipOperationResult> updatePosMemberRole({
     required int posId,
     required int userId,
     required int roleId,
@@ -184,7 +186,7 @@ class MembershipRepositoryImpl implements MembershipRepository {
   }
 
   @override
-  Future<WorkspaceMemberEntity> updatePosMemberStatus({
+  Future<MembershipOperationResult> updatePosMemberStatus({
     required int posId,
     required int userId,
     required String status,
@@ -202,17 +204,18 @@ class MembershipRepositoryImpl implements MembershipRepository {
   }
 
   @override
-  Future<void> removePosMember({
+  Future<MembershipOperationResult> removePosMember({
     required int posId,
     required int userId,
     String? reason,
   }) async {
-    await _remoteDataSource.removePosMember(
+    final response = await _remoteDataSource.removePosMember(
       posId,
       userId,
       data: {
         if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
       },
     );
+    return MembershipOperationResult(message: response.message);
   }
 }
