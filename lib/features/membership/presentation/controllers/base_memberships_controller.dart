@@ -132,6 +132,7 @@ abstract class BaseMembershipsController extends GetxController {
     if (queryChanged) {
       members.clear();
       _nextCursor.value = null;
+      _resetSummary();
     }
     _lastRequestedSearch = search;
     _lastRequestedStatus = status;
