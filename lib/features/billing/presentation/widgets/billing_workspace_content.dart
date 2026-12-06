@@ -67,7 +67,7 @@ class BillingWorkspaceContent extends StatelessWidget {
                 CustomButton.text(
                   text: 'التقارير',
                   prefix: Icons.analytics_outlined,
-                  onPressed: () => Get.toNamed(AppRoutes.networkBillingReports),
+                  onPressed: () => Get.toNamed<void>(AppRoutes.networkBillingReports),
                 ),
                 CustomButton.outline(
                   text: 'تحديث',
