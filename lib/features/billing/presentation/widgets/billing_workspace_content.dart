@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_account_creation_section.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_account_profile_section.dart';
@@ -62,6 +63,11 @@ class BillingWorkspaceContent extends StatelessWidget {
                     'الفوترة',
                     style: AppTypography.titleLarge,
                   ),
+                ),
+                CustomButton.text(
+                  text: 'التقارير',
+                  prefix: Icons.analytics_outlined,
+                  onPressed: () => Get.toNamed(AppRoutes.networkBillingReports),
                 ),
                 CustomButton.outline(
                   text: 'تحديث',
