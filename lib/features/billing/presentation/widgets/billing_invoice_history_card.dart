@@ -13,6 +13,7 @@ class BillingInvoiceHistoryCard extends StatelessWidget {
   const BillingInvoiceHistoryCard({
     required this.invoice,
     required this.isMutating,
+    required this.hasPaymentMethods,
     required this.onDetails,
     required this.onPay,
     super.key,
@@ -20,6 +21,7 @@ class BillingInvoiceHistoryCard extends StatelessWidget {
 
   final Map<String, dynamic> invoice;
   final bool isMutating;
+  final bool hasPaymentMethods;
   final VoidCallback? onDetails;
   final VoidCallback? onPay;
 
@@ -201,14 +203,14 @@ class BillingInvoiceHistoryCard extends StatelessWidget {
                         size: AppButtonSize.small,
                         onPressed: onDetails,
                       ),
-                    if (canPay)
+                    if (canPay && hasPaymentMethods)
                       CustomButton.primary(
                         text: 'تقديم طلب دفع',
                         size: AppButtonSize.small,
                         loading: isMutating,
                         onPressed: isMutating ? null : onPay,
                       )
-                    else if (invoice['can_submit_payment'] == true)
+                    else if (canPay && !hasPaymentMethods)
                       Text(
                         'لا توجد وسيلة دفع بهذه العملة.',
                         style: AppTypography.caption.copyWith(
