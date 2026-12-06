@@ -238,6 +238,16 @@ class AppTypography {
   // 7. المعاملات المالية والمبالغ (Financial & Currency Tokens)
   // ===========================================================================
 
+  /// الرصيد البارز داخل البطاقات المالية متوسطة المساحة.
+  /// يحافظ على وضوح القيمة دون تضخيمها كأرقام شاشات العرض الكبرى.
+  static TextStyle get currencyDisplay => TextStyle(
+    fontFamily: fontFamily,
+    fontSize: 24.sp,
+    fontWeight: bold,
+    letterSpacing: -0.25.sp,
+    height: 1.2.h,
+  );
+
   /// رصيد المحفظة الرئيسي الكبير
   static TextStyle get currencyHero => TextStyle(
     fontFamily: fontFamily,

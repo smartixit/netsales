@@ -33,45 +33,53 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
     return CustomAppScaffold(
       appBarTitle: 'محفظة نقطة البيع',
       showBackButton: true,
-      body: Obx(() {
+      applyDefaultContentPadding: true,
+      body: CustomRefreshablePage.slivers(
+        onLoadMore: controller.loadMoreLogs,
+        hasMorePredicate: () =>
+            controller.hasMore.value &&
+            !controller.isLoadingMore.value &&
+            controller.loadMoreError.value == null,
+        onRefresh: () => controller.loadWalletAndLogs(isRefresh: true),
+        maxContentWidth: 760,
+        slivers: [
+          Obx(() {
         if (controller.isLoading.value) {
-          return const CustomStateView.loading(
-            skeleton: CustomStateSkeleton(
-              layout: CustomStateSkeletonLayout.list,
-              itemCount: 4,
+          return const SliverToBoxAdapter(
+            child: CustomStateView.loading(
+              skeleton: CustomStateSkeleton(
+                layout: CustomStateSkeletonLayout.list,
+                itemCount: 4,
+              ),
             ),
           );
         }
 
         if (controller.errorMessage.value != null &&
             controller.wallet.value == null) {
-          return CustomStateView.error(
-            title: 'تعذر تحميل بيانات المحفظة',
-            subtitle: controller.errorMessage.value,
-            actionLabel: 'إعادة المحاولة',
-            onAction: () => controller.loadWalletAndLogs(),
+          return SliverToBoxAdapter(
+            child: CustomStateView.error(
+              title: 'تعذر تحميل بيانات المحفظة',
+              subtitle: controller.errorMessage.value,
+              actionLabel: 'إعادة المحاولة',
+              onAction: () => controller.loadWalletAndLogs(),
+            ),
           );
         }
 
         final wallet = controller.wallet.value;
         if (wallet == null) {
-          return const CustomStateView.empty(
-            title: 'لم يتم العثور على المحفظة',
-            subtitle: 'لا تتوفر بيانات حساب نقطة البيع المطلوب.',
+          return const SliverToBoxAdapter(
+            child: CustomStateView.empty(
+              title: 'لم يتم العثور على المحفظة',
+              subtitle: 'لا تتوفر بيانات حساب نقطة البيع المطلوب.',
+            ),
           );
         }
 
         final isTableView = controller.isTableView.value;
 
-        return CustomRefreshablePage.slivers(
-          onLoadMore: controller.loadMoreLogs,
-          hasMorePredicate: () =>
-              controller.hasMore.value &&
-              !controller.isLoadingMore.value &&
-              controller.loadMoreError.value == null,
-          onRefresh: () => controller.loadWalletAndLogs(isRefresh: true),
-          maxContentWidth: 760,
-          padding: EdgeInsets.all(AppSpacing.screenPadding),
+        return SliverMainAxisGroup(
           slivers: [
               if (controller.errorMessage.value != null)
                 SliverToBoxAdapter(
@@ -249,7 +257,9 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                 ),
             ],
         );
-      }),
+          }),
+        ],
+      ),
     );
   }
 }

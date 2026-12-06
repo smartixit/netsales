@@ -32,44 +32,52 @@ class NetworkWalletStatementScreen
     return CustomAppScaffold(
       appBarTitle: 'دفتر أستاذ الخزينة',
       applyDefaultContentPadding: true,
-      body: Obx(() {
+      body: CustomRefreshablePage.slivers(
+        onLoadMore: controller.loadMoreLogs,
+        hasMorePredicate: () =>
+            controller.hasMore.value &&
+            !controller.isLoadingMore.value &&
+            controller.loadMoreError.value == null,
+        onRefresh: () => controller.loadWalletAndLogs(isRefresh: true),
+        maxContentWidth: 760,
+        slivers: [
+          Obx(() {
         if (controller.isLoading.value) {
-          return const CustomStateView.loading(
-            skeleton: CustomStateSkeleton(
-              layout: CustomStateSkeletonLayout.list,
-              itemCount: 4,
+          return const SliverToBoxAdapter(
+            child: CustomStateView.loading(
+              skeleton: CustomStateSkeleton(
+                layout: CustomStateSkeletonLayout.list,
+                itemCount: 4,
+              ),
             ),
           );
         }
 
         if (controller.errorMessage.value != null &&
             controller.wallet.value == null) {
-          return CustomStateView.error(
-            title: 'تعذر تحميل بيانات الخزينة',
-            subtitle: controller.errorMessage.value,
-            actionLabel: 'إعادة المحاولة',
-            onAction: () => controller.loadWalletAndLogs(),
+          return SliverToBoxAdapter(
+            child: CustomStateView.error(
+              title: 'تعذر تحميل بيانات الخزينة',
+              subtitle: controller.errorMessage.value,
+              actionLabel: 'إعادة المحاولة',
+              onAction: () => controller.loadWalletAndLogs(),
+            ),
           );
         }
 
         final wallet = controller.wallet.value;
         if (wallet == null) {
-          return const CustomStateView.empty(
-            title: 'لم يتم العثور على محفظة الخزينة',
-            subtitle: 'المحفظة المالية للشبكة غير مهيأة أو تم تعطيلها مؤقتاً.',
+          return const SliverToBoxAdapter(
+            child: CustomStateView.empty(
+              title: 'لم يتم العثور على محفظة الخزينة',
+              subtitle: 'المحفظة المالية للشبكة غير مهيأة أو تم تعطيلها مؤقتاً.',
+            ),
           );
         }
 
         final isTableView = controller.isTableView.value;
 
-        return CustomRefreshablePage.slivers(
-          onLoadMore: controller.loadMoreLogs,
-          hasMorePredicate: () =>
-              controller.hasMore.value &&
-              !controller.isLoadingMore.value &&
-              controller.loadMoreError.value == null,
-          onRefresh: () => controller.loadWalletAndLogs(isRefresh: true),
-          maxContentWidth: 760,
+        return SliverMainAxisGroup(
           slivers: [
             if (controller.errorMessage.value != null)
               SliverToBoxAdapter(
@@ -227,7 +235,9 @@ class NetworkWalletStatementScreen
               ),
           ],
         );
-      }),
+          }),
+        ],
+      ),
     );
   }
 }
