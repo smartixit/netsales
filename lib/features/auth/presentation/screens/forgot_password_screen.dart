@@ -23,19 +23,18 @@ class ForgotPasswordScreen extends GetView<ForgotPasswordController> {
       maxWidth: AppBreakpoints.maxFormWidth,
       applyDefaultContentPadding: true,
       body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            // 1. قسم الشعار والترحيب الإرشادي
-            ForgotPasswordHeaderSection(),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          // 1. قسم الشعار والترحيب الإرشادي
+          ForgotPasswordHeaderSection(),
 
-            AppSpacing.vXl,
+          AppSpacing.vXl,
 
-            // 2. بطاقة النموذج المستقلة
-            ForgotPasswordFormCard(),
+          // 2. بطاقة النموذج المستقلة
+          ForgotPasswordFormCard(),
 
-            AppSpacing.vLg,
-          ],
-        ),
+          AppSpacing.vLg,
+        ],
       ),
     );
   }
