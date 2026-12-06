@@ -42,9 +42,7 @@ class SmsSettingsSwitchTile extends StatelessWidget {
               child: Text(
                 title,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: enabled
-                      ? colors.onSurface
-                      : colors.onSurfaceVariant,
+                  color: enabled ? colors.onSurface : colors.onSurfaceVariant,
                   fontWeight: FontWeight.w600,
                 ),
               ),
