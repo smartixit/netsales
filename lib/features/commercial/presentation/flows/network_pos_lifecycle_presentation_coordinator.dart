@@ -89,6 +89,21 @@ class NetworkPosLifecyclePresentationCoordinator {
     );
   }
 
+  Future<void> deleteDiscount(PackagePosDiscountEntity discount) async {
+    if (!controller.canDeleteDiscount || controller.isSavingDiscount.value) {
+      return;
+    }
+    final confirmed = await CustomDialog.confirmation(
+      title: 'حذف الخصم',
+      message:
+          'سيتم حذف الخصم المخصص لهذه الباقة من العلاقة. لن يتم حذف الباقة أو بيانات نقطة البيع.',
+      confirmLabel: 'حذف الخصم',
+      onConfirm: () {},
+    ).showDialog();
+    if (confirmed != true) return;
+    await controller.deleteDiscount(discount);
+  }
+
   void openDraftEditor({NetworkPosAgreementEntity? agreement}) {
     if (!controller.canManageAgreements) return;
     controller.titleController.text = agreement?.title ?? '';
