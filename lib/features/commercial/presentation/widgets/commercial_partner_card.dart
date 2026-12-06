@@ -8,7 +8,6 @@ import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
 import 'package:netsales/widgets/badges/custom_chip.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
-import 'package:netsales/widgets/cards/custom_card_info_bar.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/images/custom_avatar_badge.dart';
 
@@ -51,9 +50,7 @@ class CommercialPartnerCard extends StatelessWidget {
     final reference = isNetworkView
         ? link.displayPosReference
         : link.displayNetworkReference;
-    final phone = isNetworkView ? link.posPhone : link.networkPhone;
     final owner = isNetworkView ? link.posOwnerName : link.networkOwnerName;
-    final location = isNetworkView ? link.posLocation : link.networkLocation;
     final logo = isNetworkView
         ? link.pos?.posProfileLogoUrl
         : link.network?.networkProfileLogoUrl;
@@ -132,13 +129,6 @@ class CommercialPartnerCard extends StatelessWidget {
                                   colors.primary.withValues(alpha: 0.08),
                               foregroundColor: colors.primary,
                             ),
-                            if (location.trim().isNotEmpty)
-                              CustomChip(
-                                label: location,
-                                icon: Icons.location_on_outlined,
-                                backgroundColor: colors.surfaceContainerHigh,
-                                foregroundColor: colors.onSurfaceVariant,
-                              ),
                             CustomChip(
                               label: reference,
                               icon: Icons.tag_rounded,
@@ -149,21 +139,6 @@ class CommercialPartnerCard extends StatelessWidget {
                         ),
                       ],
                     ),
-                  ),
-                ],
-              ),
-              AppSpacing.vSm,
-              CustomCardInfoBar(
-                items: [
-                  CustomCardInfoItem(
-                    icon: Icons.phone_outlined,
-                    text: phone,
-                    color: colors.primary,
-                  ),
-                  CustomCardInfoItem(
-                    icon: Icons.calendar_today_rounded,
-                    text: 'ربط: ${link.formattedLinkedDate}',
-                    color: colors.onSurfaceVariant,
                   ),
                 ],
               ),
