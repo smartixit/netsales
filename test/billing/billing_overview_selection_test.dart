@@ -73,6 +73,18 @@ void main() {
     expect(controller.hasPendingPaymentForOutstandingInvoice, isTrue);
   });
 
+  test('provides lifecycle events from oldest to newest for the timeline', () {
+    controller.eventsPage.items.assignAll([
+      {'event_type': 'PAYMENT_SUCCEEDED'},
+      {'event_type': 'TRIAL_STARTED'},
+    ]);
+
+    expect(
+      controller.chronologicalEventRows.map((event) => event['event_type']),
+      ['TRIAL_STARTED', 'PAYMENT_SUCCEEDED'],
+    );
+  });
+
   test('returns only features carrying server resource quota snapshots', () {
     controller.entitlements.value = {
       'features': [
