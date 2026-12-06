@@ -1,25 +1,28 @@
 import 'dart:typed_data';
 
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 
 abstract interface class BillingRepository {
   Future<List<BillingCurrencyEntity>> getCurrencies();
-  Future<BillingPayload> getNetworkAccounts(int networkId);
+  Future<List<BillingAccountEntity>> getNetworkAccounts(int networkId);
   Future<BillingPayload> createNetworkAccount(int networkId, int currencyId);
-  Future<BillingPayload> getAccount(int accountId);
+  Future<BillingAccountEntity> getAccount(int accountId);
   Future<BillingPayload> updateAccount(
     int accountId,
-    Map<String, dynamic> data,
+    BillingAccountUpdateEntity input,
   );
   Future<BillingPayload> createContact(
     int accountId,
-    Map<String, dynamic> data,
+    BillingAccountContactInputEntity input,
   );
   Future<BillingPayload> updateContact(
     int accountId,
     int contactId,
-    Map<String, dynamic> data,
+    BillingAccountContactInputEntity input,
   );
   Future<BillingPayload> deleteContact(int accountId, int contactId);
   Future<BillingPayload> getPlans(int accountId, Map<String, dynamic> query);
