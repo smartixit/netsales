@@ -450,6 +450,7 @@ abstract final class AppPages {
         AuthGuard(),
         PermissionGuardMiddleware(
           requiredPermission: AppPermissions.networkMembersView,
+          requiredTenantScope: RoleScope.network,
         ),
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
@@ -468,6 +469,7 @@ abstract final class AppPages {
         AuthGuard(),
         PermissionGuardMiddleware(
           requiredPermission: AppPermissions.posMembersView,
+          requiredTenantScope: RoleScope.pos,
         ),
         WorkspaceGuard(targetWorkspace: AppWorkspace.pos),
       ],
