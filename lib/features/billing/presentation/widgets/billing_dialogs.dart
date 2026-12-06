@@ -663,8 +663,8 @@ class BillingDialogs {
               const SizedBox(height: 16),
               CustomDocumentTimeline(
                 title: 'تاريخ الاشتراك والأحداث',
-                nodes: List.generate(controller.eventRows.length, (index) {
-                  final event = controller.eventRows[index];
+                nodes: List.generate(controller.chronologicalEventRows.length, (index) {
+                  final event = controller.chronologicalEventRows[index];
                   final eventType =
                       event['event_type']?.toString() ?? '';
                   final eventKind =
@@ -706,7 +706,7 @@ class BillingDialogs {
                             ? Icons.verified_outlined
                             : Icons.history_rounded,
                     isCompleted: true,
-                    isLast: index == controller.eventRows.length - 1,
+                    isLast: index == controller.chronologicalEventRows.length - 1,
                   );
                 }),
               ),
