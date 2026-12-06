@@ -8,7 +8,6 @@ import 'package:netsales/features/billing/presentation/controllers/billing_contr
 import 'package:netsales/features/billing/presentation/widgets/billing_contact_tile.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
-import 'package:netsales/widgets/inputs/custom_dropdown.dart';
 
 class BillingAccountProfileSection extends StatelessWidget {
   const BillingAccountProfileSection({
@@ -35,21 +34,6 @@ class BillingAccountProfileSection extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              if (controller.accounts.length > 1)
-                CustomDropdown<int>(
-                  items: controller.accounts
-                      .map((item) {
-                        return DropdownItem<int>(
-                          value: item.billingAccountId,
-                          child: Text(item.defaultCurrency.code),
-                        );
-                      })
-                      .toList(growable: false),
-                  rxValue: controller.selectedAccountId,
-                  onChanged: controller.selectAccount,
-                  label: 'حساب الفوترة',
-                  hint: 'اختر حساب الفوترة',
-                ),
               Text(
                 account.legalName,
                 style: AppTypography.titleMedium,
