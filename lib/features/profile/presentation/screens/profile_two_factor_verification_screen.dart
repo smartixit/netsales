@@ -19,37 +19,37 @@ class ProfileTwoFactorVerificationScreen extends GetView<Profile2faController> {
       onBackPressed: () => Get.back<void>(),
       maxWidth: AppBreakpoints.maxFormWidth,
       applyDefaultContentPadding: true,
-      body: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            OtpVerificationHeader(
-              icon: Icons.security_rounded,
-              title: 'تفعيل التحقق بخطوتين',
-              description: 'تم إرسال رمز التحقق المكوّن من 6 أرقام إلى',
-              maskedPhone: controller.maskedPhone,
+    body: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          OtpVerificationHeader(
+            icon: Icons.security_rounded,
+            title: 'تفعيل التحقق بخطوتين',
+            description: 'تم إرسال رمز التحقق المكوّن من 6 أرقام إلى',
+            maskedPhone: controller.maskedPhone,
+          ),
+          AppSpacing.vXl,
+          Obx(
+            () => OtpVerificationFormCard(
+              formKey: controller.enableFormKey,
+              otpController: controller.otpController,
+              validator: controller.otpValidator,
+              onCompleted: (pin) => controller.enableTwoFactor(pin),
+              onSubmit: () => controller.enableTwoFactor(),
+              onResend: () => controller.requestOtpForEnable(),
+              canResend: controller.canResend.value,
+              cooldownLabel: 'إعادة إرسال الرمز بعد ${controller.cooldownSeconds.value} ثانية',
+              resendLabel: 'إعادة إرسال رمز التحقق',
+              isResending: controller.isRequestingOtp.value,
+              submitLabel: 'تأكيد وتفعيل التحقق بخطوتين',
+              submitIcon: Icons.verified_user_rounded,
+              isLoading: controller.isEnabling.value,
+              onCancel: () => Get.back<void>(),
+              cancelLabel: 'إلغاء والعودة إلى الملف الشخصي',
             ),
-            AppSpacing.vXl,
-            Obx(
-              () => OtpVerificationFormCard(
-                formKey: controller.enableFormKey,
-                otpController: controller.otpController,
-                validator: controller.otpValidator,
-                onCompleted: (pin) => controller.enableTwoFactor(pin),
-                onSubmit: () => controller.enableTwoFactor(),
-                onResend: () => controller.requestOtpForEnable(),
-                canResend: controller.canResend.value,
-                cooldownLabel: 'إعادة إرسال الرمز بعد ${controller.cooldownSeconds.value} ثانية',
-                resendLabel: 'إعادة إرسال رمز التحقق',
-                isResending: controller.isRequestingOtp.value,
-                submitLabel: 'تأكيد وتفعيل التحقق بخطوتين',
-                submitIcon: Icons.verified_user_rounded,
-                isLoading: controller.isEnabling.value,
-                onCancel: () => Get.back<void>(),
-                cancelLabel: 'إلغاء والعودة إلى الملف الشخصي',
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
+      ),
     );
   }
 }
