@@ -390,6 +390,7 @@ void main() {
       );
 
       expect(result.member?.userId, 99);
+      expect(result.message, 'تمت العملية');
       expect(repository.lastAction, 'addNetworkMember');
       expect(repository.lastArgs['phoneNumber'], '777123456');
       expect(repository.lastArgs['roleId'], 2);
@@ -406,6 +407,7 @@ void main() {
       );
 
       expect(result.member?.roleId, 3);
+      expect(result.message, 'تم تحديث الدور');
       expect(repository.lastAction, 'updateNetworkMemberRole');
       expect(repository.lastArgs['reason'], 'ترقية وظيفية');
     });
@@ -421,6 +423,8 @@ void main() {
       );
 
       expect(result.member?.status, MembershipStatus.suspended);
+      expect(result.message, 'تم تحديث الحالة');
+      expect(result.message, 'تم تحديث الحالة');
       expect(repository.lastAction, 'updateNetworkMemberStatus');
       expect(repository.lastArgs['status'], 'SUSPENDED');
     });
@@ -439,7 +443,8 @@ void main() {
         ),
       ];
 
-      await useCase(networkId: 5, userId: 99, reason: 'إنهاء التعاقد');
+      final result = await useCase(networkId: 5, userId: 99, reason: 'إنهاء التعاقد');
+      expect(result.message, 'تمت الإزالة');
 
       expect(repository.networkMembers, isEmpty);
       expect(repository.lastAction, 'removeNetworkMember');
@@ -500,6 +505,7 @@ void main() {
       );
 
       expect(result.member?.userId, 88);
+      expect(result.message, 'تمت العملية');
       expect(repository.lastAction, 'addPosMember');
       expect(repository.lastArgs['phoneNumber'], '777654321');
     });
@@ -515,6 +521,7 @@ void main() {
       );
 
       expect(result.member?.roleId, 6);
+      expect(result.message, 'تم تحديث الدور');
       expect(repository.lastAction, 'updatePosMemberRole');
     });
 
@@ -545,7 +552,8 @@ void main() {
         ),
       ];
 
-      await useCase(posId: 12, userId: 88);
+      final result = await useCase(posId: 12, userId: 88);
+      expect(result.message, 'تمت الإزالة');
 
       expect(repository.posMembers, isEmpty);
       expect(repository.lastAction, 'removePosMember');
