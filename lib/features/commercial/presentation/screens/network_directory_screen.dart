@@ -173,7 +173,7 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                     serverLabel: network.statusLabel,
                   ),
                   isArchived: controller.showArchived.value,
-                  isRestoring: controller.isRestoring.value,
+                  isRestoring: controller.restoringNetworkIds.contains(network.networkId),
                   onTap: controller.showArchived.value
                       ? null
                       : () async {
