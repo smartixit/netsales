@@ -25,31 +25,30 @@ class RegisterPosScreen extends GetView<RegisterPosController> {
       maxWidth: AppBreakpoints.maxFormWidth,
       applyDefaultContentPadding: true,
       body: Form(
-          key: controller.formKey,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // 1. ترويسة الشاشة المستقلة (RegisterPosHeaderSection)
-              RegisterPosHeaderSection(),
+        key: controller.formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // 1. ترويسة الشاشة المستقلة (RegisterPosHeaderSection)
+            RegisterPosHeaderSection(),
 
-              AppSpacing.vLg,
+            AppSpacing.vLg,
 
-              // 2. بطاقة بيانات نقطة البيع والشعار والموقع (PosInfoCard)
-              PosInfoCard(),
+            // 2. بطاقة بيانات نقطة البيع والشعار والموقع (PosInfoCard)
+            PosInfoCard(),
 
-              AppSpacing.vLg,
+            AppSpacing.vLg,
 
-              // 3. بطاقة بيانات وكيل ومسؤول نقطة البيع والصورة الشخصية (PosAgentInfoCard)
-              PosAgentInfoCard(),
+            // 3. بطاقة بيانات وكيل ومسؤول نقطة البيع والصورة الشخصية (PosAgentInfoCard)
+            PosAgentInfoCard(),
 
-              AppSpacing.vXl,
+            AppSpacing.vXl,
 
-              // 4. أزرار إرسال الطلب والتوجيه الموحدة (RegisterPosSubmitSection)
-              RegisterPosSubmitSection(),
+            // 4. أزرار إرسال الطلب والتوجيه الموحدة (RegisterPosSubmitSection)
+            RegisterPosSubmitSection(),
 
-              AppSpacing.vLg,
-            ],
-          ),
+            AppSpacing.vLg,
+          ],
         ),
       ),
     );
