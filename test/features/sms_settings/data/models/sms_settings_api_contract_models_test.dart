@@ -174,7 +174,6 @@ void main() {
         const SmsNetworkSettingsUpdateEntity.gateway(
           SmsGatewaySettingsUpdateEntity(
             baseUrl: 'https://gateway.example',
-            authType: 'basic',
             username: 'gateway-user',
             password: 'secret',
             deviceId: 'device-12',
@@ -184,12 +183,14 @@ void main() {
 
       expect(request.toJson(), {
         'base_url': 'https://gateway.example',
-        'auth_type': 'basic',
         'username': 'gateway-user',
         'password': 'secret',
         'device_id': 'device-12',
       });
       expect(request.toJson().containsKey('use_custom_gateway'), isFalse);
+      expect(request.toJson().containsKey('api_token'), isFalse);
+      expect(request.toJson().containsKey('refresh_token'), isFalse);
+      expect(request.toJson().containsKey('auth_type'), isFalse);
     });
   });
 }
