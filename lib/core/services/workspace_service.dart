@@ -269,6 +269,24 @@ class WorkspaceService extends GetxService {
     bindActiveMembership(RoleScope.pos, selected?.tenantId);
   }
 
+  /// Read capabilities from one exact server-provided membership without
+  /// mutating the globally selected workspace context.
+  bool hasPermissionForTenant(
+    RoleScope scope,
+    int tenantId,
+    String permission,
+  ) {
+    if (tenantId <= 0 ||
+        (scope != RoleScope.network && scope != RoleScope.pos)) {
+      return false;
+    }
+    final membership = SessionService.to.currentUser?.workspaceMemberships
+        .firstWhereOrNull(
+          (item) => item.scope == scope && item.tenantId == tenantId,
+        );
+    return membership != null && membership.permissions.contains(permission);
+  }
+
   /// Rebind UI permissions to the exact active tenant membership.
   /// Missing or inactive membership is represented by an empty permission set.
   void bindActiveMembership(RoleScope scope, int? tenantId) {
