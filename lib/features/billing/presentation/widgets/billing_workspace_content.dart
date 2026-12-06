@@ -121,9 +121,9 @@ class BillingWorkspaceContent extends StatelessWidget {
                       account: account,
                     )
                   else if (selectedTab == 1) ...[
-                    BillingPlanSection(controller: controller),
                     BillingSubscriptionSection(controller: controller),
                     BillingEntitlementsSection(controller: controller),
+                    BillingPlanSection(controller: controller),
                   ]
                   else if (selectedTab == 2)
                     BillingInvoiceSection(controller: controller)
