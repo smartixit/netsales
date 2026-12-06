@@ -164,7 +164,7 @@ class MembershipRepositoryImpl implements MembershipRepository {
         'status': status ?? 'ACTIVE',
       },
     );
-    return response.data!;
+    return MembershipOperationResult(message: response.message, member: response.data!);
   }
 
   @override
@@ -182,7 +182,7 @@ class MembershipRepositoryImpl implements MembershipRepository {
         if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
       },
     );
-    return response.data!;
+    return MembershipOperationResult(message: response.message, member: response.data!);
   }
 
   @override
@@ -200,7 +200,7 @@ class MembershipRepositoryImpl implements MembershipRepository {
         if (reason != null && reason.trim().isNotEmpty) 'reason': reason.trim(),
       },
     );
-    return response.data!;
+    return MembershipOperationResult(message: response.message, member: response.data!);
   }
 
   @override
