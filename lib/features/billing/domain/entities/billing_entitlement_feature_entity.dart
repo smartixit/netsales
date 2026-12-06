@@ -1,3 +1,4 @@
+import 'package:netsales/core/enums/billing_feature_type.dart';
 import 'package:netsales/features/billing/domain/entities/billing_resource_quota_entity.dart';
 
 class BillingEntitlementFeatureEntity {
@@ -5,7 +6,7 @@ class BillingEntitlementFeatureEntity {
     required this.featureKey,
     required this.name,
     required this.available,
-    this.featureType,
+    this.featureType = BillingFeatureType.unknown,
     this.configuredValue,
     this.unit,
     this.quota,
@@ -14,8 +15,8 @@ class BillingEntitlementFeatureEntity {
   final String featureKey;
   final String name;
   final bool available;
-  final String? featureType;
-  final Object? configuredValue;
+  final BillingFeatureType featureType;
+  final String? configuredValue;
   final String? unit;
   final BillingResourceQuotaEntity? quota;
 }

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 class BillingModelValues {
   const BillingModelValues._();
 
@@ -44,6 +46,12 @@ class BillingModelValues {
       };
     }
     return fallback;
+  }
+
+  static String? displayValue(Object? value) {
+    if (value == null) return null;
+    if (value is Map || value is List) return jsonEncode(value);
+    return value.toString();
   }
 
   static DateTime? dateTime(Object? value) =>

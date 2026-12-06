@@ -20,6 +20,7 @@ import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales/core/enums/billing_status.dart';
+import 'package:netsales/core/enums/billing_feature_type.dart';
 import 'package:netsales/core/enums/billing_trial_entitlement_mode.dart';
 import 'package:netsales/core/enums/billing_trial_adjustment_type.dart';
 import 'package:netsales/core/enums/billing_trial_duration_unit.dart';
@@ -620,6 +621,41 @@ class EnumPresentationRegistry {
         'NETWORK_SUBSCRIPTION_ALREADY_EXISTS' => english ? 'The network already has an active subscription lifecycle' : 'توجد دورة اشتراك قائمة للشبكة',
         _ => code.replaceAll('_', ' '),
       };
+
+  static EnumPresentation resolveBillingFeatureType(
+    BillingFeatureType type, {
+    String? serverLabel,
+    bool english = false,
+  }) {
+    final fallback = switch (type) {
+      BillingFeatureType.boolean => english ? 'Toggle feature' : 'ميزة تفعيل أو تعطيل',
+      BillingFeatureType.resourceLimit => english ? 'Resource limit' : 'حد موارد',
+      BillingFeatureType.metered => english ? 'Metered usage' : 'استهلاك مقاس',
+      BillingFeatureType.text => english ? 'Text value' : 'قيمة نصية',
+      BillingFeatureType.json => english ? 'Structured settings' : 'إعدادات مركبة',
+      BillingFeatureType.unknown => english ? 'Unknown feature type' : 'نوع ميزة غير معروف',
+    };
+    final label = _effectiveLabel(serverLabel, fallback);
+    final tone = switch (type) {
+      BillingFeatureType.boolean => SemanticTone.success,
+      BillingFeatureType.resourceLimit => SemanticTone.primary,
+      BillingFeatureType.metered => SemanticTone.info,
+      BillingFeatureType.text || BillingFeatureType.json => SemanticTone.neutral,
+      BillingFeatureType.unknown => SemanticTone.neutral,
+    };
+    final icon = switch (type) {
+      BillingFeatureType.boolean => Icons.toggle_on_outlined,
+      BillingFeatureType.resourceLimit => Icons.data_usage_outlined,
+      BillingFeatureType.metered => Icons.speed_outlined,
+      BillingFeatureType.text => Icons.text_fields_rounded,
+      BillingFeatureType.json => Icons.data_object_rounded,
+      BillingFeatureType.unknown => Icons.help_outline_rounded,
+    };
+
+    return type == BillingFeatureType.unknown
+        ? EnumPresentation.unknown(fallbackLabel: label)
+        : EnumPresentation(label: label, tone: tone, icon: icon);
+  }
 
   // ──────────────────────────────────────────────────────────────────────────
   // 10. النسخ الاحتياطي (BackupStatus)
