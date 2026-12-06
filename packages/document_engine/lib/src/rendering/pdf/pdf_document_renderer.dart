@@ -729,7 +729,9 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                               : theme.typography.labelSize,
                           color: muted,
                         ),
-                        fontWeight: _pdfFontWeight(theme.typography.labelWeight),
+                        fontWeight: _pdfFontWeight(
+                          theme.typography.labelWeight,
+                        ),
                       ),
                       pw.SizedBox(height: theme.spacing.elementGap),
                       _text(
@@ -742,7 +744,9 @@ final class PdfDocumentRenderer implements DocumentRenderer {
                           fontWeight: pw.FontWeight.bold,
                           color: textColor,
                         ),
-                        fontWeight: _pdfFontWeight(theme.typography.sectionWeight),
+                        fontWeight: _pdfFontWeight(
+                          theme.typography.sectionWeight,
+                        ),
                       ),
                     ],
                   ),
