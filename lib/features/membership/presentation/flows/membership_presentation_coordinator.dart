@@ -277,7 +277,7 @@ class MembershipPresentationCoordinator {
     String? failureMessage;
     var failed = false;
 
-    MembershipOperationResult? result;
+    late MembershipOperationResult result;
     try {
       await CustomAnimationOverlay.showLoading(message: loadingMessage);
       result = await operation();
