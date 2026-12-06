@@ -111,7 +111,7 @@ class BillingStatementCurrencyCard extends StatelessWidget {
               crossAxisCount: columns,
               crossAxisSpacing: AppSpacing.lg,
               mainAxisSpacing: AppSpacing.lg,
-              mainAxisExtent: 64,
+              mainAxisExtent: 80,
             ),
             children: [
               BillingStatementAmountMetric(

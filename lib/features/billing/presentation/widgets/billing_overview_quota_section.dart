@@ -61,7 +61,7 @@ class BillingOverviewQuotaSection extends StatelessWidget {
             crossAxisCount: columns,
             crossAxisSpacing: AppSpacing.md,
             mainAxisSpacing: AppSpacing.md,
-            mainAxisExtent: 232,
+            mainAxisExtent: 212,
           ),
           itemBuilder: (context, index) {
             final feature = features[index];
@@ -104,7 +104,6 @@ class BillingOverviewQuotaSection extends StatelessWidget {
                     ],
                   ),
                   AppSpacing.vMd,
-                  AppSpacing.vXs,
                   BillingResourceQuotaIndicator(quota: quota),
                 ],
               ),
