@@ -1,14 +1,13 @@
-import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
-import 'package:netsales/features/billing/presentation/widgets/billing_dialogs.dart';
-import 'package:get/get.dart';
-import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:flutter/material.dart';
+import 'package:netsales/core/constants/app_breakpoints.dart';
+import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
-import 'package:netsales/features/billing/presentation/widgets/billing_contact_tile.dart';
-import 'package:netsales/widgets/cards/custom_surface_card.dart';
-import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
-import 'package:netsales/widgets/inputs/custom_dropdown.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_account_contacts_card.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_account_details_card.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_account_other_currency_card.dart';
 
 class BillingAccountProfileSection extends StatelessWidget {
   const BillingAccountProfileSection({
@@ -22,121 +21,66 @@ class BillingAccountProfileSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 18, bottom: 8),
-          child: Text('حساب الفوترة', style: AppTypography.titleMedium),
-        ),
-        CustomSurfaceCard(
-          margin: const EdgeInsets.all(4),
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsetsDirectional.only(
+            top: AppSpacing.md,
+            bottom: AppSpacing.md,
+            start: AppSpacing.xs,
+            end: AppSpacing.xs,
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              Text('بيانات حساب الفوترة', style: AppTypography.titleMedium),
+              AppSpacing.vXxs,
               Text(
-                account.legalName,
-                style: AppTypography.titleMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'رقم الحساب: ${account.accountNumber}',
-              ),
-              Text('البريد: ${account.billingEmail ?? '—'}'),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  CustomButton.outline(
-                    text: 'تعديل البيانات',
-                    prefix: Icons.edit_outlined,
-                    onPressed: () =>
-                        BillingDialogs.editAccount(controller, account),
-                  ),
-                  CustomButton.primary(
-                    text: 'إضافة جهة اتصال',
-                    prefix: Icons.person_add_alt_1,
-                    onPressed: () => BillingDialogs.addContact(controller),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text('جهات الاتصال', style: AppTypography.titleSmall),
-              const SizedBox(height: 6),
-              if (account.contacts.isEmpty)
-                const CustomEmptyState.compact(
-                  title: 'لا توجد جهات اتصال مسجلة',
-                )
-              else
-                ...account.contacts.map(
-                  (contact) => BillingContactTile(
-                    controller: controller,
-                    contact: contact,
-                  ),
+                'راجع بيانات الحساب، وجهات الاتصال، والحسابات المرتبطة بالعملات الأخرى.',
+                style: AppTypography.bodySmall.copyWith(
+                  color: colors.onSurfaceVariant,
                 ),
+              ),
             ],
           ),
         ),
-        Obx(() {
-          final availableCurrencies = controller.availableAccountCurrencies;
-          if (availableCurrencies.isEmpty) return const SizedBox.shrink();
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final details = BillingAccountDetailsCard(
+              controller: controller,
+              account: account,
+            );
+            final contacts = BillingAccountContactsCard(
+              controller: controller,
+              contacts: account.contacts,
+            );
 
-          return Column(
-            children: [
-              const SizedBox(height: 12),
-              CustomSurfaceCard(
-                margin: const EdgeInsets.all(4),
-                padding: const EdgeInsets.all(16),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Text(
-                      'حساب بعملة أخرى',
-                      style: AppTypography.titleSmall,
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      'ينشأ لكل عملة حساب مستقل، وتبقى أرصدته وحركاته منفصلة عن بقية العملات.',
-                      style: Theme.of(context).textTheme.bodySmall,
-                    ),
-                    const SizedBox(height: 12),
-                    CustomDropdown<int>(
-                      items: availableCurrencies
-                          .map(
-                            (currency) => DropdownItem<int>(
-                              value: currency.currencyId,
-                              child: Text(currency.code),
-                            ),
-                          )
-                          .toList(growable: false),
-                      rxValue: controller.selectedCurrencyId,
-                      onChanged: (value) =>
-                          controller.selectedCurrencyId.value = value,
-                      label: 'عملة الحساب الجديد',
-                      hint: 'اختر عملة غير مستخدمة',
-                    ),
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: AlignmentDirectional.centerEnd,
-                      child: CustomButton.outline(
-                        text: 'إنشاء حساب',
-                        prefix: Icons.add_business_outlined,
-                        loading: controller.isMutating.value,
-                        onPressed:
-                            controller.selectedCurrencyId.value == null ||
-                                controller.isMutating.value
-                            ? null
-                            : controller.createAccount,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          );
-        }),
+            if (constraints.maxWidth >= AppBreakpoints.tabletMax) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 11, child: details),
+                  AppSpacing.hLg,
+                  Expanded(flex: 10, child: contacts),
+                ],
+              );
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                details,
+                AppSpacing.vMd,
+                contacts,
+              ],
+            );
+          },
+        ),
+        AppSpacing.vMd,
+        BillingAccountOtherCurrencyCard(controller: controller),
       ],
     );
   }
