@@ -3,8 +3,12 @@ import 'dart:typed_data';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/api_response.dart';
 import 'package:netsales/features/billing/data/datasources/billing_remote_data_source.dart';
+import 'package:netsales/features/billing/data/models/billing_account_model.dart';
 import 'package:netsales/features/billing/data/models/billing_currency_model.dart';
 import 'package:netsales/features/billing/data/models/billing_model_values.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
@@ -54,32 +58,70 @@ class BillingRepositoryImpl implements BillingRepository {
         .toList(growable: false);
   }
   @override
-  Future<BillingPayload> getNetworkAccounts(int id) async =>
-      _unwrap(await remote.getNetworkAccounts(id));
+  Future<List<BillingAccountEntity>> getNetworkAccounts(int id) async {
+    final payload = _unwrap(await remote.getNetworkAccounts(id));
+    final rawAccounts =
+        payload.data['data'] ?? payload.data['items'] ?? payload.data;
+    return BillingModelValues.maps(rawAccounts)
+        .map(BillingAccountModel.fromJson)
+        .toList(growable: false);
+  }
   @override
   Future<BillingPayload> createNetworkAccount(
     int networkId,
     int currencyId,
   ) async => _unwrap(await remote.createNetworkAccount(networkId, currencyId));
   @override
-  Future<BillingPayload> getAccount(int id) async =>
-      _unwrap(await remote.getAccount(id));
+  Future<BillingAccountEntity> getAccount(int id) async {
+    final payload = _unwrap(await remote.getAccount(id));
+    final rawAccount = payload.data['data'] ?? payload.data;
+    return BillingAccountModel.fromJson(BillingModelValues.map(rawAccount));
+  }
+
   @override
   Future<BillingPayload> updateAccount(
     int id,
-    Map<String, dynamic> data,
-  ) async => _unwrap(await remote.updateAccount(id, data));
+    BillingAccountUpdateEntity input,
+  ) async => _unwrap(
+    await remote.updateAccount(id, {
+      'legal_name': input.legalName,
+      'billing_email': input.billingEmail,
+      'tax_number': input.taxNumber,
+      'billing_address': input.billingAddress,
+      'payment_terms_days': input.paymentTermsDays,
+    }),
+  );
+
   @override
   Future<BillingPayload> createContact(
     int id,
-    Map<String, dynamic> data,
-  ) async => _unwrap(await remote.createContact(id, data));
+    BillingAccountContactInputEntity input,
+  ) async => _unwrap(
+    await remote.createContact(id, {
+      'name': input.name,
+      'email': input.email,
+      'phone': input.phone,
+      if (input.isPrimary != null) 'is_primary': input.isPrimary,
+      if (input.receivesInvoices != null)
+        'receives_invoices': input.receivesInvoices,
+    }),
+  );
+
   @override
   Future<BillingPayload> updateContact(
     int id,
     int contactId,
-    Map<String, dynamic> data,
-  ) async => _unwrap(await remote.updateContact(id, contactId, data));
+    BillingAccountContactInputEntity input,
+  ) async => _unwrap(
+    await remote.updateContact(id, contactId, {
+      'name': input.name,
+      'email': input.email,
+      'phone': input.phone,
+      if (input.isPrimary != null) 'is_primary': input.isPrimary,
+      if (input.receivesInvoices != null)
+        'receives_invoices': input.receivesInvoices,
+    }),
+  );
   @override
   Future<BillingPayload> deleteContact(int id, int contactId) async =>
       _unwrap(
