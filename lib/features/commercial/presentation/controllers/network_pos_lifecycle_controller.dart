@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
@@ -215,7 +216,7 @@ class NetworkPosLifecycleController extends GetxController {
     if (index < 0 || index >= loaders.length || !_loadedTabs.add(index)) {
       return;
     }
-    loaders[index]();
+    unawaited(loaders[index]());
   }
 
   Future<void> loadAgreements({bool refresh = false}) async {
