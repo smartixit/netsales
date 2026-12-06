@@ -705,14 +705,17 @@ class BillingDialogs {
     BillingController controller,
     int id, {
     bool allowPeriodEnd = true,
+    bool alreadyScheduled = false,
   }) async {
     final accepted = await CustomDialog.show(
       type: DialogType.danger,
-      title: 'إلغاء الاشتراك',
-      message: allowPeriodEnd
-          ? 'اختر توقيت الإلغاء. الإلغاء الفوري ينهي الاستحقاقات وفق سياسة الخادم ولا يمكن التراجع عنه من هذه الشاشة.'
-          : 'هذه الحالة لا تسمح بجدولة الإلغاء لنهاية الفترة. سيؤدي التأكيد إلى الإلغاء الفوري وإنهاء الاستحقاقات وفق سياسة الخادم.',
-      confirmLabel: 'إلغاء فوري',
+      title: alreadyScheduled ? 'إنهاء الاشتراك الآن' : 'إلغاء الاشتراك',
+      message: alreadyScheduled
+          ? 'الإلغاء مجدول بالفعل عند نهاية الفترة الحالية. تأكيد هذا الإجراء ينهي الاشتراك الآن وفق سياسة الخادم.'
+          : allowPeriodEnd
+              ? 'اختر توقيت الإلغاء. الإلغاء الفوري ينهي الاستحقاقات وفق سياسة الخادم ولا يمكن التراجع عنه من هذه الشاشة.'
+              : 'هذه الحالة لا تسمح بجدولة الإلغاء لنهاية الفترة. سيؤدي التأكيد إلى الإلغاء الفوري وإنهاء الاستحقاقات وفق سياسة الخادم.',
+      confirmLabel: alreadyScheduled ? 'إنهاء الآن' : 'إلغاء فوري',
       cancelLabel: 'رجوع',
       secondaryActionLabel: allowPeriodEnd ? 'نهاية الفترة' : null,
       onConfirm: () => controller.cancel(id, atPeriodEnd: false),
