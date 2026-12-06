@@ -29,28 +29,28 @@ class MembershipSearchFilterBar extends StatelessWidget {
       () {
         final kpiCards = [
           CustomKpiCardData(
-            label: 'الكل',
+            label: controller.hasServerSummary ? 'الكل' : 'الكل (المحمّل)',
             count: controller.totalMembersCount,
             icon: Icons.people_alt_rounded,
             accentColor: colors.primary,
             statusKey: null,
           ),
           CustomKpiCardData(
-            label: active.label,
+            label: controller.hasServerSummary ? active.label : '${active.label} (المحمّل)',
             count: controller.activeMembersCount,
             icon: active.icon ?? Icons.check_circle_rounded,
             accentColor: active.tone.color(context),
             statusKey: MembershipStatus.active.wireValue,
           ),
           CustomKpiCardData(
-            label: suspended.label,
+            label: controller.hasServerSummary ? suspended.label : '${suspended.label} (المحمّل)',
             count: controller.suspendedMembersCount,
             icon: suspended.icon ?? Icons.pause_circle_outline_rounded,
             accentColor: suspended.tone.color(context),
             statusKey: MembershipStatus.suspended.wireValue,
           ),
           CustomKpiCardData(
-            label: invited.label,
+            label: controller.hasServerSummary ? invited.label : '${invited.label} (المحمّل)',
             count: controller.invitedMembersCount,
             icon: invited.icon ?? Icons.hourglass_top_rounded,
             accentColor: invited.tone.color(context),
