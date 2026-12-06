@@ -151,7 +151,9 @@ class NetworkPosLifecyclePresentationCoordinator {
     if (!controller.canManageAgreements) return;
     final confirmed = await CustomDialog.confirmation(
       title: 'اعتماد الاتفاقية',
-      message: 'سيتم اعتماد الإصدار ' + agreement.version.toString() +
+      message:
+          'سيتم اعتماد الإصدار ' +
+          agreement.version.toString() +
           ' كاتفاقية نشطة للعلاقة. لا يمكن تعديل الإصدار بعد اعتماده.',
       confirmLabel: 'اعتماد الاتفاقية',
       onConfirm: () {},
@@ -171,7 +173,8 @@ class NetworkPosLifecyclePresentationCoordinator {
     if (!controller.canManageAgreements) return;
     final confirmed = await CustomDialog.confirmation(
       title: 'إنهاء الاتفاقية',
-      message: 'سيتم إنهاء الاتفاقية النشطة. لن تُحذف بياناتها أو سجل اعتمادها.',
+      message:
+          'سيتم إنهاء الاتفاقية النشطة. لن تُحذف بياناتها أو سجل اعتمادها.',
       confirmLabel: 'إنهاء الاتفاقية',
       onConfirm: () {},
     ).showDialog();
