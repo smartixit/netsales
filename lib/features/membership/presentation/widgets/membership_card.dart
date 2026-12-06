@@ -14,12 +14,10 @@ class MembershipCard extends StatelessWidget {
   const MembershipCard({
     super.key,
     required this.member,
-    required this.onDetails,
     required this.actions,
   });
 
   final WorkspaceMemberEntity member;
-  final VoidCallback onDetails;
   final Widget actions;
 
   @override
