@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_entitlement_feature_card.dart';
-import 'package:netsales/features/billing/presentation/widgets/billing_trial_policy_summary.dart';
+import 'package:netsales/widgets/badges/custom_status_badge.dart';
+import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 
 class BillingEntitlementsSection extends StatelessWidget {
@@ -15,11 +17,9 @@ class BillingEntitlementsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rawFeatures = controller.entitlements.value?['features'];
-    final features = rawFeatures is List
-        ? rawFeatures.whereType<Map<String, dynamic>>().toList(growable: false)
-        : const <Map<String, dynamic>>[];
-    final trial = controller.entitlements.value?['trial'];
+    final entitlements = controller.entitlements.value;
+    final features = entitlements?.features ?? const [];
+    final trial = entitlements?.trial;
     final columns = AppBreakpoints.columnsFor(context).clamp(1, 3).toInt();
     final colors = AppColors.of(context);
 
@@ -62,13 +62,41 @@ class BillingEntitlementsSection extends StatelessWidget {
               mainAxisSpacing: AppSpacing.md,
               mainAxisExtent: 224,
             ),
-            itemBuilder: (context, index) => BillingEntitlementFeatureCard(
-              feature: features[index],
+            itemBuilder: (context, index) =>
+                BillingEntitlementFeatureCard(feature: features[index]),
+          ),
+        if (trial != null) ...[
+          AppSpacing.vLg,
+          CustomSurfaceCard(
+            padding: EdgeInsets.all(AppSpacing.md),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('سياسة الفترة التجريبية', style: AppTypography.titleSmall),
+                AppSpacing.vXs,
+                CustomStatusBadge.fromPresentation(
+                  EnumPresentationRegistry.resolveBillingTrialEntitlementMode(
+                    trial.entitlementMode,
+                  ),
+                ),
+                if (trial.durationValue != null) ...[
+                  AppSpacing.vXs,
+                  Text(
+                    'المدة: ${trial.durationValue} ${trial.durationUnit.wireValue.isEmpty ? 'حسب سياسة الخادم' : trial.durationUnit.wireValue}',
+                    style: AppTypography.bodySmall,
+                  ),
+                ],
+                if (trial.status != null) ...[
+                  AppSpacing.vXs,
+                  CustomStatusBadge.fromPresentation(
+                    EnumPresentationRegistry.resolveBillingStatus(
+                      trial.status!,
+                    ),
+                  ),
+                ],
+              ],
             ),
           ),
-        if (trial is Map<String, dynamic>) ...[
-          AppSpacing.vLg,
-          BillingTrialPolicySummary(trial: trial),
         ],
       ],
     );

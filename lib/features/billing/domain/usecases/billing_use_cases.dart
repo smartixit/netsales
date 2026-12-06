@@ -4,7 +4,9 @@ import 'package:netsales/features/billing/domain/entities/billing_account_contac
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
+import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 
 class BillingUseCases {
@@ -34,6 +36,8 @@ class BillingUseCases {
       repository.deleteContact(id, contactId);
   Future<BillingPayload> plans(int id, Map<String, dynamic> query) =>
       repository.getPlans(id, query);
+  Future<BillingEntitlementsEntity> entitlements(int id) =>
+      repository.getEntitlements(id);
   Future<BillingPayload> reportsCatalog(int networkId) =>
       repository.getReportsCatalog(networkId);
   Future<BillingPayload> billingReport(
@@ -51,7 +55,7 @@ class BillingUseCases {
     String type,
     Map<String, dynamic> query,
   ) => repository.exportBillingReport(networkId, type, query);
-  Future<BillingPayload> trialEligibility(int id, int priceId) =>
+  Future<BillingTrialEligibilityEntity> trialEligibility(int id, int priceId) =>
       repository.getTrialEligibility(id, priceId);
   Future<BillingPayload> purchase(int id, int priceId) =>
       repository.purchase(id, priceId);

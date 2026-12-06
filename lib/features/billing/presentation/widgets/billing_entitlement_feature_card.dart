@@ -4,6 +4,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlement_feature_entity.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_resource_quota_indicator.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
@@ -14,17 +15,14 @@ class BillingEntitlementFeatureCard extends StatelessWidget {
     super.key,
   });
 
-  final Map<String, dynamic> feature;
+  final BillingEntitlementFeatureEntity feature;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final available = feature['available'] == true;
-    final rawQuota = feature['quota'];
-    final quota = rawQuota is Map
-        ? Map<String, dynamic>.from(rawQuota)
-        : const <String, dynamic>{};
-    final configuredValue = feature['configured_value']?.toString();
+    final available = feature.available;
+    final quota = feature.quota;
+    final configuredValue = feature.configuredValue;
 
     return CustomSurfaceCard(
       padding: EdgeInsets.all(AppSpacing.lg),
@@ -50,9 +48,7 @@ class BillingEntitlementFeatureCard extends StatelessWidget {
               AppSpacing.hSm,
               Expanded(
                 child: Text(
-                  feature['name']?.toString() ??
-                      feature['feature_key']?.toString() ??
-                      'ميزة',
+                  feature.name,
                   style: AppTypography.titleSmall,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
@@ -84,7 +80,7 @@ class BillingEntitlementFeatureCard extends StatelessWidget {
               ),
             ),
           ],
-          if (quota.isNotEmpty) ...[
+          if (quota != null) ...[
             AppSpacing.vMd,
             Divider(height: 1, color: colors.outlineVariant),
             AppSpacing.vSm,

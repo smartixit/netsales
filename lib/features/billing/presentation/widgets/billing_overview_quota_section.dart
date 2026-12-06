@@ -3,6 +3,7 @@ import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlement_feature_entity.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_resource_quota_indicator.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 
@@ -12,7 +13,7 @@ class BillingOverviewQuotaSection extends StatelessWidget {
     super.key,
   });
 
-  final List<Map<String, dynamic>> features;
+  final List<BillingEntitlementFeatureEntity> features;
 
   @override
   Widget build(BuildContext context) {
@@ -65,10 +66,7 @@ class BillingOverviewQuotaSection extends StatelessWidget {
           ),
           itemBuilder: (context, index) {
             final feature = features[index];
-            final rawQuota = feature['quota'];
-            final quota = rawQuota is Map
-                ? Map<String, dynamic>.from(rawQuota)
-                : const <String, dynamic>{};
+            final quota = feature.quota!;
 
             return CustomSurfaceCard(
               padding: EdgeInsets.all(AppSpacing.md),
@@ -93,9 +91,7 @@ class BillingOverviewQuotaSection extends StatelessWidget {
                       AppSpacing.hSm,
                       Expanded(
                         child: Text(
-                          feature['name']?.toString() ??
-                              feature['feature_key']?.toString() ??
-                              'مورد',
+                          feature.name,
                           style: AppTypography.titleSmall,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,

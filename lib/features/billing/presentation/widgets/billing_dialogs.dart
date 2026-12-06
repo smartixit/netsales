@@ -3,6 +3,7 @@ import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/enums/billing_status.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/enums/billing_subscription_event_type.dart';
+import 'package:netsales/core/enums/billing_trial_duration_unit.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/services/file_picker_service.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_contact_entity.dart';
@@ -13,6 +14,7 @@ import 'package:netsales/features/billing/presentation/controllers/billing_contr
 import 'package:netsales/features/billing/domain/entities/billing_amount_parser.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_trial_policy_summary.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
+import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
 import 'package:netsales/widgets/indicators/custom_interactive_amount_text.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_invoice_details_content.dart';
@@ -738,21 +740,12 @@ class BillingDialogs {
   ) async {
     final eligibility = await controller.checkTrial(priceId);
     if (eligibility == null) return;
-    final ready = eligibility['purchase_ready'] == true;
-    final rawTrial = eligibility['trial'];
-    final trial = rawTrial is Map
-        ? Map<String, dynamic>.from(rawTrial)
-        : const <String, dynamic>{};
-    final trialEligible = trial['eligible'] == true;
-    final rawPolicy = trial['policy'];
-    final trialPolicy = rawPolicy is Map
-        ? Map<String, dynamic>.from(rawPolicy)
-        : null;
-    final blockers =
-        (eligibility['purchase_blockers'] as List<dynamic>? ??
-                const <dynamic>[])
-            .map((item) => _purchaseBlockerLabel(item.toString()))
-            .join('، ');
+    final ready = eligibility.purchaseReady;
+    final trialEligible = eligibility.trialEligible;
+    final trialPolicy = eligibility.trial;
+    final blockers = eligibility.blockers
+        .map(_purchaseBlockerLabel)
+        .join('، ');
     final accepted = await CustomDialog.show(
       type: ready ? DialogType.confirmation : DialogType.warning,
       title: 'تأكيد الاشتراك',
@@ -763,16 +756,37 @@ class BillingDialogs {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (!trialEligible && trial['reason_code'] != null)
+          if (!trialEligible && eligibility.reasonCode != null)
             Text(
-              'سبب عدم الأهلية: ${_trialReasonLabel(trial['reason_code'].toString())}',
+              'سبب عدم الأهلية: ${_trialReasonLabel(eligibility.reasonCode!)}',
             ),
           if (trialPolicy != null)
-            BillingTrialPolicySummary(
-              trial: trialPolicy,
-              showAdjustments: false,
-              showLifecycle: false,
-              title: 'شروط التجربة لهذا السعر',
+            CustomSurfaceCard(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('شروط التجربة لهذا السعر', style: AppTypography.titleSmall),
+                  const SizedBox(height: 8),
+                  CustomStatusBadge.fromPresentation(
+                    EnumPresentationRegistry.resolveBillingTrialEntitlementMode(
+                      trialPolicy.entitlementMode,
+                    ),
+                  ),
+                  if (trialPolicy.durationValue != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'مدة التجربة: ${trialPolicy.durationValue} ${switch (trialPolicy.durationUnit) {
+                        BillingTrialDurationUnit.hour => 'ساعة',
+                        BillingTrialDurationUnit.day => 'يوم',
+                        BillingTrialDurationUnit.week => 'أسبوع',
+                        BillingTrialDurationUnit.month => 'شهر',
+                        BillingTrialDurationUnit.unknown => 'غير محددة',
+                      }}',
+                    ),
+                  ],
+                ],
+              ),
             ),
         ],
       ),

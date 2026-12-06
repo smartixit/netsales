@@ -10,7 +10,10 @@ import 'package:netsales/features/billing/domain/entities/billing_account_contac
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlement_feature_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
+import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_cursor_page_state.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
@@ -159,10 +162,11 @@ class BillingController extends GetxController {
   bool get hasPendingPaymentForOutstandingInvoice =>
       _minorAmount(outstandingInvoice?['pending_payment_minor']) > 0;
 
-  List<Map<String, dynamic>> get resourceQuotaFeatures =>
-      _rowsFromValue(entitlements.value?['features'])
-          .where((feature) => feature['quota'] is Map)
-          .toList(growable: false);
+  List<BillingEntitlementFeatureEntity> get resourceQuotaFeatures =>
+      entitlements.value?.features
+          .where((feature) => feature.quota != null)
+          .toList(growable: false) ??
+      const <BillingEntitlementFeatureEntity>[];
 
   List<BillingCurrencyEntity> get availableAccountCurrencies {
     final usedCurrencyIds = accounts
@@ -177,7 +181,7 @@ class BillingController extends GetxController {
   final paymentMethods = <Map<String, dynamic>>[].obs;
   final selectedPaymentMethodId = RxnInt();
   final paymentProof = Rxn<AppPickedFileModel>();
-  final entitlements = Rxn<Map<String, dynamic>>();
+  final entitlements = Rxn<BillingEntitlementsEntity>();
   final account = Rxn<BillingAccountEntity>();
   final errorMessage = RxnString();
   final isLoading = false.obs;
@@ -617,7 +621,7 @@ class BillingController extends GetxController {
     errorMessage.value = null;
 
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<Object>([
         useCases.account(id),
         useCases.entitlements(id),
         useCases.paymentMethods(id),
@@ -630,7 +634,7 @@ class BillingController extends GetxController {
       }
 
       account.value = results[0] as BillingAccountEntity;
-      entitlements.value = _object(results[1] as BillingPayload);
+      entitlements.value = results[1] as BillingEntitlementsEntity;
       paymentMethods.assignAll(_rows(results[2] as BillingPayload));
 
       if (selectedPaymentMethodId.value == null ||
@@ -874,20 +878,19 @@ class BillingController extends GetxController {
     );
   }
 
-  Future<Map<String, dynamic>?> checkTrial(int priceId) async {
+  Future<BillingTrialEligibilityEntity?> checkTrial(int priceId) async {
     final id = selectedAccountId.value;
     final revision = _revision;
     final network = networkId();
     if (id == null || network == null) return null;
     try {
-      final payload = await useCases.trialEligibility(id, priceId);
+      final eligibility = await useCases.trialEligibility(id, priceId);
       if (revision != _revision ||
           id != selectedAccountId.value ||
           network != networkId()) {
         return null;
       }
-      final value = payload.data['data'] ?? payload.data;
-      return value is Map ? Map<String, dynamic>.from(value) : null;
+      return eligibility;
     } catch (error) {
       errorMessage.value = AppException.sanitizeMessage(
         error,

@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_resource_quota_entity.dart';
 
 class BillingResourceQuotaIndicator extends StatelessWidget {
   const BillingResourceQuotaIndicator({
@@ -10,17 +11,17 @@ class BillingResourceQuotaIndicator extends StatelessWidget {
     super.key,
   });
 
-  final Map<String, dynamic> quota;
+  final BillingResourceQuotaEntity quota;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final used = (quota['used'] as num?)?.toInt() ?? 0;
-    final limit = (quota['limit'] as num?)?.toInt();
-    final remaining = (quota['remaining'] as num?)?.toInt();
-    final percentage = (quota['utilization_percent'] as num?)?.toDouble();
-    final unlimited = quota['unlimited'] == true;
-    final exhausted = quota['exhausted'] == true;
+    final used = quota.used;
+    final limit = quota.limit;
+    final remaining = quota.remaining;
+    final percentage = quota.utilizationPercent;
+    final unlimited = quota.unlimited;
+    final exhausted = quota.exhausted;
     final progress = (percentage ?? 0).clamp(0.0, 100.0) / 100;
     final progressColor = exhausted ? colors.error : colors.primary;
 
