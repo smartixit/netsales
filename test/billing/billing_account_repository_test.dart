@@ -141,7 +141,11 @@ class _BillingRemoteDataSource implements BillingRemoteDataSource {
   Future<ApiResponse<Map<String, dynamic>>> getNetworkAccounts(
     int networkId,
   ) async => _success({
-    'data': [_account],
+    'data': {
+      'data': [_account],
+      'current_page': 1,
+      'per_page': 25,
+    },
   }, message: 'تم تحميل الحسابات.');
 
   @override
