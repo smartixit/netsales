@@ -1,3 +1,4 @@
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_dialogs.dart';
 import 'package:get/get.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
@@ -17,16 +18,10 @@ class BillingAccountProfileSection extends StatelessWidget {
   });
 
   final BillingController controller;
-  final Map<String, dynamic> account;
+  final BillingAccountEntity account;
 
   @override
   Widget build(BuildContext context) {
-    final contacts = account['contacts'] is List
-        ? (account['contacts'] as List)
-              .whereType<Map<String, dynamic>>()
-              .toList(growable: false)
-        : const <Map<String, dynamic>>[];
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -45,15 +40,8 @@ class BillingAccountProfileSection extends StatelessWidget {
                   items: controller.accounts
                       .map((item) {
                         return DropdownItem<int>(
-                          value: (item['billing_account_id'] as num).toInt(),
-                          child: Text(
-                            (item['default_currency'] is Map<String, dynamic>
-                                    ? item['default_currency']['code']
-                                          ?.toString()
-                                    : null) ??
-                                item['legal_name']?.toString() ??
-                                'حساب فوترة',
-                          ),
+                          value: item.billingAccountId,
+                          child: Text(item.defaultCurrency.code),
                         );
                       })
                       .toList(growable: false),
@@ -63,14 +51,14 @@ class BillingAccountProfileSection extends StatelessWidget {
                   hint: 'اختر حساب الفوترة',
                 ),
               Text(
-                account['legal_name']?.toString() ?? 'حساب الشبكة',
+                account.legalName,
                 style: AppTypography.titleMedium,
               ),
               const SizedBox(height: 4),
               Text(
-                'رقم الحساب: ${account['account_number']?.toString() ?? '—'}',
+                'رقم الحساب: ${account.accountNumber}',
               ),
-              Text('البريد: ${account['billing_email']?.toString() ?? '—'}'),
+              Text('البريد: ${account.billingEmail ?? '—'}'),
               const SizedBox(height: 12),
               Wrap(
                 spacing: 8,
@@ -92,12 +80,12 @@ class BillingAccountProfileSection extends StatelessWidget {
               const SizedBox(height: 12),
               Text('جهات الاتصال', style: AppTypography.titleSmall),
               const SizedBox(height: 6),
-              if (contacts.isEmpty)
+              if (account.contacts.isEmpty)
                 const CustomEmptyState.compact(
                   title: 'لا توجد جهات اتصال مسجلة',
                 )
               else
-                ...contacts.map(
+                ...account.contacts.map(
                   (contact) => BillingContactTile(
                     controller: controller,
                     contact: contact,
