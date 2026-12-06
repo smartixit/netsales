@@ -6,11 +6,9 @@ import 'package:netsales/core/enums/role_key.dart';
 import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
-import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
 import 'package:netsales/features/membership/domain/entities/membership_operation_result.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
-import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
 
 /// سلوك مشترك موحد لإدارة العضويات؛ تختلف الشبكة ونقطة البيع فقط في بوابات UseCases.
 abstract class BaseMembershipsController extends GetxController {
@@ -78,15 +76,7 @@ abstract class BaseMembershipsController extends GetxController {
 
 
 
-  List<CustomSearchFilterOption<String?>> get filterOptions => [
-    const CustomSearchFilterOption<String?>(label: 'جميع الحالات', value: null, icon: Icons.all_inbox_rounded),
-    for (final status in MembershipStatus.values.where((status) => status != MembershipStatus.unknown))
-      CustomSearchFilterOption<String?>(
-        label: EnumPresentationRegistry.resolveMembershipStatus(status).label,
-        value: status.wireValue,
-        icon: EnumPresentationRegistry.resolveMembershipStatus(status).icon ?? Icons.label_outline_rounded,
-      ),
-  ];
+
 
   @override
   void onInit() {
