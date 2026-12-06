@@ -23,15 +23,8 @@ class TwoFactorAuthScreen extends GetView<TwoFactorAuthController> {
       showBackButton: true,
       onBackPressed: controller.cancelAndGoBack,
       maxWidth: AppBreakpoints.maxFormWidth,
-      body: SingleChildScrollView(
-        physics: const BouncingScrollPhysics(),
-        padding: EdgeInsets.fromLTRB(
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.appBarHeight + AppSpacing.md,
-          context.responsive(mobile: AppSpacing.lg, tablet: AppSpacing.xl),
-          AppSpacing.md,
-        ),
-        child: Column(
+      applyDefaultContentPadding: true,
+      body: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             OtpVerificationHeader(
