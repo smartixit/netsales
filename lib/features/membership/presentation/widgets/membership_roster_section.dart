@@ -71,9 +71,11 @@ class MembershipRosterSection extends StatelessWidget {
                     end: BorderSide(
                       color: colors.outlineVariant.withValues(alpha: .42),
                     ),
-                    top: BorderSide(
-                      color: colors.outlineVariant.withValues(alpha: .42),
-                    ),
+                    top: isFirst
+                        ? BorderSide(
+                            color: colors.outlineVariant.withValues(alpha: .42),
+                          )
+                        : BorderSide.none,
                     bottom: BorderSide(
                       color: colors.outlineVariant.withValues(alpha: .42),
                     ),
