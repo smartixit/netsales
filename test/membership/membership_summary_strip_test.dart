@@ -38,10 +38,7 @@ void main() {
     expect(find.text('12'), findsOneWidget);
     expect(find.text('13'), findsOneWidget);
     expect(find.text('الإجمالي'), findsOneWidget);
-    expect(
-      find.text('الأعداد تعكس السجلات المحمّلة حالياً فقط'),
-      findsNothing,
-    );
+    expect(find.text('الأعداد تعكس السجلات المحمّلة حالياً فقط'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
