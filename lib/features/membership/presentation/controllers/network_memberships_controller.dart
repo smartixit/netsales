@@ -36,7 +36,7 @@ class NetworkMembershipsController extends BaseMembershipsController {
   @override
   String get pageTitle => 'إدارة أعضاء الشبكة';
   @override
-  String get pageSubtitle => 'إدارة وتعيين صلاحيات موظفي ومشغلي الشبكة، والتحكم بحالات تفعيل العضويات فورياً.';
+  String get pageSubtitle => 'إدارة صلاحيات فريق الشبكة وعضوياته.';
   @override
   IconData get pageIcon => Icons.people_alt_rounded;
   @override
