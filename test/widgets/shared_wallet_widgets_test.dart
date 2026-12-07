@@ -134,6 +134,7 @@ void main() {
       required double width,
       String? secondaryLogoUrl,
       VoidCallback? onAddRecord,
+      String walletUuid = 'wallet-123456789',
     }) {
       return SizedBox(
         width: width,
@@ -142,7 +143,7 @@ void main() {
           subtitle: 'ضمن شبكة الاختبار',
           logoUrl: null,
           secondaryLogoUrl: secondaryLogoUrl,
-          walletUuid: 'wallet-123456789',
+          walletUuid: walletUuid,
           balance: 125000,
           currencyCode: 'ر.ي',
           isBalanceHidden: false,
@@ -220,7 +221,7 @@ void main() {
 
         expect(tester.takeException(), isNull);
         expect(find.byType(CustomWalletBalanceCard), findsOneWidget);
-        expect(find.text('الرصيد المتاح'), findsOneWidget);
+        expect(find.text('محفظة نقطة البيع الرئيسية'), findsOneWidget);
       },
     );
 
@@ -246,35 +247,50 @@ void main() {
     );
 
     testWidgets(
-      'keeps the balance hierarchy within narrow POS and network cards',
+      'adapts all card sections across common mobile widths without flex errors',
       (tester) async {
-        for (final configuration in [
-          (width: 280.0, secondaryLogoUrl: null, hasAddRecord: false),
-          (
-            width: 340.0,
-            secondaryLogoUrl: 'https://example.com/network.png',
-            hasAddRecord: true,
-          ),
-        ]) {
+        for (final width in [280.0, 320.0, 359.0, 360.0, 390.0, 430.0]) {
           await tester.pumpWidget(
             buildTestApp(
               buildWalletCard(
-                width: configuration.width,
-                secondaryLogoUrl: configuration.secondaryLogoUrl,
-                onAddRecord: configuration.hasAddRecord ? () {} : null,
+                width: width,
+                secondaryLogoUrl: 'https://example.com/network.png',
+                onAddRecord: () {},
               ),
             ),
           );
           await tester.pump();
 
           expect(find.byType(CustomWalletBalanceCard), findsOneWidget);
-          expect(find.text('الرصيد المتاح'), findsOneWidget);
+          expect(find.text('محفظة نقطة البيع الرئيسية'), findsOneWidget);
+          expect(find.byTooltip('إضافة سجل'), findsOneWidget);
           expect(
             find.text('إضافة سجل'),
-            findsNWidgets(configuration.hasAddRecord ? 1 : 0),
+            findsNWidgets(width < 360 ? 0 : 1),
           );
           expect(tester.takeException(), isNull);
         }
+      },
+    );
+
+    testWidgets(
+      'keeps the footer stable when actions or wallet identifier are absent',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestApp(
+            buildWalletCard(
+              width: 280,
+              onAddRecord: null,
+              walletUuid: '',
+            ),
+          ),
+        );
+        await tester.pump();
+
+        expect(find.text('XXXXXXXXXX'), findsOneWidget);
+        expect(find.byTooltip('نسخ رقم المحفظة'), findsNothing);
+        expect(find.byTooltip('إضافة سجل'), findsNothing);
+        expect(tester.takeException(), isNull);
       },
     );
   });
