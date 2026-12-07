@@ -154,6 +154,21 @@ void main() {
       );
     }
 
+    testWidgets(
+      'constrains the header flex row to the available card width',
+      (tester) async {
+        await tester.pumpWidget(buildTestApp(buildWalletCard(width: 280)));
+        await tester.pump();
+
+        expect(find.text('محفظة نقطة البيع الرئيسية'), findsOneWidget);
+        expect(
+          tester.getSize(find.byType(CustomWalletBalanceCard)).width,
+          280,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
     testWidgets('uses the wallet image as its only background asset', (
       tester,
     ) async {
