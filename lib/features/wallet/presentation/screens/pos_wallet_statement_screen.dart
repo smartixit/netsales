@@ -9,6 +9,7 @@ import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_filter_ribbon.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_hero_card.dart';
+import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_credit_limit_management_tile.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_ledger_tile.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_purchasing_power_gauge.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart';
@@ -143,6 +144,12 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                       ],
                     ),
                     AppSpacing.vMd,
+                    if (controller.canManageCreditLimit) ...[
+                      PosWalletCreditLimitManagementTile(
+                        controller: controller,
+                      ),
+                      AppSpacing.vMd,
+                    ],
                     PosWalletPurchasingPowerGauge(wallet: wallet),
                     AppSpacing.vMd,
                     PosWalletInfoSection(wallet: wallet),
