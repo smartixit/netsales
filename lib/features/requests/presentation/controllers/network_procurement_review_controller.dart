@@ -13,6 +13,7 @@ import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/services/session_service.dart';
 import 'package:netsales/core/services/workspace_service.dart';
+import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_networks_use_case.dart';
@@ -1286,9 +1287,10 @@ class NetworkProcurementReviewController
     final preview = currentPreview.value;
     if (preview == null || !preview.hasModifications) return;
 
-    final rawPaid = double.tryParse(
-      modificationPaidAmountController.text.trim(),
+    final normalizedPaidAmount = AmountFormatter.clean(
+      modificationPaidAmountController.text,
     );
+    final rawPaid = double.tryParse(normalizedPaidAmount);
     final paidAmount = (rawPaid != null && rawPaid > 0) ? rawPaid : null;
 
     await CustomBottomSheet.showConfirmation<void>(
