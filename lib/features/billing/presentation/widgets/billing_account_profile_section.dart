@@ -1,12 +1,13 @@
-import 'package:netsales/features/billing/presentation/widgets/billing_dialogs.dart';
-import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:flutter/material.dart';
+import 'package:netsales/core/themes/app_breakpoints.dart';
+import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
-import 'package:netsales/features/billing/presentation/widgets/billing_contact_tile.dart';
-import 'package:netsales/widgets/cards/custom_surface_card.dart';
-import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
-import 'package:netsales/widgets/inputs/custom_dropdown.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_account_contacts_card.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_account_details_card.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_account_other_currency_card.dart';
 
 class BillingAccountProfileSection extends StatelessWidget {
   const BillingAccountProfileSection({
@@ -16,95 +17,70 @@ class BillingAccountProfileSection extends StatelessWidget {
   });
 
   final BillingController controller;
-  final Map<String, dynamic> account;
+  final BillingAccountEntity account;
 
   @override
   Widget build(BuildContext context) {
-    final contacts = account['contacts'] is List
-        ? (account['contacts'] as List)
-              .whereType<Map<String, dynamic>>()
-              .toList(growable: false)
-        : const <Map<String, dynamic>>[];
+    final colors = AppColors.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: const EdgeInsets.only(top: 18, bottom: 8),
-          child: Text('حساب الفوترة', style: AppTypography.titleMedium),
-        ),
-        CustomSurfaceCard(
-          margin: const EdgeInsets.all(4),
-          padding: const EdgeInsets.all(16),
+          padding: EdgeInsetsDirectional.only(
+            top: AppSpacing.md,
+            bottom: AppSpacing.md,
+            start: AppSpacing.xs,
+            end: AppSpacing.xs,
+          ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (controller.accounts.length > 1)
-                CustomDropdown<int>(
-                  items: controller.accounts
-                      .map((item) {
-                        return DropdownItem<int>(
-                          value: (item['billing_account_id'] as num).toInt(),
-                          child: Text(
-                            (item['default_currency'] is Map<String, dynamic>
-                                    ? item['default_currency']['code']
-                                          ?.toString()
-                                    : null) ??
-                                item['legal_name']?.toString() ??
-                                'حساب فوترة',
-                          ),
-                        );
-                      })
-                      .toList(growable: false),
-                  rxValue: controller.selectedAccountId,
-                  onChanged: controller.selectAccount,
-                  label: 'حساب الفوترة',
-                  hint: 'اختر حساب الفوترة',
-                ),
+              Text('بيانات حساب الفوترة', style: AppTypography.titleMedium),
+              AppSpacing.vXxs,
               Text(
-                account['legal_name']?.toString() ?? 'حساب الشبكة',
-                style: AppTypography.titleMedium,
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'رقم الحساب: ${account['account_number']?.toString() ?? '—'}',
-              ),
-              Text('البريد: ${account['billing_email']?.toString() ?? '—'}'),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  CustomButton.outline(
-                    text: 'تعديل البيانات',
-                    prefix: Icons.edit_outlined,
-                    onPressed: () =>
-                        BillingDialogs.editAccount(controller, account),
-                  ),
-                  CustomButton.primary(
-                    text: 'إضافة جهة اتصال',
-                    prefix: Icons.person_add_alt_1,
-                    onPressed: () => BillingDialogs.addContact(controller),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Text('جهات الاتصال', style: AppTypography.titleSmall),
-              const SizedBox(height: 6),
-              if (contacts.isEmpty)
-                const CustomEmptyState.compact(
-                  title: 'لا توجد جهات اتصال مسجلة',
-                )
-              else
-                ...contacts.map(
-                  (contact) => BillingContactTile(
-                    controller: controller,
-                    contact: contact,
-                  ),
+                'راجع بيانات الحساب، وجهات الاتصال، والحسابات المرتبطة بالعملات الأخرى.',
+                style: AppTypography.bodySmall.copyWith(
+                  color: colors.onSurfaceVariant,
                 ),
+              ),
             ],
           ),
         ),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final details = BillingAccountDetailsCard(
+              controller: controller,
+              account: account,
+            );
+            final contacts = BillingAccountContactsCard(
+              controller: controller,
+              contacts: account.contacts,
+            );
+
+            if (constraints.maxWidth >= AppBreakpoints.tabletMax) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(flex: 11, child: details),
+                  AppSpacing.hLg,
+                  Expanded(flex: 10, child: contacts),
+                ],
+              );
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                details,
+                AppSpacing.vMd,
+                contacts,
+              ],
+            );
+          },
+        ),
+        AppSpacing.vMd,
+        BillingAccountOtherCurrencyCard(controller: controller),
       ],
     );
   }

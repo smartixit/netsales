@@ -1,7 +1,19 @@
-import 'package:netsales/features/billing/data/datasources/billing_remote_data_source.dart';
-
 import 'dart:typed_data';
 
+import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/models/api_response.dart';
+import 'package:netsales/features/billing/data/datasources/billing_remote_data_source.dart';
+import 'package:netsales/features/billing/data/models/billing_account_model.dart';
+import 'package:netsales/features/billing/data/models/billing_currency_model.dart';
+import 'package:netsales/features/billing/data/models/billing_entitlements_model.dart';
+import 'package:netsales/features/billing/data/models/billing_trial_eligibility_model.dart';
+import 'package:netsales/features/billing/data/models/billing_model_values.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 
@@ -9,54 +21,151 @@ class BillingRepositoryImpl implements BillingRepository {
   const BillingRepositoryImpl(this.remote);
   final BillingRemoteDataSource remote;
 
-  BillingPayload _unwrap(dynamic response) {
-    if (response == null || response.data == null || response.success != true) {
-      throw Exception(response?.message ?? 'تعذر إتمام طلب الفوترة.');
+  void _ensureResponseData(
+    ApiResponse<Map<String, dynamic>> response,
+  ) {
+    if (!response.success) {
+      final message = response.message.trim().isNotEmpty
+          ? response.message
+          : 'تعذر إتمام طلب الفوترة.';
+      throw AppException(
+        message,
+        code: 'BILLING_REQUEST_FAILED',
+        details: response.errors,
+      );
     }
+    if (response.data == null) {
+      throw const AppException(
+        'لم تُرجع استجابة الفوترة البيانات المطلوبة.',
+        code: 'BILLING_RESPONSE_DATA_MISSING',
+      );
+    }
+  }
+
+  BillingPayload _unwrap(
+    ApiResponse<Map<String, dynamic>> response, {
+    bool allowEmptyData = false,
+  }) {
+    if (!response.success) {
+      final message = response.message.trim().isNotEmpty
+          ? response.message
+          : 'تعذر إتمام طلب الفوترة.';
+      throw AppException(
+        message,
+        code: 'BILLING_REQUEST_FAILED',
+        details: response.errors,
+      );
+    }
+
+    if (response.data == null && !allowEmptyData) {
+      throw const AppException(
+        'لم تُرجع استجابة الفوترة البيانات المطلوبة.',
+        code: 'BILLING_RESPONSE_DATA_MISSING',
+      );
+    }
+
     return BillingPayload.fromJson(
-      Map<String, dynamic>.from(response.data as Map),
+      response.data == null
+          ? const <String, dynamic>{}
+          : Map<String, dynamic>.from(response.data!),
+      message: response.message,
     );
   }
 
   @override
-  Future<BillingPayload> getCurrencies() async =>
-      _unwrap(await remote.getCurrencies());
+  Future<List<BillingCurrencyEntity>> getCurrencies() async {
+    final payload = _unwrap(await remote.getCurrencies());
+    final rawCurrencies =
+        payload.data['data'] ?? payload.data['items'] ?? payload.data;
+    return BillingModelValues.maps(rawCurrencies)
+        .map(BillingCurrencyModel.fromJson)
+        .toList(growable: false);
+  }
   @override
-  Future<BillingPayload> getNetworkAccounts(int id) async =>
-      _unwrap(await remote.getNetworkAccounts(id));
+  Future<List<BillingAccountEntity>> getNetworkAccounts(int id) async {
+    final payload = _unwrap(await remote.getNetworkAccounts(id));
+    var rawAccounts =
+        payload.data['data'] ?? payload.data['items'] ?? payload.data;
+    if (rawAccounts is Map) {
+      rawAccounts = rawAccounts['data'] ?? rawAccounts['items'];
+    }
+    return BillingModelValues.maps(rawAccounts)
+        .map(BillingAccountModel.fromJson)
+        .toList(growable: false);
+  }
   @override
   Future<BillingPayload> createNetworkAccount(
     int networkId,
     int currencyId,
   ) async => _unwrap(await remote.createNetworkAccount(networkId, currencyId));
   @override
-  Future<BillingPayload> getAccount(int id) async =>
-      _unwrap(await remote.getAccount(id));
+  Future<BillingAccountEntity> getAccount(int id) async {
+    final payload = _unwrap(await remote.getAccount(id));
+    final rawAccount = payload.data['data'] ?? payload.data;
+    return BillingAccountModel.fromJson(BillingModelValues.map(rawAccount));
+  }
+
   @override
   Future<BillingPayload> updateAccount(
     int id,
-    Map<String, dynamic> data,
-  ) async => _unwrap(await remote.updateAccount(id, data));
+    BillingAccountUpdateEntity input,
+  ) async => _unwrap(
+    await remote.updateAccount(id, {
+      'legal_name': input.legalName,
+      'billing_email': input.billingEmail,
+      'tax_number': input.taxNumber,
+      'billing_address': input.billingAddress,
+      'payment_terms_days': input.paymentTermsDays,
+    }),
+  );
+
   @override
   Future<BillingPayload> createContact(
     int id,
-    Map<String, dynamic> data,
-  ) async => _unwrap(await remote.createContact(id, data));
+    BillingAccountContactInputEntity input,
+  ) async => _unwrap(
+    await remote.createContact(id, {
+      'name': input.name,
+      'email': input.email,
+      'phone': input.phone,
+      if (input.isPrimary != null) 'is_primary': input.isPrimary,
+      if (input.receivesInvoices != null)
+        'receives_invoices': input.receivesInvoices,
+    }),
+  );
+
   @override
   Future<BillingPayload> updateContact(
     int id,
     int contactId,
-    Map<String, dynamic> data,
-  ) async => _unwrap(await remote.updateContact(id, contactId, data));
+    BillingAccountContactInputEntity input,
+  ) async => _unwrap(
+    await remote.updateContact(id, contactId, {
+      'name': input.name,
+      'email': input.email,
+      'phone': input.phone,
+      if (input.isPrimary != null) 'is_primary': input.isPrimary,
+      if (input.receivesInvoices != null)
+        'receives_invoices': input.receivesInvoices,
+    }),
+  );
   @override
   Future<BillingPayload> deleteContact(int id, int contactId) async =>
-      _unwrap(await remote.deleteContact(id, contactId));
+      _unwrap(
+        await remote.deleteContact(id, contactId),
+        allowEmptyData: true,
+      );
   @override
   Future<BillingPayload> getPlans(int id, Map<String, dynamic> query) async =>
       _unwrap(await remote.getPlans(id, query));
   @override
-  Future<BillingPayload> getEntitlements(int id) async =>
-      _unwrap(await remote.getEntitlements(id));
+  Future<BillingEntitlementsEntity> getEntitlements(int id) async {
+    final response = await remote.getEntitlements(id);
+    _ensureResponseData(response);
+    return BillingEntitlementsModel.fromJson(
+      BillingModelValues.map(response.data),
+    );
+  }
   @override
   Future<BillingPayload> getReportsCatalog(int networkId) async =>
       _unwrap(await remote.getReportsCatalog(networkId));
@@ -80,8 +189,16 @@ class BillingRepositoryImpl implements BillingRepository {
     Map<String, dynamic> query,
   ) => remote.exportBillingReport(id, type, query);
   @override
-  Future<BillingPayload> getTrialEligibility(int id, int priceId) async =>
-      _unwrap(await remote.getTrialEligibility(id, priceId));
+  Future<BillingTrialEligibilityEntity> getTrialEligibility(
+    int id,
+    int priceId,
+  ) async {
+    final response = await remote.getTrialEligibility(id, priceId);
+    _ensureResponseData(response);
+    return BillingTrialEligibilityModel.fromJson(
+      BillingModelValues.map(response.data),
+    );
+  }
   @override
   Future<BillingPayload> purchase(int id, int priceId) async =>
       _unwrap(await remote.purchase(id, priceId));

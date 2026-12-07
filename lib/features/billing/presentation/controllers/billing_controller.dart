@@ -2,10 +2,18 @@ import 'dart:async';
 
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/enums/billing_status.dart';
 import 'package:netsales/core/models/app_picked_file_model.dart';
 import 'package:netsales/core/utils/idempotency_helper.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlement_feature_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
+import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_cursor_page_state.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
@@ -31,8 +39,8 @@ class BillingController extends GetxController {
   final isStatementLoading = false.obs;
   int _statementRevision = 0;
 
-  final accounts = <Map<String, dynamic>>[].obs;
-  final currencies = <Map<String, dynamic>>[].obs;
+  final accounts = <BillingAccountEntity>[].obs;
+  final currencies = <BillingCurrencyEntity>[].obs;
   final selectedCurrencyId = RxnInt();
 
   final plansPage = BillingCursorPageState(identityKey: 'plan_id');
@@ -108,18 +116,80 @@ class BillingController extends GetxController {
   RxList<Map<String, dynamic>> get payments => paymentsPage.items;
   RxList<Map<String, dynamic>> get creditNotes => creditNotesPage.items;
   RxList<Map<String, dynamic>> get refunds => refundsPage.items;
+  List<Map<String, dynamic>> get chronologicalEventRows =>
+      eventRows.reversed.toList(growable: false);
+
+  Map<String, dynamic>? get currentSubscription =>
+      subscriptions.firstWhereOrNull((subscription) {
+        final status = BillingStatus.fromWire(
+          subscription['status']?.toString(),
+        );
+        return switch (status) {
+          BillingStatus.incomplete ||
+          BillingStatus.trialing ||
+          BillingStatus.active ||
+          BillingStatus.pastDue ||
+          BillingStatus.paused => true,
+          _ => false,
+        };
+      });
+
+  int _minorAmount(dynamic value) => value is num
+      ? value.toInt()
+      : int.tryParse(value?.toString() ?? '') ?? 0;
+
+  Map<String, dynamic>? get outstandingInvoice =>
+      payableInvoice ??
+      invoices.firstWhereOrNull(
+        (invoice) => _minorAmount(invoice['remaining_minor']) > 0,
+      );
+
+  Map<String, dynamic>? get payableInvoice =>
+      invoices.firstWhereOrNull(
+        (invoice) =>
+            invoice['can_submit_payment'] == true &&
+            _minorAmount(invoice['available_to_submit_minor']) > 0,
+      );
+
+  bool get canSubmitOutstandingInvoicePayment {
+    final outstanding = outstandingInvoice;
+    final payable = payableInvoice;
+    return outstanding != null &&
+        payable != null &&
+        outstanding['invoice_id'] == payable['invoice_id'];
+  }
+
+  bool get hasPendingPaymentForOutstandingInvoice =>
+      _minorAmount(outstandingInvoice?['pending_payment_minor']) > 0;
+
+  List<BillingEntitlementFeatureEntity> get resourceQuotaFeatures =>
+      entitlements.value?.features
+          .where((feature) => feature.quota != null)
+          .toList(growable: false) ??
+      const <BillingEntitlementFeatureEntity>[];
+
+  List<BillingCurrencyEntity> get availableAccountCurrencies {
+    final usedCurrencyIds = accounts
+        .map((billingAccount) => billingAccount.defaultCurrency.currencyId)
+        .toSet();
+
+    return currencies
+        .where((currency) => !usedCurrencyIds.contains(currency.currencyId))
+        .toList(growable: false);
+  }
 
   final paymentMethods = <Map<String, dynamic>>[].obs;
   final selectedPaymentMethodId = RxnInt();
   final paymentProof = Rxn<AppPickedFileModel>();
-  final entitlements = Rxn<Map<String, dynamic>>();
-  final account = Rxn<Map<String, dynamic>>();
+  final entitlements = Rxn<BillingEntitlementsEntity>();
+  final account = Rxn<BillingAccountEntity>();
   final errorMessage = RxnString();
   final isLoading = false.obs;
   final isMutating = false.obs;
   final selectedAccountId = RxnInt();
 
   final subscriptionDetails = Rxn<Map<String, dynamic>>();
+  final subscriptionInvoices = <Map<String, dynamic>>[].obs;
   final invoiceDetails = Rxn<Map<String, dynamic>>();
   final invoiceDetailsError = RxnString();
   final isInvoiceDetailsLoading = false.obs;
@@ -142,22 +212,27 @@ class BillingController extends GetxController {
     refundsPage,
   ];
 
-  List<Map<String, dynamic>> _rows(BillingPayload payload) {
-    dynamic value =
-        payload.data['data'] ?? payload.data['items'] ?? payload.data;
-    if (value is Map<String, dynamic>) {
+  List<Map<String, dynamic>> _rows(BillingPayload payload) =>
+      _rowsFromValue(
+        payload.data['data'] ?? payload.data['items'] ?? payload.data,
+      );
+
+  List<Map<String, dynamic>> _rowsFromValue(dynamic value) {
+    if (value is Map<dynamic, dynamic>) {
       value = value['data'] ?? value['items'];
     }
     if (value is! List) return const [];
     return value
-        .whereType<Map<String, dynamic>>()
+        .whereType<Map<dynamic, dynamic>>()
         .map((row) => Map<String, dynamic>.from(row))
         .toList(growable: false);
   }
 
   Map<String, dynamic> _object(BillingPayload payload) {
     final value = payload.data['data'] ?? payload.data;
-    return value is Map ? Map<String, dynamic>.from(value) : payload.data;
+    return value is Map<dynamic, dynamic>
+        ? Map<String, dynamic>.from(value)
+        : payload.data;
   }
 
   Map<String, dynamic> _page(BillingPayload payload) => _object(payload);
@@ -284,6 +359,7 @@ class BillingController extends GetxController {
     _detailsRevision++;
     _detailsSubscriptionId = null;
     subscriptionDetails.value = null;
+    subscriptionInvoices.clear();
     eventsPage.reset();
     usagePage.reset();
   }
@@ -305,6 +381,12 @@ class BillingController extends GetxController {
       filter.dispose();
     }
     super.onClose();
+  }
+
+  void _clearAccountPaymentMethods() {
+    paymentMethods.clear();
+    selectedPaymentMethodId.value = null;
+    paymentProof.value = null;
   }
 
   void _clearWorkspaceData() {
@@ -346,23 +428,32 @@ class BillingController extends GetxController {
     isLoading.value = true;
     errorMessage.value = null;
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<Object>([
         useCases.accounts(network),
         useCases.currencies(),
       ]);
       if (revision != _revision || network != networkId()) return;
 
-      accounts.assignAll(_rows(results[0]));
-      currencies.assignAll(_rows(results[1]));
-      if (selectedCurrencyId.value == null && currencies.isNotEmpty) {
-        selectedCurrencyId.value = (currencies.first['currency_id'] as num)
-            .toInt();
+      accounts.assignAll(results[0] as List<BillingAccountEntity>);
+      currencies.assignAll(results[1] as List<BillingCurrencyEntity>);
+
+      final availableCurrencies = accounts.isEmpty
+          ? currencies
+          : availableAccountCurrencies;
+      final selectedCurrencyIsAvailable = availableCurrencies.any(
+        (currency) => currency.currencyId == selectedCurrencyId.value,
+      );
+      if (availableCurrencies.isNotEmpty &&
+          !selectedCurrencyIsAvailable) {
+        selectedCurrencyId.value = availableCurrencies.first.currencyId;
       }
 
       if (accounts.isEmpty) {
         _resetCollectionFilters();
         selectedAccountId.value = null;
         account.value = null;
+        entitlements.value = null;
+        _clearAccountPaymentMethods();
         statementData.value = null;
         statementError.value = null;
         _statementRevision++;
@@ -379,12 +470,15 @@ class BillingController extends GetxController {
       final previousAccountId = selectedAccountId.value;
       final chosen =
           accounts.firstWhereOrNull(
-            (row) => row['billing_account_id'] == previousAccountId,
+            (row) => row.billingAccountId == previousAccountId,
           ) ??
           accounts.first;
-      final chosenId = (chosen['billing_account_id'] as num).toInt();
+      final chosenId = chosen.billingAccountId;
       if (previousAccountId != chosenId) {
         _resetCollectionFilters();
+        account.value = null;
+        entitlements.value = null;
+        _clearAccountPaymentMethods();
         _invalidateAccountPages(clearItems: true);
         _clearSubscriptionDetails();
       }
@@ -404,21 +498,22 @@ class BillingController extends GetxController {
 
   Future<void> _executeBillingMutation({
     required String loadingMessage,
-    required String successMessage,
     required String errorTitle,
     required String errorFallback,
-    required Future<void> Function() mutation,
+    required Future<BillingPayload> Function() mutation,
     Future<void> Function()? refreshAfterSuccess,
   }) async {
     if (isMutating.value || isClosed) return;
 
     var succeeded = false;
     var refreshFailed = false;
+    String? serverSuccessMessage;
     isMutating.value = true;
     try {
       try {
         await CustomAnimationOverlay.showLoading(message: loadingMessage);
-        await mutation();
+        final result = await mutation();
+        serverSuccessMessage = result.message;
         succeeded = true;
       } on AppException catch (error) {
         if (!isClosed) {
@@ -459,11 +554,13 @@ class BillingController extends GetxController {
       }
 
       try {
-        await CustomAnimationOverlay.showSuccess(message: successMessage);
+        await CustomAnimationOverlay.showSuccess(
+          message: serverSuccessMessage ?? '',
+        );
       } catch (_) {
         CustomSnackbar.show(
           title: 'تم تنفيذ العملية',
-          message: 'تم حفظ التغيير، لكن تعذر عرض حركة النجاح.',
+          message: serverSuccessMessage ?? '',
           type: SnackType.info,
         );
       }
@@ -487,12 +584,9 @@ class BillingController extends GetxController {
 
     await _executeBillingMutation(
       loadingMessage: 'جاري إنشاء حساب الفوترة...',
-      successMessage: 'تم إنشاء حساب الفوترة بنجاح.',
       errorTitle: 'تعذر إنشاء حساب الفوترة',
       errorFallback: 'تعذر إنشاء حساب الفوترة.',
-      mutation: () async {
-        await useCases.createAccount(network, currencyId);
-      },
+      mutation: () => useCases.createAccount(network, currencyId),
       refreshAfterSuccess: load,
     );
   }
@@ -510,6 +604,8 @@ class BillingController extends GetxController {
     _invoiceDetailsRevision++;
     isInvoiceDetailsLoading.value = false;
     account.value = null;
+    entitlements.value = null;
+    _clearAccountPaymentMethods();
     _invalidateAccountPages(clearItems: true);
     _clearSubscriptionDetails();
     await loadAccountData();
@@ -525,7 +621,7 @@ class BillingController extends GetxController {
     errorMessage.value = null;
 
     try {
-      final results = await Future.wait([
+      final results = await Future.wait<Object>([
         useCases.account(id),
         useCases.entitlements(id),
         useCases.paymentMethods(id),
@@ -537,9 +633,9 @@ class BillingController extends GetxController {
         return;
       }
 
-      account.value = _object(results[0]);
-      entitlements.value = _object(results[1]);
-      paymentMethods.assignAll(_rows(results[2]));
+      account.value = results[0] as BillingAccountEntity;
+      entitlements.value = results[1] as BillingEntitlementsEntity;
+      paymentMethods.assignAll(_rows(results[2] as BillingPayload));
 
       if (selectedPaymentMethodId.value == null ||
           !paymentMethods.any(
@@ -565,6 +661,11 @@ class BillingController extends GetxController {
     } finally {
       if (currentRevision == _revision) isLoading.value = false;
     }
+  }
+
+  void openReports() {
+    if (isClosed) return;
+    Get.toNamed<void>(AppRoutes.networkBillingReports);
   }
 
   Future<void> selectWorkspaceTab(int index) async {
@@ -777,20 +878,19 @@ class BillingController extends GetxController {
     );
   }
 
-  Future<Map<String, dynamic>?> checkTrial(int priceId) async {
+  Future<BillingTrialEligibilityEntity?> checkTrial(int priceId) async {
     final id = selectedAccountId.value;
     final revision = _revision;
     final network = networkId();
     if (id == null || network == null) return null;
     try {
-      final payload = await useCases.trialEligibility(id, priceId);
+      final eligibility = await useCases.trialEligibility(id, priceId);
       if (revision != _revision ||
           id != selectedAccountId.value ||
           network != networkId()) {
         return null;
       }
-      final value = payload.data['data'] ?? payload.data;
-      return value is Map ? Map<String, dynamic>.from(value) : null;
+      return eligibility;
     } catch (error) {
       errorMessage.value = AppException.sanitizeMessage(
         error,
@@ -838,6 +938,7 @@ class BillingController extends GetxController {
     _detailsSubscriptionId = id;
     errorMessage.value = null;
     subscriptionDetails.value = null;
+    subscriptionInvoices.clear();
     eventsPage.reset();
     usagePage.reset();
     try {
@@ -860,6 +961,7 @@ class BillingController extends GetxController {
       } else {
         eventsPage.reset();
       }
+      subscriptionInvoices.assignAll(_rowsFromValue(detail['invoices']));
       usagePage.replace(_page(values[1]));
     } catch (error) {
       if (detailsRevision == _detailsRevision) {
@@ -899,50 +1001,44 @@ class BillingController extends GetxController {
     );
   }
 
-  Future<void> updateAccount(Map<String, dynamic> data) async {
+  Future<void> updateAccount(BillingAccountUpdateEntity input) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
 
     await _executeBillingMutation(
       loadingMessage: 'جاري تحديث حساب الفوترة...',
-      successMessage: 'تم تحديث حساب الفوترة بنجاح.',
       errorTitle: 'تعذر تحديث حساب الفوترة',
       errorFallback: 'تعذر تحديث حساب الفوترة.',
-      mutation: () async {
-        await useCases.updateAccount(id, data);
-      },
+      mutation: () => useCases.updateAccount(id, input),
       refreshAfterSuccess: loadAccountData,
     );
   }
 
-  Future<void> createContact(Map<String, dynamic> data) async {
+  Future<void> createContact(BillingAccountContactInputEntity input) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
 
     await _executeBillingMutation(
       loadingMessage: 'جاري إضافة جهة الاتصال...',
-      successMessage: 'تمت إضافة جهة الاتصال بنجاح.',
       errorTitle: 'تعذرت إضافة جهة الاتصال',
       errorFallback: 'تعذرت إضافة جهة الاتصال.',
-      mutation: () async {
-        await useCases.createContact(id, data);
-      },
+      mutation: () => useCases.createContact(id, input),
       refreshAfterSuccess: loadAccountData,
     );
   }
 
-  Future<void> updateContact(int contactId, Map<String, dynamic> data) async {
+  Future<void> updateContact(
+    int contactId,
+    BillingAccountContactInputEntity input,
+  ) async {
     final id = selectedAccountId.value;
     if (id == null || isMutating.value) return;
 
     await _executeBillingMutation(
       loadingMessage: 'جاري تحديث جهة الاتصال...',
-      successMessage: 'تم تحديث جهة الاتصال بنجاح.',
       errorTitle: 'تعذر تحديث جهة الاتصال',
       errorFallback: 'تعذر تحديث جهة الاتصال.',
-      mutation: () async {
-        await useCases.updateContact(id, contactId, data);
-      },
+      mutation: () => useCases.updateContact(id, contactId, input),
       refreshAfterSuccess: loadAccountData,
     );
   }
@@ -953,12 +1049,9 @@ class BillingController extends GetxController {
 
     await _executeBillingMutation(
       loadingMessage: 'جاري حذف جهة الاتصال...',
-      successMessage: 'تم حذف جهة الاتصال بنجاح.',
       errorTitle: 'تعذر حذف جهة الاتصال',
       errorFallback: 'تعذر حذف جهة الاتصال.',
-      mutation: () async {
-        await useCases.deleteContact(id, contactId);
-      },
+      mutation: () => useCases.deleteContact(id, contactId),
       refreshAfterSuccess: loadAccountData,
     );
   }
@@ -972,12 +1065,9 @@ class BillingController extends GetxController {
 
     await _executeBillingMutation(
       loadingMessage: 'جاري إنشاء الاشتراك...',
-      successMessage: 'تم إنشاء الاشتراك بنجاح.',
       errorTitle: 'تعذر إنشاء الاشتراك',
       errorFallback: 'تعذر إنشاء الاشتراك.',
-      mutation: () async {
-        await useCases.purchase(id, priceId);
-      },
+      mutation: () => useCases.purchase(id, priceId),
       refreshAfterSuccess: () async {
         await loadAccountData();
         if (subscriptionsWereLoaded) await refreshSubscriptions();
@@ -998,12 +1088,11 @@ class BillingController extends GetxController {
 
     await _executeBillingMutation(
       loadingMessage: 'جاري تسجيل طلب الدفع...',
-      successMessage: 'تم تسجيل طلب الدفع بنجاح.',
       errorTitle: 'تعذر تسجيل طلب الدفع',
       errorFallback: 'تعذر تسجيل طلب الدفع.',
       mutation: () async {
         final key = IdempotencyHelper.generate('billing-payment');
-        await useCases.recordPayment(
+        return useCases.recordPayment(
           invoiceId,
           paymentMethodId,
           amountMinor,
@@ -1028,14 +1117,9 @@ class BillingController extends GetxController {
       loadingMessage: atPeriodEnd
           ? 'جاري جدولة إلغاء الاشتراك...'
           : 'جاري إلغاء الاشتراك...',
-      successMessage: atPeriodEnd
-          ? 'تمت جدولة إلغاء الاشتراك بنجاح.'
-          : 'تم إلغاء الاشتراك بنجاح.',
       errorTitle: 'تعذر إلغاء الاشتراك',
       errorFallback: 'تعذر إلغاء الاشتراك.',
-      mutation: () async {
-        await useCases.cancel(id, atPeriodEnd);
-      },
+      mutation: () => useCases.cancel(id, atPeriodEnd),
       refreshAfterSuccess: () async {
         await loadAccountData();
         if (subscriptionsWereLoaded) await refreshSubscriptions();

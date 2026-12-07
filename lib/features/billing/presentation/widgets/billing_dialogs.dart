@@ -1,17 +1,31 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/core/enums/billing_status.dart';
+import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales/core/enums/billing_subscription_event_type.dart';
+import 'package:netsales/core/enums/billing_trial_duration_unit.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/services/file_picker_service.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/domain/entities/billing_amount_parser.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_trial_policy_summary.dart';
+import 'package:netsales/widgets/cards/custom_surface_card.dart';
+import 'package:netsales/widgets/badges/custom_status_badge.dart';
+import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
+import 'package:netsales/widgets/indicators/custom_interactive_amount_text.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_invoice_details_content.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_status_badge.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/inputs/custom_dropdown.dart';
 import 'package:netsales/widgets/inputs/custom_amount_field.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
 import 'package:netsales/widgets/pickers/custom_file_picker.dart';
 import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
+import 'package:netsales/widgets/document_details/custom_document_timeline.dart';
 
 /// تدفقات حوارات الفوترة المعتمدة. جميع النوافذ تمر عبر CustomDialog،
 /// ومدخلات الملفات تمر عبر CustomFilePicker وخدمة الملفات المركزية.
@@ -20,22 +34,14 @@ class BillingDialogs {
 
   static Future<void> editAccount(
     BillingController controller,
-    Map<String, dynamic> account,
+    BillingAccountEntity account,
   ) async {
-    final legal = TextEditingController(
-      text: account['legal_name']?.toString() ?? '',
-    );
-    final email = TextEditingController(
-      text: account['billing_email']?.toString() ?? '',
-    );
-    final tax = TextEditingController(
-      text: account['tax_number']?.toString() ?? '',
-    );
-    final address = TextEditingController(
-      text: account['billing_address']?.toString() ?? '',
-    );
+    final legal = TextEditingController(text: account.legalName);
+    final email = TextEditingController(text: account.billingEmail ?? '');
+    final tax = TextEditingController(text: account.taxNumber ?? '');
+    final address = TextEditingController(text: account.billingAddress ?? '');
     final terms = TextEditingController(
-      text: account['payment_terms_days']?.toString() ?? '0',
+      text: account.paymentTermsDays.toString(),
     );
     try {
       final accepted = await CustomDialog.show(
@@ -81,15 +87,19 @@ class BillingDialogs {
         cancelLabel: 'إلغاء',
       );
       if (accepted == true && legal.text.trim().isNotEmpty) {
-        await controller.updateAccount({
-          'legal_name': legal.text.trim(),
-          'billing_email': email.text.trim().isEmpty ? null : email.text.trim(),
-          'tax_number': tax.text.trim().isEmpty ? null : tax.text.trim(),
-          'billing_address': address.text.trim().isEmpty
-              ? null
-              : address.text.trim(),
-          'payment_terms_days': int.tryParse(terms.text.trim()) ?? 0,
-        });
+        await controller.updateAccount(
+          BillingAccountUpdateEntity(
+            legalName: legal.text.trim(),
+            billingEmail: email.text.trim().isEmpty
+                ? null
+                : email.text.trim(),
+            taxNumber: tax.text.trim().isEmpty ? null : tax.text.trim(),
+            billingAddress: address.text.trim().isEmpty
+                ? null
+                : address.text.trim(),
+            paymentTermsDays: int.tryParse(terms.text.trim()) ?? 0,
+          ),
+        );
       }
     } finally {
       legal.dispose();
@@ -130,13 +140,15 @@ class BillingDialogs {
         cancelLabel: 'إلغاء',
       );
       if (accepted == true && name.text.trim().isNotEmpty) {
-        await controller.createContact({
-          'name': name.text.trim(),
-          'email': email.text.trim().isEmpty ? null : email.text.trim(),
-          'phone': phone.text.trim().isEmpty ? null : phone.text.trim(),
-          'is_primary': false,
-          'receives_invoices': true,
-        });
+        await controller.createContact(
+          BillingAccountContactInputEntity(
+            name: name.text.trim(),
+            email: email.text.trim().isEmpty ? null : email.text.trim(),
+            phone: phone.text.trim().isEmpty ? null : phone.text.trim(),
+            isPrimary: false,
+            receivesInvoices: true,
+          ),
+        );
       }
     } finally {
       name.dispose();
@@ -147,15 +159,11 @@ class BillingDialogs {
 
   static Future<void> editContact(
     BillingController controller,
-    Map<String, dynamic> contact,
+    BillingAccountContactEntity contact,
   ) async {
-    final name = TextEditingController(text: contact['name']?.toString() ?? '');
-    final email = TextEditingController(
-      text: contact['email']?.toString() ?? '',
-    );
-    final phone = TextEditingController(
-      text: contact['phone']?.toString() ?? '',
-    );
+    final name = TextEditingController(text: contact.name);
+    final email = TextEditingController(text: contact.email ?? '');
+    final phone = TextEditingController(text: contact.phone ?? '');
     try {
       final accepted = await CustomDialog.show(
         type: DialogType.custom,
@@ -181,13 +189,15 @@ class BillingDialogs {
         confirmLabel: 'حفظ',
         cancelLabel: 'إلغاء',
       );
-      final id = (contact['contact_id'] as num?)?.toInt();
-      if (accepted == true && id != null && name.text.trim().isNotEmpty) {
-        await controller.updateContact(id, {
-          'name': name.text.trim(),
-          'email': email.text.trim().isEmpty ? null : email.text.trim(),
-          'phone': phone.text.trim().isEmpty ? null : phone.text.trim(),
-        });
+      if (accepted == true && name.text.trim().isNotEmpty) {
+        await controller.updateContact(
+          contact.contactId,
+          BillingAccountContactInputEntity(
+            name: name.text.trim(),
+            email: email.text.trim().isEmpty ? null : email.text.trim(),
+            phone: phone.text.trim().isEmpty ? null : phone.text.trim(),
+          ),
+        );
       }
     } finally {
       name.dispose();
@@ -256,8 +266,16 @@ class BillingDialogs {
 
     if (invoiceId == null ||
         invoice['can_submit_payment'] != true ||
-        availableMinor <= 0 ||
-        controller.paymentMethods.isEmpty) {
+        availableMinor <= 0) {
+      return;
+    }
+    if (controller.paymentMethods.isEmpty) {
+      await CustomDialog.show(
+        type: DialogType.warning,
+        title: 'لا تتوفر وسيلة دفع',
+        message: 'لا توجد وسيلة دفع نشطة متاحة بعملة هذه الفاتورة حالياً.',
+        confirmLabel: 'حسناً',
+      );
       return;
     }
 
@@ -325,24 +343,53 @@ class BillingDialogs {
                       selectedId,
                 );
                 final requiresProof = selectedMethod?['requires_proof'] == true;
-                if (!requiresProof) return const SizedBox.shrink();
+                final rawInstructions =
+                    selectedMethod?['instructions']?.toString().trim();
+                final instructions = rawInstructions == null ||
+                        rawInstructions.isEmpty
+                    ? null
+                    : rawInstructions;
 
-                return CustomFilePicker.single(
-                  key: ValueKey(selectedId),
-                  initialFile: controller.paymentProof.value,
-                  onFileChanged: (file) => controller.paymentProof.value = file,
-                  preset: FileTypePreset.custom,
-                  allowedExtensions: const [
-                    'pdf',
-                    'jpg',
-                    'jpeg',
-                    'png',
-                    'webp',
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (instructions != null) ...[
+                      CustomSurfaceCard(
+                        margin: const EdgeInsets.symmetric(vertical: 6),
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'تعليمات وسيلة الدفع',
+                              style: AppTypography.titleSmall,
+                            ),
+                            const SizedBox(height: 6),
+                            Text(instructions),
+                          ],
+                        ),
+                      ),
+                    ],
+                    if (requiresProof)
+                      CustomFilePicker.single(
+                        key: ValueKey(selectedId),
+                        initialFile: controller.paymentProof.value,
+                        onFileChanged: (file) =>
+                            controller.paymentProof.value = file,
+                        preset: FileTypePreset.custom,
+                        allowedExtensions: const [
+                          'pdf',
+                          'jpg',
+                          'jpeg',
+                          'png',
+                          'webp',
+                        ],
+                        maxFileSizeBytes: 8 * 1024 * 1024,
+                        label: 'إثبات الدفع (مطلوب)',
+                        hint: 'PDF أو JPG أو PNG أو WEBP، بحد أقصى 8MB',
+                        displayMode: FilePickerDisplayMode.button,
+                      ),
                   ],
-                  maxFileSizeBytes: 8 * 1024 * 1024,
-                  label: 'إثبات الدفع (مطلوب)',
-                  hint: 'PDF أو JPG أو PNG أو WEBP، بحد أقصى 8MB',
-                  displayMode: FilePickerDisplayMode.button,
                 );
               }),
               const SizedBox(height: 8),
@@ -507,12 +554,107 @@ class BillingDialogs {
                 BillingTrialPolicySummary(trial: trial),
               ],
               const SizedBox(height: 10),
+              Text('فواتير الاشتراك', style: AppTypography.titleSmall),
+              if (controller.subscriptionInvoices.isEmpty)
+                const Padding(
+                  padding: EdgeInsetsDirectional.only(top: 8),
+                  child: Text('لا توجد فواتير مرتبطة بهذا الاشتراك.'),
+                )
+              else
+                ...controller.subscriptionInvoices.map((invoice) {
+                  final rawCurrency = invoice['currency'];
+                  final currency = rawCurrency is Map
+                      ? Map<String, dynamic>.from(rawCurrency)
+                      : const <String, dynamic>{};
+                  final currencyCode = currency['code']?.toString();
+                  final decimalPlaces =
+                      (currency['decimal_places'] as num?)?.toInt() ?? 2;
+
+                  return CustomSurfaceCard(
+                    margin: const EdgeInsetsDirectional.only(top: 8),
+                    padding: const EdgeInsets.all(12),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                invoice['invoice_number']?.toString() ??
+                                    'فاتورة',
+                                style: AppTypography.titleSmall,
+                              ),
+                              const SizedBox(height: 5),
+                              BillingStatusBadge(
+                                status: invoice['status']?.toString(),
+                                serverLabel:
+                                    invoice['status_label']?.toString(),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text('المتبقي', style: AppTypography.labelSmall),
+                            CustomInteractiveAmountText(
+                              amount: invoice['remaining'] ?? '—',
+                              currencyCode: currencyCode,
+                              decimalPlaces: decimalPlaces,
+                              enableTooltip: false,
+                              trailingText: currencyCode,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  );
+                }),
+              const SizedBox(height: 10),
+              const SizedBox(height: 10),
               Text('الاستخدام المسجل', style: AppTypography.titleSmall),
-              ...controller.usageRows.map(
-                (row) => Text(
-                  '${row['meter'] is Map<String, dynamic> ? row['meter']['name']?.toString() ?? 'عداد' : 'عداد'}: ${row['quantity']?.toString() ?? '0'}',
-                ),
-              ),
+              if (controller.usageRows.isEmpty)
+                const Padding(
+                  padding: EdgeInsetsDirectional.only(top: 8),
+                  child: Text('لا توجد سجلات استخدام ضمن هذه الفترة.'),
+                )
+              else
+                ...controller.usageRows.map((row) {
+                  final rawMeter = row['meter'];
+                  final meter = rawMeter is Map
+                      ? Map<String, dynamic>.from(rawMeter)
+                      : const <String, dynamic>{};
+                  final periodStart = row['period_start']?.toString();
+                  final periodEnd = row['period_end']?.toString();
+                  final periodLabel = periodStart == null && periodEnd == null
+                      ? null
+                      : '${periodStart ?? '—'} – ${periodEnd ?? '—'}';
+                  final unit = meter['unit']?.toString().trim();
+                  final quantity = row['quantity']?.toString() ?? '0';
+
+                  return CustomInfoListTile(
+                    padding: const EdgeInsetsDirectional.symmetric(
+                      horizontal: 4,
+                      vertical: 6,
+                    ),
+                    title: Text(
+                      meter['name']?.toString() ??
+                          row['meter_key']?.toString() ??
+                          'عداد استخدام',
+                    ),
+                    subtitle: periodLabel == null
+                        ? null
+                        : Text('الفترة: $periodLabel'),
+                    trailing: Text(
+                      [
+                        quantity,
+                        if (unit != null && unit.isNotEmpty) unit,
+                      ].join(' '),
+                      style: AppTypography.titleSmall,
+                    ),
+                  );
+                }),
               CustomCursorLoadMore(
                 hasMore: controller.usagePage.hasMore,
                 isLoading: controller.usagePage.isLoadingMore.value,
@@ -520,13 +662,64 @@ class BillingDialogs {
                 onPressed: controller.loadMoreUsage,
                 label: 'تحميل المزيد من سجلات الاستخدام',
               ),
-              const SizedBox(height: 10),
-              Text('سجل الأحداث', style: AppTypography.titleSmall),
-              ...controller.eventRows.map(
-                (row) => Text(
-                  '${row['event_type']?.toString() ?? 'حدث'} — ${row['occurred_at']?.toString() ?? ''}',
-                ),
+              const SizedBox(height: 16),
+              CustomDocumentTimeline(
+                title: 'تاريخ الاشتراك والأحداث',
+                nodes: List.generate(controller.chronologicalEventRows.length, (index) {
+                  final event = controller.chronologicalEventRows[index];
+                  final eventType =
+                      event['event_type']?.toString() ?? '';
+                  final eventKind =
+                      BillingSubscriptionEventType.fromWire(eventType);
+                  final fromStatus =
+                      event['from_status']?.toString().trim();
+                  final toStatus = event['to_status']?.toString().trim();
+                  final fromStatusLabel =
+                      fromStatus == null || fromStatus.isEmpty
+                      ? null
+                      : EnumPresentationRegistry.resolveBillingStatus(
+                          BillingStatus.fromWire(fromStatus),
+                        ).label;
+                  final toStatusLabel =
+                      toStatus == null || toStatus.isEmpty
+                      ? null
+                      : EnumPresentationRegistry.resolveBillingStatus(
+                          BillingStatus.fromWire(toStatus),
+                        ).label;
+                  final transition = [
+                    ?fromStatusLabel,
+                    ?toStatusLabel,
+                  ].join('  ←  ');
+                  final isCancellation =
+                      eventKind == BillingSubscriptionEventType.cancellationScheduled ||
+                      eventKind == BillingSubscriptionEventType.subscriptionCanceled ||
+                      eventKind ==
+                          BillingSubscriptionEventType.subscriptionCanceledAtPeriodEnd;
+                  final isActivation = toStatus == 'ACTIVE' ||
+                      toStatus == 'TRIALING';
+
+                  return DocumentTimelineNodeData(
+                    title: EnumPresentationRegistry.resolveBillingSubscriptionEventType(
+                      eventKind,
+                      rawValue: eventType,
+                    ).label,
+                    subtitle: transition,
+                    timestamp: event['occurred_at']?.toString(),
+                    icon: isCancellation
+                        ? Icons.event_busy_outlined
+                        : isActivation
+                            ? Icons.verified_outlined
+                            : Icons.history_rounded,
+                    isCompleted: true,
+                    isLast: index == controller.chronologicalEventRows.length - 1,
+                  );
+                }),
               ),
+              if (controller.eventRows.isEmpty)
+                const Padding(
+                  padding: EdgeInsetsDirectional.only(top: 8),
+                  child: Text('لا توجد أحداث مسجلة لهذا الاشتراك بعد.'),
+                ),
               CustomCursorLoadMore(
                 hasMore: controller.eventsPage.hasMore,
                 isLoading: controller.eventsPage.isLoadingMore.value,
@@ -547,21 +740,12 @@ class BillingDialogs {
   ) async {
     final eligibility = await controller.checkTrial(priceId);
     if (eligibility == null) return;
-    final ready = eligibility['purchase_ready'] == true;
-    final rawTrial = eligibility['trial'];
-    final trial = rawTrial is Map
-        ? Map<String, dynamic>.from(rawTrial)
-        : const <String, dynamic>{};
-    final trialEligible = trial['eligible'] == true;
-    final rawPolicy = trial['policy'];
-    final trialPolicy = rawPolicy is Map
-        ? Map<String, dynamic>.from(rawPolicy)
-        : null;
-    final blockers =
-        (eligibility['purchase_blockers'] as List<dynamic>? ??
-                const <dynamic>[])
-            .map((item) => _purchaseBlockerLabel(item.toString()))
-            .join('، ');
+    final ready = eligibility.purchaseReady;
+    final trialEligible = eligibility.trialEligible;
+    final trialPolicy = eligibility.trial;
+    final blockers = eligibility.blockers
+        .map(_purchaseBlockerLabel)
+        .join('، ');
     final accepted = await CustomDialog.show(
       type: ready ? DialogType.confirmation : DialogType.warning,
       title: 'تأكيد الاشتراك',
@@ -572,16 +756,37 @@ class BillingDialogs {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (!trialEligible && trial['reason_code'] != null)
+          if (!trialEligible && eligibility.reasonCode != null)
             Text(
-              'سبب عدم الأهلية: ${_trialReasonLabel(trial['reason_code'].toString())}',
+              'سبب عدم الأهلية: ${_trialReasonLabel(eligibility.reasonCode!)}',
             ),
           if (trialPolicy != null)
-            BillingTrialPolicySummary(
-              trial: trialPolicy,
-              showAdjustments: false,
-              showLifecycle: false,
-              title: 'شروط التجربة لهذا السعر',
+            CustomSurfaceCard(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('شروط التجربة لهذا السعر', style: AppTypography.titleSmall),
+                  const SizedBox(height: 8),
+                  CustomStatusBadge.fromPresentation(
+                    EnumPresentationRegistry.resolveBillingTrialEntitlementMode(
+                      trialPolicy.entitlementMode,
+                    ),
+                  ),
+                  if (trialPolicy.durationValue != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'مدة التجربة: ${trialPolicy.durationValue} ${switch (trialPolicy.durationUnit) {
+                        BillingTrialDurationUnit.hour => 'ساعة',
+                        BillingTrialDurationUnit.day => 'يوم',
+                        BillingTrialDurationUnit.week => 'أسبوع',
+                        BillingTrialDurationUnit.month => 'شهر',
+                        BillingTrialDurationUnit.unknown => 'غير محددة',
+                      }}',
+                    ),
+                  ],
+                ],
+              ),
             ),
         ],
       ),
@@ -605,20 +810,28 @@ class BillingDialogs {
 
   static Future<void> cancelSubscription(
     BillingController controller,
-    int id,
-  ) async {
+    int id, {
+    bool allowPeriodEnd = true,
+    bool alreadyScheduled = false,
+  }) async {
     final accepted = await CustomDialog.show(
       type: DialogType.danger,
-      title: 'إلغاء الاشتراك',
-      message: 'اختر توقيت الإلغاء. الإلغاء الفوري ينهي الاستحقاقات وفق سياسة الخادم ولا يمكن التراجع عنه من هذه الشاشة.',
-      confirmLabel: 'إلغاء فوري',
+      title: alreadyScheduled ? 'إنهاء الاشتراك الآن' : 'إلغاء الاشتراك',
+      message: alreadyScheduled
+          ? 'الإلغاء مجدول بالفعل عند نهاية الفترة الحالية. تأكيد هذا الإجراء ينهي الاشتراك الآن وفق سياسة الخادم.'
+          : allowPeriodEnd
+              ? 'اختر توقيت الإلغاء. الإلغاء الفوري ينهي الاستحقاقات وفق سياسة الخادم ولا يمكن التراجع عنه من هذه الشاشة.'
+              : 'هذه الحالة لا تسمح بجدولة الإلغاء لنهاية الفترة. سيؤدي التأكيد إلى الإلغاء الفوري وإنهاء الاستحقاقات وفق سياسة الخادم.',
+      confirmLabel: alreadyScheduled ? 'إنهاء الآن' : 'إلغاء فوري',
       cancelLabel: 'رجوع',
-      secondaryActionLabel: 'نهاية الفترة',
+      secondaryActionLabel: allowPeriodEnd ? 'نهاية الفترة' : null,
       onConfirm: () => controller.cancel(id, atPeriodEnd: false),
-      onSecondaryAction: () {
-        Get.back(result: true);
-        controller.cancel(id, atPeriodEnd: true);
-      },
+      onSecondaryAction: allowPeriodEnd
+          ? () {
+              Get.back(result: true);
+              controller.cancel(id, atPeriodEnd: true);
+            }
+          : null,
     );
     // إجراء الإلغاء الفوري يتم في onConfirm بعد إغلاق الحوار.
     if (accepted == true) return;

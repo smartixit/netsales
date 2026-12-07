@@ -88,6 +88,7 @@ import 'package:netsales/features/splash/presentation/bindings/splash_binding.da
 import 'package:netsales/features/splash/presentation/screens/splash_screen.dart';
 import 'package:netsales/features/billing/presentation/bindings/billing_binding.dart';
 import 'package:netsales/features/billing/presentation/screens/billing_workspace_screen.dart';
+import 'package:netsales/features/billing/presentation/screens/billing_reports_screen.dart';
 import 'package:netsales/features/workspace/presentation/bindings/network_workspace_binding.dart';
 import 'package:netsales/features/workspace/presentation/bindings/pos_workspace_binding.dart';
 import 'package:netsales/features/workspace/presentation/screens/network_workspace_shell_screen.dart';
@@ -226,6 +227,18 @@ abstract final class AppPages {
     GetPage(
       name: AppRoutes.networkBillingWorkspace,
       page: () => const BillingWorkspaceScreen(),
+      binding: BillingBinding(),
+      middlewares: [
+        AuthGuard(),
+        PermissionGuardMiddleware(requiredRole: AppRoles.networkOwner),
+        WorkspaceGuard(targetWorkspace: AppWorkspace.network),
+      ],
+    ),
+
+    // تقارير الاشتراكات والفوترة لحساب الشبكة النشط.
+    GetPage(
+      name: AppRoutes.networkBillingReports,
+      page: () => const BillingReportsScreen(),
       binding: BillingBinding(),
       middlewares: [
         AuthGuard(),

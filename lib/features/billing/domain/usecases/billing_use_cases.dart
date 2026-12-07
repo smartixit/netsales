@@ -1,31 +1,43 @@
 import 'dart:typed_data';
 
+import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
+import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 
 class BillingUseCases {
   const BillingUseCases(this.repository);
   final BillingRepository repository;
-  Future<BillingPayload> currencies() => repository.getCurrencies();
-  Future<BillingPayload> accounts(int networkId) =>
+  Future<List<BillingCurrencyEntity>> currencies() =>
+      repository.getCurrencies();
+  Future<List<BillingAccountEntity>> accounts(int networkId) =>
       repository.getNetworkAccounts(networkId);
   Future<BillingPayload> createAccount(int networkId, int currencyId) =>
       repository.createNetworkAccount(networkId, currencyId);
-  Future<BillingPayload> account(int id) => repository.getAccount(id);
-  Future<BillingPayload> updateAccount(int id, Map<String, dynamic> data) =>
-      repository.updateAccount(id, data);
-  Future<BillingPayload> createContact(int id, Map<String, dynamic> data) =>
-      repository.createContact(id, data);
+  Future<BillingAccountEntity> account(int id) => repository.getAccount(id);
+  Future<BillingPayload> updateAccount(
+    int id,
+    BillingAccountUpdateEntity input,
+  ) => repository.updateAccount(id, input);
+  Future<BillingPayload> createContact(
+    int id,
+    BillingAccountContactInputEntity input,
+  ) => repository.createContact(id, input);
   Future<BillingPayload> updateContact(
     int id,
     int contactId,
-    Map<String, dynamic> data,
-  ) => repository.updateContact(id, contactId, data);
+    BillingAccountContactInputEntity input,
+  ) => repository.updateContact(id, contactId, input);
   Future<BillingPayload> deleteContact(int id, int contactId) =>
       repository.deleteContact(id, contactId);
   Future<BillingPayload> plans(int id, Map<String, dynamic> query) =>
       repository.getPlans(id, query);
-  Future<BillingPayload> entitlements(int id) => repository.getEntitlements(id);
+  Future<BillingEntitlementsEntity> entitlements(int id) =>
+      repository.getEntitlements(id);
   Future<BillingPayload> reportsCatalog(int networkId) =>
       repository.getReportsCatalog(networkId);
   Future<BillingPayload> billingReport(
@@ -43,7 +55,7 @@ class BillingUseCases {
     String type,
     Map<String, dynamic> query,
   ) => repository.exportBillingReport(networkId, type, query);
-  Future<BillingPayload> trialEligibility(int id, int priceId) =>
+  Future<BillingTrialEligibilityEntity> trialEligibility(int id, int priceId) =>
       repository.getTrialEligibility(id, priceId);
   Future<BillingPayload> purchase(int id, int priceId) =>
       repository.purchase(id, priceId);

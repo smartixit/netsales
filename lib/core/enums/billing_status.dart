@@ -47,4 +47,16 @@ enum BillingStatus {
   }
 
   bool get isKnown => this != BillingStatus.unknown;
+
+  bool get canCancelSubscription => switch (this) {
+    BillingStatus.incomplete ||
+    BillingStatus.trialing ||
+    BillingStatus.active ||
+    BillingStatus.pastDue ||
+    BillingStatus.paused => true,
+    _ => false,
+  };
+
+  bool get canScheduleSubscriptionCancellation =>
+      this == BillingStatus.active || this == BillingStatus.trialing;
 }
