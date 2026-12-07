@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
@@ -43,8 +44,7 @@ class PosQuickActionsSection extends StatelessWidget {
         AppSpacing.vMd,
         CustomGridView<int>(
           items: const [0, 1],
-          minItemWidth: 220,
-          maxItemWidth: 420,
+          maxItemWidth: Get.width / 2,
           mainAxisSpacing: AppSpacing.sm,
           crossAxisSpacing: AppSpacing.md,
           mainAxisExtent: 76,

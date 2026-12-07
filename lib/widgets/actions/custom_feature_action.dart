@@ -201,11 +201,7 @@ class CustomFeatureAction extends StatelessWidget {
             ),
           ),
           if (badge != null) ...[AppSpacing.hSm, badge!],
-          Icon(
-            Icons.chevron_left_rounded,
-            size: 20.r,
-            color: themeColors.onSurfaceVariant,
-          ),
+          Icon(Icons.chevron_right_rounded, size: 20.r, color: iconForeground),
         ],
       );
     } else {
