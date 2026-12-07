@@ -508,33 +508,36 @@ void main() {
     expect(artifact.byteLength, greaterThan(1000));
   });
 
-  test('renders RTL PDF text containing a symbol outside the supplied font', () async {
-    final renderer = PdfDocumentRenderer(
-      textShapingProvider: fallbackShapingProvider,
-    );
-    final result = await renderer.render(
-      snapshot: snapshot(
-        nodes: const [
-          DocumentParagraph(
-            text: 'فاتورة المبيعات ♡',
-            direction: DocumentTextDirection.rightToLeft,
-          ),
-        ],
-      ),
-      template: template,
-      options: options(),
-    );
+  test(
+    'renders RTL PDF text containing a symbol outside the supplied font',
+    () async {
+      final renderer = PdfDocumentRenderer(
+        textShapingProvider: fallbackShapingProvider,
+      );
+      final result = await renderer.render(
+        snapshot: snapshot(
+          nodes: const [
+            DocumentParagraph(
+              text: 'فاتورة المبيعات ♡',
+              direction: DocumentTextDirection.rightToLeft,
+            ),
+          ],
+        ),
+        template: template,
+        options: options(),
+      );
 
-    expect(
-      result,
-      isA<DocumentRenderSuccess>(),
-      reason: result is DocumentRenderFailure ? result.message : null,
-    );
-    expect(
-      (result as DocumentRenderSuccess).artifact.byteLength,
-      greaterThan(100),
-    );
-  });
+      expect(
+        result,
+        isA<DocumentRenderSuccess>(),
+        reason: result is DocumentRenderFailure ? result.message : null,
+      );
+      expect(
+        (result as DocumentRenderSuccess).artifact.byteLength,
+        greaterThan(100),
+      );
+    },
+  );
 
   test('renders Arabic text when a shaping provider is injected', () async {
     final renderer = PdfDocumentRenderer(textShapingProvider: shapingProvider);
