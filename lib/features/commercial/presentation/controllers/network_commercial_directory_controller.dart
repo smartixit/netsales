@@ -259,8 +259,7 @@ class NetworkCommercialDirectoryController
   }
 
   @override
-  Future<void> refreshDirectory() =>
-      loadLinks(isRefresh: true, clearOnStart: true);
+  Future<void> refreshDirectory() => loadInitialData();
 
   Future<void> loadLinks({
     bool isRefresh = false,

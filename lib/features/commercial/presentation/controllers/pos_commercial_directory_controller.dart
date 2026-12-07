@@ -182,7 +182,7 @@ class PosCommercialDirectoryController
 
   @override
   Future<void> refreshDirectory() =>
-      loadLinks(isRefresh: true, clearOnStart: true);
+      loadInitialData();
 
   Future<void> loadLinks({
     bool isRefresh = false,

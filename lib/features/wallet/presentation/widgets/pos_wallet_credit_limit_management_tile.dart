@@ -61,7 +61,7 @@ class PosWalletCreditLimitManagementTile extends StatelessWidget {
             ),
           ),
           AppSpacing.hXs,
-          CustomButton.secondary(
+          CustomButton.text(
             text: 'إدارة',
             prefix: Icons.tune_rounded,
             onPressed: () =>

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/commercial/presentation/controllers/base_commercial_directory_controller.dart';
 import 'package:netsales/features/commercial/presentation/flows/commercial_presentation_coordinator.dart';
@@ -64,7 +65,9 @@ class CommercialDirectoryScreen
                   icon: controller.pageIcon,
                   action: controller.hasHeaderAction
                       ? CustomButton.icon(
-                          tooltip: controller.isNetworkView ? 'دعوة نقطة بيع' : 'ربط مزود شبكة',
+                          tooltip: controller.isNetworkView
+                              ? 'دعوة نقطة بيع'
+                              : 'ربط مزود شبكة',
                           icon: controller.isNetworkView
                               ? Icons.qr_code_rounded
                               : Icons.qr_code_scanner_rounded,
@@ -78,9 +81,7 @@ class CommercialDirectoryScreen
                 ),
               ),
 
-              CommercialDirectorySearchFilterHeader(
-                controller: controller,
-              ),
+              CommercialDirectorySearchFilterHeader(controller: controller),
             ],
           ),
         ),
@@ -155,7 +156,16 @@ class CommercialDirectoryScreen
                 key: ValueKey<int>(link.networkPosId),
                 link: link,
                 isNetworkView: controller.isNetworkView,
-                onTap: () => presentation.openPartnerDetails(link),
+                onTap: () {
+                  Get.back<void>();
+                  Get.toNamed<void>(
+                    AppRoutes.posWalletStatement,
+                    arguments: {
+                      'network_id': link.networkId,
+                      'pos_id': link.posId,
+                    },
+                  );
+                },
                 actions: CommercialPartnerCardActions(
                   isNetworkView: controller.isNetworkView,
                   onViewDetails: () => presentation.openPartnerDetails(link),

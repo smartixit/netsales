@@ -34,7 +34,9 @@ enum NotificationType {
   billingPaymentRejected('BILLING_PAYMENT_REJECTED'),
   billingSubscriptionActivated('BILLING_SUBSCRIPTION_ACTIVATED'),
   billingSubscriptionCanceled('BILLING_SUBSCRIPTION_CANCELED'),
-  billingSubscriptionCancellationScheduled('BILLING_SUBSCRIPTION_CANCELLATION_SCHEDULED'),
+  billingSubscriptionCancellationScheduled(
+    'BILLING_SUBSCRIPTION_CANCELLATION_SCHEDULED',
+  ),
   billingCreditNoteIssued('BILLING_CREDIT_NOTE_ISSUED'),
   billingRefundCompleted('BILLING_REFUND_COMPLETED'),
   unknown('UNKNOWN');
@@ -164,7 +166,7 @@ enum NotificationType {
       case NotificationType.billingCreditNoteIssued:
       case NotificationType.billingRefundCompleted:
       case NotificationType.unknown:
-        return '';
+        return AppRoutes.notifications;
     }
   }
 }

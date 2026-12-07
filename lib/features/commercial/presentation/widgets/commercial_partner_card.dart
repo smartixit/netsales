@@ -100,6 +100,13 @@ class CommercialPartnerCard extends StatelessWidget {
                       ],
                     ),
                     AppSpacing.vXs,
+                    CustomChip(
+                          label: reference,
+                          icon: Icons.tag_rounded,
+                          backgroundColor: colors.surfaceContainerHigh,
+                          foregroundColor: colors.onSurfaceVariant,
+                        ),
+                    AppSpacing.vXs,
                     Wrap(
                       spacing: AppSpacing.xs,
                       runSpacing: AppSpacing.xs,
@@ -119,12 +126,7 @@ class CommercialPartnerCard extends StatelessWidget {
                           ),
                           foregroundColor: colors.primary,
                         ),
-                        CustomChip(
-                          label: reference,
-                          icon: Icons.tag_rounded,
-                          backgroundColor: colors.surfaceContainerHigh,
-                          foregroundColor: colors.onSurfaceVariant,
-                        ),
+                        
                       ],
                     ),
                   ],

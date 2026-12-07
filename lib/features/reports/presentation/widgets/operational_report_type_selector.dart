@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
@@ -24,22 +23,21 @@ class OperationalReportTypeSelector extends StatelessWidget {
   Widget build(BuildContext context) {
     return SizedBox(
       height: 50.h,
-      child: Obx(
-        () => ListView.separated(
-          scrollDirection: Axis.horizontal,
-          itemCount: types.length,
-          separatorBuilder: (_, _) => AppSpacing.hXs,
-          itemBuilder: (context, index) {
-            final type = types[index];
-            final selected = controller.selectedType.value == type;
-            return _ReportTypePill(
-              label: controller.reportLabel(type),
-              icon: _iconForType(type),
-              selected: selected,
-              onTap: () => controller.selectType(type),
-            );
-          },
-        ),
+      child: ListView.separated(
+        shrinkWrap: true,
+        scrollDirection: Axis.horizontal,
+        itemCount: types.length,
+        separatorBuilder: (_, _) => AppSpacing.hXs,
+        itemBuilder: (context, index) {
+          final type = types[index];
+          final selected = controller.selectedType.value == type;
+          return _ReportTypePill(
+            label: controller.reportLabel(type),
+            icon: _iconForType(type),
+            selected: selected,
+            onTap: () => controller.selectType(type),
+          );
+        },
       ),
     );
   }

@@ -1,3 +1,4 @@
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -58,7 +59,6 @@ class CustomWalletBalanceCard extends StatelessWidget {
       height: 250.h,
       child: LayoutBuilder(
         builder: (context, constraints) {
-
           return Stack(
             fit: StackFit.expand,
             children: [
@@ -76,7 +76,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
                     _WalletBrandAvatar(url: logoUrl, size: 40.r),
-                    if (secondaryLogoUrl?.trim().isNotEmpty == true)
+                    if (secondaryLogoUrl?.trim().isNotEmpty == true) ...[
                       Transform.translate(
                         offset: Offset(-8.r, 0),
                         child: _WalletBrandAvatar(
@@ -84,7 +84,9 @@ class CustomWalletBalanceCard extends StatelessWidget {
                           size: 32.r,
                         ),
                       ),
-                    AppSpacing.hXs,
+                      AppSpacing.hSm,
+                    ],
+                    AppSpacing.hSm,
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,7 +133,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Icon(
-                          Icons.wallet,
+                          Icons.account_balance_wallet_outlined,
                           color: Colors.white.withValues(alpha: 0.68),
                         ),
                         AppSpacing.hXs,
@@ -308,7 +310,7 @@ class _WalletBrandAvatar extends StatelessWidget {
       ),
       child: ClipOval(
         child: CustomCachedImage(
-          url: imageUrl.isEmpty ? null : imageUrl,
+          url: imageUrl,
           width: size - 4.r,
           height: size - 4.r,
           fit: BoxFit.cover,
