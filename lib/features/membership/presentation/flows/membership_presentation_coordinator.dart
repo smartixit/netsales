@@ -244,18 +244,19 @@ class MembershipPresentationCoordinator {
 
     if (items.isEmpty) return;
 
-    final selectedItem =
-        await CustomBottomSheet.show<CustomBottomSheetActionItem>(
-          title: 'إجراءات العضو: ${member.displayFullName}',
-          leadingIcon: Icons.badge_outlined,
-          child: MemberActionsSheet(
-            items: items,
-            onSelect: (item) =>
-                Get.back<CustomBottomSheetActionItem>(result: item),
-          ),
-        );
+    final selection = await CustomBottomSheet.show<MembershipActionSelection>(
+      title: 'إجراءات العضو: ${member.displayFullName}',
+      leadingIcon: Icons.badge_outlined,
+      child: MemberActionsSheet(
+        items: items,
+        onSelect: (selected) =>
+            Get.back<MembershipActionSelection>(result: selected),
+      ),
+    );
 
-    selectedItem?.onTap();
+    if (selection == null) return;
+    await selection.routeCompletion;
+    selection.item.onTap();
   }
 
   void promptToggleMemberStatus(WorkspaceMemberEntity member) {
