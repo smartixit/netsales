@@ -10,6 +10,7 @@ class InvoiceItemModel extends InvoiceItemEntity {
     required super.voucherPrice,
     required super.voucherCount,
     super.itemDiscount = 0.0,
+    super.isCustomDiscount,
     required super.itemTotalAmount,
     super.createdAt,
     super.updatedAt,
@@ -41,6 +42,7 @@ class InvoiceItemModel extends InvoiceItemEntity {
       voucherPrice: (json['voucher_price'] as num?)?.toDouble() ?? 0.0,
       voucherCount: json['voucher_count'] as int? ?? 1,
       itemDiscount: (json['item_discount'] as num?)?.toDouble() ?? 0.0,
+      isCustomDiscount: json['is_custom_discount'] as bool?,
       itemTotalAmount: (json['item_total_amount'] as num?)?.toDouble() ?? 0.0,
       createdAt: json['created_at'] as String?,
       updatedAt: json['updated_at'] as String?,
@@ -59,6 +61,7 @@ class InvoiceItemModel extends InvoiceItemEntity {
       'voucher_price': voucherPrice,
       'voucher_count': voucherCount,
       'item_discount': itemDiscount,
+      'is_custom_discount': isCustomDiscount,
       'item_total_amount': itemTotalAmount,
     };
   }
