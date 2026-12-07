@@ -574,6 +574,7 @@ void main() {
       'does not issue duplicate concurrent requests for the same cursor',
       () async {
         repository.deferLogRequests = true;
+        controller.isLoadingLogs.value = false;
         controller.nextCursor.value = 'cursor-page-2';
         controller.hasMore.value = true;
 
