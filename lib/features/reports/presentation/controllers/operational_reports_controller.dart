@@ -52,6 +52,10 @@ class OperationalReportsController extends GetxController {
   final Rx<ReportCriteria> criteria = ReportCriteria().obs;
   final Rx<ReportPresentationOptions> presentation =
       ReportPresentationOptions().obs;
+
+  /// إشارة تفاعلية لنطاق الشبكة المهيأ حالياً، تتيح لواجهة التقارير
+  /// التفاعل مع تغيّر النطاق دون الاعتماد على حقول غير تفاعلية.
+  final scopeNetworkId = RxnInt();
   final GetOperationalReportSummaryUseCase getSummaryUseCase;
   final GenerateOperationalReportSummaryDocumentPreviewUseCase
   generateSummaryDocumentPreviewUseCase;
@@ -131,7 +135,7 @@ class OperationalReportsController extends GetxController {
 
   bool get hasMore => nextCursor.value?.trim().isNotEmpty ?? false;
   bool get hasMorePos => posCursor.value?.trim().isNotEmpty ?? false;
-  bool get hasNetworkScope => _networkId != null;
+  bool get hasNetworkScope => scopeNetworkId.value != null;
   bool get hasPosScope => _workspacePosId != null;
   bool get canSelectPosForReport =>
       _isNetworkWorkspace &&
@@ -485,6 +489,7 @@ class OperationalReportsController extends GetxController {
     _scopeConfigured = true;
     activeReportPane.value = 0;
     _networkId = networkId;
+    scopeNetworkId.value = networkId;
     _workspacePosId = posId;
     _isNetworkWorkspace = isNetworkWorkspace;
     _organizationName = organizationName;

@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
+import 'package:get/get_core/src/get_main.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/services/url_launcher_service.dart';
@@ -56,99 +58,97 @@ class CustomWalletBalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(AppRadius.xl),
+    return Container(
+      width: Get.width,
+      height: 250.h,
       child: Stack(
-        fit: StackFit.expand,
         children: [
-          Image.asset(
-            'assets/images/wallet_bg.png',
-            fit: BoxFit.cover,
-            alignment: Alignment.center,
-            errorBuilder: (_, _, _) => const SizedBox.shrink(),
+          Positioned.fill(
+            child: Image.asset(
+              'assets/images/wallet_bg.png',
+              fit: BoxFit.fill,
+              alignment: Alignment.center,
+              errorBuilder: (_, _, _) => const SizedBox.shrink(),
+            ),
           ),
-          DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  Colors.black.withValues(alpha: 0.08),
-                  Colors.transparent,
-                  Colors.black.withValues(alpha: 0.16),
-                ],
+          Positioned.fill(
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topCenter,
+                  end: Alignment.bottomCenter,
+                  colors: [
+                    Colors.black.withValues(alpha: 0.08),
+                    Colors.transparent,
+                    Colors.black.withValues(alpha: 0.16),
+                  ],
+                ),
               ),
             ),
           ),
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.md,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              mainAxisSize: MainAxisSize.min,
+          PositionedDirectional(
+            start: 20.w,
+            top: 20.w,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    _WalletBrandAvatar(url: logoUrl, size: 40.r),
-                    if (secondaryLogoUrl?.trim().isNotEmpty == true)
-                      Transform.translate(
-                        offset: Offset(-8.r, 0),
-                        child: _WalletBrandAvatar(
-                          url: secondaryLogoUrl,
-                          size: 32.r,
+                _WalletBrandAvatar(url: logoUrl, size: 40.r),
+                if (secondaryLogoUrl?.trim().isNotEmpty == true)
+                  Transform.translate(
+                    offset: Offset(-8.r, 0),
+                    child: _WalletBrandAvatar(url: secondaryLogoUrl, size: 32.r),
+                  ),
+                SizedBox(width: AppSpacing.xs),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        title,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.titleSmall.copyWith(
+                          color: Colors.white,
+                          fontWeight: AppTypography.bold,
+                          shadows: const [
+                            Shadow(color: Colors.black38, blurRadius: 8),
+                          ],
                         ),
                       ),
-                    SizedBox(width: AppSpacing.xs),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            title,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.titleSmall.copyWith(
-                              color: Colors.white,
-                              fontWeight: AppTypography.bold,
-                              shadows: const [
-                                Shadow(color: Colors.black38, blurRadius: 8),
-                              ],
-                            ),
-                          ),
-                          SizedBox(height: 2.h),
-                          Text(
-                            subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.labelSmall.copyWith(
-                              color: Colors.white.withValues(alpha: 0.86),
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ],
+                      SizedBox(height: 2.h),
+                      Text(
+                        subtitle,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: Colors.white.withValues(alpha: 0.86),
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-                SizedBox(height: AppSpacing.md),
+              ],
+            ),
+          ),
+          PositionedDirectional(
+            top: 80.w,
+            start: 0,
+            end: 0,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
                 Text(
                   balanceLabel,
                   textAlign: TextAlign.center,
                   style: AppTypography.labelSmall.copyWith(
                     color: Colors.white.withValues(alpha: 0.9),
                     fontWeight: FontWeight.w600,
-                    shadows: const [
-                      Shadow(color: Colors.black45, blurRadius: 6),
-                    ],
+                    shadows: const [Shadow(color: Colors.black45, blurRadius: 6)],
                   ),
                 ),
-                SizedBox(height: 3.h),
+                AppSpacing.vXxs,
                 Center(
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -157,7 +157,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                     children: [
                       Flexible(
                         child: Directionality(
-                          textDirection: TextDirection.ltr,
+                          textDirection: TextDirection.rtl,
                           child: FittedBox(
                             fit: BoxFit.scaleDown,
                             child: isBalanceHidden
@@ -195,7 +195,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                           ),
                         ),
                       ),
-                      SizedBox(width: AppSpacing.xs),
+                 AppSpacing.vXs,
                       Text(
                         currencyCode,
                         style: AppTypography.currencySymbol.copyWith(
@@ -206,7 +206,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                SizedBox(height: AppSpacing.md),
+              AppSpacing.vMd,
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [

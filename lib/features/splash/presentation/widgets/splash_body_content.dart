@@ -33,7 +33,7 @@ class SplashBodyContent extends StatelessWidget {
 
           // 2. اسم النظام الرسمي
           Text(
-                AppConstants.appName,
+                AppConstants.appNameEn,
                 style: AppTypography.headlineMedium.copyWith(
                   color: colors.onPrimary,
                   fontWeight: FontWeight.w700,
