@@ -1,17 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/wallet/presentation/controllers/network_wallet_statement_controller.dart';
+import 'package:netsales/features/wallet/presentation/widgets/ledger_view_mode_toggle.dart';
 import 'package:netsales/features/wallet/presentation/widgets/network_wallet_hero_card.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_filter_ribbon.dart';
 import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_ledger_tile.dart';
-import 'package:netsales/features/wallet/presentation/widgets/wallet_info_section.dart';
-import 'package:netsales/features/wallet/presentation/widgets/wallet_kpi_grid.dart';
 import 'package:netsales/features/wallet/presentation/widgets/wallet_ledger_detail_sheet.dart';
 import 'package:netsales/features/wallet/presentation/widgets/wallet_ledger_table.dart';
 import 'package:netsales/features/wallet/presentation/widgets/wallet_report_sheet.dart';
@@ -107,25 +105,7 @@ class NetworkWalletStatementScreen
                         : null,
                   ),
                   AppSpacing.vMd,
-                  WalletKpiGrid(
-                    items: [
-                      WalletKpiItem(
-                        label: 'الرصيد الافتتاحي',
-                        amount: wallet.openingBalance,
-                        currency: wallet.currencyCode,
-                        icon: Icons.account_balance_outlined,
-                        accentColor: colors.primary,
-                      ),
-                      WalletKpiItem(
-                        label: 'الحركات المحملة',
-                        valueText: '${controller.logs.length}',
-                        icon: Icons.receipt_long_rounded,
-                        accentColor: colors.secondary,
-                      ),
-                    ],
-                  ),
-                  AppSpacing.vMd,
-                  NetworkWalletInfoSection(wallet: wallet),
+                 
                   AppSpacing.vLg,
                   Row(
                     children: [
@@ -142,6 +122,8 @@ class NetworkWalletStatementScreen
                             ),
                             Text(
                               'اضغط على أي حركة لعرض تفاصيل الرصيد قبل وبعد',
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
                               style: AppTypography.bodySmall.copyWith(
                                 color: colors.onSurfaceVariant,
                               ),
@@ -149,7 +131,7 @@ class NetworkWalletStatementScreen
                           ],
                         ),
                       ),
-                      _LedgerViewModeToggle(
+                      LedgerViewModeToggle(
                         isTableView: isTableView,
                         onChanged: controller.setTableView,
                       ),
@@ -237,89 +219,6 @@ class NetworkWalletStatementScreen
         );
           }),
         ],
-      ),
-    );
-  }
-}
-
-class _LedgerViewModeToggle extends StatelessWidget {
-  const _LedgerViewModeToggle({
-    required this.isTableView,
-    required this.onChanged,
-  });
-
-  final bool isTableView;
-  final ValueChanged<bool> onChanged;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow,
-        borderRadius: BorderRadius.circular(AppRadius.md),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.45),
-        ),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          _ToggleChip(
-            icon: Icons.view_agenda_outlined,
-            tooltip: 'عرض البطاقات',
-            selected: !isTableView,
-            onTap: () => onChanged(false),
-          ),
-          _ToggleChip(
-            icon: Icons.table_chart_outlined,
-            tooltip: 'عرض الجدول المحاسبي',
-            selected: isTableView,
-            onTap: () => onChanged(true),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _ToggleChip extends StatelessWidget {
-  const _ToggleChip({
-    required this.icon,
-    required this.tooltip,
-    required this.selected,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String tooltip;
-  final bool selected;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = context.colors;
-    return Tooltip(
-      message: tooltip,
-      child: InkWell(
-        borderRadius: BorderRadius.circular(AppRadius.sm),
-        onTap: onTap,
-        child: Container(
-          padding: EdgeInsets.symmetric(
-            horizontal: AppSpacing.sm,
-            vertical: AppSpacing.xs,
-          ),
-          decoration: BoxDecoration(
-            color: selected ? colors.primary : Colors.transparent,
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          child: Icon(
-            icon,
-            size: 17,
-            color: selected ? colors.onPrimary : colors.onSurfaceVariant,
-          ),
-        ),
       ),
     );
   }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
-import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
@@ -61,11 +60,12 @@ class WalletLedgerDetailSheet extends StatelessWidget {
       log.balanceAfter.toStringAsFixed(2),
     );
 
-    var dateFormatted = log.logDate ?? log.createdAt ?? 'غير محدد';
-    final parsed = DateTime.tryParse(dateFormatted);
-    if (parsed != null) {
-      dateFormatted =
-          '${DateFormatter.date(parsed)} • ${DateFormatter.time(parsed)}';
+    var dateFormatted = log.logDate ?? log.createdAt ?? '';
+    if (dateFormatted.isNotEmpty) {
+      try {
+        final parsed = DateTime.parse(dateFormatted);
+        dateFormatted = DateFormatter.dateTime(parsed);
+      } catch (_) {}
     }
 
     return Padding(
@@ -81,17 +81,7 @@ class WalletLedgerDetailSheet extends StatelessWidget {
         children: [
           Row(
             children: [
-              CustomStatusBadge.fromPresentation(
-                presentation,
-                isCompact: true,
-              ),
-              const Spacer(),
-              Text(
-                '#${log.logId}',
-                style: AppTypography.labelMedium.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
+              CustomStatusBadge.fromPresentation(presentation, isCompact: true),
             ],
           ),
           SizedBox(height: AppSpacing.md),
@@ -103,17 +93,7 @@ class WalletLedgerDetailSheet extends StatelessWidget {
               fontWeight: FontWeight.w900,
             ),
           ),
-          SizedBox(height: AppSpacing.xs),
-          Text(
-            log.statement.trim().isNotEmpty
-                ? log.statement
-                : presentation.label,
-            style: AppTypography.titleSmall.copyWith(
-              color: colors.onSurface,
-              fontWeight: FontWeight.w700,
-              height: 1.5,
-            ),
-          ),
+
           SizedBox(height: AppSpacing.md),
           Container(
             padding: EdgeInsets.all(AppSpacing.md),
@@ -185,6 +165,14 @@ class WalletLedgerDetailSheet extends StatelessWidget {
             icon: Icons.receipt_long_outlined,
             children: [
               CustomDetailInfoTile(
+                icon: Icons.notes,
+                label: 'البيان',
+                value: log.statement.trim().isNotEmpty
+                    ? log.statement
+                    : presentation.label,
+              ),
+              const CustomDetailInfoDivider(),
+              CustomDetailInfoTile(
                 icon: Icons.schedule_rounded,
                 label: 'التاريخ والوقت',
                 value: dateFormatted,
@@ -197,15 +185,6 @@ class WalletLedgerDetailSheet extends StatelessWidget {
                   value: log.createdByName!,
                 ),
               ],
-              const CustomDetailInfoDivider(),
-              CustomDetailInfoTile(
-                icon: Icons.tag_rounded,
-                label: 'رقم القيد',
-                value: '#${log.logId}',
-                onCopy: () => UrlLauncherService.copyToClipboard(
-                  log.logId.toString(),
-                ),
-              ),
             ],
           ),
         ],

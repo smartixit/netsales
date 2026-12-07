@@ -67,7 +67,9 @@ class NetworkWalletStatementController extends GetxController
     for (final log in logs) {
       final raw = log.logDate ?? log.createdAt ?? '';
       final parsed = DateTime.tryParse(raw);
-      final key = parsed != null ? DateFormatter.date(parsed) : 'حركات أخرى';
+      final key = parsed != null
+          ? DateFormatter.dateTime(parsed)
+          : 'حركات أخرى';
       grouped.putIfAbsent(key, () => <WalletLogEntry>[]).add(log);
     }
     return grouped;
@@ -150,7 +152,8 @@ class NetworkWalletStatementController extends GetxController
     }
     final currentWallet = wallet.value;
     if (currentWallet == null) return;
-    if (!refresh && (isLoadingLogs.value || isLoadingMore.value || !hasMore.value)) {
+    if (!refresh &&
+        (isLoadingLogs.value || isLoadingMore.value || !hasMore.value)) {
       return;
     }
 
@@ -177,14 +180,14 @@ class NetworkWalletStatementController extends GetxController
     try {
       final PaginatedList<NetworkWalletLogEntity> page =
           await getNetworkWalletLogsUseCase(
-        walletId: walletId,
-        operationType: operationType,
-        fromDate: from,
-        toDate: to,
-        search: search.isEmpty ? null : search,
-        cursor: cursor,
-        perPage: 15,
-      );
+            walletId: walletId,
+            operationType: operationType,
+            fromDate: from,
+            toDate: to,
+            search: search.isEmpty ? null : search,
+            cursor: cursor,
+            perPage: 15,
+          );
 
       if (isClosed ||
           revision != _logsRevision ||

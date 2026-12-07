@@ -50,8 +50,7 @@ class PosWalletLedgerTile extends StatelessWidget {
     if (dateFormatted.isNotEmpty) {
       try {
         final parsed = DateTime.parse(dateFormatted);
-        dateFormatted =
-            '${DateFormatter.date(parsed)} • ${DateFormatter.time(parsed)}';
+        dateFormatted = DateFormatter.smart(parsed);
       } catch (_) {}
     }
 
@@ -72,7 +71,7 @@ class PosWalletLedgerTile extends StatelessWidget {
             height: 38.r,
             decoration: BoxDecoration(
               color: toneColor.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
+              borderRadius: BorderRadius.circular(AppRadius.sm),
             ),
             child: Icon(
               presentation.icon ?? Icons.swap_horiz_rounded,

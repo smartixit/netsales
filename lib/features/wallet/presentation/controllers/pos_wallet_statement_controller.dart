@@ -99,7 +99,7 @@ class PosWalletStatementController extends GetxController
     for (final log in logs) {
       final raw = log.logDate ?? log.createdAt ?? '';
       final parsed = DateTime.tryParse(raw);
-      final key = parsed != null ? DateFormatter.date(parsed) : 'حركات أخرى';
+      final key = parsed != null ? DateFormatter.dateTime(parsed) : 'حركات أخرى';
       grouped.putIfAbsent(key, () => <WalletLogEntry>[]).add(log);
     }
     return grouped;

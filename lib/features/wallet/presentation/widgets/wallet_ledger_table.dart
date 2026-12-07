@@ -61,11 +61,11 @@ class WalletLedgerTable extends StatelessWidget {
                   ? log.statement.trim()
                   : presentation.label;
               final creator = log.createdByName?.trim();
-              final amount = AmountFormatter.format(
-                log.amount.toStringAsFixed(2),
+              final amount = AmountFormatter.formatValue(
+                log.amount,
               );
-              final balance = AmountFormatter.format(
-                log.balanceAfter.toStringAsFixed(2),
+              final balance = AmountFormatter.formatValue(
+                log.balanceAfter,
               );
 
               return CustomLedgerRow(
