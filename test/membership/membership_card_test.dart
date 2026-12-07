@@ -43,10 +43,12 @@ void main() {
       ),
     );
 
+    var opened = false;
     await tester.pumpWidget(
       harness(
         MembershipCard(
           member: member,
+          onTap: () => opened = true,
           actions: const SizedBox.shrink(),
         ),
       ),
@@ -59,6 +61,9 @@ void main() {
     expect(find.text('نشط'), findsOneWidget);
     expect(find.text('مالك مساحة العمل'), findsOneWidget);
     expect(find.text(member.formattedJoinedDate), findsOneWidget);
+
+    await tester.tap(find.text('أحمد محمد'));
+    expect(opened, isTrue);
     expect(tester.takeException(), isNull);
   });
 
@@ -88,6 +93,7 @@ void main() {
       harness(
         MembershipCard(
           member: member,
+          onTap: () {},
           actions: const SizedBox.shrink(),
         ),
       ),

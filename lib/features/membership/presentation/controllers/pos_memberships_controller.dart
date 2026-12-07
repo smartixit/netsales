@@ -36,7 +36,7 @@ class PosMembershipsController extends BaseMembershipsController {
   @override
   String get pageTitle => 'إدارة طاقم نقطة البيع';
   @override
-  String get pageSubtitle => 'متابعة وإدارة حسابات العاملين بنقطة البيع، صلاحيات التشغيل، وتفعيل العضويات فورياً.';
+  String get pageSubtitle => 'إدارة صلاحيات العاملين وعضويات نقطة البيع.';
   @override
   IconData get pageIcon => Icons.storefront_rounded;
   @override
@@ -74,7 +74,8 @@ class PosMembershipsController extends BaseMembershipsController {
   @override
   String get searchHint => 'بحث باسم العضو، رقم الهاتف، أو المعرف...';
   @override
-  int? get resolvedTenantId => initialPosId ?? WorkspaceService.to.savedActivePosId;
+  int? get resolvedTenantId =>
+      initialPosId ?? WorkspaceService.to.savedActivePosId;
 
   @override
   Future<PaginatedList<WorkspaceMemberEntity>> fetchMembersPage(
@@ -83,29 +84,74 @@ class PosMembershipsController extends BaseMembershipsController {
     required String? status,
     required String? cursor,
     required int perPage,
-  }) => getPosMembersUseCase(tenantId, search: search, status: status, cursor: cursor, perPage: perPage);
+  }) => getPosMembersUseCase(
+    tenantId,
+    search: search,
+    status: status,
+    cursor: cursor,
+    perPage: perPage,
+  );
 
   @override
-  Future<List<MembershipRoleEntity>> fetchAssignableRolesForTenant(int tenantId) =>
-      getPosAssignableRolesUseCase(tenantId);
+  Future<List<MembershipRoleEntity>> fetchAssignableRolesForTenant(
+    int tenantId,
+  ) => getPosAssignableRolesUseCase(tenantId);
 
   @override
-  Future<MembershipOperationResult> addMemberToTenant(int tenantId, {required String phoneNumber, required int roleId, String? status}) async {
-    return addPosMemberUseCase(posId: tenantId, phoneNumber: phoneNumber, roleId: roleId, status: status);
+  Future<MembershipOperationResult> addMemberToTenant(
+    int tenantId, {
+    required String phoneNumber,
+    required int roleId,
+    String? status,
+  }) async {
+    return addPosMemberUseCase(
+      posId: tenantId,
+      phoneNumber: phoneNumber,
+      roleId: roleId,
+      status: status,
+    );
   }
 
   @override
-  Future<MembershipOperationResult> changeMemberRoleForTenant(int tenantId, WorkspaceMemberEntity member, int roleId, String? reason) async {
-    return updatePosMemberRoleUseCase(posId: tenantId, userId: member.userId, roleId: roleId, reason: reason);
+  Future<MembershipOperationResult> changeMemberRoleForTenant(
+    int tenantId,
+    WorkspaceMemberEntity member,
+    int roleId,
+    String? reason,
+  ) async {
+    return updatePosMemberRoleUseCase(
+      posId: tenantId,
+      userId: member.userId,
+      roleId: roleId,
+      reason: reason,
+    );
   }
 
   @override
-  Future<MembershipOperationResult> changeMemberStatusForTenant(int tenantId, WorkspaceMemberEntity member, String status, String? reason) async {
-    return updatePosMemberStatusUseCase(posId: tenantId, userId: member.userId, status: status, reason: reason);
+  Future<MembershipOperationResult> changeMemberStatusForTenant(
+    int tenantId,
+    WorkspaceMemberEntity member,
+    String status,
+    String? reason,
+  ) async {
+    return updatePosMemberStatusUseCase(
+      posId: tenantId,
+      userId: member.userId,
+      status: status,
+      reason: reason,
+    );
   }
 
   @override
-  Future<MembershipOperationResult> removeMemberFromTenant(int tenantId, WorkspaceMemberEntity member, String? reason) async {
-    return removePosMemberUseCase(posId: tenantId, userId: member.userId, reason: reason);
+  Future<MembershipOperationResult> removeMemberFromTenant(
+    int tenantId,
+    WorkspaceMemberEntity member,
+    String? reason,
+  ) async {
+    return removePosMemberUseCase(
+      posId: tenantId,
+      userId: member.userId,
+      reason: reason,
+    );
   }
 }
