@@ -13,6 +13,7 @@ import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
+import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
 
@@ -61,59 +62,18 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: Theme.of(context).colorScheme.primaryContainer,
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: SizedBox(
-                      width: 44,
-                      height: 44,
-                      child: Icon(
-                        controller.pageIcon,
-                        color: Theme.of(context).colorScheme.onPrimaryContainer,
-                        size: 22,
-                      ),
-                    ),
-                  ),
-                  AppSpacing.hSm,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          controller.pageTitle,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        SizedBox(height: AppSpacing.xxs),
-                        Text(
-                          controller.pageSubtitle,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  if (controller.canAddMember) ...[
-                    AppSpacing.hSm,
-                    CustomButton.primary(
-                      text: 'إضافة',
-                      icon: Icons.person_add_alt_1_rounded,
-                      size: AppButtonSize.small,
-                      onPressed: actions.openAddMemberSheet,
-                    ),
-                  ],
-                ],
+              CustomPageHeroCard(
+                title: controller.pageTitle,
+                subtitle: controller.pageSubtitle,
+                icon: controller.pageIcon,
+                action: controller.canAddMember
+                    ? CustomButton.primary(
+                        text: 'إضافة',
+                        icon: Icons.person_add_alt_1_rounded,
+                        size: AppButtonSize.small,
+                        onPressed: actions.openAddMemberSheet,
+                      )
+                    : null,
               ),
 
               MembershipSearchFilterBar(controller: controller),
