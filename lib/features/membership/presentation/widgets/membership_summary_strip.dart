@@ -133,7 +133,7 @@ class MembershipSummaryStrip extends StatelessWidget {
           if (!hasServerSummary && !isLoading) ...[
             SizedBox(height: AppSpacing.xs),
             Text(
-              'الأعداد تخص السجلات المحمّلة في الصفحة الحالية',
+              'الأعداد تعكس السجلات المحمّلة حالياً فقط',
               style: Theme.of(context).textTheme.labelSmall
                   ?.copyWith(color: colors.onSurfaceVariant),
             ),
