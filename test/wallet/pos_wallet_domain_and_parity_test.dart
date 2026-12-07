@@ -662,6 +662,18 @@ void main() {
         expect(repository.creditLimitCalls, 1);
         expect(repository.requestedCreditLimits, [25000]);
         expect(controller.wallet.value?.creditLimit, 25000);
+
+        final changed = await controller.updateCreditLimit(30000);
+
+        expect(changed, isTrue);
+        expect(repository.creditLimitCalls, 2);
+        expect(repository.requestedCreditLimits, [25000, 30000]);
+
+        final removed = await controller.updateCreditLimit(null);
+
+        expect(removed, isTrue);
+        expect(repository.creditLimitCalls, 3);
+        expect(repository.requestedCreditLimits, [25000, 30000, null]);
       },
     );
 
