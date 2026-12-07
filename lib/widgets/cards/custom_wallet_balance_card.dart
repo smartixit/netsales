@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
+import 'package:netsales/widgets/images/custom_cached_image.dart';
 import 'package:rolling_number/rolling_number.dart';
 
 /// بطاقة حساب موحدة لمحفظة الشبكة ومحفظة نقطة البيع.
@@ -278,6 +278,18 @@ class _WalletBrandAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final imageUrl = url?.trim() ?? '';
+    final fallbackIcon = imageUrl.isEmpty
+        ? Icons.account_balance_rounded
+        : Icons.business_rounded;
+    final fallback = ColoredBox(
+      color: Colors.white.withValues(alpha: 0.18),
+      child: Icon(
+        fallbackIcon,
+        color: Colors.white,
+        size: size * 0.56,
+      ),
+    );
+
     return Container(
       width: size,
       height: size,
@@ -291,27 +303,14 @@ class _WalletBrandAvatar extends StatelessWidget {
         ],
       ),
       child: ClipOval(
-        child: imageUrl.isEmpty
-            ? ColoredBox(
-                color: Colors.white.withValues(alpha: 0.18),
-                child: Icon(
-                  Icons.account_balance_rounded,
-                  color: Colors.white,
-                  size: size * 0.56,
-                ),
-              )
-            : Image.network(
-                imageUrl,
-                fit: BoxFit.cover,
-                errorBuilder: (_, _, _) => ColoredBox(
-                  color: Colors.white.withValues(alpha: 0.18),
-                  child: Icon(
-                    Icons.business_rounded,
-                    color: Colors.white,
-                    size: size * 0.56,
-                  ),
-                ),
-              ),
+        child: CustomCachedImage(
+          url: imageUrl.isEmpty ? null : imageUrl,
+          width: size - 4.r,
+          height: size - 4.r,
+          fit: BoxFit.cover,
+          placeholder: fallback,
+          fallback: fallback,
+        ),
       ),
     );
   }
