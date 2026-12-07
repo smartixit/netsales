@@ -36,7 +36,7 @@ class PosMembershipsController extends BaseMembershipsController {
   @override
   String get pageTitle => 'إدارة طاقم نقطة البيع';
   @override
-  String get pageSubtitle => 'متابعة وإدارة حسابات العاملين بنقطة البيع، صلاحيات التشغيل، وتفعيل العضويات فورياً.';
+  String get pageSubtitle => 'إدارة صلاحيات العاملين وعضويات نقطة البيع.';
   @override
   IconData get pageIcon => Icons.storefront_rounded;
   @override
