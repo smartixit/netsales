@@ -20,9 +20,17 @@ void main() {
       expect(BillingAmountParser.toMinor('12.5', 3), 12500);
     });
 
-    test('rejects excess precision, separators and negative amounts', () {
+    test('accepts valid thousands grouping without losing exact minor units', () {
+      expect(BillingAmountParser.toMinor('1,200.00', 2), 120000);
+      expect(BillingAmountParser.toMinor('12,500.75', 2), 1250075);
+      expect(BillingAmountParser.toMinor('1,234,567.89', 2), 123456789);
+      expect(BillingAmountParser.toMinor('١٬٢٣٤٫٥٠', 2), 123450);
+    });
+
+    test('rejects malformed grouping, excess precision and negative amounts', () {
       expect(BillingAmountParser.toMinor('12.345', 2), isNull);
-      expect(BillingAmountParser.toMinor('1,200.00', 2), isNull);
+      expect(BillingAmountParser.toMinor('12,34.00', 2), isNull);
+      expect(BillingAmountParser.toMinor('1,20,000.00', 2), isNull);
       expect(BillingAmountParser.toMinor('-1.00', 2), isNull);
     });
 
