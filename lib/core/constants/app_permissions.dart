@@ -126,6 +126,8 @@ abstract final class AppPermissions {
   static const String posWalletsReport = 'pos_wallets.report';
   static const String posWalletsExport = 'pos_wallets.export';
   static const String posWalletsManage = 'pos_wallets.manage';
+  static const String posWalletsManageCreditLimit =
+      'pos_wallets.manage_credit_limit';
   static const String posWalletsDeposit = 'pos_wallets.deposit';
   static const String posWalletsWithdraw = 'pos_wallets.withdraw';
   static const String posWalletsTransferFromNetwork =

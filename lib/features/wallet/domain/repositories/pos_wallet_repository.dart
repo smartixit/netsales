@@ -51,7 +51,7 @@ abstract interface class PosWalletRepository {
   });
 
   /// تحديث السقف الائتماني لمحفظة نقطة البيع من قبل مزود الشبكة
-  Future<PosWalletEntity> updateCreditLimit({
+  Future<PosWalletOperationResultEntity> updateCreditLimit({
     required int walletId,
     required double? creditLimit,
   });

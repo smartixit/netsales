@@ -20,6 +20,7 @@ import 'package:netsales/features/wallet/domain/usecases/deposit_pos_wallet_use_
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_by_network_and_pos_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_logs_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/transfer_network_to_pos_wallet_use_case.dart';
+import 'package:netsales/features/wallet/domain/usecases/update_pos_credit_limit_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/withdraw_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart';
 
@@ -29,7 +30,8 @@ class MockPosWalletRepository implements PosWalletRepository {
   WalletOperationType? capturedOperationType;
   final List<String?> requestedSearches = [];
   final List<String?> requestedCursors = [];
-  final List<Completer<PaginatedList<PosWalletLogEntity>>> pendingLogRequests = [];
+  final List<Completer<PaginatedList<PosWalletLogEntity>>> pendingLogRequests =
+      [];
   final List<PaginatedList<PosWalletLogEntity>> queuedLogPages = [];
   bool deferLogRequests = false;
   Completer<PosWalletOperationResultEntity>? pendingDeposit;
@@ -37,6 +39,9 @@ class MockPosWalletRepository implements PosWalletRepository {
   int depositCalls = 0;
   int withdrawCalls = 0;
   int transferCalls = 0;
+  int creditLimitCalls = 0;
+  final List<double?> requestedCreditLimits = [];
+  PosWalletOperationResultEntity? creditLimitResult;
 
   @override
   Future<PosWalletEntity> getWalletByNetworkAndPos({
@@ -118,14 +123,19 @@ class MockPosWalletRepository implements PosWalletRepository {
   }
 
   @override
-  Future<PosWalletEntity> updateCreditLimit({
+  Future<PosWalletOperationResultEntity> updateCreditLimit({
     required int walletId,
     required double? creditLimit,
   }) async {
-    return stubbedWallet!;
+    creditLimitCalls++;
+    requestedCreditLimits.add(creditLimit);
+    return creditLimitResult ??
+        PosWalletOperationResultEntity(
+          wallet: stubbedWallet!,
+          message: 'تم تحديث السقف الائتماني.',
+        );
   }
 }
-
 
 PosWalletEntity _wallet({required double balance}) => PosWalletEntity(
   walletId: 1,
@@ -157,16 +167,28 @@ PosWalletLogEntity _log(int id) => PosWalletLogEntity(
 
 PosWalletStatementController _controller(MockPosWalletRepository repository) =>
     PosWalletStatementController(
-      getPosWalletByNetworkAndPosUseCase:
-          GetPosWalletByNetworkAndPosUseCase(repository),
+      getPosWalletByNetworkAndPosUseCase: GetPosWalletByNetworkAndPosUseCase(
+        repository,
+      ),
       getPosWalletLogsUseCase: GetPosWalletLogsUseCase(repository),
       depositPosWalletUseCase: DepositPosWalletUseCase(repository),
       withdrawPosWalletUseCase: WithdrawPosWalletUseCase(repository),
-      transferNetworkToPosWalletUseCase:
-          TransferNetworkToPosWalletUseCase(repository),
+      transferNetworkToPosWalletUseCase: TransferNetworkToPosWalletUseCase(
+        repository,
+      ),
+      updatePosCreditLimitUseCase: UpdatePosCreditLimitUseCase(repository),
       initialNetworkId: 10,
       initialPosId: 20,
     );
+
+void _grantNetworkPermissions(Iterable<String> permissions) {
+  PermissionService.to.setWorkspaceContext(
+    scope: RoleScope.network,
+    tenantId: 10,
+    roleKey: 'NETWORK_OWNER',
+    permissions: permissions,
+  );
+}
 
 void _grantPosPermissions(Iterable<String> permissions) {
   PermissionService.to.setWorkspaceContext(
@@ -261,8 +283,20 @@ void main() {
       expect(wallet.typedAccountingStatus, equals(AccountingStatus.credit));
       expect(wallet.isCredit, isTrue);
       expect(wallet.isDebit, isFalse);
-      expect(EnumPresentationRegistry.resolveAccountingStatus(wallet.typedAccountingStatus, serverLabel: wallet.accountingStatusLabel).label, equals('رصيد دائن متاح'));
-      expect(EnumPresentationRegistry.resolveAccountingStatus(wallet.typedAccountingStatus, serverLabel: wallet.accountingStatusLabel).tone, equals(SemanticTone.success));
+      expect(
+        EnumPresentationRegistry.resolveAccountingStatus(
+          wallet.typedAccountingStatus,
+          serverLabel: wallet.accountingStatusLabel,
+        ).label,
+        equals('رصيد دائن متاح'),
+      );
+      expect(
+        EnumPresentationRegistry.resolveAccountingStatus(
+          wallet.typedAccountingStatus,
+          serverLabel: wallet.accountingStatusLabel,
+        ).tone,
+        equals(SemanticTone.success),
+      );
     });
 
     test('PosWalletLogEntity typed getters map to authoritative enums', () {
@@ -282,8 +316,20 @@ void main() {
       expect(log.typedOperationType, equals(WalletOperationType.deposit));
       expect(log.isDeposit, isTrue);
       expect(log.isWithdraw, isFalse);
-      expect(EnumPresentationRegistry.resolveWalletOperationType(log.typedOperationType, serverLabel: log.operationTypeLabel).label, equals('إيداع نقدي'));
-      expect(EnumPresentationRegistry.resolveWalletOperationType(log.typedOperationType, serverLabel: log.operationTypeLabel).tone, equals(SemanticTone.success));
+      expect(
+        EnumPresentationRegistry.resolveWalletOperationType(
+          log.typedOperationType,
+          serverLabel: log.operationTypeLabel,
+        ).label,
+        equals('إيداع نقدي'),
+      );
+      expect(
+        EnumPresentationRegistry.resolveWalletOperationType(
+          log.typedOperationType,
+          serverLabel: log.operationTypeLabel,
+        ).tone,
+        equals(SemanticTone.success),
+      );
     });
 
     test('PosWalletModel fromJson and toJson round-trip', () {
@@ -418,6 +464,7 @@ void main() {
       controller.searchController.dispose();
       controller.recordAmountController.dispose();
       controller.recordStatementController.dispose();
+      controller.creditLimitController.dispose();
       PermissionService.instance.clear();
     });
 
@@ -429,10 +476,7 @@ void main() {
         repository.pendingDeposit = pending;
         await tester.pumpWidget(
           MaterialApp(
-            home: Form(
-              key: controller.recordFormKey,
-              child: const SizedBox(),
-            ),
+            home: Form(key: controller.recordFormKey, child: const SizedBox()),
           ),
         );
         controller.recordAmountController.text = '100';
@@ -501,57 +545,55 @@ void main() {
     test(
       'cursor pagination appends unique rows and advances the cursor',
       () async {
-      repository.queuedLogPages
-        ..add(
-          PaginatedList<PosWalletLogEntity>(
-            items: [_log(1), _log(2)],
-            nextCursor: 'cursor-page-2',
-          ),
-        )
-        ..add(
-          PaginatedList<PosWalletLogEntity>(
-            items: [_log(2), _log(3)],
-          ),
-        );
+        repository.queuedLogPages
+          ..add(
+            PaginatedList<PosWalletLogEntity>(
+              items: [_log(1), _log(2)],
+              nextCursor: 'cursor-page-2',
+            ),
+          )
+          ..add(PaginatedList<PosWalletLogEntity>(items: [_log(2), _log(3)]));
 
-      await controller.loadLogs(refresh: true);
-      expect(repository.requestedCursors, [null]);
-      expect(controller.nextCursor.value, 'cursor-page-2');
-      expect(controller.hasMore.value, isTrue);
-      expect(controller.logs.map((entry) => entry.logId), [1, 2]);
+        await controller.loadLogs(refresh: true);
+        expect(repository.requestedCursors, [null]);
+        expect(controller.nextCursor.value, 'cursor-page-2');
+        expect(controller.hasMore.value, isTrue);
+        expect(controller.logs.map((entry) => entry.logId), [1, 2]);
 
-      await controller.loadMoreLogs();
+        await controller.loadMoreLogs();
 
-      expect(repository.requestedCursors, [null, 'cursor-page-2']);
-      expect(controller.logs.map((entry) => entry.logId), [1, 2, 3]);
-      expect(controller.nextCursor.value, isNull);
-      expect(controller.hasMore.value, isFalse);
-      expect(controller.isLoadingMore.value, isFalse);
-    });
-
+        expect(repository.requestedCursors, [null, 'cursor-page-2']);
+        expect(controller.logs.map((entry) => entry.logId), [1, 2, 3]);
+        expect(controller.nextCursor.value, isNull);
+        expect(controller.hasMore.value, isFalse);
+        expect(controller.isLoadingMore.value, isFalse);
+      },
+    );
 
     test(
       'does not issue duplicate concurrent requests for the same cursor',
       () async {
-      repository.deferLogRequests = true;
-      controller.nextCursor.value = 'cursor-page-2';
-      controller.hasMore.value = true;
+        repository.deferLogRequests = true;
+        controller.isLoadingLogs.value = false;
+        controller.nextCursor.value = 'cursor-page-2';
+        controller.hasMore.value = true;
 
-      final firstRequest = controller.loadMoreLogs();
-      final secondRequest = controller.loadMoreLogs();
+        final firstRequest = controller.loadMoreLogs();
+        final secondRequest = controller.loadMoreLogs();
 
-      expect(repository.pendingLogRequests, hasLength(1));
-      expect(repository.requestedCursors, ['cursor-page-2']);
-      expect(controller.isLoadingMore.value, isTrue);
+        expect(repository.pendingLogRequests, hasLength(1));
+        expect(repository.requestedCursors, ['cursor-page-2']);
+        expect(controller.isLoadingMore.value, isTrue);
 
-      repository.pendingLogRequests.single.complete(
-        PaginatedList<PosWalletLogEntity>(items: [_log(2)]),
-      );
-      await Future.wait([firstRequest, secondRequest]);
+        repository.pendingLogRequests.single.complete(
+          PaginatedList<PosWalletLogEntity>(items: [_log(2)]),
+        );
+        await Future.wait([firstRequest, secondRequest]);
 
-      expect(controller.logs.map((entry) => entry.logId), [2]);
-      expect(controller.isLoadingMore.value, isFalse);
-    });
+        expect(controller.logs.map((entry) => entry.logId), [2]);
+        expect(controller.isLoadingMore.value, isFalse);
+      },
+    );
 
     testWidgets(
       'updates the authoritative wallet balance after a successful record',
@@ -563,10 +605,7 @@ void main() {
         );
         await tester.pumpWidget(
           MaterialApp(
-            home: Form(
-              key: controller.recordFormKey,
-              child: const SizedBox(),
-            ),
+            home: Form(key: controller.recordFormKey, child: const SizedBox()),
           ),
         );
         controller.recordAmountController.text = '250';
@@ -583,25 +622,90 @@ void main() {
       },
     );
 
+    testWidgets(
+      'updates credit limit through the network-scoped permission and keeps backend message result',
+      (tester) async {
+        _grantNetworkPermissions([AppPermissions.posWalletsManageCreditLimit]);
+        final updatedWallet = PosWalletEntity(
+          walletId: 1,
+          networkId: 10,
+          posId: 20,
+          walletUuid: 'WAL-1',
+          walletBalance: 1000,
+          openingBalance: 0,
+          currencyCode: 'YER',
+          creditLimit: 25000,
+          availableOverdraftCapacity: 25000,
+          totalPurchasingPower: 26000,
+          status: true,
+          isOverdrawn: false,
+          debitAmount: 0,
+          creditAmount: 1000,
+        );
+        repository.creditLimitResult = PosWalletOperationResultEntity(
+          wallet: updatedWallet,
+          message: 'اعتمد الخادم السقف الائتماني الجديد.',
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Form(
+              key: controller.creditLimitFormKey,
+              child: const SizedBox(),
+            ),
+          ),
+        );
+        controller.creditLimitController.text = '25000';
+
+        final success = await controller.submitCreditLimit();
+
+        expect(success, isTrue);
+        expect(repository.creditLimitCalls, 1);
+        expect(repository.requestedCreditLimits, [25000]);
+        expect(controller.wallet.value?.creditLimit, 25000);
+
+        final changed = await controller.updateCreditLimit(30000);
+
+        expect(changed, isTrue);
+        expect(repository.creditLimitCalls, 2);
+        expect(repository.requestedCreditLimits, [25000, 30000]);
+
+        final removed = await controller.updateCreditLimit(null);
+
+        expect(removed, isTrue);
+        expect(repository.creditLimitCalls, 3);
+        expect(repository.requestedCreditLimits, [25000, 30000, null]);
+      },
+    );
+
+    test('does not call credit limit mutation without network management permission', () async {
+      PermissionService.instance.clear();
+
+      final success = await controller.updateCreditLimit(30000);
+
+      expect(success, isFalse);
+      expect(repository.creditLimitCalls, 0);
+    });
+
     test(
       'does not call a wallet mutation when its permission is missing',
       () async {
-      PermissionService.instance.clear();
+        PermissionService.instance.clear();
 
-      final deposit = await controller.submitRecord(
-        PosWalletRecordAction.deposit,
-      );
-      final withdraw = await controller.submitRecord(
-        PosWalletRecordAction.withdraw,
-      );
-      final transfer = await controller.submitRecord(
-        PosWalletRecordAction.transferFromNetwork,
-      );
+        final deposit = await controller.submitRecord(
+          PosWalletRecordAction.deposit,
+        );
+        final withdraw = await controller.submitRecord(
+          PosWalletRecordAction.withdraw,
+        );
+        final transfer = await controller.submitRecord(
+          PosWalletRecordAction.transferFromNetwork,
+        );
 
-      expect([deposit, withdraw, transfer], everyElement(isFalse));
-      expect(repository.depositCalls, 0);
-      expect(repository.withdrawCalls, 0);
-      expect(repository.transferCalls, 0);
-    });
+        expect([deposit, withdraw, transfer], everyElement(isFalse));
+        expect(repository.depositCalls, 0);
+        expect(repository.withdrawCalls, 0);
+        expect(repository.transferCalls, 0);
+      },
+    );
   });
 }

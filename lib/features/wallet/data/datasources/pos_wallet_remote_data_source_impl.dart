@@ -87,7 +87,7 @@ class PosWalletRemoteDataSourceImpl implements PosWalletRemoteDataSource {
     int walletId,
     Map<String, dynamic> data,
   ) {
-    return ApiService.instance.patch<PosWalletModel>(
+    return ApiService.instance.put<PosWalletModel>(
       ApiConstants.posWalletCreditLimit(walletId),
       data: data,
       fromJson: (resData) =>

@@ -59,7 +59,6 @@ class PosWalletEntity extends Equatable {
   AccountingStatus get typedAccountingStatus =>
       AccountingStatus.fromWire(accountingStatus);
 
-
   /// هل المحفظة دائنة (تحتوي على رصيد متاح إيجابي)
   bool get isCredit => typedAccountingStatus == AccountingStatus.credit;
 
@@ -68,6 +67,9 @@ class PosWalletEntity extends Equatable {
 
   /// هل المحفظة متزنة برصيد صفري
   bool get isZero => typedAccountingStatus == AccountingStatus.zero;
+
+  /// المديونية الحالية التي يجب ألا يقل عنها السقف الائتماني.
+  double get currentDebt => walletBalance < 0 ? walletBalance.abs() : 0.0;
 
   /// هل المحفظة تمتلك سقفاً ائتمانياً معتمداً
   bool get hasCreditFacility => creditLimit != null && creditLimit! > 0;
