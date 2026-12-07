@@ -74,4 +74,64 @@ void main() {
     expect(find.byType(CustomBottomSheet), findsNothing);
     expect(tester.takeException(), isNull);
   });
+  testWidgets('does not execute a member action when the sheet is dismissed', (
+    tester,
+  ) async {
+    var actionInvoked = false;
+
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (context, child) => GetMaterialApp(
+          theme: AppThemes.light,
+          home: Scaffold(
+            body: Center(
+              child: TextButton(
+                onPressed: () {
+                  unawaited(() async {
+                    final selection =
+                        await CustomBottomSheet.show<
+                          MembershipActionSelection
+                        >(
+                          title: 'إجراءات العضو',
+                          child: MemberActionsSheet(
+                            items: [
+                              CustomBottomSheetActionItem(
+                                title: 'إزالة العضو',
+                                icon: Icons.person_remove_outlined,
+                                isDestructive: true,
+                                onTap: () => actionInvoked = true,
+                              ),
+                            ],
+                            onSelect: (selected) =>
+                                Get.back<MembershipActionSelection>(
+                                  result: selected,
+                                ),
+                          ),
+                        );
+
+                    if (selection != null) {
+                      await selection.routeCompletion;
+                      selection.item.onTap();
+                    }
+                  }());
+                },
+                child: const Text('فتح الخيارات'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('فتح الخيارات'));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byIcon(Icons.close_rounded));
+    await tester.pumpAndSettle();
+
+    expect(actionInvoked, isFalse);
+    expect(find.byType(CustomBottomSheet), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
