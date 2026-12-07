@@ -39,7 +39,7 @@ void main() {
     expect(find.text('13'), findsOneWidget);
     expect(find.text('الإجمالي'), findsOneWidget);
     expect(
-      find.text('الأعداد تخص السجلات المحمّلة في الصفحة الحالية'),
+      find.text('الأعداد تعكس السجلات المحمّلة حالياً فقط'),
       findsNothing,
     );
     expect(tester.takeException(), isNull);
@@ -64,7 +64,7 @@ void main() {
 
     expect(find.text('المحمّل'), findsOneWidget);
     expect(
-      find.text('الأعداد تخص السجلات المحمّلة في الصفحة الحالية'),
+      find.text('الأعداد تعكس السجلات المحمّلة حالياً فقط'),
       findsOneWidget,
     );
     expect(tester.takeException(), isNull);
