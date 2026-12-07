@@ -1,0 +1,74 @@
+name: Shared Wallet Card Quality Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'lib/widgets/cards/custom_wallet_balance_card.dart'
+      - 'test/widgets/shared_wallet_widgets_test.dart'
+      - '.github/workflows/shared-wallet-card-quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: shared-wallet-card-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  shared-wallet-card:
+    name: Format, analyze and test wallet card
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout pull request branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Format affected Dart files
+        run: >-
+          dart format
+          lib/widgets/cards/custom_wallet_balance_card.dart
+          test/widgets/shared_wallet_widgets_test.dart
+
+      - name: Commit formatter corrections
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add lib/widgets/cards/custom_wallet_balance_card.dart
+            git add test/widgets/shared_wallet_widgets_test.dart
+            git commit -m "style(wallet): format responsive balance card"
+            git push origin "HEAD:${PR_BRANCH}"
+          fi
+
+      - name: Verify Dart formatting
+        run: >-
+          dart format --output=none --set-exit-if-changed
+          lib/widgets/cards/custom_wallet_balance_card.dart
+          test/widgets/shared_wallet_widgets_test.dart
+
+      - name: Analyze wallet card and regression tests
+        run: >-
+          flutter analyze --no-pub
+          lib/widgets/cards/custom_wallet_balance_card.dart
+          test/widgets/shared_wallet_widgets_test.dart
+
+      - name: Run shared wallet widget regression tests
+        run: flutter test --no-pub test/widgets/shared_wallet_widgets_test.dart
