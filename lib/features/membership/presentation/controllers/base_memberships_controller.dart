@@ -326,8 +326,9 @@ abstract class BaseMembershipsController extends GetxController {
     int roleId,
     String? reason,
   ) async {
-    if (!canChangeMemberRole || member.isOwner)
+    if (!canChangeMemberRole || member.isOwner) {
       throw const AppException('لا تملك صلاحية تغيير دور هذا العضو.');
+    }
     final result = await changeMemberRoleForTenant(
       _requireTenantId(),
       member,
@@ -343,8 +344,9 @@ abstract class BaseMembershipsController extends GetxController {
     String status,
     String? reason,
   ) async {
-    if (!canChangeMemberStatus || member.isOwner)
+    if (!canChangeMemberStatus || member.isOwner) {
       throw const AppException('لا تملك صلاحية تغيير حالة هذا العضو.');
+    }
     final result = await changeMemberStatusForTenant(
       _requireTenantId(),
       member,
@@ -359,8 +361,9 @@ abstract class BaseMembershipsController extends GetxController {
     WorkspaceMemberEntity member,
     String? reason,
   ) async {
-    if (!canRemoveMember || member.isOwner)
+    if (!canRemoveMember || member.isOwner) {
       throw const AppException('لا تملك صلاحية إنهاء عضوية هذا العضو.');
+    }
     final result = await removeMemberFromTenant(
       _requireTenantId(),
       member,
