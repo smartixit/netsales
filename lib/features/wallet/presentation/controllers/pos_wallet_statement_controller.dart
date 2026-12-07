@@ -105,6 +105,9 @@ class PosWalletStatementController extends GetxController
     return grouped;
   }
 
+  bool get canManageCreditLimit =>
+      PermissionService.to.can(AppPermissions.posWalletsManageCreditLimit);
+
   bool get hasActiveFilters =>
       searchQuery.value.trim().isNotEmpty ||
       selectedOperationType.value != null ||
