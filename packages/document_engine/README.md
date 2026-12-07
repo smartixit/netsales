@@ -43,9 +43,9 @@ and protected artifact delivery.
 
 ## Deliberate non-goals
 
-- No implicit font-family or tenant-brand selection; the host supplies licensed font faces and resolved identity assets.
-- No printing/preview widgets or platform output adapters.
-- No Flutter widgets, GetX, routing, or application-specific models.
+- No implicit tenant-brand or font-asset selection; the host supplies the registered font family, licensed font faces for PDF shaping, and resolved identity assets.
+- No platform-specific print/share/save orchestration. PDF artifact preview and snapshot visual preview are separate Flutter adapters; the snapshot preview is a content-flow view and does not claim to reproduce final PDF pagination.
+- No application state management, GetX, routing, API clients, or application-specific models. The optional Flutter adapter renders the same semantic snapshot and template theme without owning host state.
 - No Laravel client, API endpoint, authorization policy, or persistence adapter.
 - No financial arithmetic, totals, currency conversion, or data aggregation.
 - No implicit clock, document numbering, template-version upgrade, or default selection.
@@ -73,6 +73,9 @@ final definition = DocumentTemplateDefinition(
     TemplateCapability.pageNumbering,
     TemplateCapability.portraitPage,
   }),
+  theme: applicationTheme,
+  pageProfile: DocumentPageProfile.a4Portrait(),
+  layout: DocumentTemplateLayout.standard,
 );
 
 final registry = TemplateRegistry()..register(definition);

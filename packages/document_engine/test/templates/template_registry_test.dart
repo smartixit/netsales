@@ -1,6 +1,8 @@
 import 'package:document_engine/document_engine.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/document_test_theme.dart';
+
 void main() {
   final invoiceType = DocumentTypeId('sales.invoice');
   final invoiceTemplate = TemplateId('sales.invoice.standard');
@@ -22,6 +24,9 @@ void main() {
         TemplateCapability.pageNumbering,
         TemplateCapability.portraitPage,
       }),
+      theme: documentTestTheme,
+      pageProfile: DocumentPageProfile.a4Portrait(),
+      layout: DocumentTemplateLayout.standard,
       isDefault: isDefault,
     );
   }

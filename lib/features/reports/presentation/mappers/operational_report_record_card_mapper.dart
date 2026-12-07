@@ -51,11 +51,7 @@ abstract final class OperationalReportRecordCardMapper {
       ),
       OperationalReportType.expenses => (
         reference: _first(record, ['expense_uuid', 'expense_id']),
-        party: _first(
-          record,
-          ['created_by_name'],
-          fallback: 'مصروف الشبكة',
-        ),
+        party: _first(record, ['created_by_name'], fallback: 'مصروف الشبكة'),
         date: _date(record, 'expense_date'),
         amount: _amount(record, 'expense_total_amount', currencyCode),
         status: 'مصروف تشغيلي',
@@ -67,11 +63,9 @@ abstract final class OperationalReportRecordCardMapper {
         date: _date(record, 'log_date'),
         amount: _amount(record, 'log_amount', currencyCode),
         status: _first(record, ['log_operation']),
-        detail: _first(
-          record,
-          ['created_by_name'],
-          fallback: 'حركة محفظة الشبكة',
-        ),
+        detail: _first(record, [
+          'created_by_name',
+        ], fallback: 'حركة محفظة الشبكة'),
       ),
       OperationalReportType.posWallet => (
         reference: _first(record, ['log_id']),
@@ -79,11 +73,9 @@ abstract final class OperationalReportRecordCardMapper {
         date: _date(record, 'log_date'),
         amount: _amount(record, 'log_amount', currencyCode),
         status: _first(record, ['log_operation_type']),
-        detail: _first(
-          record,
-          ['log_statement'],
-          fallback: 'حركة محفظة نقطة البيع',
-        ),
+        detail: _first(record, [
+          'log_statement',
+        ], fallback: 'حركة محفظة نقطة البيع'),
       ),
       OperationalReportType.debtAging => (
         reference: _first(record, ['invoice_uuid', 'invoice_id']),
@@ -104,10 +96,12 @@ abstract final class OperationalReportRecordCardMapper {
       ),
       _ => (
         reference: _first(record, ['reference', 'uuid', 'id', 'log_id']),
-        party: _first(
-          record,
-          ['name', 'pos_name', 'network_name', 'created_by_name'],
-        ),
+        party: _first(record, [
+          'name',
+          'pos_name',
+          'network_name',
+          'created_by_name',
+        ]),
         date: _dateFirst(record, [
           'date',
           'created_at',
@@ -152,10 +146,7 @@ abstract final class OperationalReportRecordCardMapper {
   static String _date(OperationalReportRecord record, String key) =>
       _dateFirst(record, [key]);
 
-  static String _dateFirst(
-    OperationalReportRecord record,
-    List<String> keys,
-  ) {
+  static String _dateFirst(OperationalReportRecord record, List<String> keys) {
     for (final key in keys) {
       final raw = record.valueAt(key);
       if (raw == null) continue;
@@ -173,15 +164,14 @@ abstract final class OperationalReportRecordCardMapper {
     final raw = record.valueAt(key);
     if (raw == null) return '—';
     final rowCurrency = record.textAt('currency_code', fallback: '');
-    final validRowCurrency =
-        RegExp(r'^[A-Z]{3}$').hasMatch(rowCurrency.trim());
-    final validSummaryCurrency =
-        RegExp(r'^[A-Z]{3}$').hasMatch(currencyCode.trim());
+    final validRowCurrency = RegExp(r'^[A-Z]{3}$').hasMatch(rowCurrency.trim());
+    final validSummaryCurrency = RegExp(r'^[A-Z]{3}$')
+        .hasMatch(currencyCode.trim());
     final effectiveCurrency = validRowCurrency
         ? rowCurrency.trim()
         : validSummaryCurrency
-            ? currencyCode.trim()
-            : '';
+        ? currencyCode.trim()
+        : '';
     if (effectiveCurrency.isEmpty) return 'غير متاح';
     final formatted = AmountFormatter.format(raw.toString());
     return '$formatted $effectiveCurrency';
@@ -216,8 +206,7 @@ abstract final class OperationalReportRecordCardMapper {
         EnumPresentationRegistry.resolveRequestStatus(
           RequestStatus.fromWire(normalized),
         ),
-      OperationalReportType.debtAging =>
-        _debtAgingPresentation(normalized),
+      OperationalReportType.debtAging => _debtAgingPresentation(normalized),
       OperationalReportType.expenses => EnumPresentation(
         label: normalized,
         tone: SemanticTone.neutral,

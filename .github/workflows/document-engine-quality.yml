@@ -1,0 +1,158 @@
+name: Document Engine Quality Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'packages/document_engine/**'
+      - 'lib/core/services/document_engine_pdf_service.dart'
+      - 'lib/core/services/document_engine_font_service.dart'
+      - 'lib/core/services/document_engine_brand_asset_service.dart'
+      - 'lib/features/reports/**'
+      - 'lib/features/invoices/data/services/invoice_document_service.dart'
+      - 'lib/features/expenses/data/services/expense_document_service.dart'
+      - 'lib/features/billing/data/services/billing_report_document_service.dart'
+      - 'test/reports/**'
+      - '.github/workflows/document-engine-quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: document-engine-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  document-engine-quality:
+    name: Format, analyze, document rendering and report integration tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - name: Checkout pull request branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Format Document Engine and integration sources
+        run: >-
+          dart format
+          packages/document_engine/lib
+          packages/document_engine/test
+          lib/core/services/document_engine_pdf_service.dart
+          lib/core/services/document_engine_font_service.dart
+          lib/core/services/document_engine_brand_asset_service.dart
+          lib/features/reports
+          lib/features/invoices/data/services/invoice_document_service.dart
+          lib/features/expenses/data/services/expense_document_service.dart
+          lib/features/billing/data/services/billing_report_document_service.dart
+          test/reports
+
+      - name: Commit formatter corrections to the pull request branch
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          if [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add packages/document_engine/lib packages/document_engine/test
+            git add lib/core/services/document_engine_pdf_service.dart
+            git add lib/core/services/document_engine_font_service.dart
+            git add lib/core/services/document_engine_brand_asset_service.dart
+            git add lib/features/reports
+            git add lib/features/invoices/data/services/invoice_document_service.dart
+            git add lib/features/expenses/data/services/expense_document_service.dart
+            git add lib/features/billing/data/services/billing_report_document_service.dart
+            git add test/reports
+            git commit -m "style(document-engine): apply Dart formatter"
+            git push origin "HEAD:${PR_BRANCH}"
+          fi
+
+      - name: Verify formatter output
+        run: >-
+          dart format --output=none --set-exit-if-changed
+          packages/document_engine/lib
+          packages/document_engine/test
+          lib/core/services/document_engine_pdf_service.dart
+          lib/core/services/document_engine_font_service.dart
+          lib/core/services/document_engine_brand_asset_service.dart
+          lib/features/reports
+          lib/features/invoices/data/services/invoice_document_service.dart
+          lib/features/expenses/data/services/expense_document_service.dart
+          lib/features/billing/data/services/billing_report_document_service.dart
+          test/reports
+
+      - name: Analyze Document Engine and affected integrations
+        run: >-
+          flutter analyze --no-pub
+          packages/document_engine/lib
+          packages/document_engine/test
+          lib/core/services/document_engine_pdf_service.dart
+          lib/core/services/document_engine_font_service.dart
+          lib/core/services/document_engine_brand_asset_service.dart
+          lib/features/reports
+          lib/features/invoices/data/services/invoice_document_service.dart
+          lib/features/expenses/data/services/expense_document_service.dart
+          lib/features/billing/data/services/billing_report_document_service.dart
+          test/reports
+
+      - name: Run Document Engine contract, PDF and Flutter preview tests
+        run: flutter test --no-pub packages/document_engine/test
+
+      - name: Run operational-report model and integration regression tests
+        run: flutter test --no-pub test/reports
+
+      - name: Rasterize PDF output for visual inspection
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes poppler-utils
+          mkdir -p build/document-engine-visual-audit/pages
+          pdfinfo build/document-engine-visual-audit/netsales-arabic-executive-report.pdf
+          pdftoppm -png -r 144 \
+            build/document-engine-visual-audit/netsales-arabic-executive-report.pdf \
+            build/document-engine-visual-audit/pages/page
+
+      - name: Verify PDF pagination and first-content-page footer
+        run: |
+          set -euo pipefail
+          pdf_path="build/document-engine-visual-audit/netsales-arabic-executive-report.pdf"
+          manifest="build/document-engine-visual-audit/netsales-arabic-executive-report.metadata.txt"
+          actual_pages="$(pdfinfo "$pdf_path" | awk '/^Pages:/ { print $2 }')"
+          declared_pages="$(sed -n 's/^pdf_page_count=//p' "$manifest")"
+          test -n "$actual_pages"
+          test "$declared_pages" = "$actual_pages"
+          printf 'PDF pages: actual=%s declared=%s\\n' "$actual_pages" "$declared_pages"
+          for page in $(seq 2 "$actual_pages"); do
+            page_text="$(pdftotext -f "$page" -l "$page" "$pdf_path" - | tr -d '[:space:]')"
+            expected_label="$(printf '%s/%s' "$page" "$actual_pages")"
+            if ! grep -Fq "$expected_label" <<< "$page_text"; then
+              printf 'Missing page label %s on PDF page %s. Extracted text: %s\\n' "$expected_label" "$page" "$page_text"
+              exit 1
+            fi
+          done
+          first_page_text="$(pdftotext -f 2 -l 2 "$pdf_path" -)"
+          if ! grep -Fq "FIRST CONTENT PAGE" <<< "$first_page_text"; then
+            printf 'First content page footer marker is missing. Extracted text: %s\\n' "$first_page_text"
+            exit 1
+          fi
+
+      - name: Upload rendered PDF and page images
+        uses: actions/upload-artifact@v4
+        with:
+          name: document-engine-visual-audit
+          path: build/document-engine-visual-audit/
+          if-no-files-found: error
+          retention-days: 7

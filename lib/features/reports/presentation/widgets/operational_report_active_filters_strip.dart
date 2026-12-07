@@ -40,11 +40,7 @@ class OperationalReportActiveFiltersStrip extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
-              Icons.filter_alt_outlined,
-              size: 16.r,
-              color: colors.primary,
-            ),
+            Icon(Icons.filter_alt_outlined, size: 16.r, color: colors.primary),
             AppSpacing.hXs,
             Expanded(
               child: SingleChildScrollView(

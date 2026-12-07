@@ -4,9 +4,12 @@ import 'package:netsales/features/reports/domain/entities/operational_report_fil
 
 import 'dart:typed_data';
 
+import 'package:printing/printing.dart';
+
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/services/file_export_service.dart';
 import 'package:document_engine/document_engine.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_document_preview.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/reports/data/datasources/operational_report_remote_data_source.dart';
 import 'package:netsales/features/reports/data/models/operational_report_record_model.dart';
@@ -174,7 +177,8 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
   }
 
   @override
-  Future<Uint8List> generateSummaryPdfPreview({
+  Future<OperationalReportDocumentPreview> generateSummaryDocumentPreview({
+    required ReportDefinition definition,
     required OperationalReportType type,
     required String pageProfileId,
     required OperationalReportSummary summary,
@@ -184,7 +188,8 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
     String? scopeLabel,
     required ReportPresentationOptions presentation,
   }) {
-    return OperationalReportDocumentService.instance.generateSummaryPdf(
+    return OperationalReportDocumentService.instance.generateSummaryPreview(
+      definition: definition,
       type: type,
       pageProfileId: pageProfileId,
       summary: summary,
@@ -198,29 +203,21 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
 
   @override
   Future<bool> saveSummaryPdf({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
+    required DocumentArtifact artifact,
+    required String fileName,
   }) async {
-    final result = await OperationalReportDocumentService.instance
-        .exportAndSaveSummary(
-          type: type,
-          pageProfileId: pageProfileId,
-          summary: summary,
-          organizationName: organizationName,
-          logoUrl: logoUrl,
-          activeFilters: activeFilters,
-          scopeLabel: scopeLabel,
-          presentation: presentation,
-        );
+    final result = await FileExportService.instance.saveFile(
+      bytes: artifact.bytes,
+      fileName: fileName,
+      extension: 'pdf',
+      folderName: 'Reports',
+      namingStrategy: const FileNamingStrategy(appPrefix: 'NetSales_REP'),
+      autoOpen: true,
+      showFeedback: false,
+    );
     if (!result.isSuccess) {
       throw AppException(
-        result.errorMessage ?? 'تعذر حفظ ملخص التقرير بصيغة PDF.',
+        result.errorMessage ?? 'تعذر حفظ مستند التقرير بصيغة PDF.',
         code: 'OPERATIONAL_REPORT_PDF_SAVE_FAILED',
       );
     }
@@ -229,47 +226,25 @@ class OperationalReportRepositoryImpl implements OperationalReportRepository {
 
   @override
   Future<bool> shareSummaryPdf({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
+    required DocumentArtifact artifact,
+    required String fileName,
   }) {
-    return OperationalReportDocumentService.instance.shareSummary(
-      type: type,
-      pageProfileId: pageProfileId,
-      summary: summary,
-      organizationName: organizationName,
-      logoUrl: logoUrl,
-      activeFilters: activeFilters,
-      scopeLabel: scopeLabel,
-      presentation: presentation,
+    return FileExportService.instance.shareBytes(
+      bytes: artifact.bytes,
+      fileName: fileName,
+      extension: 'pdf',
+      namingStrategy: const FileNamingStrategy(appPrefix: 'NetSales_REP'),
     );
   }
 
   @override
   Future<bool> printSummaryPdf({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
+    required DocumentArtifact artifact,
+    required String fileName,
   }) {
-    return OperationalReportDocumentService.instance.printSummary(
-      type: type,
-      pageProfileId: pageProfileId,
-      summary: summary,
-      organizationName: organizationName,
-      logoUrl: logoUrl,
-      activeFilters: activeFilters,
-      scopeLabel: scopeLabel,
-      presentation: presentation,
+    return Printing.layoutPdf(
+      onLayout: (_) async => artifact.bytes,
+      name: '$fileName.pdf',
     );
   }
 

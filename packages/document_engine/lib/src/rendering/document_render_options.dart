@@ -1,7 +1,6 @@
 import 'dart:typed_data';
 
 import '../document/document_branding.dart';
-import 'document_page_profile.dart';
 
 /// Image watermark supplied by the host application.
 ///
@@ -58,7 +57,8 @@ final class DocumentWatermark {
     if (bytes.isEmpty || bytes.length > 2 * 1024 * 1024) {
       throw ArgumentError('Watermark image must be 1 byte to 2 MiB.');
     }
-    final isPng = bytes.length >= 8 &&
+    final isPng =
+        bytes.length >= 8 &&
         bytes[0] == 0x89 &&
         bytes[1] == 0x50 &&
         bytes[2] == 0x4E &&
@@ -67,7 +67,8 @@ final class DocumentWatermark {
         bytes[5] == 0x0A &&
         bytes[6] == 0x1A &&
         bytes[7] == 0x0A;
-    final isJpeg = bytes.length >= 3 &&
+    final isJpeg =
+        bytes.length >= 3 &&
         bytes[0] == 0xFF &&
         bytes[1] == 0xD8 &&
         bytes[2] == 0xFF;
@@ -84,14 +85,13 @@ final class DocumentWatermark {
 /// system clock or derives a document date.
 final class DocumentRenderOptions {
   DocumentRenderOptions({
-    required this.pageProfile,
     required this.generatedAt,
-    this.showPageNumbers = true,
+    required this.showPageNumbers,
     this.headerText,
     this.footerText,
     this.firstPageHeaderText,
     this.firstPageFooterText,
-    this.coverPage = false,
+    required this.coverPage,
     this.watermark,
     this.branding,
     this.coverTitle,
@@ -99,10 +99,17 @@ final class DocumentRenderOptions {
     this.reportCategory,
     this.reportingPeriod,
     this.reportReferenceCode,
-    this.documentClassification = 'وثيقة رسمية معتمدة',
+    required this.documentClassification,
     Map<String, String> coverMetadata = const {},
-    this.maxPages = 100,
+    required this.maxPages,
   }) : coverMetadata = Map<String, String>.unmodifiable(coverMetadata) {
+    if (documentClassification.trim().isEmpty) {
+      throw ArgumentError.value(
+        documentClassification,
+        'documentClassification',
+        'Must not be empty.',
+      );
+    }
     if (maxPages < 1 || maxPages > 1000) {
       throw ArgumentError.value(
         maxPages,
@@ -126,7 +133,6 @@ final class DocumentRenderOptions {
     }
   }
 
-  final DocumentPageProfile pageProfile;
   final DateTime generatedAt;
   final bool showPageNumbers;
   final String? headerText;

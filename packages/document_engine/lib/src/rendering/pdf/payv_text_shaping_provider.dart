@@ -22,7 +22,10 @@ final class PayvTextShapingProvider {
     Uint8List? semiBoldFontBytes,
     Uint8List? boldFontBytes,
   }) {
-    final regularFace = _loadFace(fontBytes, weight: DocumentFontWeight.regular);
+    final regularFace = _loadFace(
+      fontBytes,
+      weight: DocumentFontWeight.regular,
+    );
     final thinSource = thinFontBytes ?? extraLightFontBytes ?? lightFontBytes;
     final extraLightSource = extraLightFontBytes ?? lightFontBytes;
     final lightSource = lightFontBytes ?? extraLightFontBytes;
@@ -39,7 +42,8 @@ final class PayvTextShapingProvider {
     final mediumFace = mediumSource == null
         ? regularFace
         : _loadFace(mediumSource, weight: DocumentFontWeight.medium);
-    final semiBoldSource = semiBoldFontBytes ?? boldFontBytes ?? mediumFontBytes;
+    final semiBoldSource =
+        semiBoldFontBytes ?? boldFontBytes ?? mediumFontBytes;
     final semiBoldFace = semiBoldSource == null
         ? regularFace
         : _loadFace(semiBoldSource, weight: DocumentFontWeight.semiBold);
@@ -129,8 +133,10 @@ final class PayvTextShapingProvider {
     DocumentFontWeight fontWeight = DocumentFontWeight.regular,
   }) {
     final face = _faces[fontWeight]!;
-    if (text.contains('\n') || text.contains('\r') ||
-        text.contains('\u2028') || text.contains('\u2029')) {
+    if (text.contains('\n') ||
+        text.contains('\r') ||
+        text.contains('\u2028') ||
+        text.contains('\u2029')) {
       throw ArgumentError.value(
         text,
         'text',
@@ -155,10 +161,7 @@ final class PayvTextShapingProvider {
 
     // Payv implements UAX #9. It resolves isolates, paired brackets, Arabic
     // and European numbers, neutral punctuation, and visual run order.
-    final bidi = payv.Bidi.resolve(
-      scalars,
-      paragraphLevel: explicitLevel,
-    );
+    final bidi = payv.Bidi.resolve(scalars, paragraphLevel: explicitLevel);
     final scriptRuns = payv.ScriptItemizer.itemize(scalars);
     final visualRuns = <ShapedDocumentRun>[];
     var totalAdvance = 0.0;
@@ -270,7 +273,8 @@ final class PayvTextShapingProvider {
     final carrier = <int, int>{};
     for (var index = 0; index < run.length; index++) {
       final cluster = run.infos[index].cluster;
-      if (direction == payv.TextDirection.rtl || !carrier.containsKey(cluster)) {
+      if (direction == payv.TextDirection.rtl ||
+          !carrier.containsKey(cluster)) {
         carrier[cluster] = index;
       }
     }
@@ -284,9 +288,7 @@ final class PayvTextShapingProvider {
 
     for (var index = 0; index < clusters.length; index++) {
       final cluster = clusters[index];
-      final end = index + 1 < clusters.length
-          ? clusters[index + 1]
-          : sliceEnd;
+      final end = index + 1 < clusters.length ? clusters[index + 1] : sliceEnd;
       final source = scalars
           .sublist(cluster, end)
           .where((codepoint) => !_isDefaultIgnorable(codepoint))

@@ -8,14 +8,8 @@ void main() {
     const weights = DocumentTextWeight.values;
     expect(weights, hasLength(7));
     for (final weight in weights) {
-      final paragraph = DocumentParagraph(
-        text: 'نص تجريبي',
-        weight: weight,
-      );
-      final heading = DocumentHeading(
-        text: 'عنوان تجريبي',
-        weight: weight,
-      );
+      final paragraph = DocumentParagraph(text: 'نص تجريبي', weight: weight);
+      final heading = DocumentHeading(text: 'عنوان تجريبي', weight: weight);
       expect(paragraph.weight, weight);
       expect(heading.weight, weight);
     }
@@ -24,10 +18,7 @@ void main() {
       const DocumentParagraph(text: 'نص').weight,
       DocumentTextWeight.regular,
     );
-    expect(
-      DocumentHeading(text: 'عنوان').weight,
-      DocumentTextWeight.semiBold,
-    );
+    expect(DocumentHeading(text: 'عنوان').weight, DocumentTextWeight.semiBold);
   });
 
   test('information grids defensively copy items and validate bounds', () {
@@ -101,19 +92,13 @@ void main() {
   });
 
   test('status and callout text have bounded non-empty contracts', () {
-    expect(
-      () => DocumentStatusBanner(label: ' '),
-      throwsArgumentError,
-    );
+    expect(() => DocumentStatusBanner(label: ' '), throwsArgumentError);
     expect(
       () => DocumentCallout(title: 'Notice', body: ' '),
       throwsArgumentError,
     );
     expect(
-      () => DocumentCallout(
-        title: 'Notice',
-        body: 'A' * 1201,
-      ),
+      () => DocumentCallout(title: 'Notice', body: 'A' * 1201),
       throwsArgumentError,
     );
   });
@@ -127,10 +112,7 @@ void main() {
       () => DocumentTable(
         columns: [
           for (var index = 0; index < 101; index++)
-            DocumentTableColumn(
-              id: 'column-$index',
-              label: 'Column $index',
-            ),
+            DocumentTableColumn(id: 'column-$index', label: 'Column $index'),
         ],
         rows: const [],
       ),
@@ -139,17 +121,8 @@ void main() {
   });
 
   test('divider validates color, thickness, and spacing', () {
-    expect(
-      () => DocumentDivider(color: '#FFFFFF'),
-      throwsArgumentError,
-    );
-    expect(
-      () => DocumentDivider(thickness: 0),
-      throwsArgumentError,
-    );
-    expect(
-      () => DocumentDivider(spacing: 41),
-      throwsArgumentError,
-    );
+    expect(() => DocumentDivider(color: '#FFFFFF'), throwsArgumentError);
+    expect(() => DocumentDivider(thickness: 0), throwsArgumentError);
+    expect(() => DocumentDivider(spacing: 41), throwsArgumentError);
   });
 }

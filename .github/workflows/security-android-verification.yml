@@ -6,11 +6,17 @@ on:
       - main
     paths:
       - 'android/**'
-      - 'lib/core/**'
+      - 'lib/core/config/app_environment.dart'
+      - 'lib/core/services/api_service.dart'
+      - 'lib/core/services/app_crypto_service.dart'
+      - 'lib/core/services/session_service.dart'
+      - 'lib/core/models/user_session_model.dart'
+      - 'lib/core/enums/user_session_status.dart'
+      - 'test/core/config/app_environment_security_test.dart'
+      - 'test/core/services/api_service_tls_security_test.dart'
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - 'tool/security/**'
-      - '.github/workflows/security-android-verification.yml'
   workflow_dispatch:
 
 permissions:

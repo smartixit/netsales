@@ -41,20 +41,23 @@ void main() {
       expect(model.detail, contains('غير متاح'));
     });
 
-    test('localizes the payment status through the enum presentation registry', () {
-      final model = OperationalReportRecordCardMapper.map(
-        record: const OperationalReportRecord({
-          'invoice_uuid': 'INV-003',
-          'invoice_total_amount': '1.00',
-          'currency_code': 'YER',
-          'payment_status': 'PAID',
-        }),
-        type: OperationalReportType.sales,
-        currencyCode: 'YER',
-      );
+    test(
+      'localizes the payment status through the enum presentation registry',
+      () {
+        final model = OperationalReportRecordCardMapper.map(
+          record: const OperationalReportRecord({
+            'invoice_uuid': 'INV-003',
+            'invoice_total_amount': '1.00',
+            'currency_code': 'YER',
+            'payment_status': 'PAID',
+          }),
+          type: OperationalReportType.sales,
+          currencyCode: 'YER',
+        );
 
-      expect(model.statusPresentation.isKnown, isTrue);
-      expect(model.statusPresentation.label, isNot('PAID'));
-    });
+        expect(model.statusPresentation.isKnown, isTrue);
+        expect(model.statusPresentation.label, isNot('PAID'));
+      },
+    );
   });
 }

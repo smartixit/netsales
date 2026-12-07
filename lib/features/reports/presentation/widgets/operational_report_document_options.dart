@@ -29,7 +29,7 @@ class OperationalReportDocumentOptions extends StatelessWidget {
           items: [
             const DropdownItem<String>(
               value: '',
-              child: Text('القالب الافتراضي'),
+              child: Text('اختر قالب التقرير'),
             ),
             ...definition.templates.map(
               (item) =>
@@ -61,18 +61,24 @@ class OperationalReportDocumentOptions extends StatelessWidget {
       children.add(
         CustomDropdown<String>(
           label: 'لغة المستند',
-          rxValue: RxnString(
-            presentation.languageTag ?? definition.supportedLocaleTags.first,
-          ),
-          items: definition.supportedLocaleTags
-              .map((tag) => DropdownItem<String>(value: tag, child: Text(tag)))
-              .toList(growable: false),
+          rxValue: RxnString(presentation.languageTag),
+          items: [
+            const DropdownItem<String>(
+              value: '',
+              child: Text('اختر لغة المستند'),
+            ),
+            ...definition.supportedLocaleTags.map(
+              (tag) => DropdownItem<String>(value: tag, child: Text(tag)),
+            ),
+          ],
           onChanged: (tag) {
-            if (tag != null) {
-              onChanged(
-                copyReportPresentationOptions(presentation, languageTag: tag),
-              );
-            }
+            onChanged(
+              copyReportPresentationOptions(
+                presentation,
+                languageTag: tag == null || tag.isEmpty ? null : tag,
+                clearLanguageTag: tag == null || tag.isEmpty,
+              ),
+            );
           },
         ),
       );
@@ -82,18 +88,24 @@ class OperationalReportDocumentOptions extends StatelessWidget {
       children.add(
         CustomDropdown<String>(
           label: 'حجم الصفحة',
-          rxValue: RxnString(
-            presentation.pageProfileId ?? definition.pageProfileIds.first,
-          ),
-          items: definition.pageProfileIds
-              .map((id) => DropdownItem<String>(value: id, child: Text(id)))
-              .toList(growable: false),
+          rxValue: RxnString(presentation.pageProfileId),
+          items: [
+            const DropdownItem<String>(
+              value: '',
+              child: Text('اختر حجم الصفحة'),
+            ),
+            ...definition.pageProfileIds.map(
+              (id) => DropdownItem<String>(value: id, child: Text(id)),
+            ),
+          ],
           onChanged: (id) {
-            if (id != null) {
-              onChanged(
-                copyReportPresentationOptions(presentation, pageProfileId: id),
-              );
-            }
+            onChanged(
+              copyReportPresentationOptions(
+                presentation,
+                pageProfileId: id == null || id.isEmpty ? null : id,
+                clearPageProfileId: id == null || id.isEmpty,
+              ),
+            );
           },
         ),
       );

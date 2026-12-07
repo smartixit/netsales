@@ -7,6 +7,7 @@ import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
 import 'package:netsales/core/services/share_service.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
+import 'package:netsales/core/themes/netsales_document_theme.dart';
 import 'package:netsales/features/expenses/domain/entities/expense_entity.dart';
 
 /// Official operational-expense voucher PDF generation and delivery.
@@ -20,6 +21,8 @@ class ExpenseDocumentService {
       tagline: 'المستندات المالية الرسمية',
       logoUrl: expense.networkLogo,
     );
+
+    final watermarkLogo = branding.logoBytes ?? branding.appLogoBytes;
 
     final info = <DocumentInfoItem>[
       DocumentInfoItem(
@@ -69,7 +72,9 @@ class ExpenseDocumentService {
             direction: DocumentTextDirection.rightToLeft,
           ),
           DocumentTableCell(
-            value: DocumentTextValue(AmountFormatter.formatValue(item.itemAmount)),
+            value: DocumentTextValue(
+              AmountFormatter.formatValue(item.itemAmount),
+            ),
             direction: DocumentTextDirection.leftToRight,
           ),
         ],
@@ -78,7 +83,9 @@ class ExpenseDocumentService {
 
     final snapshot = DocumentSnapshot(
       metadata: DocumentMetadata(
-        id: DocumentId('netsales-expense-${expense.expenseId}-${generatedAt.microsecondsSinceEpoch}'),
+        id: DocumentId(
+          'netsales-expense-${expense.expenseId}-${generatedAt.microsecondsSinceEpoch}',
+        ),
         documentTypeId: DocumentTypeId('netsales.expense-voucher'),
         title: 'سند صرف مصروف تشغيلي',
         subtitle: 'سند مصروف مسجل على الشبكة',
@@ -133,7 +140,9 @@ class ExpenseDocumentService {
               lines: [
                 DocumentFinancialLine(
                   label: 'إجمالي المصروف',
-                  value: DocumentTextValue(AmountFormatter.formatValue(expense.expenseTotalAmount)),
+                  value: DocumentTextValue(
+                    AmountFormatter.formatValue(expense.expenseTotalAmount),
+                  ),
                   emphasis: DocumentFinancialEmphasis.total,
                 ),
               ],
@@ -147,6 +156,12 @@ class ExpenseDocumentService {
       ],
     );
 
+    final pageProfile = DocumentPageProfile.a4Portrait(
+      marginTop: 42,
+      marginRight: 36,
+      marginBottom: 44,
+      marginLeft: 36,
+    );
     final template = DocumentTemplateDefinition(
       id: TemplateId('netsales.expense-voucher.official'),
       version: TemplateVersion(major: 1, minor: 0, patch: 0),
@@ -161,34 +176,35 @@ class ExpenseDocumentService {
         TemplateCapability.watermark,
         TemplateCapability.portraitPage,
       ]),
-      isDefault: true,
+      theme: NetSalesDocumentThemes.executiveEditorial,
+      pageProfile: pageProfile,
       layout: DocumentTemplateLayout.standard,
     );
 
-    return DocumentEnginePdfService.instance.render(
+    final artifact = await DocumentEnginePdfService.instance.render(
       snapshot: snapshot,
       template: template,
       options: DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(
-          marginTop: 42,
-          marginRight: 36,
-          marginBottom: 44,
-          marginLeft: 36,
-        ),
         generatedAt: generatedAt,
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'مستند مالي رسمي',
         headerText: 'NetSales · سند صرف ${expense.displayReference}',
         footerText: 'مستند مالي رسمي — بيانات المصروف المعتمدة',
-        watermark: DocumentWatermark(
-          imageBytes: branding.logoBytes!,
-          opacity: 0.055,
-          angleRadians: -0.6108652381980153,
-          widthFactor: 0.52,
-          heightFactor: 0.42,
-        ),
+        watermark: watermarkLogo == null
+            ? null
+            : DocumentWatermark(
+                imageBytes: watermarkLogo,
+                opacity: 0.055,
+                angleRadians: -0.6108652381980153,
+                widthFactor: 0.52,
+                heightFactor: 0.42,
+              ),
         branding: branding,
         maxPages: 20,
       ),
     );
+    return artifact.bytes;
   }
 
   Future<bool> printExpense(ExpenseEntity expense) async {

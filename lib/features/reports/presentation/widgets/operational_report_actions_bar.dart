@@ -109,21 +109,22 @@ class OperationalReportActionsBar extends StatelessWidget {
               onPressed: pdfBusy || !hasSummary
                   ? null
                   : () async {
-                      final bytes = await controller
-                          .generateSummaryPdfPreviewBytes();
-                      if (bytes == null || !context.mounted) return;
+                      final preview = await controller
+                          .generateSummaryDocumentPreview();
+                      if (preview == null || !context.mounted) return;
                       final type = controller.selectedType.value;
                       await OperationalReportPdfPreviewSheet.show(
                         context,
-                        bytes: bytes,
+                        preview: preview,
                         title: type != null
                             ? controller.reportLabel(type)
                             : 'معاينة التقرير',
-                        fileName:
-                            'تقرير_${type?.wireValue ?? 'operational'}.pdf',
-                        onSave: controller.exportSummaryPdf,
-                        onShare: controller.shareSummaryPdf,
-                        onPrint: controller.printSummaryPdf,
+                        onSave: () =>
+                            controller.exportSummaryPdf(preview: preview),
+                        onShare: () =>
+                            controller.shareSummaryPdf(preview: preview),
+                        onPrint: () =>
+                            controller.printSummaryPdf(preview: preview),
                       );
                     },
               loading: pdfBusy,
@@ -132,9 +133,7 @@ class OperationalReportActionsBar extends StatelessWidget {
               text: 'تصدير CSV',
               prefix: Icons.table_view_outlined,
               size: AppButtonSize.medium,
-              onPressed: controller.canExport &&
-                      !exportBusy &&
-                      !exportPending
+              onPressed: controller.canExport && !exportBusy && !exportPending
                   ? controller.requestExport
                   : null,
               loading: exportBusy,

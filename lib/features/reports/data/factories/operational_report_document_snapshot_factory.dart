@@ -1,0 +1,321 @@
+import 'package:document_engine/document_engine.dart';
+import 'package:netsales/core/presentation/reports/operational_report_chart_label_mapper.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_summary.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
+
+/// Converts authoritative report aggregates into one immutable semantic
+/// snapshot. It performs no financial arithmetic and does not render output.
+abstract final class OperationalReportDocumentSnapshotFactory {
+  static DocumentSnapshot build({
+    required OperationalReportType type,
+    required OperationalReportSummary summary,
+    required String organizationName,
+    required DateTime generatedAt,
+    required List<OperationalReportFilterDisplay> activeFilters,
+    String? scopeLabel,
+    required ReportPresentationOptions presentation,
+  }) {
+    final languageTag = presentation.languageTag;
+    if (languageTag == null || languageTag.trim().isEmpty) {
+      throw StateError('يجب تحديد لغة المستند قبل بناء اللقطة.');
+    }
+    final metrics = presentation.includeMetrics
+        ? summary.metrics
+        : const <OperationalReportMetric>[];
+    if (metrics.length > 20) {
+      throw StateError('عدد مؤشرات التقرير يتجاوز السعة المعلنة للمحرك.');
+    }
+    final financialMetrics = metrics
+        .where((metric) => metric.isCurrency)
+        .toList(growable: false);
+    if (financialMetrics.length > 12) {
+      throw StateError(
+        'عدد المؤشرات المالية يتجاوز السعة المعلنة للملخص المالي.',
+      );
+    }
+    final requiresCurrency =
+        (presentation.includeMetrics &&
+            summary.metrics.any((metric) => metric.isCurrency)) ||
+        (presentation.includeCharts &&
+            summary.chartSlots.any((slot) => slot.valueKey == 'amount'));
+    final rawCurrencyCode = summary.values['currency_code'];
+    String? currencyCode;
+
+    if (requiresCurrency) {
+      if (rawCurrencyCode is! String ||
+          !RegExp(r'^[A-Z]{3}$').hasMatch(rawCurrencyCode.trim())) {
+        throw StateError(
+          'رمز العملة غير موجود أو غير صالح في استجابة التقرير.',
+        );
+      }
+      currencyCode = rawCurrencyCode.trim();
+    }
+
+    final info = <DocumentInfoItem>[
+      DocumentInfoItem(
+        label: 'الجهة',
+        value: DocumentTextValue(organizationName),
+        direction: DocumentTextDirection.rightToLeft,
+      ),
+      DocumentInfoItem(
+        label: 'نوع التقرير',
+        value: DocumentTextValue(reportTitle(summary, type)),
+        direction: DocumentTextDirection.rightToLeft,
+      ),
+      if (hasText(scopeLabel))
+        DocumentInfoItem(
+          label: 'نطاق البيانات',
+          value: DocumentTextValue(scopeLabel!.trim()),
+          direction: DocumentTextDirection.rightToLeft,
+        ),
+      DocumentInfoItem(
+        label: 'تاريخ الإنشاء',
+        value: DocumentTextValue(formatDate(generatedAt)),
+        direction: DocumentTextDirection.leftToRight,
+      ),
+      for (final filter in activeFilters)
+        DocumentInfoItem(
+          label: filter.label,
+          value: DocumentTextValue(filter.value),
+          direction: DocumentTextDirection.rightToLeft,
+        ),
+    ];
+
+    return DocumentSnapshot(
+      metadata: DocumentMetadata(
+        id: DocumentId(
+          'netsales-operational-report-${type.wireValue}-${generatedAt.millisecondsSinceEpoch}',
+        ),
+        documentTypeId: DocumentTypeId('netsales.operational-report'),
+        title: 'ملخص ${reportTitle(summary, type)}',
+        subtitle: 'تقرير تنفيذي صادر عن NetSales',
+        reference: type.wireValue,
+        locale: DocumentLocale(
+          languageTag: languageTag,
+          direction: DocumentTextDirection.rightToLeft,
+        ),
+        createdAt: generatedAt,
+      ),
+      sections: [
+        DocumentSection(
+          id: 'operational-report-summary',
+          title: 'ملخص التقرير',
+          nodes: [
+            DocumentHeading(
+              text: 'ملخص تنفيذي — ${reportTitle(summary, type)}',
+              level: 1,
+              direction: DocumentTextDirection.rightToLeft,
+            ),
+            DocumentStatusBanner(
+              label: 'إجماليات محسوبة من الخادم',
+              tone: DocumentStatusTone.success,
+              detail:
+                  'تشمل جميع السجلات المطابقة للفلاتر، وليس الصفحة الحالية فقط',
+            ),
+            DocumentInfoGrid(items: info, columns: 2, compact: true),
+            if (summary.values['opening_balance_source'] == 'BACKFILLED')
+              DocumentCallout(
+                title: 'رصيد افتتاحي معاد بناؤه',
+                body: 'تم اشتقاق الرصيد الافتتاحي عند ترحيل سجل المحفظة من الرصيد الحالي والحركات المتاحة آنذاك. هذه القيمة توثّق إعادة البناء ولا تعني وجود كشف تاريخي مستقل موثق قبل الترحيل.',
+                tone: DocumentStatusTone.warning,
+              ),
+            if (presentation.includeMetrics) ...[
+              DocumentHeading(
+                text: 'المؤشرات والإجماليات',
+                level: 2,
+                direction: DocumentTextDirection.rightToLeft,
+              ),
+              if (metrics.isEmpty)
+                DocumentCallout(
+                  title: 'لا توجد مؤشرات',
+                  body: 'لم يرسل الخادم مؤشرات قابلة للعرض لهذا التقرير.',
+                  tone: DocumentStatusTone.neutral,
+                )
+              else
+                DocumentMetricGrid(
+                  columns: 3,
+                  metrics: metrics.map(
+                    (metric) => DocumentMetric(
+                      label: metric.label,
+                      value: DocumentTextValue(
+                        metric.isCurrency
+                            ? '${metric.value} ${currencyCode ?? ''}'
+                            : metric.value,
+                      ),
+                      caption: metric.isCurrency
+                          ? 'قيمة محسوبة من الخادم'
+                          : null,
+                    ),
+                  ),
+                ),
+              if (metrics.any((metric) => metric.isCurrency))
+                DocumentFinancialSummary(
+                  title: 'ملخص القيم المالية',
+                  lines: financialMetrics.map(
+                    (metric) => DocumentFinancialLine(
+                      label: metric.label,
+                      value: DocumentTextValue(
+                        '${metric.value} ${currencyCode ?? ''}'.trim(),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+            if (presentation.includeCharts)
+              ..._buildSummaryCharts(type, summary),
+            DocumentDivider(),
+            DocumentCallout(
+              title: 'مرجع المستند',
+              body:
+                  'RPT-${type.wireValue.toUpperCase()}-${generatedAt.millisecondsSinceEpoch} مرجع تعريفي للمستند، وليس توقيعاً رقمياً أو إثبات اعتماد إلكتروني.',
+              tone: DocumentStatusTone.info,
+            ),
+            DocumentCallout(
+              title: 'نطاق هذا المستند',
+              body: 'يعرض هذا المستند ملخصاً مجمعاً محسوباً على كامل النتائج المطابقة. لتصدير التفاصيل الكاملة لكل سجل استخدم ملف CSV من شاشة التقارير.',
+              tone: DocumentStatusTone.info,
+            ),
+            const DocumentParagraph(
+              text: 'تم نقل القيم المالية من استجابة الخادم كما هي، دون إعادة احتسابها أو تعديلها داخل التطبيق.',
+              direction: DocumentTextDirection.rightToLeft,
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  static List<DocumentNode> _buildSummaryCharts(
+    OperationalReportType type,
+    OperationalReportSummary summary,
+  ) {
+    final nodes = <DocumentNode>[];
+    final rawCurrencyCode = summary.values['currency_code'];
+    final hasCurrencyCode =
+        rawCurrencyCode is String &&
+        RegExp(r'^[A-Z]{3}$').hasMatch(rawCurrencyCode.trim());
+    final currencyCode = hasCurrencyCode ? rawCurrencyCode.trim() : null;
+    final rawCharts = summary.values['charts'];
+
+    if (summary.chartSlots.isNotEmpty && rawCharts is! Map) {
+      throw StateError('استجابة التقرير لا تحتوي على بيانات الرسوم المعلنة.');
+    }
+
+    for (final slot in summary.chartSlots) {
+      if (rawCharts is! Map || !rawCharts.containsKey(slot.id)) {
+        throw StateError(
+          'بيانات الرسم ${slot.id} غير موجودة في استجابة الخادم.',
+        );
+      }
+      final rawSlotPoints = rawCharts[slot.id];
+      if (rawSlotPoints is! List) {
+        throw StateError('صيغة بيانات الرسم ${slot.id} غير صالحة.');
+      }
+      if (rawSlotPoints.isEmpty) continue;
+      if (slot.valueKey == 'amount' && currencyCode == null) {
+        throw StateError(
+          'رمز العملة مفقود للرسم المالي ${slot.id}؛ لم يتم إسقاط الرسم.',
+        );
+      }
+
+      final chartType = switch (slot.chartType) {
+        'bar' => DocumentChartType.bar,
+        'line' => DocumentChartType.line,
+        'pie' => DocumentChartType.pie,
+        'donut' => DocumentChartType.donut,
+        _ => throw UnsupportedError(
+          'نوع الرسم غير مدعوم دون تحويل: ${slot.chartType}',
+        ),
+      };
+
+      final points = <DocumentChartPoint>[];
+      for (var index = 0; index < rawSlotPoints.length; index++) {
+        final rawItem = rawSlotPoints[index];
+        if (rawItem is! Map) {
+          throw StateError('نقطة الرسم ${slot.id} رقم ${index + 1} غير صالحة.');
+        }
+        final raw = Map<String, dynamic>.from(rawItem);
+        final rawValue = raw[slot.valueKey];
+        final value = rawValue is num
+            ? rawValue.toDouble()
+            : double.tryParse(rawValue?.toString() ?? '');
+        if (value == null || !value.isFinite) {
+          throw StateError(
+            'قيمة الرسم ${slot.id} رقم ${index + 1} لا يمكن تمثيلها بدقة.',
+          );
+        }
+        final rawLabel = raw[slot.labelKey]?.toString().trim() ?? '';
+        if (rawLabel.isEmpty) {
+          throw StateError(
+            'تسمية نقطة الرسم ${slot.id} رقم ${index + 1} مفقودة.',
+          );
+        }
+        points.add(
+          DocumentChartPoint(
+            label: OperationalReportChartLabelMapper.resolve(
+              reportType: type.wireValue,
+              rawValue: rawLabel,
+            ),
+            value: value,
+            displayValue: rawValue.toString(),
+          ),
+        );
+      }
+
+      final maxPoints =
+          chartType == DocumentChartType.pie ||
+              chartType == DocumentChartType.donut
+          ? 12
+          : 24;
+      if (points.length > maxPoints) {
+        throw StateError(
+          'الرسم ${slot.id} يتجاوز عدد النقاط المدعوم لهذا النوع.',
+        );
+      }
+      if ((chartType == DocumentChartType.pie ||
+              chartType == DocumentChartType.donut) &&
+          (points.any((point) => point.value < 0) ||
+              points.every((point) => point.value == 0))) {
+        throw StateError('قيم الرسم الدائري ${slot.id} غير صالحة للتمثيل.');
+      }
+
+      final chartTitle = slot.valueKey == 'amount'
+          ? '${slot.label} ($currencyCode)'
+          : slot.label;
+      if (nodes.isEmpty) {
+        nodes.add(
+          DocumentHeading(
+            text: 'الرسوم البيانية التحليلية',
+            level: 2,
+            direction: DocumentTextDirection.rightToLeft,
+          ),
+        );
+      }
+      nodes.add(
+        DocumentChart(
+          title: chartTitle,
+          type: chartType,
+          series: [
+            DocumentChartSeries(id: slot.id, label: chartTitle, points: points),
+          ],
+        ),
+      );
+    }
+    return nodes;
+  }
+
+  static String reportTitle(
+    OperationalReportSummary summary,
+    OperationalReportType type,
+  ) {
+    final value = summary.reportTitle.trim();
+    return value.isEmpty ? type.wireValue : value;
+  }
+
+  static bool hasText(String? value) =>
+      value != null && value.trim().isNotEmpty;
+
+  static String formatDate(DateTime value) =>
+      value.toIso8601String().replaceFirst('T', ' ').substring(0, 19);
+}

@@ -6,8 +6,11 @@ import 'package:document_engine/document_engine.dart';
 import 'package:document_engine/document_engine_flutter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../support/document_test_theme.dart';
+
 void main() {
-  const b64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=';
+  const b64 =
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVR4nGP4DwQACfsD/fteaysAAAAASUVORK5CYII=';
   TestWidgetsFlutterBinding.ensureInitialized();
 
   late PayvTextShapingProvider shapingProvider;
@@ -33,7 +36,6 @@ void main() {
       boldFontBytes: faces[DocumentFontWeight.bold],
     );
   });
-
 
   List<String> decodedPdfStreams(Uint8List bytes) {
     final source = latin1.decode(bytes);
@@ -99,6 +101,9 @@ void main() {
       TemplateCapability.portraitPage,
       TemplateCapability.landscapePage,
     }),
+    theme: documentTestTheme,
+    pageProfile: DocumentPageProfile.a4Portrait(),
+    layout: DocumentTemplateLayout.standard,
   );
 
   DocumentSnapshot snapshot({
@@ -160,15 +165,16 @@ void main() {
   }
 
   DocumentRenderOptions options({
-    DocumentPageProfile? pageProfile,
     bool showPageNumbers = true,
     String? headerText,
     String? footerText,
   }) {
     return DocumentRenderOptions(
-      pageProfile: pageProfile ?? DocumentPageProfile.a4Portrait(),
       generatedAt: DateTime.utc(2026, 11, 9, 10),
       showPageNumbers: showPageNumbers,
+      coverPage: false,
+      documentClassification: 'Internal report',
+      maxPages: 100,
       headerText: headerText,
       footerText: footerText,
     );
@@ -214,6 +220,8 @@ void main() {
         displayName: 'Executive summary',
         supportedLocaleTags: const ['en'],
         capabilities: template.capabilities,
+        theme: template.theme,
+        pageProfile: template.pageProfile,
         layout: DocumentTemplateLayout.executive,
       );
       final compact = DocumentTemplateDefinition(
@@ -223,6 +231,8 @@ void main() {
         displayName: 'Compact summary',
         supportedLocaleTags: const ['en'],
         capabilities: template.capabilities,
+        theme: template.theme,
+        pageProfile: template.pageProfile,
         layout: DocumentTemplateLayout.compact,
       );
 
@@ -363,6 +373,9 @@ void main() {
         ...template.capabilities.values,
         TemplateCapability.images,
       ]),
+      theme: template.theme,
+      pageProfile: template.pageProfile,
+      layout: DocumentTemplateLayout.standard,
     );
     final result = await renderer.render(
       snapshot: snapshot(
@@ -377,12 +390,14 @@ void main() {
       ),
       template: imageTemplate,
       options: DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
         branding: DocumentBranding(
           organizationName: 'Northstar Labs',
           logoBytes: png,
-          primaryColor: '123456',
         ),
       ),
     );
@@ -400,13 +415,14 @@ void main() {
       snapshot: snapshot(),
       template: template,
       options: DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
         branding: DocumentBranding(
           organizationName: 'Northstar Labs',
           tagline: 'Business intelligence',
-          primaryColor: '123456',
-          textColor: '101820',
         ),
       ),
     );
@@ -434,25 +450,33 @@ void main() {
     );
   });
 
-  test('renders supplied image logo watermark through the PDF decoration path', () async {
-    final renderer = PdfDocumentRenderer(textShapingProvider: shapingProvider);
-    final result = await renderer.render(
-      snapshot: snapshot(),
-      template: template,
-      options: DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
-        generatedAt: DateTime.utc(2026, 11, 9, 10),
-        watermark: DocumentWatermark(
-          imageBytes: Uint8List.fromList(base64.decode(b64)),
+  test(
+    'renders supplied image logo watermark through the PDF decoration path',
+    () async {
+      final renderer = PdfDocumentRenderer(
+        textShapingProvider: shapingProvider,
+      );
+      final result = await renderer.render(
+        snapshot: snapshot(),
+        template: template,
+        options: DocumentRenderOptions(
+          showPageNumbers: true,
+          coverPage: false,
+          documentClassification: 'Internal document',
+          maxPages: 100,
+          generatedAt: DateTime.utc(2026, 11, 9, 10),
+          watermark: DocumentWatermark(
+            imageBytes: Uint8List.fromList(base64.decode(b64)),
+          ),
         ),
-      ),
-    );
-    expect(result, isA<DocumentRenderSuccess>());
-    expect(
-      (result as DocumentRenderSuccess).artifact.byteLength,
-      greaterThan(100),
-    );
-  });
+      );
+      expect(result, isA<DocumentRenderSuccess>());
+      expect(
+        (result as DocumentRenderSuccess).artifact.byteLength,
+        greaterThan(100),
+      );
+    },
+  );
 
   test('embeds and renders every supplied IBM Arabic weight', () async {
     final renderer = PdfDocumentRenderer(textShapingProvider: shapingProvider);
@@ -494,49 +518,66 @@ void main() {
       options: options(),
     );
     expect(result, isA<DocumentRenderSuccess>());
-    expect((result as DocumentRenderSuccess).artifact.byteLength, greaterThan(100));
-  });
-
-  test('keeps logical Unicode text searchable through an invisible PDF text layer', () async {
-    const logicalText = 'فاتورة INV-2026/0017 — إجمالي المبيعات';
-    final renderer = PdfDocumentRenderer(textShapingProvider: shapingProvider);
-    final result = await renderer.render(
-      snapshot: snapshot(
-        nodes: [DocumentParagraph(text: logicalText)],
-      ),
-      template: template,
-      options: options(),
+    expect(
+      (result as DocumentRenderSuccess).artifact.byteLength,
+      greaterThan(100),
     );
-    expect(result, isA<DocumentRenderSuccess>());
-    final bytes = (result as DocumentRenderSuccess).artifact.bytes;
-    final rawPdf = latin1.decode(bytes);
-    expect(rawPdf, contains('/ToUnicode'));
-
-    final pageStreams = decodedPdfStreams(bytes);
-    expect(pageStreams, isNotEmpty);
-    // PDF text rendering mode 3 is invisible: glyph outlines are the visible
-    // output, while this logical-order text run is retained for extraction.
-    expect(pageStreams.any((stream) => RegExp(r'\b3\s+Tr\b').hasMatch(stream)), isTrue);
   });
+
+  test(
+    'keeps logical Unicode text searchable through an invisible PDF text layer',
+    () async {
+      const logicalText = 'فاتورة INV-2026/0017 — إجمالي المبيعات';
+      final renderer = PdfDocumentRenderer(
+        textShapingProvider: shapingProvider,
+      );
+      final result = await renderer.render(
+        snapshot: snapshot(nodes: [DocumentParagraph(text: logicalText)]),
+        template: template,
+        options: options(),
+      );
+      expect(result, isA<DocumentRenderSuccess>());
+      final bytes = (result as DocumentRenderSuccess).artifact.bytes;
+      final rawPdf = latin1.decode(bytes);
+      expect(rawPdf, contains('/ToUnicode'));
+
+      final pageStreams = decodedPdfStreams(bytes);
+      expect(pageStreams, isNotEmpty);
+      // PDF text rendering mode 3 is invisible: glyph outlines are the visible
+      // output, while this logical-order text run is retained for extraction.
+      expect(
+        pageStreams.any((stream) => RegExp(r'\b3\s+Tr\b').hasMatch(stream)),
+        isTrue,
+      );
+    },
+  );
 
   test('shapes RTL in headers, cover metadata, and branding', () async {
     final renderer = PdfDocumentRenderer(textShapingProvider: shapingProvider);
     final rtlOptions = <DocumentRenderOptions>[
       options(headerText: 'تقرير المبيعات'),
       DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
         firstPageFooterText: 'نسخة داخلية',
       ),
       DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
+        showPageNumbers: true,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
         coverPage: true,
         coverTitle: 'Quarterly report',
         coverMetadata: const {'الجهة': 'شركة النور'},
       ),
       DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
+        maxPages: 100,
         generatedAt: DateTime.utc(2026, 11, 9, 10),
         branding: DocumentBranding(
           organizationName: 'شركة النور',
@@ -550,7 +591,11 @@ void main() {
         template: template,
         options: rtlOption,
       );
-      expect(result, isA<DocumentRenderSuccess>());
+      expect(
+        result,
+        isA<DocumentRenderSuccess>(),
+        reason: result is DocumentRenderFailure ? result.message : null,
+      );
     }
   });
 
@@ -596,6 +641,9 @@ void main() {
       displayName: 'Invoice',
       supportedLocaleTags: const ['en'],
       capabilities: template.capabilities,
+      theme: template.theme,
+      pageProfile: template.pageProfile,
+      layout: DocumentTemplateLayout.standard,
     );
 
     final result = await renderer.render(
@@ -625,6 +673,9 @@ void main() {
           TemplateCapability.pageNumbering,
           TemplateCapability.portraitPage,
         }),
+        theme: template.theme,
+        pageProfile: DocumentPageProfile.a4Landscape(),
+        layout: DocumentTemplateLayout.standard,
       );
 
       final result = await renderer.render(
@@ -632,7 +683,7 @@ void main() {
           nodes: const [DocumentParagraph(text: 'Short report')],
         ),
         template: portraitOnly,
-        options: options(pageProfile: DocumentPageProfile.a4Landscape()),
+        options: options(),
       );
 
       expect(result, isA<DocumentRenderFailure>());
@@ -662,7 +713,10 @@ void main() {
               ),
               DocumentInfoItem(
                 label: 'Issue date',
-                value: DocumentDateTimeValue(DateTime.utc(2026, 11, 11)),
+                value: DocumentDateTimeValue(
+                  DateTime.utc(2026, 11, 11),
+                  displayValue: '11 November 2026',
+                ),
               ),
             ],
           ),
@@ -702,7 +756,11 @@ void main() {
       options: options(),
     );
 
-    expect(result, isA<DocumentRenderSuccess>());
+    expect(
+      result,
+      isA<DocumentRenderSuccess>(),
+      reason: result is DocumentRenderFailure ? result.message : null,
+    );
     expect(
       (result as DocumentRenderSuccess).artifact.byteLength,
       greaterThan(500),
@@ -769,7 +827,9 @@ void main() {
     );
     expect(
       () => DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal document',
         generatedAt: DateTime.utc(2026),
         maxPages: 0,
       ),
@@ -881,7 +941,9 @@ void main() {
         ),
         template: template,
         options: DocumentRenderOptions(
-          pageProfile: DocumentPageProfile.a4Portrait(),
+          showPageNumbers: true,
+          documentClassification: 'Internal document',
+          maxPages: 100,
           generatedAt: DateTime.utc(2026, 11, 9, 10),
           coverPage: true,
           coverTitle: 'Quarterly report',
@@ -963,7 +1025,8 @@ void main() {
   test('includes the cover page in the configured maximum page count', () {
     expect(
       () => DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
+        showPageNumbers: true,
+        documentClassification: 'Internal document',
         generatedAt: DateTime.utc(2026),
         coverPage: true,
         coverTitle: 'Cover',

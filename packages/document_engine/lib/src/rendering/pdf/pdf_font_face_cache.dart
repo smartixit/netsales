@@ -19,8 +19,6 @@ pw.Font pdfFontFace(
   final faces = _pdfFontFaces[provider] ??= <DocumentFontWeight, pw.Font>{};
   return faces.putIfAbsent(
     weight,
-    () => pw.Font.ttf(
-      ByteData.sublistView(provider.fontBytesFor(weight)),
-    ),
+    () => pw.Font.ttf(ByteData.sublistView(provider.fontBytesFor(weight))),
   );
 }

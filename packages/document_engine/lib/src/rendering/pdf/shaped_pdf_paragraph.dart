@@ -57,11 +57,13 @@ final class ShapedPdfParagraph extends pw.StatelessWidget {
   final double paragraphSpacing;
 
   double _measure(String value, DocumentTextDirection resolvedDirection) {
-    return provider.shapeLine(
-          value,
-          direction: resolvedDirection,
-          fontWeight: fontWeight,
-        ).advance *
+    return provider
+            .shapeLine(
+              value,
+              direction: resolvedDirection,
+              fontWeight: fontWeight,
+            )
+            .advance *
         fontSize /
         provider.fontFor(fontWeight).unitsPerEm;
   }
@@ -74,9 +76,11 @@ final class ShapedPdfParagraph extends pw.StatelessWidget {
         .replaceAll('\r', '\n')
         .split(RegExp('[\u2028\u2029\n]'));
 
-    for (var paragraphIndex = 0;
-        paragraphIndex < paragraphs.length;
-        paragraphIndex++) {
+    for (
+      var paragraphIndex = 0;
+      paragraphIndex < paragraphs.length;
+      paragraphIndex++
+    ) {
       final paragraph = paragraphs[paragraphIndex];
       if (paragraph.isEmpty) {
         widgets.add(pw.SizedBox(height: fontSize * lineHeight));
@@ -161,8 +165,7 @@ final class ShapedPdfParagraph extends pw.StatelessWidget {
       }
 
       if (current.isNotEmpty) emit(current.trimRight());
-      if (paragraphIndex < paragraphs.length - 1 &&
-          paragraphSpacing > 0) {
+      if (paragraphIndex < paragraphs.length - 1 && paragraphSpacing > 0) {
         widgets.add(pw.SizedBox(height: paragraphSpacing));
       }
     }

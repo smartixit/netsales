@@ -5,6 +5,7 @@ import 'dart:ui' as ui;
 import 'package:document_engine/document_engine.dart';
 
 import 'document_engine_font_service.dart';
+import 'package:netsales/core/themes/netsales_document_theme.dart';
 
 /// Shared bounded image-to-PDF adapter for transient image print/export flows.
 ///
@@ -92,7 +93,8 @@ class DocumentEngineImagePdfService {
             ? TemplateCapability.landscapePage
             : TemplateCapability.portraitPage,
       ]),
-      isDefault: true,
+      theme: NetSalesDocumentThemes.executiveEditorial,
+      pageProfile: profile,
       layout: DocumentTemplateLayout.standard,
     );
 
@@ -104,9 +106,10 @@ class DocumentEngineImagePdfService {
       snapshot: snapshot,
       template: template,
       options: DocumentRenderOptions(
-        pageProfile: profile,
         generatedAt: generatedAt,
         showPageNumbers: false,
+        coverPage: false,
+        documentClassification: 'Image export',
         maxPages: 1,
       ),
     );

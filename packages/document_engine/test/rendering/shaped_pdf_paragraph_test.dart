@@ -16,7 +16,8 @@ void main() {
 
   test('paragraph accepts mixed Arabic and Latin financial text', () {
     final paragraph = ShapedPdfParagraph(
-      text: 'فاتورة مبيعات INV-2026/0017 تتضمن أصنافاً متعددة '
+      text:
+          'فاتورة مبيعات INV-2026/0017 تتضمن أصنافاً متعددة '
           'ومبالغ بعملات YER و USD.',
       provider: provider,
       width: 180,
@@ -26,10 +27,12 @@ void main() {
 
     expect(paragraph, isA<ShapedPdfParagraph>());
     expect(
-      provider.shapeLine(
-        'فاتورة INV-2026/0017 — YER 1,250.50',
-        direction: DocumentTextDirection.rightToLeft,
-      ).advance,
+      provider
+          .shapeLine(
+            'فاتورة INV-2026/0017 — YER 1,250.50',
+            direction: DocumentTextDirection.rightToLeft,
+          )
+          .advance,
       greaterThan(0),
     );
   });

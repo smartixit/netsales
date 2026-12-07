@@ -8,6 +8,7 @@ import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
 import 'package:netsales/core/services/share_service.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
+import 'package:netsales/core/themes/netsales_document_theme.dart';
 import 'package:netsales/features/invoices/domain/entities/invoice_entity.dart';
 
 /// Official invoice PDF generation, printing, sharing, and saving.
@@ -21,6 +22,7 @@ class InvoiceDocumentService {
       tagline: 'المستندات المالية الرسمية',
       logoUrl: invoice.networkLogo,
     );
+    final watermarkLogo = branding.logoBytes ?? branding.appLogoBytes;
     final status = EnumPresentationRegistry.resolveInvoicePaymentStatus(
       invoice.paymentStatus,
       serverLabel: invoice.paymentStatusLabel,
@@ -32,8 +34,8 @@ class InvoiceDocumentService {
     final statusTone = invoice.isPaid
         ? DocumentStatusTone.success
         : (invoice.isPartiallyPaid
-            ? DocumentStatusTone.warning
-            : DocumentStatusTone.danger);
+              ? DocumentStatusTone.warning
+              : DocumentStatusTone.danger);
 
     final info = <DocumentInfoItem>[
       DocumentInfoItem(
@@ -95,15 +97,21 @@ class InvoiceDocumentService {
             direction: DocumentTextDirection.leftToRight,
           ),
           DocumentTableCell(
-            value: DocumentTextValue(AmountFormatter.formatValue(item.voucherPrice)),
+            value: DocumentTextValue(
+              AmountFormatter.formatValue(item.voucherPrice),
+            ),
             direction: DocumentTextDirection.leftToRight,
           ),
           DocumentTableCell(
-            value: DocumentTextValue(AmountFormatter.formatValue(item.itemDiscount)),
+            value: DocumentTextValue(
+              AmountFormatter.formatValue(item.itemDiscount),
+            ),
             direction: DocumentTextDirection.leftToRight,
           ),
           DocumentTableCell(
-            value: DocumentTextValue(AmountFormatter.formatValue(item.itemTotalAmount)),
+            value: DocumentTextValue(
+              AmountFormatter.formatValue(item.itemTotalAmount),
+            ),
             direction: DocumentTextDirection.leftToRight,
           ),
         ],
@@ -112,7 +120,9 @@ class InvoiceDocumentService {
 
     final snapshot = DocumentSnapshot(
       metadata: DocumentMetadata(
-        id: DocumentId('netsales-invoice-${invoice.invoiceId}-${generatedAt.microsecondsSinceEpoch}'),
+        id: DocumentId(
+          'netsales-invoice-${invoice.invoiceId}-${generatedAt.microsecondsSinceEpoch}',
+        ),
         documentTypeId: DocumentTypeId('netsales.invoice'),
         title: 'فاتورة مبيعات رسمية',
         subtitle: 'فاتورة مبيعات بين الشبكة ونقطة البيع',
@@ -182,16 +192,22 @@ class InvoiceDocumentService {
               lines: [
                 DocumentFinancialLine(
                   label: 'إجمالي الفاتورة',
-                  value: DocumentTextValue(AmountFormatter.formatValue(invoice.invoiceTotalAmount)),
+                  value: DocumentTextValue(
+                    AmountFormatter.formatValue(invoice.invoiceTotalAmount),
+                  ),
                   emphasis: DocumentFinancialEmphasis.total,
                 ),
                 DocumentFinancialLine(
                   label: 'المدفوع',
-                  value: DocumentTextValue(AmountFormatter.formatValue(invoice.paidAmount)),
+                  value: DocumentTextValue(
+                    AmountFormatter.formatValue(invoice.paidAmount),
+                  ),
                 ),
                 DocumentFinancialLine(
                   label: 'المتبقي',
-                  value: DocumentTextValue(AmountFormatter.formatValue(invoice.remainingAmount)),
+                  value: DocumentTextValue(
+                    AmountFormatter.formatValue(invoice.remainingAmount),
+                  ),
                   emphasis: DocumentFinancialEmphasis.outstanding,
                 ),
               ],
@@ -205,6 +221,12 @@ class InvoiceDocumentService {
       ],
     );
 
+    final pageProfile = DocumentPageProfile.a4Landscape(
+      marginTop: 42,
+      marginRight: 32,
+      marginBottom: 44,
+      marginLeft: 32,
+    );
     final template = DocumentTemplateDefinition(
       id: TemplateId('netsales.invoice.official'),
       version: TemplateVersion(major: 1, minor: 0, patch: 0),
@@ -219,34 +241,35 @@ class InvoiceDocumentService {
         TemplateCapability.watermark,
         TemplateCapability.landscapePage,
       ]),
-      isDefault: true,
+      theme: NetSalesDocumentThemes.executiveEditorial,
+      pageProfile: pageProfile,
       layout: DocumentTemplateLayout.standard,
     );
 
-    return DocumentEnginePdfService.instance.render(
+    final artifact = await DocumentEnginePdfService.instance.render(
       snapshot: snapshot,
       template: template,
       options: DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Landscape(
-          marginTop: 42,
-          marginRight: 32,
-          marginBottom: 44,
-          marginLeft: 32,
-        ),
         generatedAt: generatedAt,
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'مستند مالي رسمي',
         headerText: 'NetSales · فاتورة ${invoice.displayReference}',
         footerText: 'مستند مالي رسمي — بيانات الفاتورة المعتمدة',
-        watermark: DocumentWatermark(
-          imageBytes: branding.logoBytes!,
-          opacity: 0.055,
-          angleRadians: -0.6108652381980153,
-          widthFactor: 0.52,
-          heightFactor: 0.42,
-        ),
+        watermark: watermarkLogo == null
+            ? null
+            : DocumentWatermark(
+                imageBytes: watermarkLogo,
+                opacity: 0.055,
+                angleRadians: -0.6108652381980153,
+                widthFactor: 0.52,
+                heightFactor: 0.42,
+              ),
         branding: branding,
         maxPages: 20,
       ),
     );
+    return artifact.bytes;
   }
 
   Future<bool> printInvoice(InvoiceEntity invoice) async {

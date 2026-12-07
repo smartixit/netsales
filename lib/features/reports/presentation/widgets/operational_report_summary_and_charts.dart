@@ -49,12 +49,14 @@ class OperationalReportSummaryAndCharts extends StatelessWidget {
       final includeMetrics = controller.presentation.value.includeMetrics;
       final includeCharts = controller.presentation.value.includeCharts;
       final rawCurrency = summary.values['currency_code'];
-      final metricsRequireCurrency = includeMetrics &&
-          summary.metrics.any((metric) => metric.isCurrency);
-      final chartsRequireCurrency = includeCharts &&
+      final metricsRequireCurrency =
+          includeMetrics && summary.metrics.any((metric) => metric.isCurrency);
+      final chartsRequireCurrency =
+          includeCharts &&
           summary.chartSlots.any((slot) => slot.valueKey == 'amount');
       final requiresCurrency = metricsRequireCurrency || chartsRequireCurrency;
-      final currencyIsValid = rawCurrency is String &&
+      final currencyIsValid =
+          rawCurrency is String &&
           RegExp(r'^[A-Z]{3}$').hasMatch(rawCurrency.trim());
 
       return Column(
@@ -65,8 +67,7 @@ class OperationalReportSummaryAndCharts extends StatelessWidget {
               padding: EdgeInsets.only(top: 8),
               child: CustomErrorState.compact(
                 title: 'عملة البيانات المالية غير متاحة',
-                subtitle:
-                    'لم يرسل الخادم رمز عملة صالحاً؛ لن تُعرض القيم المالية دون عملتها.',
+                subtitle: 'لم يرسل الخادم رمز عملة صالحاً؛ لن تُعرض القيم المالية دون عملتها.',
               ),
             ),
           if (includeMetrics)

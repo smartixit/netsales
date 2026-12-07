@@ -29,12 +29,11 @@ class OperationalReportRecordDetailSheet extends StatelessWidget {
     context: context,
     isScrollControlled: true,
     backgroundColor: Colors.transparent,
-    builder: (_) =>
-        OperationalReportRecordDetailSheet(
-          record: record,
-          title: title,
-          columnLabels: columnLabels,
-        ),
+    builder: (_) => OperationalReportRecordDetailSheet(
+      record: record,
+      title: title,
+      columnLabels: columnLabels,
+    ),
   );
 
   @override

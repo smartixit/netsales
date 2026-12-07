@@ -20,7 +20,8 @@ class OperationalReportSummaryStrip extends StatelessWidget {
     if (metrics.isEmpty) return const SizedBox.shrink();
 
     final rawCurrencyCode = summary.values['currency_code'];
-    final currencyCode = rawCurrencyCode is String &&
+    final currencyCode =
+        rawCurrencyCode is String &&
             RegExp(r'^[A-Z]{3}$').hasMatch(rawCurrencyCode.trim())
         ? rawCurrencyCode.trim()
         : '';

@@ -4,6 +4,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:printing/printing.dart';
 import 'package:share_plus/share_plus.dart';
+import 'example_document_theme.dart';
 
 void main() => runApp(const NorthstarExampleApp());
 
@@ -112,6 +113,9 @@ class _ExampleDocumentHost extends StatelessWidget {
         TemplateCapability.pageNumbering,
         TemplateCapability.portraitPage,
       ]),
+      theme: exampleDocumentTheme,
+      pageProfile: DocumentPageProfile.a4Portrait(),
+      layout: DocumentTemplateLayout.executive,
       isDefault: true,
     );
 
@@ -119,8 +123,11 @@ class _ExampleDocumentHost extends StatelessWidget {
       snapshot: snapshot,
       template: template,
       options: DocumentRenderOptions(
-        pageProfile: DocumentPageProfile.a4Portrait(),
         generatedAt: generatedAt,
+        showPageNumbers: true,
+        coverPage: false,
+        documentClassification: 'Internal sample',
+        maxPages: 20,
      ),
     );
     return result is DocumentRenderSuccess ? result.artifact : null;

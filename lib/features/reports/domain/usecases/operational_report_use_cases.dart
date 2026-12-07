@@ -6,6 +6,7 @@ import 'dart:typed_data';
 
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:document_engine/document_engine.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_document_preview.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_export.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_catalog.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_record.dart';
@@ -58,11 +59,12 @@ class GetOperationalReportSummaryUseCase {
   );
 }
 
-class GenerateOperationalReportSummaryPdfPreviewUseCase {
-  const GenerateOperationalReportSummaryPdfPreviewUseCase(this.repository);
+class GenerateOperationalReportSummaryDocumentPreviewUseCase {
+  const GenerateOperationalReportSummaryDocumentPreviewUseCase(this.repository);
   final OperationalReportRepository repository;
 
-  Future<Uint8List> call({
+  Future<OperationalReportDocumentPreview> call({
+    required ReportDefinition definition,
     required OperationalReportType type,
     required String pageProfileId,
     required OperationalReportSummary summary,
@@ -71,7 +73,8 @@ class GenerateOperationalReportSummaryPdfPreviewUseCase {
     required List<OperationalReportFilterDisplay> activeFilters,
     String? scopeLabel,
     required ReportPresentationOptions presentation,
-  }) => repository.generateSummaryPdfPreview(
+  }) => repository.generateSummaryDocumentPreview(
+    definition: definition,
     type: type,
     pageProfileId: pageProfileId,
     summary: summary,
@@ -112,24 +115,9 @@ class SaveOperationalReportSummaryPdfUseCase {
   final OperationalReportRepository repository;
 
   Future<bool> call({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
-  }) => repository.saveSummaryPdf(
-    type: type,
-    pageProfileId: pageProfileId,
-    summary: summary,
-    organizationName: organizationName,
-    logoUrl: logoUrl,
-    activeFilters: activeFilters,
-    scopeLabel: scopeLabel,
-    presentation: presentation,
-  );
+    required DocumentArtifact artifact,
+    required String fileName,
+  }) => repository.saveSummaryPdf(artifact: artifact, fileName: fileName);
 }
 
 class SaveOperationalReportDetailedPdfUseCase {
@@ -166,24 +154,9 @@ class ShareOperationalReportSummaryPdfUseCase {
   final OperationalReportRepository repository;
 
   Future<bool> call({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
-  }) => repository.shareSummaryPdf(
-    type: type,
-    pageProfileId: pageProfileId,
-    summary: summary,
-    organizationName: organizationName,
-    logoUrl: logoUrl,
-    activeFilters: activeFilters,
-    scopeLabel: scopeLabel,
-    presentation: presentation,
-  );
+    required DocumentArtifact artifact,
+    required String fileName,
+  }) => repository.shareSummaryPdf(artifact: artifact, fileName: fileName);
 }
 
 class PrintOperationalReportSummaryPdfUseCase {
@@ -191,24 +164,9 @@ class PrintOperationalReportSummaryPdfUseCase {
   final OperationalReportRepository repository;
 
   Future<bool> call({
-    required OperationalReportType type,
-    required String pageProfileId,
-    required OperationalReportSummary summary,
-    required String organizationName,
-    String? logoUrl,
-    required List<OperationalReportFilterDisplay> activeFilters,
-    String? scopeLabel,
-    required ReportPresentationOptions presentation,
-  }) => repository.printSummaryPdf(
-    type: type,
-    pageProfileId: pageProfileId,
-    summary: summary,
-    organizationName: organizationName,
-    logoUrl: logoUrl,
-    activeFilters: activeFilters,
-    scopeLabel: scopeLabel,
-    presentation: presentation,
-  );
+    required DocumentArtifact artifact,
+    required String fileName,
+  }) => repository.printSummaryPdf(artifact: artifact, fileName: fileName);
 }
 
 class DownloadOperationalReportExportUseCase {
