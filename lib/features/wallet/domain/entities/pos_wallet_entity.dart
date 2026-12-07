@@ -59,7 +59,6 @@ class PosWalletEntity extends Equatable {
   AccountingStatus get typedAccountingStatus =>
       AccountingStatus.fromWire(accountingStatus);
 
-
   /// هل المحفظة دائنة (تحتوي على رصيد متاح إيجابي)
   bool get isCredit => typedAccountingStatus == AccountingStatus.credit;
 

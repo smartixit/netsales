@@ -53,8 +53,7 @@ class PosWalletStatementBinding extends Bindings {
         withdrawPosWalletUseCase: Get.find<WithdrawPosWalletUseCase>(),
         transferNetworkToPosWalletUseCase:
             Get.find<TransferNetworkToPosWalletUseCase>(),
-        updatePosCreditLimitUseCase:
-            Get.find<UpdatePosCreditLimitUseCase>(),
+        updatePosCreditLimitUseCase: Get.find<UpdatePosCreditLimitUseCase>(),
       ),
     );
   }

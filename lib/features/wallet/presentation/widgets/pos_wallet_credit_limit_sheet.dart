@@ -12,10 +12,7 @@ import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 
 /// واجهة إدارة سقف التسهيل الائتماني لمحفظة نقطة البيع.
 class PosWalletCreditLimitSheet extends StatelessWidget {
-  const PosWalletCreditLimitSheet({
-    required this.controller,
-    super.key,
-  });
+  const PosWalletCreditLimitSheet({required this.controller, super.key});
 
   final PosWalletStatementController controller;
 
@@ -148,8 +145,7 @@ class PosWalletCreditLimitSheet extends StatelessWidget {
                   onPressed: () => Get.dialog<void>(
                     CustomDialog.confirmation(
                       title: 'إلغاء التسهيل الائتماني',
-                      message:
-                          'سيتم إلغاء السقف الائتماني. لا يمكن تنفيذ ذلك إذا كانت على نقطة البيع مديونية قائمة.',
+                      message: 'سيتم إلغاء السقف الائتماني. لا يمكن تنفيذ ذلك إذا كانت على نقطة البيع مديونية قائمة.',
                       confirmLabel: 'إلغاء التسهيل',
                       onConfirm: () async {
                         if (await controller.updateCreditLimit(null)) {
@@ -160,9 +156,7 @@ class PosWalletCreditLimitSheet extends StatelessWidget {
                   ),
                   icon: const Icon(Icons.remove_circle_outline_rounded),
                   label: const Text('إلغاء التسهيل الائتماني'),
-                  style: TextButton.styleFrom(
-                    foregroundColor: colors.error,
-                  ),
+                  style: TextButton.styleFrom(foregroundColor: colors.error),
                 ),
               ),
             ],

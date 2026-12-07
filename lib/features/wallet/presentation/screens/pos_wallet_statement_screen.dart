@@ -45,225 +45,231 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
         maxContentWidth: 760,
         slivers: [
           Obx(() {
-        if (controller.isLoading.value) {
-          return const SliverToBoxAdapter(
-            child: CustomStateView.loading(
-              skeleton: CustomStateSkeleton(
-                layout: CustomStateSkeletonLayout.list,
-                itemCount: 4,
-              ),
-            ),
-          );
-        }
-
-        if (controller.errorMessage.value != null &&
-            controller.wallet.value == null) {
-          return SliverToBoxAdapter(
-            child: CustomStateView.error(
-              title: 'تعذر تحميل بيانات المحفظة',
-              subtitle: controller.errorMessage.value,
-              actionLabel: 'إعادة المحاولة',
-              onAction: () => controller.loadWalletAndLogs(),
-            ),
-          );
-        }
-
-        final wallet = controller.wallet.value;
-        if (wallet == null) {
-          return const SliverToBoxAdapter(
-            child: CustomStateView.empty(
-              title: 'لم يتم العثور على المحفظة',
-              subtitle: 'لا تتوفر بيانات حساب نقطة البيع المطلوب.',
-            ),
-          );
-        }
-
-        final isTableView = controller.isTableView.value;
-
-        return SliverMainAxisGroup(
-          slivers: [
-              if (controller.errorMessage.value != null)
-                SliverToBoxAdapter(
-                  child: CustomStateView.error(
-                    title: 'تعذر تحديث بيانات المحفظة',
-                    subtitle: controller.errorMessage.value,
-                    actionLabel: 'إعادة المحاولة',
-                    onAction: () => controller.loadWalletAndLogs(isRefresh: true),
+            if (controller.isLoading.value) {
+              return const SliverToBoxAdapter(
+                child: CustomStateView.loading(
+                  skeleton: CustomStateSkeleton(
+                    layout: CustomStateSkeletonLayout.list,
+                    itemCount: 4,
                   ),
                 ),
-              SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    PosWalletHeroCard(
-                      wallet: wallet,
-                      isBalanceHidden: controller.isBalanceHidden.value,
-                      onToggleVisibility: controller.toggleBalanceVisibility,
-                      onRefresh: () =>
+              );
+            }
+
+            if (controller.errorMessage.value != null &&
+                controller.wallet.value == null) {
+              return SliverToBoxAdapter(
+                child: CustomStateView.error(
+                  title: 'تعذر تحميل بيانات المحفظة',
+                  subtitle: controller.errorMessage.value,
+                  actionLabel: 'إعادة المحاولة',
+                  onAction: () => controller.loadWalletAndLogs(),
+                ),
+              );
+            }
+
+            final wallet = controller.wallet.value;
+            if (wallet == null) {
+              return const SliverToBoxAdapter(
+                child: CustomStateView.empty(
+                  title: 'لم يتم العثور على المحفظة',
+                  subtitle: 'لا تتوفر بيانات حساب نقطة البيع المطلوب.',
+                ),
+              );
+            }
+
+            final isTableView = controller.isTableView.value;
+
+            return SliverMainAxisGroup(
+              slivers: [
+                if (controller.errorMessage.value != null)
+                  SliverToBoxAdapter(
+                    child: CustomStateView.error(
+                      title: 'تعذر تحديث بيانات المحفظة',
+                      subtitle: controller.errorMessage.value,
+                      actionLabel: 'إعادة المحاولة',
+                      onAction: () =>
                           controller.loadWalletAndLogs(isRefresh: true),
-                      isRefreshing: controller.isRefreshingWallet.value,
-                      onReport: PermissionService.to.can(
-                        AppPermissions.posWalletsReport,
-                      )
-                          ? () => WalletReportSheet.showPos(context, wallet)
-                          : null,
-                      onAddRecord: (
-                        PermissionService.to.can(AppPermissions.posWalletsDeposit) ||
-                        PermissionService.to.can(AppPermissions.posWalletsWithdraw) ||
-                        PermissionService.to.can(
-                          AppPermissions.posWalletsTransferFromNetwork,
-                        )
-                      )
-                          ? () => PosWalletRecordSheet.show(context, controller)
-                          : null,
                     ),
-                    AppSpacing.vMd,
-                    WalletKpiGrid(
-                      items: [
-                        if (wallet.creditLimit != null)
+                  ),
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      PosWalletHeroCard(
+                        wallet: wallet,
+                        isBalanceHidden: controller.isBalanceHidden.value,
+                        onToggleVisibility: controller.toggleBalanceVisibility,
+                        onRefresh: () =>
+                            controller.loadWalletAndLogs(isRefresh: true),
+                        isRefreshing: controller.isRefreshingWallet.value,
+                        onReport:
+                            PermissionService.to.can(
+                              AppPermissions.posWalletsReport,
+                            )
+                            ? () => WalletReportSheet.showPos(context, wallet)
+                            : null,
+                        onAddRecord:
+                            (PermissionService.to.can(
+                                  AppPermissions.posWalletsDeposit,
+                                ) ||
+                                PermissionService.to.can(
+                                  AppPermissions.posWalletsWithdraw,
+                                ) ||
+                                PermissionService.to.can(
+                                  AppPermissions.posWalletsTransferFromNetwork,
+                                ))
+                            ? () =>
+                                  PosWalletRecordSheet.show(context, controller)
+                            : null,
+                      ),
+                      AppSpacing.vMd,
+                      WalletKpiGrid(
+                        items: [
+                          if (wallet.creditLimit != null)
+                            WalletKpiItem(
+                              label: 'السقف الائتماني',
+                              amount: wallet.creditLimit!,
+                              currency: wallet.currencyCode,
+                              icon: Icons.credit_score_rounded,
+                              accentColor: colors.secondary,
+                            ),
                           WalletKpiItem(
-                            label: 'السقف الائتماني',
-                            amount: wallet.creditLimit!,
+                            label: 'القدرة الشرائية',
+                            amount: wallet.totalPurchasingPower,
                             currency: wallet.currencyCode,
-                            icon: Icons.credit_score_rounded,
+                            icon: Icons.bolt_rounded,
+                            accentColor: colors.primary,
+                          ),
+                          WalletKpiItem(
+                            label: 'الحركات المحملة',
+                            valueText: '${controller.logs.length}',
+                            icon: Icons.receipt_long_rounded,
                             accentColor: colors.secondary,
                           ),
-                        WalletKpiItem(
-                          label: 'القدرة الشرائية',
-                          amount: wallet.totalPurchasingPower,
-                          currency: wallet.currencyCode,
-                          icon: Icons.bolt_rounded,
-                          accentColor: colors.primary,
+                        ],
+                      ),
+                      AppSpacing.vMd,
+                      if (controller.canManageCreditLimit) ...[
+                        PosWalletCreditLimitManagementTile(
+                          controller: controller,
                         ),
-                        WalletKpiItem(
-                          label: 'الحركات المحملة',
-                          valueText: '${controller.logs.length}',
-                          icon: Icons.receipt_long_rounded,
-                          accentColor: colors.secondary,
-                        ),
+                        AppSpacing.vMd,
                       ],
-                    ),
-                    AppSpacing.vMd,
-                    if (controller.canManageCreditLimit) ...[
-                      PosWalletCreditLimitManagementTile(
+                      PosWalletPurchasingPowerGauge(wallet: wallet),
+                      AppSpacing.vMd,
+                      PosWalletInfoSection(wallet: wallet),
+                      AppSpacing.vLg,
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'سجل الحركات',
+                                  style: AppTypography.titleMedium.copyWith(
+                                    color: colors.onSurface,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                Text(
+                                  'اضغط على أي حركة لعرض تفاصيل الرصيد قبل وبعد',
+                                  style: AppTypography.bodySmall.copyWith(
+                                    color: colors.onSurfaceVariant,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                          _LedgerViewModeToggle(
+                            isTableView: isTableView,
+                            onChanged: controller.setTableView,
+                          ),
+                        ],
+                      ),
+                      AppSpacing.vSm,
+                      PosWalletFilterRibbon(
                         controller: controller,
+                        resultsCount: controller.logs.length,
                       ),
                       AppSpacing.vMd,
                     ],
-                    PosWalletPurchasingPowerGauge(wallet: wallet),
-                    AppSpacing.vMd,
-                    PosWalletInfoSection(wallet: wallet),
-                    AppSpacing.vLg,
-                    Row(
-                      children: [
-                        Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'سجل الحركات',
-                                style: AppTypography.titleMedium.copyWith(
-                                  color: colors.onSurface,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              Text(
-                                'اضغط على أي حركة لعرض تفاصيل الرصيد قبل وبعد',
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        _LedgerViewModeToggle(
-                          isTableView: isTableView,
-                          onChanged: controller.setTableView,
-                        ),
-                      ],
-                    ),
-                    AppSpacing.vSm,
-                    PosWalletFilterRibbon(
-                      controller: controller,
-                      resultsCount: controller.logs.length,
-                    ),
-                    AppSpacing.vMd,
-                  ],
-                ),
-              ),
-              if (controller.isLoadingLogs.value)
-                const SliverToBoxAdapter(
-                  child: CustomStateView.loading(
-                    presentation: CustomStatePresentation.skeletonOnly,
-                    skeleton: CustomStateSkeleton(
-                      layout: CustomStateSkeletonLayout.list,
-                      itemCount: 3,
-                      cardHeight: 76,
-                    ),
-                  ),
-                )
-              else if (controller.logsError.value != null &&
-                  controller.logs.isEmpty)
-                SliverToBoxAdapter(
-                  child: CustomStateView.error(
-                    title: 'تعذر تحميل سجلات المحفظة',
-                    subtitle: controller.logsError.value,
-                    actionLabel: 'إعادة المحاولة',
-                    onAction: () => controller.loadLogs(refresh: true),
-                  ),
-                )
-              else if (controller.logsError.value != null)
-                SliverToBoxAdapter(
-                  child: CustomStateView.error(
-                    title: 'تعذر تحديث نتائج دفتر الأستاذ',
-                    subtitle: controller.logsError.value,
-                    actionLabel: 'إعادة المحاولة',
-                    onAction: () => controller.loadLogs(refresh: true),
-                  ),
-                )
-              else if (controller.logs.isEmpty)
-                const SliverToBoxAdapter(
-                  child: CustomStateView.empty(
-                    title: 'لا توجد حركات مسجلة',
-                    subtitle:
-                        'لا توجد حركات تطابق معايير البحث والتصفية الحالية.',
-                  ),
-                )
-              else if (isTableView)
-                SliverToBoxAdapter(
-                  child: WalletLedgerTable(
-                    groupedLogs: controller.groupedLogs,
-                    onTapLog: (log) =>
-                        WalletLedgerDetailSheet.show(context, log),
-                  ),
-                )
-              else
-                SliverList.separated(
-                  itemCount: controller.logs.length,
-                  separatorBuilder: (_, _) => AppSpacing.vSm,
-                  itemBuilder: (context, index) {
-                    final log = controller.logs[index];
-                    return PosWalletLedgerTile(
-                      key: ValueKey(log.logId),
-                      log: log,
-                      onTap: () => WalletLedgerDetailSheet.show(context, log),
-                    );
-                  },
-                ),
-              if (controller.logs.isNotEmpty)
-                SliverToBoxAdapter(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: AppSpacing.md),
-                    child: CustomCursorLoadMore(
-                      hasMore: controller.hasMore.value,
-                      isLoading: controller.isLoadingMore.value,
-                      error: controller.loadMoreError.value,
-                      onPressed: controller.loadMoreLogs,
-                    ),
                   ),
                 ),
-            ],
-        );
+                if (controller.isLoadingLogs.value)
+                  const SliverToBoxAdapter(
+                    child: CustomStateView.loading(
+                      presentation: CustomStatePresentation.skeletonOnly,
+                      skeleton: CustomStateSkeleton(
+                        layout: CustomStateSkeletonLayout.list,
+                        itemCount: 3,
+                        cardHeight: 76,
+                      ),
+                    ),
+                  )
+                else if (controller.logsError.value != null &&
+                    controller.logs.isEmpty)
+                  SliverToBoxAdapter(
+                    child: CustomStateView.error(
+                      title: 'تعذر تحميل سجلات المحفظة',
+                      subtitle: controller.logsError.value,
+                      actionLabel: 'إعادة المحاولة',
+                      onAction: () => controller.loadLogs(refresh: true),
+                    ),
+                  )
+                else if (controller.logsError.value != null)
+                  SliverToBoxAdapter(
+                    child: CustomStateView.error(
+                      title: 'تعذر تحديث نتائج دفتر الأستاذ',
+                      subtitle: controller.logsError.value,
+                      actionLabel: 'إعادة المحاولة',
+                      onAction: () => controller.loadLogs(refresh: true),
+                    ),
+                  )
+                else if (controller.logs.isEmpty)
+                  const SliverToBoxAdapter(
+                    child: CustomStateView.empty(
+                      title: 'لا توجد حركات مسجلة',
+                      subtitle:
+                          'لا توجد حركات تطابق معايير البحث والتصفية الحالية.',
+                    ),
+                  )
+                else if (isTableView)
+                  SliverToBoxAdapter(
+                    child: WalletLedgerTable(
+                      groupedLogs: controller.groupedLogs,
+                      onTapLog: (log) =>
+                          WalletLedgerDetailSheet.show(context, log),
+                    ),
+                  )
+                else
+                  SliverList.separated(
+                    itemCount: controller.logs.length,
+                    separatorBuilder: (_, _) => AppSpacing.vSm,
+                    itemBuilder: (context, index) {
+                      final log = controller.logs[index];
+                      return PosWalletLedgerTile(
+                        key: ValueKey(log.logId),
+                        log: log,
+                        onTap: () => WalletLedgerDetailSheet.show(context, log),
+                      );
+                    },
+                  ),
+                if (controller.logs.isNotEmpty)
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: AppSpacing.md),
+                      child: CustomCursorLoadMore(
+                        hasMore: controller.hasMore.value,
+                        isLoading: controller.isLoadingMore.value,
+                        error: controller.loadMoreError.value,
+                        onPressed: controller.loadMoreLogs,
+                      ),
+                    ),
+                  ),
+              ],
+            );
           }),
         ],
       ),

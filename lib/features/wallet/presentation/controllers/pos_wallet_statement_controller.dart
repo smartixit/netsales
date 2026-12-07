@@ -196,7 +196,8 @@ class PosWalletStatementController extends GetxController
     }
     final currentWallet = wallet.value;
     if (currentWallet == null) return;
-    if (!refresh && (isLoadingLogs.value || isLoadingMore.value || !hasMore.value)) {
+    if (!refresh &&
+        (isLoadingLogs.value || isLoadingMore.value || !hasMore.value)) {
       return;
     }
 
@@ -223,14 +224,14 @@ class PosWalletStatementController extends GetxController
     try {
       final PaginatedList<PosWalletLogEntity> page =
           await getPosWalletLogsUseCase(
-        walletId: walletId,
-        operationType: operationType,
-        fromDate: from,
-        toDate: to,
-        search: search.isEmpty ? null : search,
-        cursor: cursor,
-        perPage: 15,
-      );
+            walletId: walletId,
+            operationType: operationType,
+            fromDate: from,
+            toDate: to,
+            search: search.isEmpty ? null : search,
+            cursor: cursor,
+            perPage: 15,
+          );
 
       if (isClosed ||
           revision != _logsRevision ||
@@ -350,8 +351,7 @@ class PosWalletStatementController extends GetxController
     }
 
     if (isUpdatingCreditLimit.value || wallet.value == null) return false;
-    if (creditLimit != null &&
-        (!creditLimit.isFinite || creditLimit < 0)) {
+    if (creditLimit != null && (!creditLimit.isFinite || creditLimit < 0)) {
       return false;
     }
     if (creditLimit != null &&
@@ -450,15 +450,15 @@ class PosWalletStatementController extends GetxController
 
       final PosWalletOperationResultEntity result = switch (action) {
         PosWalletRecordAction.deposit => await depositPosWalletUseCase(
-            walletId: currentWallet.walletId,
-            amount: amount,
-            statement: statement,
-          ),
+          walletId: currentWallet.walletId,
+          amount: amount,
+          statement: statement,
+        ),
         PosWalletRecordAction.withdraw => await withdrawPosWalletUseCase(
-            walletId: currentWallet.walletId,
-            amount: amount,
-            statement: statement,
-          ),
+          walletId: currentWallet.walletId,
+          amount: amount,
+          statement: statement,
+        ),
         PosWalletRecordAction.transferFromNetwork =>
           await transferNetworkToPosWalletUseCase(
             networkId: currentWallet.networkId,
@@ -502,7 +502,6 @@ class PosWalletStatementController extends GetxController
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-
     }
 
     if (submitted && !isClosed) {
