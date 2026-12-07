@@ -388,6 +388,34 @@ void main() {
     invoiceController.onClose();
   });
 
+  test(
+    'Direct invoice parses cash payments with thousands separators into checkout',
+    () {
+      final invoiceController = NetworkDirectInvoiceController(
+        createDirectSaleInvoiceUseCase: CreateDirectSaleInvoiceUseCase(
+          FakeInvoiceRepository(),
+        ),
+      );
+      invoiceController.onInit();
+      invoiceController.selectedSaleType.value = SaleType.credit;
+      invoiceController.setPackageVoucherCount(testPackage, 500);
+
+      invoiceController.paidAmountController.text = '900';
+      expect(invoiceController.paidAmount.value, 900.0);
+      expect(invoiceController.checkoutPaidAmount, 900.0);
+
+      invoiceController.paidAmountController.text = '1,000';
+      expect(invoiceController.paidAmount.value, 1000.0);
+      expect(invoiceController.checkoutPaidAmount, 1000.0);
+
+      invoiceController.paidAmountController.text = '12,500.75';
+      expect(invoiceController.paidAmount.value, 12500.75);
+      expect(invoiceController.checkoutPaidAmount, 12500.75);
+
+      invoiceController.onClose();
+    },
+  );
+
   group('Local checkout calculation', () {
     test('Checkout values are calculated locally and use the fixed Yemeni rial label', () async {
       controller.selectedNetworkId.value = 10;

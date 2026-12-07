@@ -7,6 +7,7 @@ import 'package:netsales/core/enums/sale_type.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/workspace_service.dart';
+import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/core/utils/idempotency_helper.dart';
 import 'package:netsales/core/utils/voucher_sheet_calculator.dart';
 import 'package:netsales/features/catalog/domain/entities/effective_package_discount_entity.dart';
@@ -541,7 +542,10 @@ class NetworkDirectInvoiceController extends GetxController {
     );
 
     paidAmountController.addListener(() {
-      final parsed = double.tryParse(paidAmountController.text.trim()) ?? 0.0;
+      final normalizedAmount = AmountFormatter.clean(
+        paidAmountController.text,
+      );
+      final parsed = double.tryParse(normalizedAmount) ?? 0.0;
       paidAmount.value = parsed >= 0 ? parsed : 0.0;
     });
 
