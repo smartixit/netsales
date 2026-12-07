@@ -7,95 +7,99 @@ import 'package:netsales/features/membership/domain/entities/workspace_member_en
 import 'package:netsales/features/membership/presentation/controllers/base_memberships_controller.dart';
 
 void main() {
-  test('recalculates loaded-page summary after fetching another cursor page', () async {
-    final controller = _FakeMembershipsController(
-      pages: [
-        PaginatedList<WorkspaceMemberEntity>(
-          items: [_member(1, 'ACTIVE')],
-          nextCursor: 'cursor-2',
-        ),
-        PaginatedList<WorkspaceMemberEntity>(
-          items: [_member(2, 'SUSPENDED')],
-        ),
-      ],
-    );
-    addTearDown(controller.onClose);
+  test(
+    'recalculates loaded-page summary after fetching another cursor page',
+    () async {
+      final controller = _FakeMembershipsController(
+        pages: [
+          PaginatedList<WorkspaceMemberEntity>(
+            items: [_member(1, 'ACTIVE')],
+            nextCursor: 'cursor-2',
+          ),
+          PaginatedList<WorkspaceMemberEntity>(
+            items: [_member(2, 'SUSPENDED')],
+          ),
+        ],
+      );
+      addTearDown(controller.onClose);
 
-    await controller.loadMembers();
+      await controller.loadMembers();
 
-    expect(controller.totalMembersCount, 1);
-    expect(controller.activeMembersCount, 1);
-    expect(controller.suspendedMembersCount, 0);
-    expect(controller.hasServerSummary, isFalse);
+      expect(controller.totalMembersCount, 1);
+      expect(controller.activeMembersCount, 1);
+      expect(controller.suspendedMembersCount, 0);
+      expect(controller.hasServerSummary, isFalse);
 
-    await controller.loadMoreMembers();
+      await controller.loadMoreMembers();
 
-    expect(controller.totalMembersCount, 2);
-    expect(controller.activeMembersCount, 1);
-    expect(controller.suspendedMembersCount, 1);
-    expect(controller.invitedMembersCount, 0);
-    expect(controller.members.map((member) => member.id), [1, 2]);
-  });
+      expect(controller.totalMembersCount, 2);
+      expect(controller.activeMembersCount, 1);
+      expect(controller.suspendedMembersCount, 1);
+      expect(controller.invitedMembersCount, 0);
+      expect(controller.members.map((member) => member.id), [1, 2]);
+    },
+  );
 
-  test('does not replace server-authoritative summary with loaded-page counts', () async {
-    final controller = _FakeMembershipsController(
-      pages: [
-        PaginatedList<WorkspaceMemberEntity>(
-          items: [_member(1, 'ACTIVE')],
-          nextCursor: 'cursor-2',
-          meta: {
-            'summary': {
-              'total': 140,
-              'active': 100,
-              'suspended': 25,
-              'invited': 15,
+  test(
+    'does not replace server-authoritative summary with loaded-page counts',
+    () async {
+      final controller = _FakeMembershipsController(
+        pages: [
+          PaginatedList<WorkspaceMemberEntity>(
+            items: [_member(1, 'ACTIVE')],
+            nextCursor: 'cursor-2',
+            meta: {
+              'summary': {
+                'total': 140,
+                'active': 100,
+                'suspended': 25,
+                'invited': 15,
+              },
             },
-          },
-        ),
-        PaginatedList<WorkspaceMemberEntity>(
-          items: [_member(2, 'INVITED')],
-        ),
-      ],
-    );
-    addTearDown(controller.onClose);
+          ),
+          PaginatedList<WorkspaceMemberEntity>(items: [_member(2, 'INVITED')]),
+        ],
+      );
+      addTearDown(controller.onClose);
 
-    await controller.loadMembers();
-    await controller.loadMoreMembers();
+      await controller.loadMembers();
+      await controller.loadMoreMembers();
 
-    expect(controller.hasServerSummary, isTrue);
-    expect(controller.totalMembersCount, 140);
-    expect(controller.activeMembersCount, 100);
-    expect(controller.suspendedMembersCount, 25);
-    expect(controller.invitedMembersCount, 15);
-    expect(controller.members, hasLength(2));
-  });
+      expect(controller.hasServerSummary, isTrue);
+      expect(controller.totalMembersCount, 140);
+      expect(controller.activeMembersCount, 100);
+      expect(controller.suspendedMembersCount, 25);
+      expect(controller.invitedMembersCount, 15);
+      expect(controller.members, hasLength(2));
+    },
+  );
 
-  test('deduplicates overlapping cursor results before calculating loaded counts', () async {
-    final controller = _FakeMembershipsController(
-      pages: [
-        PaginatedList<WorkspaceMemberEntity>(
-          items: [_member(1, 'ACTIVE')],
-          nextCursor: 'cursor-2',
-        ),
-        PaginatedList<WorkspaceMemberEntity>(
-          items: [
-            _member(1, 'SUSPENDED'),
-            _member(2, 'INVITED'),
-          ],
-        ),
-      ],
-    );
-    addTearDown(controller.onClose);
+  test(
+    'deduplicates overlapping cursor results before calculating loaded counts',
+    () async {
+      final controller = _FakeMembershipsController(
+        pages: [
+          PaginatedList<WorkspaceMemberEntity>(
+            items: [_member(1, 'ACTIVE')],
+            nextCursor: 'cursor-2',
+          ),
+          PaginatedList<WorkspaceMemberEntity>(
+            items: [_member(1, 'SUSPENDED'), _member(2, 'INVITED')],
+          ),
+        ],
+      );
+      addTearDown(controller.onClose);
 
-    await controller.loadMembers();
-    await controller.loadMoreMembers();
+      await controller.loadMembers();
+      await controller.loadMoreMembers();
 
-    expect(controller.members, hasLength(2));
-    expect(controller.totalMembersCount, 2);
-    expect(controller.activeMembersCount, 1);
-    expect(controller.suspendedMembersCount, 0);
-    expect(controller.invitedMembersCount, 1);
-  });
+      expect(controller.members, hasLength(2));
+      expect(controller.totalMembersCount, 2);
+      expect(controller.activeMembersCount, 1);
+      expect(controller.suspendedMembersCount, 0);
+      expect(controller.invitedMembersCount, 1);
+    },
+  );
 }
 
 WorkspaceMemberEntity _member(int id, String status) {

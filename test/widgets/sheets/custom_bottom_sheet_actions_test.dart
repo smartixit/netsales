@@ -26,7 +26,9 @@ void main() {
                 onPressed: () {
                   unawaited(() async {
                     final selectedItem =
-                        await CustomBottomSheet.show<CustomBottomSheetActionItem>(
+                        await CustomBottomSheet.show<
+                          CustomBottomSheetActionItem
+                        >(
                           title: 'إجراءات العضو',
                           child: MemberActionsSheet(
                             items: [
@@ -34,11 +36,10 @@ void main() {
                                 title: 'تغيير الدور',
                                 icon: Icons.manage_accounts_outlined,
                                 onTap: () {
-                                  sheetWasMountedWhenActionInvoked =
-                                      find
-                                          .byType(CustomBottomSheet)
-                                          .evaluate()
-                                          .isNotEmpty;
+                                  sheetWasMountedWhenActionInvoked = find
+                                      .byType(CustomBottomSheet)
+                                      .evaluate()
+                                      .isNotEmpty;
                                   actionInvoked = true;
                                 },
                               ),

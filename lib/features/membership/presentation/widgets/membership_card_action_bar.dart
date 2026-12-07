@@ -5,10 +5,7 @@ import 'package:netsales/widgets/buttons/custom_button.dart';
 
 /// Compact secondary-action affordance for a member row.
 class MembershipCardActionBar extends StatelessWidget {
-  const MembershipCardActionBar({
-    super.key,
-    this.onMoreActions,
-  });
+  const MembershipCardActionBar({super.key, this.onMoreActions});
 
   final VoidCallback? onMoreActions;
 

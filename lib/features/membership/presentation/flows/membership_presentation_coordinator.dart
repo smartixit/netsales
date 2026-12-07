@@ -39,7 +39,13 @@ class MembershipPresentationCoordinator {
     if (controller.isLoadingRoles.value ||
         controller.assignableRoles.isEmpty ||
         controller.rolesErrorMessage.value != null) {
-      CustomSnackbar.show(title: 'الأدوار غير متاحة', message: controller.rolesErrorMessage.value ?? 'تعذر تحميل الأدوار المتاحة. أعد المحاولة قبل إضافة عضو.', type: SnackType.warning);
+      CustomSnackbar.show(
+        title: 'الأدوار غير متاحة',
+        message:
+            controller.rolesErrorMessage.value ??
+            'تعذر تحميل الأدوار المتاحة. أعد المحاولة قبل إضافة عضو.',
+        type: SnackType.warning,
+      );
       return;
     }
 
@@ -98,7 +104,7 @@ class MembershipPresentationCoordinator {
               try {
                 await _executeMutation(
                   loadingMessage: 'جارٍ إضافة العضو...',
-                                    errorTitle: 'فشلت إضافة العضو',
+                  errorTitle: 'فشلت إضافة العضو',
                   operation: () => controller.addMember(
                     phoneNumber: phoneNumber,
                     roleId: roleId,
@@ -125,7 +131,13 @@ class MembershipPresentationCoordinator {
     if (controller.isLoadingRoles.value ||
         controller.assignableRoles.isEmpty ||
         controller.rolesErrorMessage.value != null) {
-      CustomSnackbar.show(title: 'الأدوار غير متاحة', message: controller.rolesErrorMessage.value ?? 'تعذر تحميل الأدوار المتاحة. أعد المحاولة قبل تغيير الدور.', type: SnackType.warning);
+      CustomSnackbar.show(
+        title: 'الأدوار غير متاحة',
+        message:
+            controller.rolesErrorMessage.value ??
+            'تعذر تحميل الأدوار المتاحة. أعد المحاولة قبل تغيير الدور.',
+        type: SnackType.warning,
+      );
       return;
     }
 
@@ -183,7 +195,7 @@ class MembershipPresentationCoordinator {
               try {
                 await _executeMutation(
                   loadingMessage: 'جارٍ تحديث دور العضو...',
-                                    errorTitle: 'فشل تحديث الدور',
+                  errorTitle: 'فشل تحديث الدور',
                   operation: () => controller.changeMemberRole(
                     member,
                     roleId,
@@ -259,7 +271,7 @@ class MembershipPresentationCoordinator {
           loadingMessage: wasActive
               ? 'جارٍ إيقاف العضوية...'
               : 'جارٍ تفعيل العضوية...',
-                    errorTitle: 'فشل تعديل حالة العضوية',
+          errorTitle: 'فشل تعديل حالة العضوية',
           operation: () =>
               controller.changeMemberStatus(member, nextStatus, reason),
         );
@@ -275,7 +287,7 @@ class MembershipPresentationCoordinator {
       onConfirm: (reason) async {
         await _executeMutation(
           loadingMessage: 'جارٍ إنهاء عضوية ${member.displayFullName}...',
-                    errorTitle: 'فشل إنهاء العضوية',
+          errorTitle: 'فشل إنهاء العضوية',
           operation: () => controller.removeMember(member, reason),
         );
       },

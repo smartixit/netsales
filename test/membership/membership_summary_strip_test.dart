@@ -38,11 +38,16 @@ void main() {
     expect(find.text('12'), findsOneWidget);
     expect(find.text('13'), findsOneWidget);
     expect(find.text('الإجمالي'), findsOneWidget);
-    expect(find.text('الأعداد تخص السجلات المحمّلة في الصفحة الحالية'), findsNothing);
+    expect(
+      find.text('الأعداد تخص السجلات المحمّلة في الصفحة الحالية'),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('labels loaded-page counts without implying a global total', (tester) async {
+  testWidgets('labels loaded-page counts without implying a global total', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       harness(
         const MembershipSummaryStrip(
@@ -58,7 +63,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('المحمّل'), findsOneWidget);
-    expect(find.text('الأعداد تخص السجلات المحمّلة في الصفحة الحالية'), findsOneWidget);
+    expect(
+      find.text('الأعداد تخص السجلات المحمّلة في الصفحة الحالية'),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
   });
 }

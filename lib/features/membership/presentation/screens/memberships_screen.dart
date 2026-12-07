@@ -82,7 +82,8 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
         ),
         Obx(() {
           final message = controller.refreshErrorMessage.value;
-          if (message == null) return const SliverToBoxAdapter(child: SizedBox.shrink());
+          if (message == null)
+            return const SliverToBoxAdapter(child: SizedBox.shrink());
           return SliverToBoxAdapter(
             child: CustomErrorState(
               title: 'تعذر تحديث قائمة الأعضاء',

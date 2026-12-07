@@ -67,10 +67,11 @@ class MembershipCard extends StatelessWidget {
                             member.displayFullName,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              color: colors.onSurface,
-                              fontWeight: FontWeight.w700,
-                            ),
+                            style: Theme.of(context).textTheme.titleSmall
+                                ?.copyWith(
+                                  color: colors.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                ),
                           ),
                         ),
                         AppSpacing.hXs,
@@ -117,9 +118,8 @@ class MembershipCard extends StatelessWidget {
                                 member.displayPhoneNumber,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(color: colors.onSurfaceVariant),
                               ),
                             ),
                           ],
@@ -139,9 +139,8 @@ class MembershipCard extends StatelessWidget {
                                 member.formattedJoinedDate,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                                  color: colors.onSurfaceVariant,
-                                ),
+                                style: Theme.of(context).textTheme.labelSmall
+                                    ?.copyWith(color: colors.onSurfaceVariant),
                               ),
                             ),
                           ],

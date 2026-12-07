@@ -74,7 +74,8 @@ class NetworkMembershipsController extends BaseMembershipsController {
   @override
   String get searchHint => 'بحث باسم العضو، رقم الهاتف، أو المعرف...';
   @override
-  int? get resolvedTenantId => initialNetworkId ?? WorkspaceService.to.savedActiveNetworkId;
+  int? get resolvedTenantId =>
+      initialNetworkId ?? WorkspaceService.to.savedActiveNetworkId;
 
   @override
   Future<PaginatedList<WorkspaceMemberEntity>> fetchMembersPage(
@@ -83,29 +84,74 @@ class NetworkMembershipsController extends BaseMembershipsController {
     required String? status,
     required String? cursor,
     required int perPage,
-  }) => getNetworkMembersUseCase(tenantId, search: search, status: status, cursor: cursor, perPage: perPage);
+  }) => getNetworkMembersUseCase(
+    tenantId,
+    search: search,
+    status: status,
+    cursor: cursor,
+    perPage: perPage,
+  );
 
   @override
-  Future<List<MembershipRoleEntity>> fetchAssignableRolesForTenant(int tenantId) =>
-      getNetworkAssignableRolesUseCase(tenantId);
+  Future<List<MembershipRoleEntity>> fetchAssignableRolesForTenant(
+    int tenantId,
+  ) => getNetworkAssignableRolesUseCase(tenantId);
 
   @override
-  Future<MembershipOperationResult> addMemberToTenant(int tenantId, {required String phoneNumber, required int roleId, String? status}) async {
-    return addNetworkMemberUseCase(networkId: tenantId, phoneNumber: phoneNumber, roleId: roleId, status: status);
+  Future<MembershipOperationResult> addMemberToTenant(
+    int tenantId, {
+    required String phoneNumber,
+    required int roleId,
+    String? status,
+  }) async {
+    return addNetworkMemberUseCase(
+      networkId: tenantId,
+      phoneNumber: phoneNumber,
+      roleId: roleId,
+      status: status,
+    );
   }
 
   @override
-  Future<MembershipOperationResult> changeMemberRoleForTenant(int tenantId, WorkspaceMemberEntity member, int roleId, String? reason) async {
-    return updateNetworkMemberRoleUseCase(networkId: tenantId, userId: member.userId, roleId: roleId, reason: reason);
+  Future<MembershipOperationResult> changeMemberRoleForTenant(
+    int tenantId,
+    WorkspaceMemberEntity member,
+    int roleId,
+    String? reason,
+  ) async {
+    return updateNetworkMemberRoleUseCase(
+      networkId: tenantId,
+      userId: member.userId,
+      roleId: roleId,
+      reason: reason,
+    );
   }
 
   @override
-  Future<MembershipOperationResult> changeMemberStatusForTenant(int tenantId, WorkspaceMemberEntity member, String status, String? reason) async {
-    return updateNetworkMemberStatusUseCase(networkId: tenantId, userId: member.userId, status: status, reason: reason);
+  Future<MembershipOperationResult> changeMemberStatusForTenant(
+    int tenantId,
+    WorkspaceMemberEntity member,
+    String status,
+    String? reason,
+  ) async {
+    return updateNetworkMemberStatusUseCase(
+      networkId: tenantId,
+      userId: member.userId,
+      status: status,
+      reason: reason,
+    );
   }
 
   @override
-  Future<MembershipOperationResult> removeMemberFromTenant(int tenantId, WorkspaceMemberEntity member, String? reason) async {
-    return removeNetworkMemberUseCase(networkId: tenantId, userId: member.userId, reason: reason);
+  Future<MembershipOperationResult> removeMemberFromTenant(
+    int tenantId,
+    WorkspaceMemberEntity member,
+    String? reason,
+  ) async {
+    return removeNetworkMemberUseCase(
+      networkId: tenantId,
+      userId: member.userId,
+      reason: reason,
+    );
   }
 }

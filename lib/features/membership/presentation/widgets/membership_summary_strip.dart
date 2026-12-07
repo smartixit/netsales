@@ -67,9 +67,7 @@ class MembershipSummaryStrip extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(18.r),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: .42),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: .42)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -104,11 +102,14 @@ class MembershipSummaryStrip extends StatelessWidget {
                           Text(
                             '${metrics[index].count}',
                             maxLines: 1,
-                            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                              color: metrics[index].color,
-                              fontWeight: FontWeight.w800,
-                              fontFeatures: const [FontFeature.tabularFigures()],
-                            ),
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  color: metrics[index].color,
+                                  fontWeight: FontWeight.w800,
+                                  fontFeatures: const [
+                                    FontFeature.tabularFigures(),
+                                  ],
+                                ),
                           ),
                         SizedBox(height: 2.r),
                         Text(
@@ -116,10 +117,11 @@ class MembershipSummaryStrip extends StatelessWidget {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
+                          style: Theme.of(context).textTheme.labelSmall
+                              ?.copyWith(
+                                color: colors.onSurfaceVariant,
+                                fontWeight: FontWeight.w600,
+                              ),
                         ),
                       ],
                     ),
@@ -132,9 +134,8 @@ class MembershipSummaryStrip extends StatelessWidget {
             SizedBox(height: AppSpacing.xs),
             Text(
               'الأعداد تخص السجلات المحمّلة في الصفحة الحالية',
-              style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: colors.onSurfaceVariant,
-              ),
+              style: Theme.of(context).textTheme.labelSmall
+                  ?.copyWith(color: colors.onSurfaceVariant),
             ),
           ],
         ],

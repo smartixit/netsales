@@ -25,7 +25,8 @@ class MembershipSearchFilterBar extends StatelessWidget {
         CustomSearchFilterOption<String?>(
           label: EnumPresentationRegistry.resolveMembershipStatus(status).label,
           value: status.wireValue,
-          icon: EnumPresentationRegistry.resolveMembershipStatus(status).icon ??
+          icon:
+              EnumPresentationRegistry.resolveMembershipStatus(status).icon ??
               Icons.label_outline_rounded,
         ),
     ];

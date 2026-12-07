@@ -56,52 +56,57 @@ void main() {
     );
   }
 
-  testWidgets('presents members in one lazy roster and opens the selected row', (tester) async {
-    var openedMemberId = 0;
-    final members = [
-      member(
-        id: 1,
-        name: 'أحمد محمد',
-        phone: '777123456',
-        roleKey: 'NETWORK_ACCOUNTANT',
-        roleName: 'محاسب الشبكة',
-        status: 'ACTIVE',
-      ),
-      member(
-        id: 2,
-        name: 'سالم علي',
-        phone: '777654321',
-        roleKey: 'NETWORK_USER',
-        roleName: 'مشغل الشبكة',
-        status: 'SUSPENDED',
-      ),
-    ];
-
-    await tester.pumpWidget(
-      harness(
-        MembershipRosterSection(
-          members: members,
-          totalCount: 14,
-          hasServerSummary: true,
-          onMemberTap: (selected) => openedMemberId = selected.id,
-          actionsBuilder: (_) => const SizedBox.shrink(),
+  testWidgets(
+    'presents members in one lazy roster and opens the selected row',
+    (tester) async {
+      var openedMemberId = 0;
+      final members = [
+        member(
+          id: 1,
+          name: 'أحمد محمد',
+          phone: '777123456',
+          roleKey: 'NETWORK_ACCOUNTANT',
+          roleName: 'محاسب الشبكة',
+          status: 'ACTIVE',
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+        member(
+          id: 2,
+          name: 'سالم علي',
+          phone: '777654321',
+          roleKey: 'NETWORK_USER',
+          roleName: 'مشغل الشبكة',
+          status: 'SUSPENDED',
+        ),
+      ];
 
-    expect(find.text('الأعضاء'), findsOneWidget);
-    expect(find.text('14 عضو'), findsOneWidget);
-    expect(find.text('أحمد محمد'), findsOneWidget);
-    expect(find.text('سالم علي'), findsOneWidget);
-    expect(find.byType(MembershipCard), findsNWidgets(2));
+      await tester.pumpWidget(
+        harness(
+          MembershipRosterSection(
+            members: members,
+            totalCount: 14,
+            hasServerSummary: true,
+            onMemberTap: (selected) => openedMemberId = selected.id,
+            actionsBuilder: (_) => const SizedBox.shrink(),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
 
-    await tester.tap(find.text('سالم علي'));
-    expect(openedMemberId, 2);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text('الأعضاء'), findsOneWidget);
+      expect(find.text('14 عضو'), findsOneWidget);
+      expect(find.text('أحمد محمد'), findsOneWidget);
+      expect(find.text('سالم علي'), findsOneWidget);
+      expect(find.byType(MembershipCard), findsNWidgets(2));
 
-  testWidgets('keeps the roster row within a narrow phone viewport', (tester) async {
+      await tester.tap(find.text('سالم علي'));
+      expect(openedMemberId, 2);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('keeps the roster row within a narrow phone viewport', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(640, 1600);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.resetPhysicalSize);

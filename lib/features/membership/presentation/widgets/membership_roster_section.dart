@@ -56,46 +56,43 @@ class MembershipRosterSection extends StatelessWidget {
           ),
         ),
         SliverList(
-          delegate: SliverChildBuilderDelegate(
-            (context, index) {
-              final member = members[index];
-              final isFirst = index == 0;
-              final isLast = index == members.length - 1;
-              return Container(
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  border: BorderDirectional(
-                    start: BorderSide(
-                      color: colors.outlineVariant.withValues(alpha: .42),
-                    ),
-                    end: BorderSide(
-                      color: colors.outlineVariant.withValues(alpha: .42),
-                    ),
-                    top: isFirst
-                        ? BorderSide(
-                            color: colors.outlineVariant.withValues(alpha: .42),
-                          )
-                        : BorderSide.none,
-                    bottom: BorderSide(
-                      color: colors.outlineVariant.withValues(alpha: .42),
-                    ),
+          delegate: SliverChildBuilderDelegate((context, index) {
+            final member = members[index];
+            final isFirst = index == 0;
+            final isLast = index == members.length - 1;
+            return Container(
+              decoration: BoxDecoration(
+                color: colors.surface,
+                border: BorderDirectional(
+                  start: BorderSide(
+                    color: colors.outlineVariant.withValues(alpha: .42),
                   ),
-                  borderRadius: BorderRadius.vertical(
-                    top: isFirst ? Radius.circular(18.r) : Radius.zero,
-                    bottom: isLast ? Radius.circular(18.r) : Radius.zero,
+                  end: BorderSide(
+                    color: colors.outlineVariant.withValues(alpha: .42),
+                  ),
+                  top: isFirst
+                      ? BorderSide(
+                          color: colors.outlineVariant.withValues(alpha: .42),
+                        )
+                      : BorderSide.none,
+                  bottom: BorderSide(
+                    color: colors.outlineVariant.withValues(alpha: .42),
                   ),
                 ),
-                clipBehavior: Clip.antiAlias,
-                child: MembershipCard(
-                  key: ValueKey<String>('workspace-member-${member.id}'),
-                  member: member,
-                  onTap: () => onMemberTap(member),
-                  actions: actionsBuilder(member),
+                borderRadius: BorderRadius.vertical(
+                  top: isFirst ? Radius.circular(18.r) : Radius.zero,
+                  bottom: isLast ? Radius.circular(18.r) : Radius.zero,
                 ),
-              );
-            },
-            childCount: members.length,
-          ),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: MembershipCard(
+                key: ValueKey<String>('workspace-member-${member.id}'),
+                member: member,
+                onTap: () => onMemberTap(member),
+                actions: actionsBuilder(member),
+              ),
+            );
+          }, childCount: members.length),
         ),
       ],
     );
