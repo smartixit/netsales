@@ -4,6 +4,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/billing/domain/entities/billing_entitlement_feature_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_resource_quota_entity.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_resource_quota_indicator.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 
@@ -17,9 +18,13 @@ class BillingOverviewQuotaSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final quotaFeatures = features
-        .where((feature) => feature.quota != null)
-        .toList(growable: false);
+    final quotaFeatures = <MapEntry<BillingEntitlementFeatureEntity,
+        BillingResourceQuotaEntity>>[];
+    for (final feature in features) {
+      final quota = feature.quota;
+      if (quota == null) continue;
+      quotaFeatures.add(MapEntry(feature, quota));
+    }
     if (quotaFeatures.isEmpty) return const SizedBox.shrink();
 
     final colors = AppColors.of(context);
@@ -68,8 +73,9 @@ class BillingOverviewQuotaSection extends StatelessWidget {
             mainAxisExtent: 256,
           ),
           itemBuilder: (context, index) {
-            final feature = quotaFeatures[index];
-            final quota = feature.quota;
+            final entry = quotaFeatures[index];
+            final feature = entry.key;
+            final quota = entry.value;
 
             return CustomSurfaceCard(
               padding: EdgeInsets.all(AppSpacing.md),

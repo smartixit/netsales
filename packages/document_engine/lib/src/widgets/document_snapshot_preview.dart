@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
-import 'package:pretty_qr_code/pretty_qr_code.dart';
 
 import '../document/document_branding.dart';
 import '../document/document_locale.dart';
@@ -1340,24 +1339,24 @@ class _DocumentQrCodeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = code.sizePoints * scale;
+    // final size = code.sizePoints * scale;
     return Align(
       alignment: AlignmentDirectional.centerStart,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          SizedBox(
-            width: size,
-            height: size,
-            child: PrettyQrView.data(
-              data: code.payload,
-              decoration: PrettyQrDecoration(
-                shape: PrettyQrSmoothSymbol(
-                  color: _documentColor(theme.colors.textPrimary),
-                ),
-              ),
-            ),
-          ),
+          // SizedBox(
+          //   width: size,
+          //   height: size,
+          //   child: PrettyQrView.data(
+          //     data: code.payload,
+          //     decoration: PrettyQrDecoration(
+          //       shape: PrettyQrSmoothSymbol(
+          //         color: _documentColor(theme.colors.textPrimary),
+          //       ),
+          //     ),
+          //   ),
+          // ),
           if (code.caption != null)
             Padding(
               padding: EdgeInsets.only(top: theme.spacing.elementGap * scale),

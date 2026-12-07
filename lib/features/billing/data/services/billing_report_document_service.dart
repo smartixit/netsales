@@ -1,7 +1,11 @@
+import 'dart:typed_data';
+
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/core/services/file_export_service.dart';
 import 'package:netsales/core/themes/netsales_document_theme.dart';
+import 'package:netsales/features/billing/domain/entities/billing_report_export_result.dart';
+import 'package:netsales/features/billing/domain/services/billing_report_document_exporter.dart';
 
 /// Branded Arabic executive PDF summaries for Billing reports.
 /// Financial totals are consumed from the API response and never recalculated here.
@@ -351,7 +355,7 @@ class BillingReportDocumentService
         'تغير نطاق التقرير أثناء تجهيز PDF؛ لم يتم حفظ المستند القديم.',
       );
     }
-    return FileExportService.instance.saveFile(
+    final result = await FileExportService.instance.saveFile(
       bytes: artifact.bytes,
       fileName: 'Billing-$reportType-Summary',
       extension: 'pdf',
