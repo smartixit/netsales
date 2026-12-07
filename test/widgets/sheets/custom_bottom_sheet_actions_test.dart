@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
+import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/features/membership/presentation/widgets/sheets/member_actions_sheet.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 
@@ -18,7 +19,7 @@ void main() {
       ScreenUtilInit(
         designSize: const Size(375, 812),
         builder: (context, child) => GetMaterialApp(
-          theme: ThemeData.light(),
+          theme: AppThemes.light,
           home: Scaffold(
             body: Center(
               child: TextButton(
