@@ -1,4 +1,4 @@
-import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
+import 'package:netsales/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart';
 import 'package:netsales/features/wallet/domain/repositories/pos_wallet_repository.dart';
 
 /// حالة استخدام تحديث السقف الائتماني لمحفظة نقطة البيع من قبل مزود الشبكة
@@ -7,7 +7,7 @@ class UpdatePosCreditLimitUseCase {
 
   const UpdatePosCreditLimitUseCase(this._repository);
 
-  Future<PosWalletEntity> call({
+  Future<PosWalletOperationResultEntity> call({
     required int walletId,
     required double? creditLimit,
   }) {
