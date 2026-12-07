@@ -25,11 +25,11 @@ class PosWalletHeroCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final balanceLabel = wallet.isDebit
-        ? 'الرصيد المستحق (مدين)'
-        : wallet.isCredit
-        ? 'الرصيد المتاح (دائن)'
-        : 'الرصيد الحالي';
+    // final balanceLabel = wallet.isDebit
+    //     ? 'الرصيد المستحق (مدين)'
+    //     : wallet.isCredit
+    //     ? 'الرصيد المتاح (دائن)'
+    //     : 'الرصيد الحالي';
 
     return CustomWalletBalanceCard(
       title: wallet.posName?.trim().isNotEmpty == true
@@ -43,7 +43,6 @@ class PosWalletHeroCard extends StatelessWidget {
       walletUuid: wallet.walletUuid,
       balance: wallet.walletBalance,
       currencyCode: wallet.currencyCode,
-      balanceLabel: balanceLabel,
       isBalanceHidden: isBalanceHidden,
       onToggleVisibility: onToggleVisibility,
       onRefresh: onRefresh,

@@ -32,7 +32,6 @@ class NetworkWalletHeroCard extends StatelessWidget {
       walletUuid: wallet.walletUuid,
       balance: wallet.walletBalance,
       currencyCode: wallet.currencyCode,
-      balanceLabel: 'الرصيد التشغيلي',
       isBalanceHidden: isBalanceHidden,
       onToggleVisibility: onToggleVisibility,
       onRefresh: onRefresh,

@@ -144,7 +144,6 @@ void main() {
           walletUuid: 'wallet-123456789',
           balance: 125000,
           currencyCode: 'ر.ي',
-          balanceLabel: 'الرصيد المتاح',
           isBalanceHidden: false,
           onToggleVisibility: () {},
           onRefresh: () {},
