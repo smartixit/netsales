@@ -194,6 +194,19 @@ faces map to `DocumentFontWeight` and `DocumentFontRole`; optional missing
 weights fall back to the nearest supplied face in `PayvTextShapingProvider`.
 The engine does not copy or silently substitute unrelated font assets.
 
+### Missing glyph policy
+
+`PayvTextShapingProvider` fails closed by default when the selected
+font has no glyph for a required source character. A host may explicitly set
+`missingGlyphFallbackCodePoint` to choose a visible replacement glyph.
+Only the visual outline uses that replacement: the original source code point
+remains attached to the shaped glyph and the renderer's logical text layer
+continues to receive the original string. The NetSales host opts into ASCII
+`?` so customer-supplied symbols outside the IBM Plex Sans Arabic
+character map cannot abort invoice or report generation. This is a visible
+degradation, not a substitute for supplying a font that actually covers the
+requested symbol.
+
 ### Current integration boundary
 
 The Payv shaper and measured paragraph layout are wired into the central

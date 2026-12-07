@@ -177,6 +177,47 @@ void main() {
     }
   });
 
+  test('keeps missing glyphs strict unless a fallback is configured', () {
+    expect(
+      () => provider.shapeLine(
+        'فاتورة ♡',
+        direction: DocumentTextDirection.rightToLeft,
+      ),
+      throwsA(
+        isA<DocumentTextGlyphMissingException>().having(
+          (error) => error.codepoint,
+          'codepoint',
+          0x2661,
+        ),
+      ),
+    );
+  });
+
+  test(
+    'uses the configured visible fallback and retains the source symbol',
+    () async {
+      final fallbackProvider = PayvTextShapingProvider(
+        await loadDocumentEngineArabicFont(),
+        languageTag: 'ar-YE',
+        missingGlyphFallbackCodePoint: 0x003F,
+      );
+      final line = fallbackProvider.shapeLine(
+        'فاتورة ♡',
+        direction: DocumentTextDirection.rightToLeft,
+      );
+      final symbolGlyphs = line.visualRuns
+          .expand((run) => run.glyphs)
+          .where((glyph) => glyph.sourceCodepoints.contains(0x2661))
+          .toList(growable: false);
+
+      expect(line.isRightToLeft, isTrue);
+      expect(symbolGlyphs, hasLength(1));
+      expect(symbolGlyphs.single.sourceCodepoint, 0x2661);
+      expect(symbolGlyphs.single.glyphId, greaterThan(0));
+      expect(symbolGlyphs.single.outline?.isNotEmpty, isTrue);
+    },
+  );
+
   test('rejects paragraph separators in the single-line shaping contract', () {
     expect(
       () => provider.shapeLine('السطر الأول\nالسطر الثاني'),
