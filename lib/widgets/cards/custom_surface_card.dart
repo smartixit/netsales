@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
@@ -21,6 +22,8 @@ class CustomSurfaceCard extends StatelessWidget {
     this.onTap,
     this.semanticLabel,
     this.clipBehavior = Clip.antiAlias,
+    this.icon,
+    this.iconColor,
     super.key,
   });
 
@@ -35,6 +38,8 @@ class CustomSurfaceCard extends StatelessWidget {
   final VoidCallback? onTap;
   final String? semanticLabel;
   final Clip clipBehavior;
+  final IconData? icon;
+  final Color? iconColor;
 
   @override
   Widget build(BuildContext context) {
@@ -66,9 +71,22 @@ class CustomSurfaceCard extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             customBorder: shape,
-            child: Padding(
-              padding: padding ?? EdgeInsets.all(AppSpacing.cardPadding),
-              child: child,
+            child: Stack(
+              children: [
+                PositionedDirectional(
+                  end: -8.w,
+                  bottom: -10.h,
+                  child: Icon(
+                    icon,
+                    size: 64.sp,
+                    color: iconColor ?? colors.primary.withValues(alpha: 0.05),
+                  ),
+                ),
+                Padding(
+                  padding: padding ?? EdgeInsets.all(AppSpacing.cardPadding),
+                  child: child,
+                ),
+              ],
             ),
           ),
         ),

@@ -61,7 +61,8 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                         foregroundColor: colors.primary,
                         onPressed: controller.toggleArchiveView,
                       ),
-                      if (controller.canCreate && !controller.showArchived.value)
+                      if (controller.canCreate &&
+                          !controller.showArchived.value)
                         CustomButton.icon(
                           icon: Icons.add_rounded,
                           tooltip: 'إنشاء شبكة',
@@ -69,12 +70,11 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                           backgroundColor: colors.executiveGoldAccent,
                           foregroundColor: colors.onPrimary,
                           onPressed: () async {
-                            final saved = await Get.toNamed<bool>(
+                            await Get.toNamed<void>(
                               AppRoutes.networkEntityCreate,
                             );
-                            if (saved == true) {
-                              await controller.refreshDirectory();
-                            }
+
+                            await controller.refreshDirectory();
                           },
                         ),
                     ],
@@ -95,12 +95,13 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                       ? const []
                       : controller.filterOptions,
                   onFilterChanged: controller.setStatusFilter,
-                  resultsCount: controller.isLoading.value &&
-                          controller.networks.isEmpty
+                  resultsCount:
+                      controller.isLoading.value && controller.networks.isEmpty
                       ? null
                       : controller.networks.length,
                   recordLabel: 'شبكة',
-                  hasActiveFilters: controller.searchQuery.value.isNotEmpty ||
+                  hasActiveFilters:
+                      controller.searchQuery.value.isNotEmpty ||
                       controller.statusFilter.value != null,
                   onClearAll: () {
                     controller.clearSearch();
@@ -173,19 +174,19 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                     serverLabel: network.statusLabel,
                   ),
                   isArchived: controller.showArchived.value,
-                  isRestoring: controller.restoringNetworkIds.contains(network.networkId),
+                  isRestoring: controller.restoringNetworkIds.contains(
+                    network.networkId,
+                  ),
                   onTap: controller.showArchived.value
                       ? null
                       : () async {
-                          final changed = await Get.toNamed<bool>(
+                          await Get.toNamed<void>(
                             AppRoutes.networkEntityDetails.replaceFirst(
                               ':id',
                               network.networkId.toString(),
                             ),
                           );
-                          if (changed == true) {
-                            await controller.refreshDirectory();
-                          }
+                          await controller.refreshDirectory();
                         },
                   onRestore: controller.canRestore
                       ? () => controller.restoreNetwork(network)

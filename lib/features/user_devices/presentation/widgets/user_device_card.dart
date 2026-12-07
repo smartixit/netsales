@@ -51,125 +51,114 @@ class UserDeviceCard extends StatelessWidget {
       backgroundColor: isCurrent
           ? colors.primary.withValues(alpha: 0.04)
           : colors.surfaceContainerLowest,
-      child: Stack(
+          icon: typePres.icon ?? Icons.devices_rounded,
+          iconColor: accent.withValues(alpha: 0.05),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PositionedDirectional(
-            end: -8.w,
-            bottom: -10.h,
-            child: Icon(
-              typePres.icon ?? Icons.devices_rounded,
-              size: 64.sp,
-              color: accent.withValues(alpha: 0.05),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 44.w,
-                    height: 44.w,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    child: Icon(
-                      typePres.icon ?? Icons.devices_rounded,
-                      color: accent,
-                      size: 22.sp,
-                    ),
-                  ),
-                  AppSpacing.hMd,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              Container(
+                width: 44.w,
+                height: 44.w,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Icon(
+                  typePres.icon ?? Icons.devices_rounded,
+                  color: accent,
+                  size: 22.sp,
+                ),
+              ),
+              AppSpacing.hMd,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                device.displayName,
-                                style: AppTypography.titleSmall.copyWith(
-                                  color: colors.onSurface,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                        Expanded(
+                          child: Text(
+                            device.displayName,
+                            style: AppTypography.titleSmall.copyWith(
+                              color: colors.onSurface,
+                              fontWeight: FontWeight.w700,
                             ),
-                            AppSpacing.hXs,
-                            CustomStatusBadge.fromPresentation(
-                              statusPres,
-                              showDot: true,
-                              isCompact: true,
-                            ),
-                          ],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
-                        AppSpacing.vXs,
-                        Wrap(
-                          spacing: AppSpacing.xs,
-                          runSpacing: AppSpacing.xs,
-                          children: [
-                            if (isCurrent)
-                              CustomChip(
-                                label: 'هذا الجهاز',
-                                icon: Icons.verified_rounded,
-                                backgroundColor: colors.primary,
-                                foregroundColor: colors.onPrimary,
-                              ),
-                            CustomChip.fromPresentation(
-                              typePres,
-                              isCompact: true,
-                            ),
-                            if (device.isPrimary)
-                              CustomChip(
-                                label: 'جهاز أساسي',
-                                icon: Icons.star_rounded,
-                                backgroundColor:
-                                    colors.secondary.withValues(alpha: 0.14),
-                                foregroundColor: colors.secondary,
-                              ),
-                          ],
+                        AppSpacing.hXs,
+                        CustomStatusBadge.fromPresentation(
+                          statusPres,
+                          showDot: true,
+                          isCompact: true,
                         ),
                       ],
                     ),
-                  ),
-                  if (onDisconnect != null) ...[
-                    AppSpacing.hXs,
-                    CustomButton.icon(
-                      icon: Icons.link_off_rounded,
-                      foregroundColor: colors.error,
-                      backgroundColor: colors.error.withValues(alpha: 0.08),
-                      size: AppButtonSize.small,
-                      tooltip: 'فصل الجهاز',
-                      onPressed: onDisconnect,
+                    AppSpacing.vXs,
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        if (isCurrent)
+                          CustomChip(
+                            label: 'هذا الجهاز',
+                            icon: Icons.verified_rounded,
+                            backgroundColor: colors.primary,
+                            foregroundColor: colors.onPrimary,
+                          ),
+                        CustomChip.fromPresentation(
+                          typePres,
+                          isCompact: true,
+                        ),
+                        if (device.isPrimary)
+                          CustomChip(
+                            label: 'جهاز أساسي',
+                            icon: Icons.star_rounded,
+                            backgroundColor:
+                                colors.secondary.withValues(alpha: 0.14),
+                            foregroundColor: colors.secondary,
+                          ),
+                      ],
                     ),
                   ],
-                ],
+                ),
               ),
-              AppSpacing.vSm,
-              CustomCardInfoBar(
-                items: [
-                  CustomCardInfoItem(
-                    icon: Icons.access_time_rounded,
-                    text: 'آخر نشاط: ${device.formattedLastUsed}',
-                    color: colors.onSurfaceVariant,
-                  ),
-                  CustomCardInfoItem(
-                    icon: Icons.fingerprint_rounded,
-                    text: TextFormatter.mask(
-              device.deviceUuid,
-              startVisible: 6,
-              endVisible: 4,
-              maskChar: '...',
-              collapseMask: true,
-            ),
-                    isMonospace: true,
-                    color: colors.primary,
-                  ),
-                ],
+              if (onDisconnect != null) ...[
+                AppSpacing.hXs,
+                CustomButton.icon(
+                  icon: Icons.link_off_rounded,
+                  foregroundColor: colors.error,
+                  backgroundColor: colors.error.withValues(alpha: 0.08),
+                  size: AppButtonSize.small,
+                  tooltip: 'فصل الجهاز',
+                  onPressed: onDisconnect,
+                ),
+              ],
+            ],
+          ),
+          AppSpacing.vSm,
+          CustomCardInfoBar(
+            items: [
+              CustomCardInfoItem(
+                icon: Icons.access_time_rounded,
+                text: 'آخر نشاط: ${device.formattedLastUsed}',
+                color: colors.onSurfaceVariant,
+              ),
+              CustomCardInfoItem(
+                icon: Icons.fingerprint_rounded,
+                text: TextFormatter.mask(
+          device.deviceUuid,
+          startVisible: 6,
+          endVisible: 4,
+          maskChar: '...',
+          collapseMask: true,
+        ),
+                isMonospace: true,
+                color: colors.primary,
               ),
             ],
           ),

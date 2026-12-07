@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/themes/app_colors.dart';
@@ -58,94 +57,83 @@ class CommercialPartnerCard extends StatelessWidget {
 
     return CustomSurfaceCard(
       onTap: onTap,
-      padding: EdgeInsets.all(AppSpacing.md),
       borderColor: accentColor.withValues(alpha: 0.35),
       backgroundColor: colors.surfaceContainerLowest,
-      child: Stack(
+      icon: isNetworkView ? Icons.storefront_rounded : Icons.hub_rounded,
+      iconColor: accentColor.withValues(alpha: 0.05),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PositionedDirectional(
-            end: -8.w,
-            bottom: -10.h,
-            child: Icon(
-              isNetworkView ? Icons.storefront_rounded : Icons.hub_rounded,
-              size: 64.sp,
-              color: accentColor.withValues(alpha: 0.05),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  CustomAvatarBadge(
-                    imageUrl: logo,
-                    initials: TextFormatter.avatarInitial(name),
-                  ),
-                  AppSpacing.hMd,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              CustomAvatarBadge(
+                imageUrl: logo,
+                initials: TextFormatter.avatarInitial(name),
+              ),
+              AppSpacing.hMd,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                name,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: AppTypography.titleSmall.copyWith(
-                                  color: colors.onSurface,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
+                        Expanded(
+                          child: Text(
+                            name,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.titleSmall.copyWith(
+                              color: colors.onSurface,
+                              fontWeight: FontWeight.w800,
                             ),
-                            AppSpacing.hXs,
-                            CustomStatusBadge(
-                              label: 'الارتباط: ${linkStatus.label}',
-                              tone: linkStatus.tone,
-                              icon: linkStatus.icon,
-                              showDot: true,
-                              isCompact: true,
-                            ),
-                          ],
+                          ),
                         ),
-                        AppSpacing.vXs,
-                        Wrap(
-                          spacing: AppSpacing.xs,
-                          runSpacing: AppSpacing.xs,
-                          children: [
-                            if (entityStatus != null)
-                              CustomStatusBadge(
-                                label: 'الكيان: ${entityStatus.label}',
-                                tone: entityStatus.tone,
-                                icon: entityStatus.icon,
-                                isCompact: true,
-                              ),
-                            CustomChip(
-                              label: owner,
-                              icon: Icons.person_outline_rounded,
-                              backgroundColor:
-                                  colors.primary.withValues(alpha: 0.08),
-                              foregroundColor: colors.primary,
-                            ),
-                            CustomChip(
-                              label: reference,
-                              icon: Icons.tag_rounded,
-                              backgroundColor: colors.surfaceContainerHigh,
-                              foregroundColor: colors.onSurfaceVariant,
-                            ),
-                          ],
+                        AppSpacing.hXs,
+                        CustomStatusBadge(
+                          label: 'الارتباط: ${linkStatus.label}',
+                          tone: linkStatus.tone,
+                          icon: linkStatus.icon,
+                          showDot: true,
+                          isCompact: true,
                         ),
                       ],
                     ),
-                  ),
-                ],
+                    AppSpacing.vXs,
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        if (entityStatus != null)
+                          CustomStatusBadge(
+                            label: 'الكيان: ${entityStatus.label}',
+                            tone: entityStatus.tone,
+                            icon: entityStatus.icon,
+                            isCompact: true,
+                          ),
+                        CustomChip(
+                          label: owner,
+                          icon: Icons.person_outline_rounded,
+                          backgroundColor: colors.primary.withValues(
+                            alpha: 0.08,
+                          ),
+                          foregroundColor: colors.primary,
+                        ),
+                        CustomChip(
+                          label: reference,
+                          icon: Icons.tag_rounded,
+                          backgroundColor: colors.surfaceContainerHigh,
+                          foregroundColor: colors.onSurfaceVariant,
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-              AppSpacing.vSm,
-              actions,
             ],
           ),
+          AppSpacing.vSm,
+          actions,
         ],
       ),
     );

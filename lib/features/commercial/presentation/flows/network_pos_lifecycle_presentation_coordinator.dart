@@ -1,14 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/catalog/domain/entities/package_pos_discount_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_agreement_entity.dart';
 import 'package:netsales/features/commercial/presentation/controllers/network_pos_lifecycle_controller.dart';
+import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/inputs/custom_dropdown.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
+import 'package:netsales/widgets/pickers/custom_date_picker_field.dart';
+import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
-/// Owns lifecycle dialogs and form presentation; the controller remains UI-widget agnostic.
+/// Owns lifecycle sheets, dialogs, and form presentation; the controller remains UI-widget agnostic.
 class NetworkPosLifecyclePresentationCoordinator {
   const NetworkPosLifecyclePresentationCoordinator(this.controller);
 
@@ -31,60 +35,93 @@ class NetworkPosLifecyclePresentationCoordinator {
         discount?.discountCash.toString() ?? '';
     controller.discountCreditController.text =
         discount?.discountCredit.toString() ?? '';
-    controller.discountStartController.text =
-        discount?.startDate?.toIso8601String() ?? '';
-    controller.discountEndController.text =
-        discount?.endDate?.toIso8601String() ?? '';
+    controller.setDiscountStartDate(discount?.startDate);
+    controller.setDiscountEndDate(discount?.endDate);
 
-    Get.dialog<void>(
-      CustomDialog(
-        type: DialogType.custom,
-        title: discount == null ? 'تخصيص خصم للباقة' : 'تعديل خصم نقطة البيع',
-        confirmLabel: 'حفظ الخصم',
-        cancelLabel: 'إلغاء',
-        maxWidth: 620,
-        autoCloseOnConfirm: false,
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (discount == null)
-                CustomDropdown<int>(
-                  label: 'الباقة',
-                  hint: 'اختر الباقة',
-                  rxValue: controller.selectedPackageId,
-                  items: controller.packages
-                      .map(
-                        (item) => DropdownItem<int>(
-                          value: item.packageId,
-                          child: Text(item.packageName),
-                        ),
-                      )
-                      .toList(growable: false),
-                )
-              else
-                Align(
-                  alignment: Alignment.centerRight,
-                  child: Text(
-                    'الباقة: ${controller.packageNameFor(discount.packageId)}',
-                  ),
-                ),
-              _field(controller.discountCashController, 'نسبة الخصم النقدي %'),
-              _field(controller.discountCreditController, 'نسبة الخصم الآجل %'),
-              _field(
-                controller.discountStartController,
-                'بداية السريان (اختياري)',
-                required: false,
-              ),
-              _field(
-                controller.discountEndController,
-                'نهاية السريان (اختياري)',
-                required: false,
-              ),
-            ],
+    CustomBottomSheet.show<void>(
+      title: discount == null ? 'تخصيص خصم للباقة' : 'تعديل خصم نقطة البيع',
+      subtitle: discount == null
+          ? 'خصم خاص بهذه العلاقة دون التأثير على بقية نقاط البيع'
+          : controller.packageNameFor(discount.packageId),
+      leadingIcon: Icons.local_offer_outlined,
+      scrollable: true,
+      maxHeightFactor: 0.88,
+      maxWidth: 620,
+      actions: [
+        Expanded(
+          child: CustomButton.outline(
+            text: 'إلغاء',
+            onPressed: () => Get.back<void>(),
           ),
         ),
-        onConfirm: () => controller.saveDiscount(discount: discount),
+        AppSpacing.hSm,
+        Expanded(
+          flex: 2,
+          child: Obx(
+            () => CustomButton.primary(
+              text: 'حفظ الخصم',
+              loading: controller.isSavingDiscount.value,
+              onPressed: () => controller.saveDiscount(discount: discount),
+            ),
+          ),
+        ),
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (discount == null) ...[
+            CustomDropdown<int>(
+              label: 'الباقة',
+              hint: 'اختر الباقة',
+              rxValue: controller.selectedPackageId,
+              items: controller.packages
+                  .map(
+                    (item) => DropdownItem<int>(
+                      value: item.packageId,
+                      child: Text(item.packageName),
+                    ),
+                  )
+                  .toList(growable: false),
+            ),
+            AppSpacing.vSm,
+          ],
+          _LifecycleSheetTextField(
+            controller: controller.discountCashController,
+            label: 'نسبة الخصم النقدي %',
+          ),
+          _LifecycleSheetTextField(
+            controller: controller.discountCreditController,
+            label: 'نسبة الخصم الآجل %',
+          ),
+          Obx(
+            () => CustomDatePickerField(
+              label: 'بداية السريان (اختياري)',
+              hint: 'اختر تاريخ ووقت البداية',
+              enableTime: true,
+              value: controller.discountStartDate.value == null
+                  ? const []
+                  : [controller.discountStartDate.value],
+              onChanged: (dates) => controller.setDiscountStartDate(
+                dates.isEmpty ? null : dates.first,
+              ),
+            ),
+          ),
+          AppSpacing.vSm,
+          Obx(
+            () => CustomDatePickerField(
+              label: 'نهاية السريان (اختياري)',
+              hint: 'اختر تاريخ ووقت النهاية',
+              enableTime: true,
+              value: controller.discountEndDate.value == null
+                  ? const []
+                  : [controller.discountEndDate.value],
+              onChanged: (dates) => controller.setDiscountEndDate(
+                dates.isEmpty ? null : dates.first,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -109,40 +146,87 @@ class NetworkPosLifecyclePresentationCoordinator {
     controller.titleController.text = agreement?.title ?? '';
     controller.referenceController.text = agreement?.reference ?? '';
     controller.termsController.text = agreement?.terms ?? '';
-    controller.startsAtController.text = agreement?.startsAt ?? '';
-    controller.endsAtController.text = agreement?.endsAt ?? '';
+    controller.setAgreementStartDate(
+      controller.tryParseDate(agreement?.startsAt),
+    );
+    controller.setAgreementEndDate(
+      controller.tryParseDate(agreement?.endsAt),
+    );
 
-    Get.dialog<void>(
-      CustomDialog(
-        type: DialogType.custom,
-        title: agreement == null
-            ? 'إنشاء مسودة اتفاقية'
-            : 'تعديل مسودة الاتفاقية',
-        confirmLabel: 'حفظ المسودة',
-        cancelLabel: 'إلغاء',
-        maxWidth: 640,
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              _field(controller.titleController, 'عنوان الاتفاقية'),
-              _field(controller.referenceController, 'المرجع', required: false),
-              _field(controller.termsController, 'الشروط والأحكام', lines: 5),
-              _field(
-                controller.startsAtController,
-                'بداية السريان (YYYY-MM-DD HH:mm:ss)',
-                required: false,
-              ),
-              _field(
-                controller.endsAtController,
-                'نهاية السريان (YYYY-MM-DD HH:mm:ss)',
-                required: false,
-              ),
-            ],
+    CustomBottomSheet.show<void>(
+      title: agreement == null
+          ? 'إنشاء مسودة اتفاقية'
+          : 'تعديل مسودة الاتفاقية',
+      subtitle: 'حدد عنوان الاتفاقية وبنودها وفترة السريان',
+      leadingIcon: Icons.description_outlined,
+      scrollable: true,
+      maxHeightFactor: 0.9,
+      maxWidth: 640,
+      actions: [
+        Expanded(
+          child: CustomButton.outline(
+            text: 'إلغاء',
+            onPressed: () => Get.back<void>(),
           ),
         ),
-        autoCloseOnConfirm: false,
-        onConfirm: () => controller.saveDraft(agreement: agreement),
+        AppSpacing.hSm,
+        Expanded(
+          flex: 2,
+          child: Obx(
+            () => CustomButton.primary(
+              text: 'حفظ المسودة',
+              loading: controller.isSaving.value,
+              onPressed: () => controller.saveDraft(agreement: agreement),
+            ),
+          ),
+        ),
+      ],
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          _LifecycleSheetTextField(
+            controller: controller.titleController,
+            label: 'عنوان الاتفاقية',
+          ),
+          _LifecycleSheetTextField(
+            controller: controller.referenceController,
+            label: 'المرجع (اختياري)',
+            required: false,
+          ),
+          _LifecycleSheetTextField(
+            controller: controller.termsController,
+            label: 'الشروط والأحكام',
+            lines: 5,
+          ),
+          Obx(
+            () => CustomDatePickerField(
+              label: 'بداية السريان (اختياري)',
+              hint: 'اختر تاريخ ووقت بداية الاتفاقية',
+              enableTime: true,
+              value: controller.startsAtDate.value == null
+                  ? const []
+                  : [controller.startsAtDate.value],
+              onChanged: (dates) => controller.setAgreementStartDate(
+                dates.isEmpty ? null : dates.first,
+              ),
+            ),
+          ),
+          AppSpacing.vSm,
+          Obx(
+            () => CustomDatePickerField(
+              label: 'نهاية السريان (اختياري)',
+              hint: 'اختر تاريخ ووقت انتهاء الاتفاقية',
+              enableTime: true,
+              value: controller.endsAtDate.value == null
+                  ? const []
+                  : [controller.endsAtDate.value],
+              onChanged: (dates) => controller.setAgreementEndDate(
+                dates.isEmpty ? null : dates.first,
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -186,19 +270,31 @@ class NetworkPosLifecyclePresentationCoordinator {
       'تم إنهاء الاتفاقية.',
     );
   }
+}
 
-  Widget _field(
-    TextEditingController fieldController,
-    String label, {
-    bool required = true,
-    int lines = 1,
-  }) => Padding(
-    padding: const EdgeInsets.only(bottom: 12),
-    child: CustomTextField(
-      controller: fieldController,
-      label: label,
-      maxLines: lines,
-      isRequired: required,
-    ),
-  );
+class _LifecycleSheetTextField extends StatelessWidget {
+  const _LifecycleSheetTextField({
+    required this.controller,
+    required this.label,
+    this.required = true,
+    this.lines = 1,
+  });
+
+  final TextEditingController controller;
+  final String label;
+  final bool required;
+  final int lines;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: AppSpacing.sm),
+      child: CustomTextField(
+        controller: controller,
+        label: label,
+        maxLines: lines,
+        isRequired: required,
+      ),
+    );
+  }
 }

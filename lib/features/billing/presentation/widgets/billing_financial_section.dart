@@ -1,11 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_cursor_page_state.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_cursor_collection_section.dart';
-import 'package:netsales/features/billing/presentation/widgets/billing_status_badge.dart';
-import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
-import 'package:netsales/widgets/cards/custom_surface_card.dart';
-import 'package:netsales/widgets/dividers/custom_divider.dart';
-import 'package:netsales/widgets/indicators/custom_interactive_amount_text.dart';
+import 'package:netsales/features/billing/presentation/widgets/billing_financial_activity_card.dart';
 import 'package:netsales/widgets/inputs/custom_dropdown.dart';
 import 'package:netsales/widgets/lists/custom_collection_filter_state.dart';
 
@@ -49,7 +45,12 @@ class BillingFinancialSection extends StatelessWidget {
       title: title,
       emptyTitle: emptyTitle,
       page: page,
-      itemBuilder: _tile,
+      itemBuilder: (row) => BillingFinancialActivityCard(
+        record: row,
+        referenceKey: referenceKey,
+        fallbackTitle: fallbackTitle,
+        amountKey: amountKey,
+      ),
       onLoadMore: onLoadMore,
       loadMoreLabel: loadMoreLabel,
       filterState: filterState,
@@ -58,76 +59,6 @@ class BillingFinancialSection extends StatelessWidget {
       onStatusChanged: onStatusChanged,
       onRefresh: onRefresh,
       searchHint: searchHint,
-    );
-  }
-
-  Widget _tile(Map<String, dynamic> row) {
-    final rawCurrency = row['currency'];
-    final currency = rawCurrency is Map
-        ? Map<String, dynamic>.from(rawCurrency)
-        : const <String, dynamic>{};
-    final currencyCode = currency['code']?.toString();
-    final decimalPlaces = (currency['decimal_places'] as num?)?.toInt() ?? 2;
-    final rawPaymentMethod = row['payment_method'];
-    final paymentMethod = rawPaymentMethod is Map
-        ? Map<String, dynamic>.from(rawPaymentMethod)
-        : const <String, dynamic>{};
-    final metadata = <String>[
-      if (row['invoice_number'] != null)
-        'الفاتورة: ${row['invoice_number']}',
-      if (paymentMethod['name'] != null) paymentMethod['name'].toString(),
-      if (row['external_reference'] != null &&
-          row['external_reference'].toString().isNotEmpty)
-        'مرجع التحويل: ${row['external_reference']}',
-      if (row['reason'] != null && row['reason'].toString().isNotEmpty)
-        row['reason'].toString(),
-      if (row['received_at'] != null)
-        'تاريخ الاستلام: ${row['received_at']}',
-      if (row['issued_at'] != null) 'تاريخ الإصدار: ${row['issued_at']}',
-      if (row['processed_at'] != null)
-        'تاريخ المعالجة: ${row['processed_at']}',
-      if (row['verified_at'] != null)
-        'تاريخ الاعتماد: ${row['verified_at']}',
-    ];
-
-    return CustomSurfaceCard(
-      margin: const EdgeInsets.all(4),
-      padding: EdgeInsets.zero,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          CustomInfoListTile(
-            title: Text(row[referenceKey]?.toString() ?? fallbackTitle),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                BillingStatusBadge(
-                  status: row['status']?.toString(),
-                  serverLabel: row['status_label']?.toString(),
-                ),
-                if (metadata.isNotEmpty) ...[
-                  const SizedBox(height: 5),
-                  Text(metadata.join(' · ')),
-                ],
-              ],
-            ),
-          ),
-          const CustomDivider(extent: 1),
-          Padding(
-            padding: const EdgeInsetsDirectional.fromSTEB(14, 8, 14, 10),
-            child: Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: CustomInteractiveAmountText(
-                amount: row[amountKey] ?? '—',
-                currencyCode: currencyCode,
-                decimalPlaces: decimalPlaces,
-                enableTooltip: false,
-                trailingText: currencyCode,
-              ),
-            ),
-          ),
-        ],
-      ),
     );
   }
 }

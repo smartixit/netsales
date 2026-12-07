@@ -48,119 +48,108 @@ class UserSessionCard extends StatelessWidget {
       backgroundColor: session.isCurrent
           ? colors.primary.withValues(alpha: 0.04)
           : colors.surfaceContainerLowest,
-      child: Stack(
+      icon: statusPres.icon ?? Icons.sensors_rounded,
+      iconColor: accent.withValues(alpha: 0.05),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          PositionedDirectional(
-            end: -8.w,
-            bottom: -10.h,
-            child: Icon(
-              statusPres.icon ?? Icons.sensors_rounded,
-              size: 64.sp,
-              color: accent.withValues(alpha: 0.05),
-            ),
-          ),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 44.w,
-                    height: 44.w,
-                    decoration: BoxDecoration(
-                      color: accent.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                    ),
-                    child: Icon(
-                      statusPres.icon ?? Icons.sensors_rounded,
-                      color: accent,
-                      size: 22.sp,
-                    ),
-                  ),
-                  AppSpacing.hMd,
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+              Container(
+                width: 44.w,
+                height: 44.w,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.md),
+                ),
+                child: Icon(
+                  statusPres.icon ?? Icons.sensors_rounded,
+                  color: accent,
+                  size: 22.sp,
+                ),
+              ),
+              AppSpacing.hMd,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
                       children: [
-                        Row(
-                          children: [
-                            Expanded(
-                              child: Text(
-                                session.displayClient,
-                                style: AppTypography.titleSmall.copyWith(
-                                  color: colors.onSurface,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                              ),
+                        Expanded(
+                          child: Text(
+                            session.displayClient,
+                            style: AppTypography.titleSmall.copyWith(
+                              color: colors.onSurface,
+                              fontWeight: FontWeight.w700,
                             ),
-                          ],
-                        ),
-                        AppSpacing.vXs,
-                        Wrap(
-                          spacing: AppSpacing.xs,
-                          runSpacing: AppSpacing.xs,
-                          children: [
-                            if (session.isCurrent)
-                              CustomChip(
-                                label: 'الجلسة الحالية',
-                                icon: Icons.verified_rounded,
-                                backgroundColor: colors.primary,
-                                foregroundColor: colors.onPrimary,
-                              ),
-                            if (session.shortDeviceUuid.isNotEmpty)
-                              CustomChip(
-                                label: session.shortDeviceUuid,
-                                icon: Icons.devices_rounded,
-                                backgroundColor: colors.surfaceContainer,
-                                foregroundColor: colors.onSurfaceVariant,
-                              ),
-                            AppSpacing.hXs,
-                            CustomStatusBadge.fromPresentation(
-                              statusPres,
-                              showDot: true,
-                              isCompact: true,
-                            ),
-                          ],
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                  if (onTerminate != null) ...[
-                    AppSpacing.hXs,
-                    CustomButton.icon(
-                      icon: Icons.logout_rounded,
-                      foregroundColor: colors.error,
-                      backgroundColor: colors.error.withValues(alpha: 0.08),
-                      size: AppButtonSize.small,
-                      tooltip: 'إنهاء الجلسة',
-                      onPressed: onTerminate,
+                    AppSpacing.vXs,
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      children: [
+                        if (session.isCurrent)
+                          CustomChip(
+                            label: 'الجلسة الحالية',
+                            icon: Icons.verified_rounded,
+                            backgroundColor: colors.primary,
+                            foregroundColor: colors.onPrimary,
+                          ),
+                        if (session.shortDeviceUuid.isNotEmpty)
+                          CustomChip(
+                            label: session.shortDeviceUuid,
+                            icon: Icons.devices_rounded,
+                            backgroundColor: colors.surfaceContainer,
+                            foregroundColor: colors.onSurfaceVariant,
+                          ),
+                        AppSpacing.hXs,
+                        CustomStatusBadge.fromPresentation(
+                          statusPres,
+                          showDot: true,
+                          isCompact: true,
+                        ),
+                      ],
                     ),
                   ],
-                ],
+                ),
               ),
-              AppSpacing.vSm,
-              CustomCardInfoBar(
-                items: [
-                  CustomCardInfoItem(
-                    icon: Icons.access_time_rounded,
-                    text: 'آخر نشاط: ${session.formattedLastActivity}',
-                    color: colors.onSurfaceVariant,
-                  ),
-                  if (session.ipAddress != null &&
-                      session.ipAddress!.trim().isNotEmpty)
-                    CustomCardInfoItem(
-                      icon: Icons.wifi_rounded,
-                      text: session.ipAddress!,
-                      showCopyIcon: true,
-                      isMonospace: true,
-                      color: colors.primary,
-                      onTap: onCopyIp,
-                    ),
-                ],
+              if (onTerminate != null) ...[
+                AppSpacing.hXs,
+                CustomButton.icon(
+                  icon: Icons.logout_rounded,
+                  foregroundColor: colors.error,
+                  backgroundColor: colors.error.withValues(alpha: 0.08),
+                  size: AppButtonSize.small,
+                  tooltip: 'إنهاء الجلسة',
+                  onPressed: onTerminate,
+                ),
+              ],
+            ],
+          ),
+          AppSpacing.vSm,
+          CustomCardInfoBar(
+            items: [
+              CustomCardInfoItem(
+                icon: Icons.access_time_rounded,
+                text: 'آخر نشاط: ${session.formattedLastActivity}',
+                color: colors.onSurfaceVariant,
               ),
+              if (session.ipAddress != null &&
+                  session.ipAddress!.trim().isNotEmpty)
+                CustomCardInfoItem(
+                  icon: Icons.wifi_rounded,
+                  text: session.ipAddress!,
+                  showCopyIcon: true,
+                  isMonospace: true,
+                  color: colors.primary,
+                  onTap: onCopyIp,
+                ),
             ],
           ),
         ],

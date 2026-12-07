@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/features/catalog/domain/entities/package_entity.dart';
@@ -120,6 +121,12 @@ class NetworkPosLifecycleController extends GetxController {
   final discountStartController = TextEditingController();
   final discountEndController = TextEditingController();
 
+  final activeTabIndex = 0.obs;
+  final startsAtDate = Rxn<DateTime>();
+  final endsAtDate = Rxn<DateTime>();
+  final discountStartDate = Rxn<DateTime>();
+  final discountEndDate = Rxn<DateTime>();
+
   String? _agreementsCursor;
   String? _eventsCursor;
   String? _archiveCursor;
@@ -189,6 +196,13 @@ class NetworkPosLifecycleController extends GetxController {
   void onInit() {
     super.onInit();
     loadTab(0);
+  }
+
+  void onTabChanged(int index) {
+    if (activeTabIndex.value != index) {
+      activeTabIndex.value = index;
+    }
+    loadTab(index);
   }
 
   /// Loads a lifecycle section only when its tab is first visited.
@@ -527,6 +541,144 @@ class NetworkPosLifecycleController extends GetxController {
     }
     return packageId == null ? 'باقة غير محددة' : 'باقة #$packageId';
   }
+
+  DateTime? tryParseDate(String? raw) {
+    if (raw == null || raw.trim().isEmpty) return null;
+    final normalized = raw.trim().replaceFirst(' ', 'T');
+    return DateTime.tryParse(normalized);
+  }
+
+  String _formatApiDateTime(DateTime date) {
+    String two(int value) => value.toString().padLeft(2, '0');
+    return '${date.year}-${two(date.month)}-${two(date.day)} '
+        '${two(date.hour)}:${two(date.minute)}:${two(date.second)}';
+  }
+
+  void setAgreementStartDate(DateTime? date) {
+    startsAtDate.value = date;
+    startsAtController.text = date == null ? '' : _formatApiDateTime(date);
+  }
+
+  void setAgreementEndDate(DateTime? date) {
+    endsAtDate.value = date;
+    endsAtController.text = date == null ? '' : _formatApiDateTime(date);
+  }
+
+  void setDiscountStartDate(DateTime? date) {
+    discountStartDate.value = date;
+    discountStartController.text = date == null ? '' : _formatApiDateTime(date);
+  }
+
+  void setDiscountEndDate(DateTime? date) {
+    discountEndDate.value = date;
+    discountEndController.text = date == null ? '' : _formatApiDateTime(date);
+  }
+
+  String agreementValidityLabel(String wireValue) => switch (wireValue) {
+    'EFFECTIVE' => 'سارية',
+    'SCHEDULED' => 'مجدولة',
+    'EXPIRED' => 'منتهية',
+    'TERMINATED' => 'منهية',
+    _ => 'مسودة',
+  };
+
+  SemanticTone agreementValidityTone(String wireValue) => switch (wireValue) {
+    'EFFECTIVE' => SemanticTone.success,
+    'SCHEDULED' => SemanticTone.warning,
+    'EXPIRED' || 'TERMINATED' => SemanticTone.danger,
+    _ => SemanticTone.neutral,
+  };
+
+  String discountValidityLabel(String wireValue) => switch (wireValue) {
+    'EFFECTIVE' => 'ساري الآن',
+    'SCHEDULED' => 'مجدول',
+    'EXPIRED' => 'منتهي',
+    'DISABLED' => 'معطّل',
+    _ => 'غير محدد',
+  };
+
+  SemanticTone discountValidityTone(String wireValue) => switch (wireValue) {
+    'EFFECTIVE' => SemanticTone.success,
+    'SCHEDULED' => SemanticTone.warning,
+    'EXPIRED' => SemanticTone.danger,
+    _ => SemanticTone.neutral,
+  };
+
+  SemanticTone eventTone(String type) {
+    if (type.contains('ACTIVATED') || type.contains('RESTORED')) {
+      return SemanticTone.success;
+    }
+    if (type.contains('TERMINATED') ||
+        type.contains('DEACTIVATED') ||
+        type.contains('EXPIRED') ||
+        type.contains('DELETE')) {
+      return SemanticTone.danger;
+    }
+    if (type.contains('ARCHIVED')) {
+      return SemanticTone.warning;
+    }
+    return SemanticTone.primary;
+  }
+
+  IconData eventIcon(String type) {
+    if (type.startsWith('AGREEMENT')) {
+      return Icons.description_outlined;
+    }
+    if (type.startsWith('DISCOUNT')) {
+      return Icons.local_offer_outlined;
+    }
+    if (type.contains('ARCHIVED')) {
+      return Icons.archive_outlined;
+    }
+    if (type.contains('RESTORED')) {
+      return Icons.restore_rounded;
+    }
+    if (type.contains('ACTIVATED')) {
+      return Icons.verified_outlined;
+    }
+    if (type.contains('DEACTIVATED') || type.contains('TERMINATED')) {
+      return Icons.block_outlined;
+    }
+    return Icons.handshake_outlined;
+  }
+
+  String eventLabel(String type) => switch (type) {
+    'CREATED' => 'إنشاء العلاقة',
+    'ACTIVATED' => 'تفعيل العلاقة',
+    'DEACTIVATED' => 'تعطيل العلاقة',
+    'ARCHIVED' => 'أرشفة العلاقة',
+    'RESTORED' => 'استعادة العلاقة',
+    'AGREEMENT_DRAFT_CREATED' => 'إنشاء مسودة اتفاقية',
+    'AGREEMENT_DRAFT_UPDATED' => 'تحديث مسودة اتفاقية',
+    'AGREEMENT_ACTIVATED' => 'اعتماد اتفاقية',
+    'AGREEMENT_TERMINATED' => 'إنهاء اتفاقية',
+    'AGREEMENT_EXPIRED' => 'انتهاء صلاحية الاتفاقية',
+    'DISCOUNT_CREATED' => 'إنشاء خصم مخصص لباقة',
+    'DISCOUNT_UPDATED' => 'تعديل خصم مخصص',
+    'DISCOUNT_ACTIVATED' => 'تفعيل خصم مخصص',
+    'DISCOUNT_DEACTIVATED' => 'تعطيل خصم مخصص',
+    'DISCOUNT_ARCHIVED' => 'أرشفة خصم مخصص',
+    'DISCOUNT_RESTORED' => 'استعادة خصم مخصص',
+    'DISCOUNT_FORCE_DELETED' => 'حذف خصم مخصص نهائياً',
+    _ => type,
+  };
+
+  String payloadKeyLabel(String key) => switch (key) {
+    'title' => 'العنوان',
+    'reference' => 'المرجع',
+    'status' => 'الحالة',
+    'starts_at' => 'البداية',
+    'ends_at' => 'النهاية',
+    'package_id' => 'رقم الباقة',
+    'package_name' => 'الباقة',
+    'discount_cash' => 'الخصم النقدي',
+    'discount_credit' => 'الخصم الآجل',
+    'discount_start_date' => 'بداية الخصم',
+    'discount_end_date' => 'نهاية الخصم',
+    'is_active' => 'التفعيل',
+    'reason' => 'السبب',
+    _ => key,
+  };
 
   Future<void> saveDiscount({PackagePosDiscountEntity? discount}) async {
     if (isSavingDiscount.value ||
