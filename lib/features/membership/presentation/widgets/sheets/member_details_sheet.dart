@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
@@ -7,6 +8,7 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
+import 'package:netsales/features/membership/presentation/controllers/base_memberships_controller.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
@@ -14,7 +16,7 @@ import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/images/custom_avatar_badge.dart';
 
 /// واجهة سفلية تصريحية بحتة لعرض الملف التعريفي للعضو (Member Details Presentation Sheet)
-class MemberDetailsSheet extends StatelessWidget {
+class MemberDetailsSheet extends GetView<BaseMembershipsController> {
   const MemberDetailsSheet({
     super.key,
     required this.member,

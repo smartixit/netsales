@@ -11,7 +11,6 @@ import 'package:netsales/features/membership/presentation/widgets/membership_act
 import 'package:netsales/features/membership/presentation/widgets/sheets/add_member_sheet.dart';
 import 'package:netsales/features/membership/presentation/widgets/sheets/change_member_role_sheet.dart';
 import 'package:netsales/features/membership/presentation/widgets/sheets/member_details_sheet.dart';
-import 'package:netsales/features/membership/presentation/widgets/sheets/member_actions_sheet.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
@@ -39,13 +38,7 @@ class MembershipPresentationCoordinator {
     if (controller.isLoadingRoles.value ||
         controller.assignableRoles.isEmpty ||
         controller.rolesErrorMessage.value != null) {
-      CustomSnackbar.show(
-        title: 'الأدوار غير متاحة',
-        message:
-            controller.rolesErrorMessage.value ??
-            'تعذر تحميل الأدوار المتاحة. أعد المحاولة قبل إضافة عضو.',
-        type: SnackType.warning,
-      );
+      CustomSnackbar.show(title: 'الأدوار غير متاحة', message: controller.rolesErrorMessage.value ?? 'تعذر تحميل الأدوار المتاحة. أعد المحاولة قبل إضافة عضو.', type: SnackType.warning);
       return;
     }
 
@@ -104,7 +97,7 @@ class MembershipPresentationCoordinator {
               try {
                 await _executeMutation(
                   loadingMessage: 'جارٍ إضافة العضو...',
-                  errorTitle: 'فشلت إضافة العضو',
+                                    errorTitle: 'فشلت إضافة العضو',
                   operation: () => controller.addMember(
                     phoneNumber: phoneNumber,
                     roleId: roleId,
@@ -131,13 +124,7 @@ class MembershipPresentationCoordinator {
     if (controller.isLoadingRoles.value ||
         controller.assignableRoles.isEmpty ||
         controller.rolesErrorMessage.value != null) {
-      CustomSnackbar.show(
-        title: 'الأدوار غير متاحة',
-        message:
-            controller.rolesErrorMessage.value ??
-            'تعذر تحميل الأدوار المتاحة. أعد المحاولة قبل تغيير الدور.',
-        type: SnackType.warning,
-      );
+      CustomSnackbar.show(title: 'الأدوار غير متاحة', message: controller.rolesErrorMessage.value ?? 'تعذر تحميل الأدوار المتاحة. أعد المحاولة قبل تغيير الدور.', type: SnackType.warning);
       return;
     }
 
@@ -195,7 +182,7 @@ class MembershipPresentationCoordinator {
               try {
                 await _executeMutation(
                   loadingMessage: 'جارٍ تحديث دور العضو...',
-                  errorTitle: 'فشل تحديث الدور',
+                                    errorTitle: 'فشل تحديث الدور',
                   operation: () => controller.changeMemberRole(
                     member,
                     roleId,
@@ -217,7 +204,7 @@ class MembershipPresentationCoordinator {
     _closeLifecycleWhenSheetDismisses(sheet, lifecycle);
   }
 
-  Future<void> showMemberActions(WorkspaceMemberEntity member) async {
+  void showMemberActions(WorkspaceMemberEntity member) {
     final items = <CustomBottomSheetActionItem>[
       if (controller.canChangeMemberRole && !member.isOwner)
         CustomBottomSheetActionItem(
@@ -242,21 +229,11 @@ class MembershipPresentationCoordinator {
         ),
     ];
 
-    if (items.isEmpty) return;
-
-    final selection = await CustomBottomSheet.show<MembershipActionSelection>(
+    CustomBottomSheet.showActions<void>(
       title: 'إجراءات العضو: ${member.displayFullName}',
       leadingIcon: Icons.badge_outlined,
-      child: MemberActionsSheet(
-        items: items,
-        onSelect: (selected) =>
-            Get.back<MembershipActionSelection>(result: selected),
-      ),
+      items: items,
     );
-
-    if (selection == null) return;
-    await selection.routeCompletion;
-    selection.item.onTap();
   }
 
   void promptToggleMemberStatus(WorkspaceMemberEntity member) {
@@ -272,7 +249,7 @@ class MembershipPresentationCoordinator {
           loadingMessage: wasActive
               ? 'جارٍ إيقاف العضوية...'
               : 'جارٍ تفعيل العضوية...',
-          errorTitle: 'فشل تعديل حالة العضوية',
+                    errorTitle: 'فشل تعديل حالة العضوية',
           operation: () =>
               controller.changeMemberStatus(member, nextStatus, reason),
         );
@@ -288,7 +265,7 @@ class MembershipPresentationCoordinator {
       onConfirm: (reason) async {
         await _executeMutation(
           loadingMessage: 'جارٍ إنهاء عضوية ${member.displayFullName}...',
-          errorTitle: 'فشل إنهاء العضوية',
+                    errorTitle: 'فشل إنهاء العضوية',
           operation: () => controller.removeMember(member, reason),
         );
       },
