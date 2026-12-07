@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
@@ -50,7 +49,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
         : balance < 0
         ? '−'
         : '';
-    return sign + AmountFormatter.formatValue(balance);
+    return sign + AmountFormatter.formatValue(balance.abs());
   }
 
   @override
@@ -208,7 +207,11 @@ class CustomWalletBalanceCard extends StatelessWidget {
                                       overflow: TextOverflow.visible,
                                       style: AppTypography.currencyDisplay
                                           .copyWith(
-                                            color: Colors.white,
+                                            color: balance > 0
+                                                ? Colors.white
+                                                : Colors.red.withValues(
+                                                    alpha: 100,
+                                                  ),
                                             fontWeight: AppTypography.bold,
                                             letterSpacing: -0.5,
                                             shadows: const [
