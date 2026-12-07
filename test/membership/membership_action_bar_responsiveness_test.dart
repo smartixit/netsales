@@ -16,10 +16,7 @@ void main() {
               width: width,
               child: Padding(
                 padding: const EdgeInsets.all(8),
-                child: MembershipCardActionBar(
-                  onDetails: () {},
-                  onMoreActions: () {},
-                ),
+                child: MembershipCardActionBar(onMoreActions: () {}),
               ),
             ),
           ),
@@ -29,22 +26,39 @@ void main() {
   }
 
   for (final width in [320.0, 360.0, 375.0, 430.0]) {
-    testWidgets('Network action bar fits ${width.toInt()}dp viewport', (tester) async {
+    testWidgets('member action affordance fits ${width.toInt()}dp viewport', (tester) async {
       tester.view.physicalSize = Size(width * 2, 812 * 2);
       tester.view.devicePixelRatio = 2;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
 
-      await tester.pumpWidget(harness(width: width, themeBuilder: () => ThemeData.light()));
+      await tester.pumpWidget(
+        harness(width: width, themeBuilder: () => ThemeData.light()),
+      );
       await tester.pumpAndSettle();
 
       expect(tester.takeException(), isNull);
-      expect(find.text('عرض الملف التعريفي'), findsOneWidget);
       expect(find.byTooltip('المزيد من الخيارات'), findsOneWidget);
     });
   }
 
-  testWidgets('POS action bar remains valid in dark theme', (tester) async {
+  testWidgets('hides the action affordance when the member has no secondary actions', (tester) async {
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (context, child) => MaterialApp(
+          home: Scaffold(
+            body: MembershipCardActionBar(),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byTooltip('المزيد من الخيارات'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('member action affordance remains valid in dark theme', (tester) async {
     tester.view.physicalSize = const Size(320 * 2, 812 * 2);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.resetPhysicalSize);
@@ -61,10 +75,7 @@ void main() {
                 width: 320,
                 child: Padding(
                   padding: const EdgeInsets.all(8),
-                  child: MembershipCardActionBar(
-                    onDetails: () {},
-                    onMoreActions: () {},
-                  ),
+                  child: MembershipCardActionBar(onMoreActions: () {}),
                 ),
               ),
             ),
@@ -75,7 +86,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(tester.takeException(), isNull);
-    expect(find.text('عرض الملف التعريفي'), findsOneWidget);
     expect(find.byTooltip('المزيد من الخيارات'), findsOneWidget);
   });
 }
