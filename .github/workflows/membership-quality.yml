@@ -41,45 +41,28 @@ jobs:
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
 
-      - name: Format Membership files changed in this pull request
-        run: dart format lib/features/membership/presentation/controllers/base_memberships_controller.dart lib/features/membership/presentation/controllers/network_memberships_controller.dart lib/features/membership/presentation/controllers/pos_memberships_controller.dart lib/features/membership/presentation/screens/memberships_screen.dart lib/features/membership/presentation/widgets/membership_card.dart lib/features/membership/presentation/widgets/membership_card_action_bar.dart lib/features/membership/presentation/widgets/membership_directory_header.dart lib/features/membership/presentation/widgets/membership_roster_section.dart lib/features/membership/presentation/widgets/membership_search_filter_bar.dart lib/features/membership/presentation/widgets/membership_summary_strip.dart lib/features/membership/presentation/widgets/sheets/member_details_sheet.dart test/membership/base_memberships_controller_test.dart test/membership/membership_action_bar_responsiveness_test.dart test/membership/membership_card_test.dart test/membership/membership_roster_section_test.dart test/membership/membership_summary_strip_test.dart lib/widgets/sheets/custom_bottom_sheet.dart test/widgets/sheets/custom_bottom_sheet_actions_test.dart
+      - name: Format Membership and shared action-sheet files
+        run: dart format lib/features/membership/presentation/controllers/base_memberships_controller.dart lib/features/membership/presentation/controllers/network_memberships_controller.dart lib/features/membership/presentation/controllers/pos_memberships_controller.dart lib/features/membership/presentation/screens/memberships_screen.dart lib/features/membership/presentation/widgets/membership_card.dart lib/features/membership/presentation/widgets/membership_card_action_bar.dart lib/features/membership/presentation/widgets/membership_directory_header.dart lib/features/membership/presentation/widgets/membership_roster_section.dart lib/features/membership/presentation/widgets/membership_search_filter_bar.dart lib/features/membership/presentation/widgets/membership_summary_strip.dart lib/features/membership/presentation/widgets/sheets/member_details_sheet.dart lib/features/membership/presentation/flows/membership_presentation_coordinator.dart lib/widgets/sheets/custom_bottom_sheet.dart test/membership/base_memberships_controller_test.dart test/membership/membership_action_bar_responsiveness_test.dart test/membership/membership_card_test.dart test/membership/membership_roster_section_test.dart test/membership/membership_summary_strip_test.dart test/widgets/sheets/custom_bottom_sheet_actions_test.dart
 
       - name: Commit formatter corrections to the pull request branch
         if: github.event_name == 'pull_request'
         env:
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
         run: |
-          if [[ -n "$(git status --porcelain -- lib/features/membership/presentation/controllers/base_memberships_controller.dart lib/features/membership/presentation/controllers/network_memberships_controller.dart lib/features/membership/presentation/controllers/pos_memberships_controller.dart lib/features/membership/presentation/screens/memberships_screen.dart lib/features/membership/presentation/widgets/membership_card.dart lib/features/membership/presentation/widgets/membership_card_action_bar.dart lib/features/membership/presentation/widgets/membership_directory_header.dart lib/features/membership/presentation/widgets/membership_roster_section.dart lib/features/membership/presentation/widgets/membership_search_filter_bar.dart lib/features/membership/presentation/widgets/membership_summary_strip.dart lib/features/membership/presentation/widgets/sheets/member_details_sheet.dart test/membership/base_memberships_controller_test.dart test/membership/membership_action_bar_responsiveness_test.dart test/membership/membership_card_test.dart test/membership/membership_roster_section_test.dart test/membership/membership_summary_strip_test.dart)" ]]; then
+          files="lib/features/membership/presentation/controllers/base_memberships_controller.dart lib/features/membership/presentation/controllers/network_memberships_controller.dart lib/features/membership/presentation/controllers/pos_memberships_controller.dart lib/features/membership/presentation/screens/memberships_screen.dart lib/features/membership/presentation/widgets/membership_card.dart lib/features/membership/presentation/widgets/membership_card_action_bar.dart lib/features/membership/presentation/widgets/membership_directory_header.dart lib/features/membership/presentation/widgets/membership_roster_section.dart lib/features/membership/presentation/widgets/membership_search_filter_bar.dart lib/features/membership/presentation/widgets/membership_summary_strip.dart lib/features/membership/presentation/widgets/sheets/member_details_sheet.dart lib/features/membership/presentation/flows/membership_presentation_coordinator.dart lib/widgets/sheets/custom_bottom_sheet.dart test/membership/base_memberships_controller_test.dart test/membership/membership_action_bar_responsiveness_test.dart test/membership/membership_card_test.dart test/membership/membership_roster_section_test.dart test/membership/membership_summary_strip_test.dart test/widgets/sheets/custom_bottom_sheet_actions_test.dart"
+          if [[ -n "$(git status --porcelain -- $files)" ]]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git add \
-            lib/features/membership/presentation/controllers/base_memberships_controller.dart \
-            lib/features/membership/presentation/controllers/network_memberships_controller.dart \
-            lib/features/membership/presentation/controllers/pos_memberships_controller.dart \
-            lib/features/membership/presentation/screens/memberships_screen.dart \
-            lib/features/membership/presentation/widgets/membership_card.dart \
-            lib/features/membership/presentation/widgets/membership_card_action_bar.dart \
-            lib/features/membership/presentation/widgets/membership_directory_header.dart \
-            lib/features/membership/presentation/widgets/membership_roster_section.dart \
-            lib/features/membership/presentation/widgets/membership_search_filter_bar.dart \
-            lib/features/membership/presentation/widgets/membership_summary_strip.dart \
-            lib/features/membership/presentation/widgets/sheets/member_details_sheet.dart \
-            test/membership/base_memberships_controller_test.dart \
-            test/membership/membership_action_bar_responsiveness_test.dart \
-            test/membership/membership_card_test.dart \
-            test/membership/membership_roster_section_test.dart \
-            test/membership/membership_summary_strip_test.dart \\
-            lib/widgets/sheets/custom_bottom_sheet.dart \\
-            test/widgets/sheets/custom_bottom_sheet_actions_test.dart
+            git add $files
             git commit -m "style(membership): apply Dart formatter"
             git push origin "HEAD:${PR_BRANCH}"
           fi
 
       - name: Verify Dart formatting
-        run: dart format --output=none --set-exit-if-changed lib/features/membership/presentation/controllers/base_memberships_controller.dart lib/features/membership/presentation/controllers/network_memberships_controller.dart lib/features/membership/presentation/controllers/pos_memberships_controller.dart lib/features/membership/presentation/screens/memberships_screen.dart lib/features/membership/presentation/widgets/membership_card.dart lib/features/membership/presentation/widgets/membership_card_action_bar.dart lib/features/membership/presentation/widgets/membership_directory_header.dart lib/features/membership/presentation/widgets/membership_roster_section.dart lib/features/membership/presentation/widgets/membership_search_filter_bar.dart lib/features/membership/presentation/widgets/membership_summary_strip.dart lib/features/membership/presentation/widgets/sheets/member_details_sheet.dart test/membership/base_memberships_controller_test.dart test/membership/membership_action_bar_responsiveness_test.dart test/membership/membership_card_test.dart test/membership/membership_roster_section_test.dart test/membership/membership_summary_strip_test.dart
+        run: dart format --output=none --set-exit-if-changed lib/features/membership/presentation/controllers/base_memberships_controller.dart lib/features/membership/presentation/controllers/network_memberships_controller.dart lib/features/membership/presentation/controllers/pos_memberships_controller.dart lib/features/membership/presentation/screens/memberships_screen.dart lib/features/membership/presentation/widgets/membership_card.dart lib/features/membership/presentation/widgets/membership_card_action_bar.dart lib/features/membership/presentation/widgets/membership_directory_header.dart lib/features/membership/presentation/widgets/membership_roster_section.dart lib/features/membership/presentation/widgets/membership_search_filter_bar.dart lib/features/membership/presentation/widgets/membership_summary_strip.dart lib/features/membership/presentation/widgets/sheets/member_details_sheet.dart lib/features/membership/presentation/flows/membership_presentation_coordinator.dart lib/widgets/sheets/custom_bottom_sheet.dart test/membership/base_memberships_controller_test.dart test/membership/membership_action_bar_responsiveness_test.dart test/membership/membership_card_test.dart test/membership/membership_roster_section_test.dart test/membership/membership_summary_strip_test.dart test/widgets/sheets/custom_bottom_sheet_actions_test.dart
 
-      - name: Analyze membership implementation and tests
+      - name: Analyze membership and shared action-sheet implementation
         run: flutter analyze --no-pub lib/features/membership test/membership lib/widgets/sheets/custom_bottom_sheet.dart test/widgets/sheets/custom_bottom_sheet_actions_test.dart
 
-      - name: Run membership controller and widget regression tests
+      - name: Run membership and shared action-sheet regression tests
         run: flutter test --no-pub test/membership test/widgets/sheets/custom_bottom_sheet_actions_test.dart
