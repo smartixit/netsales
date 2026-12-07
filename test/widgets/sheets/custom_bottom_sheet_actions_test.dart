@@ -26,9 +26,7 @@ void main() {
                 onPressed: () {
                   unawaited(() async {
                     final selectedItem =
-                        await CustomBottomSheet.show<
-                          MembershipActionSelection
-                        >(
+                        await CustomBottomSheet.show<MembershipActionSelection>(
                           title: 'إجراءات العضو',
                           child: MemberActionsSheet(
                             items: [
