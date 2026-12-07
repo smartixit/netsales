@@ -83,7 +83,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                       size: 32.r,
                     ),
                   ),
-                SizedBox(width: AppSpacing.xs),
+                AppSpacing.hXs,
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -179,7 +179,6 @@ class CustomWalletBalanceCard extends StatelessWidget {
               ),
             ),
           ),
-
           PositionedDirectional(
             bottom: 10.w,
             start: 20.h,
@@ -196,7 +195,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                         tooltip: 'كشف حساب المحفظة',
                         onPressed: onReport,
                       ),
-                      SizedBox(width: AppSpacing.xs),
+                      AppSpacing.hXs,
                     ],
                     if (onRefresh != null) ...[
                       CustomButton.glass(
@@ -205,7 +204,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                         onPressed: isRefreshing ? null : onRefresh,
                         loading: isRefreshing,
                       ),
-                      SizedBox(width: AppSpacing.xs),
+                      AppSpacing.hXs,
                     ],
                     CustomButton.glass(
                       icon: isBalanceHidden
@@ -217,7 +216,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                       onPressed: onToggleVisibility,
                     ),
                     if (onAddRecord != null) ...[
-                      SizedBox(width: AppSpacing.xs),
+                      AppSpacing.hXs,
                       Expanded(
                         child: CustomButton.glass(
                           text: 'إضافة سجل',
@@ -245,7 +244,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                       ),
                     ),
                     if (walletUuid.isNotEmpty) ...[
-                      SizedBox(width: AppSpacing.xs),
+                      AppSpacing.hXs,
                       CustomButton.glass(
                         icon: Icons.copy_rounded,
                         iconSize: 13.r,
@@ -283,11 +282,7 @@ class _WalletBrandAvatar extends StatelessWidget {
         : Icons.business_rounded;
     final fallback = ColoredBox(
       color: Colors.white.withValues(alpha: 0.18),
-      child: Icon(
-        fallbackIcon,
-        color: Colors.white,
-        size: size * 0.56,
-      ),
+      child: Icon(fallbackIcon, color: Colors.white, size: size * 0.56),
     );
 
     return Container(
