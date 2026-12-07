@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:get/get.dart';
-import 'package:get/get_core/src/get_main.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/services/url_launcher_service.dart';
@@ -58,8 +56,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: Get.width,
+    return SizedBox(
       height: 250.h,
       child: Stack(
         children: [
@@ -88,6 +85,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
           ),
           PositionedDirectional(
             start: 20.w,
+            end: 20.w,
             top: 20.w,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
