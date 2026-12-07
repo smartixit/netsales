@@ -50,6 +50,8 @@ class SmsSettingsSwitchTile extends StatelessWidget {
             AppSpacing.hSm,
             CustomSwitch(
               value: value,
+              activeIcon: Icons.check_circle_outline_rounded,
+              inactiveIcon: Icons.sms_outlined,
               enabled: enabled,
               onChanged: enabled ? onChanged : null,
             ),
