@@ -4,6 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
+import 'package:netsales/widgets/images/custom_cached_image.dart';
 import 'package:netsales/widgets/cards/custom_wallet_balance_card.dart';
 import 'package:netsales/widgets/tables/custom_ledger_table.dart';
 
@@ -220,6 +221,27 @@ void main() {
         expect(tester.takeException(), isNull);
         expect(find.byType(CustomWalletBalanceCard), findsOneWidget);
         expect(find.text('الرصيد المتاح'), findsOneWidget);
+      },
+    );
+
+    testWidgets(
+      'renders remote wallet logos through the shared cached image widget',
+      (tester) async {
+        await tester.pumpWidget(
+          buildTestApp(
+            buildWalletCard(
+              width: 340,
+              secondaryLogoUrl: 'https://example.com/network.png',
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final cachedImage = tester.widget<CustomCachedImage>(
+          find.byType(CustomCachedImage),
+        );
+        expect(cachedImage.url, 'https://example.com/network.png');
+        expect(tester.takeException(), isNull);
       },
     );
 
