@@ -50,15 +50,9 @@ class WalletLedgerDetailSheet extends StatelessWidget {
         ? '−'
         : '';
 
-    final amountFormatted = AmountFormatter.format(
-      log.amount.toStringAsFixed(2),
-    );
-    final beforeFormatted = AmountFormatter.format(
-      log.balanceBefore.toStringAsFixed(2),
-    );
-    final afterFormatted = AmountFormatter.format(
-      log.balanceAfter.toStringAsFixed(2),
-    );
+    final amountFormatted = AmountFormatter.formatValue(log.amount);
+    final beforeFormatted = AmountFormatter.formatValue(log.balanceBefore);
+    final afterFormatted = AmountFormatter.formatValue(log.balanceAfter);
 
     var dateFormatted = log.logDate ?? log.createdAt ?? '';
     if (dateFormatted.isNotEmpty) {

@@ -97,7 +97,8 @@ class CustomLedgerTable extends StatelessWidget {
                             textAlign: column.alignment,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.labelMedium.copyWith(
-                              color: column.labelColor ?? colors.onSurfaceVariant,
+                              color:
+                                  column.labelColor ?? colors.onSurfaceVariant,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
@@ -135,7 +136,11 @@ class CustomLedgerTable extends StatelessWidget {
                       ],
                     ),
                   ),
-                  for (var rowIndex = 0; rowIndex < group.rows.length; rowIndex++)
+                  for (
+                    var rowIndex = 0;
+                    rowIndex < group.rows.length;
+                    rowIndex++
+                  )
                     _CustomLedgerDataRow(
                       columns: columns,
                       row: group.rows[rowIndex],
@@ -180,7 +185,8 @@ class _CustomLedgerDataRow extends StatelessWidget {
             for (var index = 0; index < columns.length; index++)
               SizedBox(
                 width: columns[index].width,
-                child: index < row.cells.length && row.cells[index].child != null
+                child:
+                    index < row.cells.length && row.cells[index].child != null
                     ? row.cells[index].child!
                     : Text(
                         index < row.cells.length ? row.cells[index].text : '',
