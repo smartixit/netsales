@@ -6,6 +6,17 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 
+/// Selected member action paired with completion of the sheet's exit transition.
+class MembershipActionSelection {
+  const MembershipActionSelection({
+    required this.item,
+    required this.routeCompletion,
+  });
+
+  final CustomBottomSheetActionItem item;
+  final Future<void> routeCompletion;
+}
+
 /// Member-scoped action choices rendered inside the shared bottom-sheet shell.
 class MemberActionsSheet extends StatelessWidget {
   const MemberActionsSheet({
@@ -15,11 +26,14 @@ class MemberActionsSheet extends StatelessWidget {
   });
 
   final List<CustomBottomSheetActionItem> items;
-  final ValueChanged<CustomBottomSheetActionItem> onSelect;
+  final ValueChanged<MembershipActionSelection> onSelect;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final routeCompletion =
+        ModalRoute.of(context)?.completed.then<void>((_) {}) ??
+        Future<void>.value();
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -34,7 +48,12 @@ class MemberActionsSheet extends StatelessWidget {
             color: Colors.transparent,
             child: InkWell(
               borderRadius: BorderRadius.circular(AppRadius.md),
-              onTap: () => onSelect(item),
+              onTap: () => onSelect(
+                MembershipActionSelection(
+                  item: item,
+                  routeCompletion: routeCompletion,
+                ),
+              ),
               child: Container(
                 padding: EdgeInsets.symmetric(
                   horizontal: AppSpacing.md,
