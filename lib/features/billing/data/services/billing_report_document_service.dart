@@ -5,8 +5,7 @@ import 'package:netsales/core/themes/netsales_document_theme.dart';
 
 /// Branded Arabic executive PDF summaries for Billing reports.
 /// Financial totals are consumed from the API response and never recalculated here.
-class BillingReportDocumentService
-    implements BillingReportDocumentExporter {
+class BillingReportDocumentService implements BillingReportDocumentExporter {
   BillingReportDocumentService._();
   static final BillingReportDocumentService instance =
       BillingReportDocumentService._();
