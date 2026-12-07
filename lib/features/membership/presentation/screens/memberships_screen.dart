@@ -142,21 +142,19 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
             );
           }
 
-          return SliverToBoxAdapter(
-            child: MembershipRosterSection(
-              members: controller.members,
-              totalCount: controller.totalMembersCount,
-              hasServerSummary: controller.hasServerSummary,
-              onMemberTap: actions.openMemberDetails,
-              actionsBuilder: (member) => MembershipCardActionBar(
-                onMoreActions:
-                    !member.isOwner &&
-                        (controller.canChangeMemberRole ||
-                            controller.canChangeMemberStatus ||
-                            controller.canRemoveMember)
-                    ? () => actions.showMemberActions(member)
-                    : null,
-              ),
+          return MembershipRosterSection(
+            members: controller.members,
+            totalCount: controller.totalMembersCount,
+            hasServerSummary: controller.hasServerSummary,
+            onMemberTap: actions.openMemberDetails,
+            actionsBuilder: (member) => MembershipCardActionBar(
+              onMoreActions:
+                  !member.isOwner &&
+                      (controller.canChangeMemberRole ||
+                          controller.canChangeMemberStatus ||
+                          controller.canRemoveMember)
+                  ? () => actions.showMemberActions(member)
+                  : null,
             ),
           );
         }),
