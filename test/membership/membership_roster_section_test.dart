@@ -6,9 +6,10 @@ import 'package:netsales/features/membership/domain/entities/member_user_entity.
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
 import 'package:netsales/features/membership/presentation/widgets/membership_roster_section.dart';
+import 'package:netsales/features/membership/presentation/widgets/membership_card.dart';
 
 void main() {
-  Widget harness(Widget child, {double width = 375}) {
+  Widget harness(Widget child) {
     return ScreenUtilInit(
       designSize: const Size(375, 812),
       minTextAdapt: true,
@@ -93,7 +94,7 @@ void main() {
     expect(find.text('14 عضو'), findsOneWidget);
     expect(find.text('أحمد محمد'), findsOneWidget);
     expect(find.text('سالم علي'), findsOneWidget);
-    expect(find.byType(Divider), findsOneWidget);
+    expect(find.byType(MembershipCard), findsNWidgets(2));
 
     await tester.tap(find.text('سالم علي'));
     expect(openedMemberId, 2);
