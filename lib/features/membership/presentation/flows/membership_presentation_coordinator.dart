@@ -11,6 +11,7 @@ import 'package:netsales/features/membership/presentation/widgets/membership_act
 import 'package:netsales/features/membership/presentation/widgets/sheets/add_member_sheet.dart';
 import 'package:netsales/features/membership/presentation/widgets/sheets/change_member_role_sheet.dart';
 import 'package:netsales/features/membership/presentation/widgets/sheets/member_details_sheet.dart';
+import 'package:netsales/features/membership/presentation/widgets/sheets/member_actions_sheet.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
@@ -204,7 +205,7 @@ class MembershipPresentationCoordinator {
     _closeLifecycleWhenSheetDismisses(sheet, lifecycle);
   }
 
-  void showMemberActions(WorkspaceMemberEntity member) {
+  Future<void> showMemberActions(WorkspaceMemberEntity member) async {
     final items = <CustomBottomSheetActionItem>[
       if (controller.canChangeMemberRole && !member.isOwner)
         CustomBottomSheetActionItem(
@@ -231,11 +232,18 @@ class MembershipPresentationCoordinator {
 
     if (items.isEmpty) return;
 
-    CustomBottomSheet.showActions<void>(
-      title: 'إجراءات العضو: ${member.displayFullName}',
-      leadingIcon: Icons.badge_outlined,
-      items: items,
-    );
+    final selectedItem =
+        await CustomBottomSheet.show<CustomBottomSheetActionItem>(
+          title: 'إجراءات العضو: ${member.displayFullName}',
+          leadingIcon: Icons.badge_outlined,
+          child: MemberActionsSheet(
+            items: items,
+            onSelect: (item) =>
+                Get.back<CustomBottomSheetActionItem>(result: item),
+          ),
+        );
+
+    selectedItem?.onTap();
   }
 
   void promptToggleMemberStatus(WorkspaceMemberEntity member) {
