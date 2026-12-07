@@ -156,7 +156,7 @@ void main() {
     }
 
     testWidgets(
-      'constrains the header flex row to the available card width',
+      'lays out the complete card at a narrow mobile width',
       (tester) async {
         await tester.pumpWidget(buildTestApp(buildWalletCard(width: 280)));
         await tester.pump();
@@ -238,10 +238,14 @@ void main() {
         );
         await tester.pump();
 
-        final cachedImage = tester.widget<CustomCachedImage>(
-          find.byType(CustomCachedImage),
+        final cachedImages = tester
+            .widgetList<CustomCachedImage>(find.byType(CustomCachedImage))
+            .toList();
+        expect(cachedImages, hasLength(2));
+        expect(
+          cachedImages.map((image) => image.url),
+          contains('https://example.com/network.png'),
         );
-        expect(cachedImage.url, 'https://example.com/network.png');
         expect(tester.takeException(), isNull);
       },
     );
