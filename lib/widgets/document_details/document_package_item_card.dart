@@ -66,11 +66,13 @@ class DocumentPackageItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    final resolvedDiscountLabel = discountLabel ?? switch (isCustomDiscount) {
-      true => 'خصم خاص',
-      false => hasDiscount ? 'خصم تعاقدي' : null,
-      null => hasDiscount ? 'خصم مسجل' : null,
-    };
+    final resolvedDiscountLabel =
+        discountLabel ??
+        switch (isCustomDiscount) {
+          true => 'خصم خاص',
+          false => hasDiscount ? 'خصم تعاقدي' : null,
+          null => hasDiscount ? 'خصم مسجل' : null,
+        };
     final discountColor = switch (isCustomDiscount) {
       true => colors.success,
       false => colors.skyAccent,
