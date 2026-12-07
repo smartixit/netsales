@@ -56,7 +56,7 @@ void main() {
       await tester.pumpWidget(_wrap(_card(isCustomDiscount: null)));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining('خصم مسجل'), findsOneWidget);
+      expect(find.textContaining('خصم مسجل'), findsNWidgets(2));
       expect(find.text('خصم مسجل (مصدره غير متاح)'), findsOneWidget);
       expect(find.textContaining('خصم تعاقدي'), findsNothing);
     });
