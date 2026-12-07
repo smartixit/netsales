@@ -18,7 +18,6 @@ class CustomWalletBalanceCard extends StatelessWidget {
     required this.walletUuid,
     required this.balance,
     required this.currencyCode,
-    required this.balanceLabel,
     required this.isBalanceHidden,
     required this.onToggleVisibility,
     this.secondaryLogoUrl,
@@ -35,7 +34,6 @@ class CustomWalletBalanceCard extends StatelessWidget {
   final String walletUuid;
   final double balance;
   final String currencyCode;
-  final String balanceLabel;
   final bool isBalanceHidden;
   final VoidCallback onToggleVisibility;
   final String? secondaryLogoUrl;
@@ -70,8 +68,8 @@ class CustomWalletBalanceCard extends StatelessWidget {
           ),
 
           PositionedDirectional(
-            start: 30.w,
-            end: 20.w,
+            start: 30.h,
+            end: 20.h,
             top: 30.w,
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.center,
@@ -123,159 +121,143 @@ class CustomWalletBalanceCard extends StatelessWidget {
             top: 80.w,
             start: 0,
             end: 0,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  balanceLabel,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.labelSmall.copyWith(
-                    color: Colors.white.withValues(alpha: 0.9),
-                    fontWeight: FontWeight.w600,
-                    shadows: const [
-                      Shadow(color: Colors.black45, blurRadius: 6),
-                    ],
-                  ),
-                ),
-                AppSpacing.vXxs,
-                Center(
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.baseline,
-                    textBaseline: TextBaseline.alphabetic,
-                    children: [
-                      Flexible(
-                        child: Directionality(
-                          textDirection: TextDirection.rtl,
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: isBalanceHidden
-                                ? Text(
-                                    _presentedBalance,
-                                    maxLines: 1,
-                                    style: AppTypography.currencyDisplay
-                                        .copyWith(
-                                          color: Colors.white,
-                                          fontWeight: AppTypography.bold,
-                                          letterSpacing: 0.2,
-                                          shadows: const [
-                                            Shadow(
-                                              color: Colors.black45,
-                                              blurRadius: 7,
-                                            ),
-                                          ],
-                                        ),
-                                  )
-                                : RollingNumber(
-                                    value: _presentedBalance,
-                                    textAlign: TextAlign.center,
-                                    overflow: TextOverflow.visible,
-                                    style: AppTypography.currencyDisplay
-                                        .copyWith(
-                                          color: Colors.white,
-                                          fontWeight: AppTypography.bold,
-                                          letterSpacing: -0.5,
-                                          shadows: const [
-                                            Shadow(
-                                              color: Colors.black45,
-                                              blurRadius: 7,
-                                            ),
-                                          ],
-                                        ),
-                                  ),
-                          ),
-                        ),
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.baseline,
+                textBaseline: TextBaseline.alphabetic,
+                children: [
+                  Flexible(
+                    child: Directionality(
+                      textDirection: TextDirection.rtl,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: isBalanceHidden
+                            ? Text(
+                                _presentedBalance,
+                                maxLines: 1,
+                                style: AppTypography.currencyDisplay.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: AppTypography.bold,
+                                  letterSpacing: 0.2,
+                                  shadows: const [
+                                    Shadow(
+                                      color: Colors.black45,
+                                      blurRadius: 7,
+                                    ),
+                                  ],
+                                ),
+                              )
+                            : RollingNumber(
+                                value: _presentedBalance,
+                                textAlign: TextAlign.center,
+                                overflow: TextOverflow.visible,
+                                style: AppTypography.currencyDisplay.copyWith(
+                                  color: Colors.white,
+                                  fontWeight: AppTypography.bold,
+                                  letterSpacing: -0.5,
+                                  shadows: const [
+                                    Shadow(
+                                      color: Colors.black45,
+                                      blurRadius: 7,
+                                    ),
+                                  ],
+                                ),
+                              ),
                       ),
-                      AppSpacing.vXs,
-                      Text(
-                        currencyCode,
-                        style: AppTypography.currencySymbol.copyWith(
-                          color: Colors.white.withValues(alpha: 0.92),
-                          fontWeight: AppTypography.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                AppSpacing.vMd,
-                AppSpacing.vSm,
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Flexible(
-                          child: Text(
-                            walletUuid.isEmpty ? 'XXXXXXXXXX' : walletUuid,
-                            maxLines: 1,
-                            textDirection: TextDirection.ltr,
-                            overflow: TextOverflow.ellipsis,
-                            style: AppTypography.labelMedium.copyWith(
-                              color: Colors.white.withValues(alpha: 0.86),
-                              letterSpacing: 0.2,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                        ),
-                        if (walletUuid.isNotEmpty) ...[
-                          SizedBox(width: AppSpacing.xs),
-                          CustomButton.glass(
-                            icon: Icons.copy_rounded,
-                            iconSize: 13.r,
-                            width: 26.r,
-                            height: 26.r,
-                            tooltip: 'نسخ رقم المحفظة',
-                            onPressed: () {
-                              HapticFeedback.selectionClick();
-                              UrlLauncherService.copyToClipboard(walletUuid);
-                            },
-                          ),
-                        ],
-                      ],
                     ),
+                  ),
+                  AppSpacing.vXs,
+                  Text(
+                    currencyCode,
+                    style: AppTypography.currencySymbol.copyWith(
+                      color: Colors.white.withValues(alpha: 0.92),
+                      fontWeight: AppTypography.bold,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
 
-                    Row(
-                      children: [
-                        if (onReport != null) ...[
-                          CustomButton.glass(
-                            icon: Icons.receipt_long_rounded,
-                            tooltip: 'كشف حساب المحفظة',
-                            onPressed: onReport,
-                          ),
-                          SizedBox(width: AppSpacing.xs),
-                        ],
-                        if (onRefresh != null) ...[
-                          CustomButton.glass(
-                            icon: Icons.sync_rounded,
-                            tooltip: 'تحديث المحفظة',
-                            onPressed: isRefreshing ? null : onRefresh,
-                            loading: isRefreshing,
-                          ),
-                          SizedBox(width: AppSpacing.xs),
-                        ],
-                        CustomButton.glass(
-                          icon: isBalanceHidden
-                              ? Icons.visibility_rounded
-                              : Icons.visibility_off_rounded,
-                          tooltip: isBalanceHidden
-                              ? 'إظهار الرصيد'
-                              : 'إخفاء الرصيد',
-                          onPressed: onToggleVisibility,
-                        ),
-                        if (onAddRecord != null) ...[
-                          SizedBox(width: AppSpacing.xs),
-                          Expanded(
-                            child: CustomButton.glass(
-                              text: 'إضافة سجل',
-                              prefix: Icons.add_rounded,
-                              onPressed: onAddRecord,
-                            ),
-                          ),
-                        ],
-                      ],
+          PositionedDirectional(
+            bottom: 10.w,
+            start: 20.h,
+            end: 20.h,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Row(
+                  children: [
+                    if (onReport != null) ...[
+                      CustomButton.glass(
+                        icon: Icons.receipt_long_rounded,
+                        tooltip: 'كشف حساب المحفظة',
+                        onPressed: onReport,
+                      ),
+                      SizedBox(width: AppSpacing.xs),
+                    ],
+                    if (onRefresh != null) ...[
+                      CustomButton.glass(
+                        icon: Icons.sync_rounded,
+                        tooltip: 'تحديث المحفظة',
+                        onPressed: isRefreshing ? null : onRefresh,
+                        loading: isRefreshing,
+                      ),
+                      SizedBox(width: AppSpacing.xs),
+                    ],
+                    CustomButton.glass(
+                      icon: isBalanceHidden
+                          ? Icons.visibility_rounded
+                          : Icons.visibility_off_rounded,
+                      tooltip: isBalanceHidden
+                          ? 'إظهار الرصيد'
+                          : 'إخفاء الرصيد',
+                      onPressed: onToggleVisibility,
                     ),
+                    if (onAddRecord != null) ...[
+                      SizedBox(width: AppSpacing.xs),
+                      Expanded(
+                        child: CustomButton.glass(
+                          text: 'إضافة سجل',
+                          prefix: Icons.add_rounded,
+                          onPressed: onAddRecord,
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Flexible(
+                      child: Text(
+                        walletUuid.isEmpty ? 'XXXXXXXXXX' : walletUuid,
+                        maxLines: 1,
+                        textDirection: TextDirection.ltr,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.labelMedium.copyWith(
+                          color: Colors.white.withValues(alpha: 0.86),
+                          letterSpacing: 0.2,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (walletUuid.isNotEmpty) ...[
+                      SizedBox(width: AppSpacing.xs),
+                      CustomButton.glass(
+                        icon: Icons.copy_rounded,
+                        iconSize: 13.r,
+                        width: 26.r,
+                        height: 26.r,
+                        tooltip: 'نسخ رقم المحفظة',
+                        onPressed: () {
+                          HapticFeedback.selectionClick();
+                          UrlLauncherService.copyToClipboard(walletUuid);
+                        },
+                      ),
+                    ],
                   ],
                 ),
               ],
