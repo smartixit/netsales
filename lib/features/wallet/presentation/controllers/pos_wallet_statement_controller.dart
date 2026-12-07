@@ -330,6 +330,11 @@ class PosWalletStatementController extends GetxController
     });
   }
 
+  void prepareCreditLimitEditor() {
+    creditLimitController.text =
+        wallet.value?.creditLimit?.toStringAsFixed(2) ?? '';
+  }
+
   Future<bool> submitCreditLimit() async {
     if (creditLimitFormKey.currentState?.validate() != true) return false;
     final amount = double.tryParse(
