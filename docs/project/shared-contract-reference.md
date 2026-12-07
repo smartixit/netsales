@@ -137,3 +137,14 @@ POS invoices and procurement flows support both CASH and CREDIT. CREDIT may incl
 - Flutter tags each authenticated request with a local-only monotonically increasing session generation. The value is not transmitted to Laravel. A terminal response from an older generation must not terminate a newer login.
 - `POST /api/v1/scheduled-tasks/catchup` remains the mobile activity-tick URL. Network/POS system roles receive only `scheduled_tasks.run_activity_tick`; Laravel executes the bounded activity tick and rejects `force=true` or a supplied `task`. Platform administrative execution remains gated by `scheduled_tasks.run_catchup`.
 - The application must continue sending `force=false` or omit it, and must not send an administrative `task` selector from its foreground heartbeat.
+
+
+## Transaction discount-origin display contract
+
+Request and invoice item resources expose the nullable `is_custom_discount` field. Flutter domain entities and models must preserve all three states:
+
+- `true`: show “خصم خاص” (POS-specific discount).
+- `false`: show “خصم تعاقدي” / package default discount.
+- `null`: legacy or otherwise unknown origin; show a neutral “خصم مسجل” label and explicitly note that the source is unavailable in the audit detail. Never infer the historic origin from the package's current discount configuration.
+
+Invoice details and procurement-request details must use the transaction item's persisted origin, not the nested package catalogue's current `procurement_pricing.is_custom` value. This field is descriptive only and cannot affect financial calculation or authorization.

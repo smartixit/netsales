@@ -265,6 +265,7 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
                         voucherPrice: invoice.items[i].voucherPrice,
                         hasDiscount: invoice.items[i].hasDiscount,
                         itemDiscount: invoice.items[i].itemDiscount,
+                        isCustomDiscount: invoice.items[i].isCustomDiscount,
                         balanceDisplay: invoice
                             .items[i]
                             .voucherPackage

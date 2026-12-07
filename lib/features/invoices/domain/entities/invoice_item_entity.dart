@@ -11,6 +11,7 @@ class InvoiceItemEntity {
   final double voucherPrice;
   final int voucherCount;
   final double itemDiscount;
+  final bool? isCustomDiscount;
   final double itemTotalAmount;
   final String? createdAt;
   final String? updatedAt;
@@ -25,6 +26,7 @@ class InvoiceItemEntity {
     required this.voucherPrice,
     required this.voucherCount,
     this.itemDiscount = 0.0,
+    this.isCustomDiscount,
     required this.itemTotalAmount,
     this.createdAt,
     this.updatedAt,

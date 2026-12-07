@@ -27,7 +27,7 @@ class DocumentPackageItemCard extends StatelessWidget {
   final double voucherPrice;
   final bool hasDiscount;
   final double itemDiscount;
-  final bool isCustomDiscount;
+  final bool? isCustomDiscount;
   final String? discountLabel;
   final String? balanceDisplay;
   final String? validityDisplay;
@@ -51,7 +51,7 @@ class DocumentPackageItemCard extends StatelessWidget {
     required this.voucherPrice,
     this.hasDiscount = false,
     this.itemDiscount = 0.0,
-    this.isCustomDiscount = false,
+    this.isCustomDiscount,
     this.discountLabel,
     this.balanceDisplay,
     this.validityDisplay,
@@ -66,10 +66,23 @@ class DocumentPackageItemCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    final resolvedDiscountLabel = discountLabel ??
-        (isCustomDiscount
-            ? 'خصم خاص'
-            : (hasDiscount ? 'خصم تعاقدي' : null));
+    final resolvedDiscountLabel =
+        discountLabel ??
+        switch (isCustomDiscount) {
+          true => 'خصم خاص',
+          false => hasDiscount ? 'خصم تعاقدي' : null,
+          null => hasDiscount ? 'خصم مسجل' : null,
+        };
+    final discountColor = switch (isCustomDiscount) {
+      true => colors.success,
+      false => colors.skyAccent,
+      null => colors.onSurfaceVariant,
+    };
+    final discountIcon = switch (isCustomDiscount) {
+      true => Icons.storefront_rounded,
+      false => Icons.auto_awesome_rounded,
+      null => Icons.sell_outlined,
+    };
 
     final effectiveAuditRows = customAuditRows ??
         [
@@ -81,9 +94,11 @@ class DocumentPackageItemCard extends StatelessWidget {
           ),
           if (hasDiscount)
             DocumentItemAuditRowData(
-              label: isCustomDiscount
-                  ? 'الخصم الخاص الممنوح (مخصص لنقطتك)'
-                  : 'الخصم الافتراضي للباقة (تعاقدي)',
+              label: switch (isCustomDiscount) {
+                true => 'الخصم الخاص الممنوح (مخصص لنقطتك)',
+                false => 'الخصم الافتراضي للباقة',
+                null => 'خصم مسجل (مصدره غير متاح)',
+              },
               amount: '-${AmountFormatter.formatValue(itemDiscount)}',
               isDiscount: true,
             ),
@@ -216,9 +231,7 @@ class DocumentPackageItemCard extends StatelessWidget {
                 Icon(
                   Icons.sell_outlined,
                   size: 12.r,
-                  color: hasDiscount
-                      ? (isCustomDiscount ? colors.success : colors.skyAccent)
-                      : colors.primary,
+                  color: hasDiscount ? discountColor : colors.primary,
                 ),
                 SizedBox(width: 4.w),
                 Text(
@@ -249,29 +262,22 @@ class DocumentPackageItemCard extends StatelessWidget {
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 6.w, vertical: 2.h),
                   decoration: BoxDecoration(
-                    color: (isCustomDiscount ? colors.success : colors.skyAccent)
-                        .withValues(alpha: 0.12),
+                    color: discountColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(5.r),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        isCustomDiscount
-                            ? Icons.storefront_rounded
-                            : Icons.auto_awesome_rounded,
+                        discountIcon,
                         size: 10.r,
-                        color: isCustomDiscount
-                            ? colors.success
-                            : colors.skyAccent,
+                        color: discountColor,
                       ),
                       SizedBox(width: 3.w),
                       Text(
                         '$resolvedDiscountLabel: ${AmountFormatter.formatValue(itemDiscount)}',
                         style: AppTypography.caption.copyWith(
-                          color: isCustomDiscount
-                              ? colors.success
-                              : colors.skyAccent,
+                          color: discountColor,
                           fontWeight: FontWeight.w700,
                           fontSize: 9.5.sp,
                         ),
