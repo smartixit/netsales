@@ -155,20 +155,16 @@ void main() {
       );
     }
 
-    testWidgets(
-      'lays out the complete card at a narrow mobile width',
-      (tester) async {
-        await tester.pumpWidget(buildTestApp(buildWalletCard(width: 280)));
-        await tester.pump();
+    testWidgets('lays out the complete card at a narrow mobile width', (
+      tester,
+    ) async {
+      await tester.pumpWidget(buildTestApp(buildWalletCard(width: 280)));
+      await tester.pump();
 
-        expect(find.text('محفظة نقطة البيع الرئيسية'), findsOneWidget);
-        expect(
-          tester.getSize(find.byType(CustomWalletBalanceCard)).width,
-          280,
-        );
-        expect(tester.takeException(), isNull);
-      },
-    );
+      expect(find.text('محفظة نقطة البيع الرئيسية'), findsOneWidget);
+      expect(tester.getSize(find.byType(CustomWalletBalanceCard)).width, 280);
+      expect(tester.takeException(), isNull);
+    });
 
     testWidgets('uses the wallet image as its only background asset', (
       tester,
@@ -268,10 +264,7 @@ void main() {
           expect(find.byType(CustomWalletBalanceCard), findsOneWidget);
           expect(find.text('محفظة نقطة البيع الرئيسية'), findsOneWidget);
           expect(find.byTooltip('إضافة سجل'), findsOneWidget);
-          expect(
-            find.text('إضافة سجل'),
-            findsNWidgets(width < 360 ? 0 : 1),
-          );
+          expect(find.text('إضافة سجل'), findsNWidgets(width < 360 ? 0 : 1));
           expect(tester.takeException(), isNull);
         }
       },
@@ -282,11 +275,7 @@ void main() {
       (tester) async {
         await tester.pumpWidget(
           buildTestApp(
-            buildWalletCard(
-              width: 280,
-              onAddRecord: null,
-              walletUuid: '',
-            ),
+            buildWalletCard(width: 280, onAddRecord: null, walletUuid: ''),
           ),
         );
         await tester.pump();

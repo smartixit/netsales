@@ -70,12 +70,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
                 errorBuilder: (_, _, _) => const SizedBox.shrink(),
               ),
               Padding(
-                padding: EdgeInsetsDirectional.fromSTEB(
-                  20.w,
-                  18.h,
-                  20.w,
-                  12.h,
-                ),
+                padding: EdgeInsetsDirectional.fromSTEB(20.w, 18.h, 20.w, 12.h),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
