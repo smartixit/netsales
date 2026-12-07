@@ -17,7 +17,10 @@ class BillingOverviewQuotaSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (features.isEmpty) return const SizedBox.shrink();
+    final quotaFeatures = features
+        .where((feature) => feature.quota != null)
+        .toList(growable: false);
+    if (quotaFeatures.isEmpty) return const SizedBox.shrink();
 
     final colors = AppColors.of(context);
     final columns = AppBreakpoints.columnsFor(context).clamp(1, 3).toInt();
@@ -57,7 +60,7 @@ class BillingOverviewQuotaSection extends StatelessWidget {
         GridView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
-          itemCount: features.length,
+          itemCount: quotaFeatures.length,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
             crossAxisCount: columns,
             crossAxisSpacing: AppSpacing.md,
@@ -65,8 +68,8 @@ class BillingOverviewQuotaSection extends StatelessWidget {
             mainAxisExtent: 256,
           ),
           itemBuilder: (context, index) {
-            final feature = features[index];
-            final quota = feature.quota!;
+            final feature = quotaFeatures[index];
+            final quota = feature.quota;
 
             return CustomSurfaceCard(
               padding: EdgeInsets.all(AppSpacing.md),
