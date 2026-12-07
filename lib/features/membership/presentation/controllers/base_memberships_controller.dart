@@ -207,12 +207,15 @@ abstract class BaseMembershipsController extends GetxController {
       }
       final knownIds = members.map((member) => member.id).toSet();
       members.addAll(page.items.where((member) => knownIds.add(member.id)));
+      if (!_hasServerSummary) _applyLoadedMembersSummary();
       _nextCursor.value = page.nextCursor == cursor ? null : page.nextCursor;
     } catch (error) {
       if (revision == _listRevision &&
           search == _currentSearchQuery &&
           status == statusFilter.value) {
-        loadMoreError.value = error.toString();
+        loadMoreError.value = error is AppException
+            ? error.message
+            : AppException.sanitizeMessage(error);
       }
     } finally {
       if (revision == _listRevision) isLoadingMore.value = false;
@@ -342,11 +345,15 @@ abstract class BaseMembershipsController extends GetxController {
       _invitedMembersCount = _readCount(summary['invited']);
       return;
     }
+    _applyLoadedMembersSummary();
+  }
+
+  void _applyLoadedMembersSummary() {
     _hasServerSummary = false;
-    _totalMembersCount = page.items.length;
-    _activeMembersCount = page.items.where((member) => member.isActive).length;
-    _suspendedMembersCount = page.items.where((member) => member.isSuspended).length;
-    _invitedMembersCount = page.items.where((member) => member.isInvited).length;
+    _totalMembersCount = members.length;
+    _activeMembersCount = members.where((member) => member.isActive).length;
+    _suspendedMembersCount = members.where((member) => member.isSuspended).length;
+    _invitedMembersCount = members.where((member) => member.isInvited).length;
   }
 
   int _readCount(dynamic value) => value is num ? value.toInt() : 0;
