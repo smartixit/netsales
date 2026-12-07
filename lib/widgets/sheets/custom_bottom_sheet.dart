@@ -105,8 +105,7 @@ class CustomBottomSheet extends StatelessWidget {
                 padding: EdgeInsets.only(bottom: AppSpacing.sm),
                 child: CustomInteractiveBounce(
                   onTap: () {
-                    Get.back<void>();
-                    item.onTap();
+                    Get.back<CustomBottomSheetActionItem>(result: item);
                   },
                   child: Container(
                     padding: EdgeInsets.symmetric(
@@ -316,8 +315,8 @@ class CustomBottomSheet extends StatelessWidget {
     required List<CustomBottomSheetActionItem> items,
     bool isDismissible = true,
     bool enableDrag = true,
-  }) {
-    return Get.bottomSheet<T>(
+  }) async {
+    final selectedItem = await Get.bottomSheet<CustomBottomSheetActionItem>(
       CustomBottomSheet.actions(
         title: title,
         subtitle: subtitle,
@@ -329,6 +328,9 @@ class CustomBottomSheet extends StatelessWidget {
       enableDrag: enableDrag,
       backgroundColor: Colors.transparent,
     );
+
+    selectedItem?.onTap();
+    return null;
   }
 
   /// عرض نافذة سفلية لتأكيد عملية
