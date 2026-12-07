@@ -21,7 +21,28 @@ final class PayvTextShapingProvider {
     Uint8List? mediumFontBytes,
     Uint8List? semiBoldFontBytes,
     Uint8List? boldFontBytes,
+    int? missingGlyphFallbackCodePoint,
   }) {
+    if (missingGlyphFallbackCodePoint != null) {
+      if (missingGlyphFallbackCodePoint < 0 ||
+          missingGlyphFallbackCodePoint > 0x10FFFF ||
+          (missingGlyphFallbackCodePoint >= 0xD800 &&
+              missingGlyphFallbackCodePoint <= 0xDFFF)) {
+        throw ArgumentError.value(
+          missingGlyphFallbackCodePoint,
+          'missingGlyphFallbackCodePoint',
+          'Must be a valid Unicode scalar value.',
+        );
+      }
+      if (_isDefaultIgnorable(missingGlyphFallbackCodePoint)) {
+        throw ArgumentError.value(
+          missingGlyphFallbackCodePoint,
+          'missingGlyphFallbackCodePoint',
+          'Must be a visible Unicode scalar value.',
+        );
+      }
+    }
+
     final regularFace = _loadFace(
       fontBytes,
       weight: DocumentFontWeight.regular,
@@ -63,16 +84,19 @@ final class PayvTextShapingProvider {
         DocumentFontWeight.bold: boldFace,
       },
       language: _openTypeLanguageTag(languageTag),
+      missingGlyphFallbackCodePoint: missingGlyphFallbackCodePoint,
     );
   }
 
   PayvTextShapingProvider._({
     required Map<DocumentFontWeight, _PayvFontFace> faces,
     required this._language,
+    required this._missingGlyphFallbackCodePoint,
   }) : _faces = Map<DocumentFontWeight, _PayvFontFace>.unmodifiable(faces);
 
   final Map<DocumentFontWeight, _PayvFontFace> _faces;
   final int _language;
+  final int? _missingGlyphFallbackCodePoint;
 
   /// Backwards-compatible regular face accessors.
   payv.PayvFont get font => fontFor(DocumentFontWeight.regular);
@@ -174,13 +198,16 @@ final class PayvTextShapingProvider {
 
       for (final slice in visualSlices) {
         final runScalars = scalars.sublist(slice.$1, slice.$2);
-        final shaped = face.shaper.shapeScalars(
+        final shapedResult = _shapeRunWithMissingGlyphFallback(
+          face,
           runScalars,
           script: slice.$3,
           language: _language,
           direction: bidiRun.direction,
           clusterBase: slice.$1,
+          missingGlyphFallbackCodePoint: _missingGlyphFallbackCodePoint,
         );
+        final shaped = shapedResult.run;
 
         final clusterSources = _clusterSources(
           shaped,
@@ -211,7 +238,9 @@ final class PayvTextShapingProvider {
           glyphs.add(
             ShapedDocumentGlyph(
               glyphId: info.glyphId,
-              sourceCodepoint: info.codepoint,
+              sourceCodepoint:
+                  shapedResult.replacedCodepoints[info.cluster] ??
+                  info.codepoint,
               cluster: info.cluster,
               sourceCodepoints: clusterSources[index],
               xAdvance: position.xAdvance,
@@ -239,6 +268,118 @@ final class PayvTextShapingProvider {
       visualRuns: visualRuns,
       advance: totalAdvance,
     );
+  }
+
+  static ({
+    payv.ShapedRun run,
+    Map<int, int> replacedCodepoints,
+  }) _shapeRunWithMissingGlyphFallback(
+    _PayvFontFace face,
+    List<int> sourceScalars, {
+    required int script,
+    required int language,
+    required payv.TextDirection direction,
+    required int clusterBase,
+    required int? missingGlyphFallbackCodePoint,
+  }) {
+    var renderScalars = List<int>.of(sourceScalars);
+    final replacedCodepoints = <int, int>{};
+
+    // A missing glyph is handled only when the host explicitly supplies a
+    // visible fallback. The default remains strict so library consumers never
+    // lose unsupported source characters without opting into that behavior.
+    for (var attempt = 0; attempt <= sourceScalars.length; attempt++) {
+      final shaped = face.shaper.shapeScalars(
+        renderScalars,
+        script: script,
+        language: language,
+        direction: direction,
+        clusterBase: clusterBase,
+      );
+      final missingGlyphIndexes = <int>[];
+      for (var index = 0; index < shaped.length; index++) {
+        final info = shaped.infos[index];
+        if (info.glyphId == 0 && !_isDefaultIgnorable(info.codepoint)) {
+          missingGlyphIndexes.add(index);
+        }
+      }
+
+      if (missingGlyphIndexes.isEmpty) {
+        return (
+          run: shaped,
+          replacedCodepoints: Map<int, int>.unmodifiable(replacedCodepoints),
+        );
+      }
+
+      final fallback = missingGlyphFallbackCodePoint;
+      if (fallback == null) {
+        throw DocumentTextGlyphMissingException(
+          shaped.infos[missingGlyphIndexes.first].codepoint,
+        );
+      }
+
+      var replacedAtLeastOne = false;
+      for (final glyphIndex in missingGlyphIndexes) {
+        final info = shaped.infos[glyphIndex];
+        final preferredIndex = (info.cluster - clusterBase)
+            .clamp(0, renderScalars.length - 1)
+            .toInt();
+        final sourceIndex = _nearestScalarIndex(
+          renderScalars,
+          info.codepoint,
+          preferredIndex,
+        );
+        if (sourceIndex == null) {
+          throw DocumentTextGlyphMissingException(info.codepoint);
+        }
+
+        final currentCodepoint = renderScalars[sourceIndex];
+        final originalCodepoint =
+            replacedCodepoints[clusterBase + sourceIndex] ?? currentCodepoint;
+        if (currentCodepoint == fallback) {
+          // The configured fallback itself is not covered by this face.
+          throw DocumentTextGlyphMissingException(originalCodepoint);
+        }
+
+        renderScalars[sourceIndex] = fallback;
+        replacedCodepoints.putIfAbsent(
+          clusterBase + sourceIndex,
+          () => currentCodepoint,
+        );
+        replacedAtLeastOne = true;
+      }
+
+      if (!replacedAtLeastOne) {
+        final info = shaped.infos[missingGlyphIndexes.first];
+        throw DocumentTextGlyphMissingException(info.codepoint);
+      }
+    }
+
+    // The loop is bounded by the number of source scalars. Reaching this
+    // branch means the font or shaper did not converge after substitutions.
+    throw DocumentTextGlyphMissingException(
+      replacedCodepoints.values.isEmpty
+          ? sourceScalars.first
+          : replacedCodepoints.values.first,
+    );
+  }
+
+  static int? _nearestScalarIndex(
+    List<int> scalars,
+    int codepoint,
+    int preferredIndex,
+  ) {
+    int? nearestIndex;
+    var nearestDistance = scalars.length + 1;
+    for (var index = 0; index < scalars.length; index++) {
+      if (scalars[index] != codepoint) continue;
+      final distance = (index - preferredIndex).abs();
+      if (distance < nearestDistance) {
+        nearestIndex = index;
+        nearestDistance = distance;
+      }
+    }
+    return nearestIndex;
   }
 
   static List<(int, int, int)> _intersectScriptRuns(
