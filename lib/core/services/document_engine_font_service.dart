@@ -48,6 +48,9 @@ class DocumentEngineFontService {
       mediumFontBytes: faces[DocumentFontWeight.medium],
       semiBoldFontBytes: faces[DocumentFontWeight.semiBold],
       boldFontBytes: faces[DocumentFontWeight.bold],
+      // Customer data may contain symbols outside IBM Plex Sans Arabic.
+      // Keep invoice generation resilient and draw a clear visible fallback.
+      missingGlyphFallbackCodePoint: 0x003F,
     );
   }
 
