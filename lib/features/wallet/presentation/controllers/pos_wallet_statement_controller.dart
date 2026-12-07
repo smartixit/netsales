@@ -17,6 +17,7 @@ import 'package:netsales/features/wallet/domain/usecases/deposit_pos_wallet_use_
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_by_network_and_pos_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_logs_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/transfer_network_to_pos_wallet_use_case.dart';
+import 'package:netsales/features/wallet/domain/usecases/update_pos_credit_limit_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/withdraw_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/presentation/controllers/wallet_filter_controller.dart';
 import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
@@ -34,6 +35,7 @@ class PosWalletStatementController extends GetxController
     required this.depositPosWalletUseCase,
     required this.withdrawPosWalletUseCase,
     required this.transferNetworkToPosWalletUseCase,
+    required this.updatePosCreditLimitUseCase,
     this.initialNetworkId,
     this.initialPosId,
   });
@@ -43,6 +45,7 @@ class PosWalletStatementController extends GetxController
   final DepositPosWalletUseCase depositPosWalletUseCase;
   final WithdrawPosWalletUseCase withdrawPosWalletUseCase;
   final TransferNetworkToPosWalletUseCase transferNetworkToPosWalletUseCase;
+  final UpdatePosCreditLimitUseCase updatePosCreditLimitUseCase;
   final int? initialNetworkId;
   final int? initialPosId;
 
@@ -74,6 +77,9 @@ class PosWalletStatementController extends GetxController
   final TextEditingController recordStatementController =
       TextEditingController();
   final GlobalKey<FormState> recordFormKey = GlobalKey<FormState>();
+  final TextEditingController creditLimitController = TextEditingController();
+  final GlobalKey<FormState> creditLimitFormKey = GlobalKey<FormState>();
+  final RxBool isUpdatingCreditLimit = false.obs;
 
   final RxnString nextCursor = RxnString();
   final RxBool hasMore = false.obs;
@@ -119,6 +125,7 @@ class PosWalletStatementController extends GetxController
     searchController.dispose();
     recordAmountController.dispose();
     recordStatementController.dispose();
+    creditLimitController.dispose();
     super.onClose();
   }
 
@@ -320,6 +327,76 @@ class PosWalletStatementController extends GetxController
         loadLogs(refresh: true);
       }
     });
+  }
+
+  /// تحديث سقف التسهيل الائتماني وفق الصلاحية والقيود المحاسبية المعتمدة في الخادم.
+  Future<bool> updateCreditLimit(double? creditLimit) async {
+    if (!canManageCreditLimit) {
+      CustomSnackbar.show(
+        title: 'لا تملك الصلاحية',
+        message: 'لا تملك صلاحية إدارة السقف الائتماني لهذه المحفظة.',
+        type: SnackType.warning,
+      );
+      return false;
+    }
+
+    if (isUpdatingCreditLimit.value || wallet.value == null) return false;
+    if (creditLimit != null &&
+        (!creditLimit.isFinite || creditLimit < 0)) {
+      return false;
+    }
+    if (creditLimit != null &&
+        creditLimitFormKey.currentState?.validate() != true) {
+      return false;
+    }
+
+    var submitted = false;
+    var successMessage = '';
+    try {
+      isUpdatingCreditLimit.value = true;
+      await CustomAnimationOverlay.showLoading(
+        message: 'جارٍ تحديث السقف الائتماني...',
+      );
+
+      final result = await updatePosCreditLimitUseCase(
+        walletId: wallet.value!.walletId,
+        creditLimit: creditLimit,
+      );
+      submitted = true;
+      successMessage = result.message;
+      if (!isClosed) {
+        wallet.value = result.wallet;
+        creditLimitController.text =
+            result.wallet.creditLimit?.toStringAsFixed(2) ?? '';
+        await loadLogs(refresh: true);
+      }
+    } on AppException catch (error) {
+      if (!submitted && !isClosed) {
+        CustomSnackbar.show(
+          title: 'تعذر تحديث السقف الائتماني',
+          message: error.message,
+          type: SnackType.error,
+        );
+      }
+    } catch (error) {
+      if (!submitted && !isClosed) {
+        CustomSnackbar.show(
+          title: 'خطأ غير متوقع',
+          message: AppException.sanitizeMessage(error),
+          type: SnackType.error,
+        );
+      }
+    } finally {
+      if (!isClosed) isUpdatingCreditLimit.value = false;
+      if (CustomAnimationOverlay.isShowing) {
+        await CustomAnimationOverlay.hide();
+      }
+    }
+
+    if (submitted && !isClosed) {
+      await CustomAnimationOverlay.showSuccess(message: successMessage);
+    }
+    return submitted;
   }
 
   /// تنفيذ الإيداع أو السحب أو التغذية الذرية من خزينة الشبكة.
