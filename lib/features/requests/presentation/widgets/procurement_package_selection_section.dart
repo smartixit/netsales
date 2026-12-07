@@ -19,7 +19,6 @@ class ProcurementPackageSelectionSection
 
   @override
   Widget build(BuildContext context) {
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -129,8 +128,11 @@ class ProcurementPackageSelectionSection
                                   final customDiscount = controller
                                       .discountForPackage(package.packageId);
                                   final isDiscountLoading =
-                                      controller.isLoadingPackageDiscounts.value ||
-                                      controller.packageDiscountError.value != null;
+                                      controller
+                                          .isLoadingPackageDiscounts
+                                          .value ||
+                                      controller.packageDiscountError.value !=
+                                          null;
                                   final isCashSale =
                                       controller.selectedSaleType.value ==
                                       SaleType.cash;

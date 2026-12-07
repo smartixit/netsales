@@ -344,8 +344,8 @@ class InfinityFreeChallengeInterceptor extends Interceptor {
         options: failedOptions,
         response: failedResponse,
         message:
-            'فشل طلب GET المستقل للتحقق من كوكي الاستضافة؛ '
-            'لم يُعَد إرسال الطلب الأصلي.',
+            'فشل الطلب'
+            'لم يُعَد إرسال الطلب.',
         cause:
             dioError?.error ??
             dioError?.message ??

@@ -95,7 +95,7 @@ class DocumentPackageItemCard extends StatelessWidget {
           if (hasDiscount)
             DocumentItemAuditRowData(
               label: switch (isCustomDiscount) {
-                true => 'الخصم الخاص الممنوح (مخصص لنقطتك)',
+                true => 'الخصم الخاص الممنوح',
                 false => 'الخصم الافتراضي للباقة',
                 null => 'خصم مسجل (مصدره غير متاح)',
               },

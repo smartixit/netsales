@@ -3,6 +3,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/widgets/cards/custom_metric_card_data.dart';
 import 'package:netsales/widgets/cards/custom_metric_display_card.dart';
 import 'package:netsales/widgets/indicators/custom_amount_to_words_banner.dart';
+import 'package:netsales/widgets/layouts/custom_grid_view.dart';
 
 /// شبكة المؤشرات المالية والتشغيلية الموحدة لصفحات التفاصيل (CustomDocumentMetricsStrip)
 ///
@@ -27,56 +28,17 @@ class CustomDocumentMetricsStrip extends StatelessWidget {
     if (metrics.isEmpty) return const SizedBox.shrink();
 
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      mainAxisSize: MainAxisSize.min,
       children: [
-        LayoutBuilder(
-          builder: (context, constraints) {
-            final isCompact = constraints.maxWidth < 520;
-
-            if (isCompact && metrics.length <= 3) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        child: CustomMetricDisplayCard(data: metrics[0]),
-                      ),
-                      AppSpacing.hSm,
-                      Expanded(
-                        child: CustomMetricDisplayCard(data: metrics[1]),
-                      ),
-                    ],
-                  ),
-                  AppSpacing.vSm,
-
-                  for (var i = 2; i < metrics.length; i++) ...[
-                    AppSpacing.vSm,
-                    CustomMetricDisplayCard(data: metrics[i]),
-                  ],
-                ],
-              );
-            }
-
-            if (isCompact && metrics.length == 2) {
-              return Row(
-                children: [
-                  Expanded(child: CustomMetricDisplayCard(data: metrics[0])),
-                  AppSpacing.hSm,
-                  Expanded(child: CustomMetricDisplayCard(data: metrics[1])),
-                ],
-              );
-            }
-
-            return Row(
-              children: [
-                for (var i = 0; i < metrics.length; i++) ...[
-                  if (i > 0) AppSpacing.hSm,
-                  Expanded(child: CustomMetricDisplayCard(data: metrics[i])),
-                ],
-              ],
-            );
+        CustomGridView<CustomMetricCardData>(
+          shrinkWrap: true,
+          physics: NeverScrollableScrollPhysics(),
+          mainAxisSpacing: 5,
+          crossAxisSpacing: 5,
+          minItemWidth: 150,
+          maxItemWidth: 200,
+          items: metrics,
+          itemBuilder: (context, item, index) {
+            return CustomMetricDisplayCard(data: item);
           },
         ),
 

@@ -174,12 +174,10 @@ class ProcurementOrdersScreen extends GetView<BaseProcurementOrdersController> {
 
     if (embedded) return content;
 
-    return Obx(
-      () => CustomAppScaffold(
-        appBarTitle: controller.pageTitle,
-        applyDefaultContentPadding: true,
-        body: content,
-      ),
+    return CustomAppScaffold(
+      appBarTitle: controller.pageTitle,
+      applyDefaultContentPadding: true,
+      body: content,
     );
   }
 }
