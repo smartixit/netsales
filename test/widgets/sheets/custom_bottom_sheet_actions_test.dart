@@ -44,13 +44,16 @@ void main() {
                                 },
                               ),
                             ],
-                            onSelect: (item) =>
-                                Get.back<CustomBottomSheetActionItem>(
-                                  result: item,
+                            onSelect: (selection) =>
+                                Get.back<MembershipActionSelection>(
+                                  result: selection,
                                 ),
                           ),
                         );
-                    selectedItem?.onTap();
+                    if (selectedItem != null) {
+                      await selectedItem.routeCompletion;
+                      selectedItem.item.onTap();
+                    }
                   }());
                 },
                 child: const Text('فتح الخيارات'),
