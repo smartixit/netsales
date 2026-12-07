@@ -229,6 +229,8 @@ class MembershipPresentationCoordinator {
         ),
     ];
 
+    if (items.isEmpty) return;
+
     CustomBottomSheet.showActions<void>(
       title: 'إجراءات العضو: ${member.displayFullName}',
       leadingIcon: Icons.badge_outlined,
