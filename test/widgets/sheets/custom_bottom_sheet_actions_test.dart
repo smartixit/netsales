@@ -27,7 +27,7 @@ void main() {
                   unawaited(() async {
                     final selectedItem =
                         await CustomBottomSheet.show<
-                          CustomBottomSheetActionItem
+                          MembershipActionSelection
                         >(
                           title: 'إجراءات العضو',
                           child: MemberActionsSheet(
