@@ -329,6 +329,15 @@ class PosWalletStatementController extends GetxController
     });
   }
 
+  Future<bool> submitCreditLimit() async {
+    if (creditLimitFormKey.currentState?.validate() != true) return false;
+    final amount = double.tryParse(
+      AmountFormatter.clean(creditLimitController.text),
+    );
+    if (amount == null || !amount.isFinite || amount < 0) return false;
+    return updateCreditLimit(amount);
+  }
+
   /// تحديث سقف التسهيل الائتماني وفق الصلاحية والقيود المحاسبية المعتمدة في الخادم.
   Future<bool> updateCreditLimit(double? creditLimit) async {
     if (!canManageCreditLimit) {
