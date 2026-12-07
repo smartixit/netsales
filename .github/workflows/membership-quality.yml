@@ -1,0 +1,55 @@
+name: Membership Quality Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'lib/features/membership/**'
+      - 'test/membership/**'
+      - '.github/workflows/membership-quality.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: membership-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  membership-quality:
+    name: Format, analyze and test membership
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - name: Checkout pull request source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref || github.ref_name }}
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Verify Dart formatting
+        run: >-
+          dart format --output=none --set-exit-if-changed
+          lib/features/membership
+          test/membership
+
+      - name: Analyze membership implementation and tests
+        run: >-
+          flutter analyze --no-pub
+          lib/features/membership
+          test/membership
+
+      - name: Run membership controller and widget regression tests
+        run: flutter test --no-pub test/membership
