@@ -20,6 +20,7 @@ import 'package:netsales/features/wallet/domain/usecases/deposit_pos_wallet_use_
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_by_network_and_pos_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_logs_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/transfer_network_to_pos_wallet_use_case.dart';
+import 'package:netsales/features/wallet/domain/usecases/update_pos_credit_limit_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/withdraw_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart';
 
@@ -37,6 +38,9 @@ class MockPosWalletRepository implements PosWalletRepository {
   int depositCalls = 0;
   int withdrawCalls = 0;
   int transferCalls = 0;
+  int creditLimitCalls = 0;
+  final List<double?> requestedCreditLimits = [];
+  PosWalletOperationResultEntity? creditLimitResult;
 
   @override
   Future<PosWalletEntity> getWalletByNetworkAndPos({
@@ -118,11 +122,16 @@ class MockPosWalletRepository implements PosWalletRepository {
   }
 
   @override
-  Future<PosWalletEntity> updateCreditLimit({
+  Future<PosWalletOperationResultEntity> updateCreditLimit({
     required int walletId,
     required double? creditLimit,
   }) async {
-    return stubbedWallet!;
+    creditLimitCalls++;
+    requestedCreditLimits.add(creditLimit);
+    return creditLimitResult ?? PosWalletOperationResultEntity(
+      wallet: stubbedWallet!,
+      message: 'تم تحديث السقف الائتماني.',
+    );
   }
 }
 
@@ -164,9 +173,20 @@ PosWalletStatementController _controller(MockPosWalletRepository repository) =>
       withdrawPosWalletUseCase: WithdrawPosWalletUseCase(repository),
       transferNetworkToPosWalletUseCase:
           TransferNetworkToPosWalletUseCase(repository),
+      updatePosCreditLimitUseCase:
+          UpdatePosCreditLimitUseCase(repository),
       initialNetworkId: 10,
       initialPosId: 20,
     );
+
+void _grantNetworkPermissions(Iterable<String> permissions) {
+  PermissionService.to.setWorkspaceContext(
+    scope: RoleScope.network,
+    tenantId: 10,
+    roleKey: 'NETWORK_OWNER',
+    permissions: permissions,
+  );
+}
 
 void _grantPosPermissions(Iterable<String> permissions) {
   PermissionService.to.setWorkspaceContext(
@@ -418,6 +438,7 @@ void main() {
       controller.searchController.dispose();
       controller.recordAmountController.dispose();
       controller.recordStatementController.dispose();
+      controller.creditLimitController.dispose();
       PermissionService.instance.clear();
     });
 
@@ -580,6 +601,61 @@ void main() {
         expect(controller.wallet.value?.walletBalance, 1250);
         expect(repository.depositCalls, 1);
         expect(repository.requestedCursors, [null]);
+      },
+    );
+
+    testWidgets(
+      'updates credit limit through the network-scoped permission and keeps backend message result',
+      (tester) async {
+        _grantNetworkPermissions([AppPermissions.posWalletsManageCreditLimit]);
+        final updatedWallet = PosWalletEntity(
+          walletId: 1,
+          networkId: 10,
+          posId: 20,
+          walletUuid: 'WAL-1',
+          walletBalance: 1000,
+          openingBalance: 0,
+          currencyCode: 'YER',
+          creditLimit: 25000,
+          availableOverdraftCapacity: 25000,
+          totalPurchasingPower: 26000,
+          status: true,
+          isOverdrawn: false,
+          debitAmount: 0,
+          creditAmount: 1000,
+        );
+        repository.creditLimitResult = PosWalletOperationResultEntity(
+          wallet: updatedWallet,
+          message: 'اعتمد الخادم السقف الائتماني الجديد.',
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Form(
+              key: controller.creditLimitFormKey,
+              child: const SizedBox(),
+            ),
+          ),
+        );
+        controller.creditLimitController.text = '25000';
+
+        final success = await controller.submitCreditLimit();
+
+        expect(success, isTrue);
+        expect(repository.creditLimitCalls, 1);
+        expect(repository.requestedCreditLimits, [25000]);
+        expect(controller.wallet.value?.creditLimit, 25000);
+      },
+    );
+
+    test(
+      'does not call credit limit mutation without network management permission',
+      () async {
+        PermissionService.instance.clear();
+
+        final success = await controller.updateCreditLimit(30000);
+
+        expect(success, isFalse);
+        expect(repository.creditLimitCalls, 0);
       },
     );
 
