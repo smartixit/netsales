@@ -5,8 +5,8 @@ import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/features/membership/domain/entities/member_user_entity.dart';
 import 'package:netsales/features/membership/domain/entities/membership_role_entity.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
-import 'package:netsales/features/membership/presentation/widgets/membership_roster_section.dart';
 import 'package:netsales/features/membership/presentation/widgets/membership_card.dart';
+import 'package:netsales/features/membership/presentation/widgets/membership_roster_section.dart';
 
 void main() {
   Widget harness(Widget child) {
