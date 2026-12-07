@@ -133,7 +133,7 @@ class PosWalletRepositoryImpl implements PosWalletRepository {
   }
 
   @override
-  Future<PosWalletEntity> updateCreditLimit({
+  Future<PosWalletOperationResultEntity> updateCreditLimit({
     required int walletId,
     required double? creditLimit,
   }) async {
@@ -143,6 +143,9 @@ class PosWalletRepositoryImpl implements PosWalletRepository {
       walletId,
       payload,
     );
-    return response.data!;
+    return PosWalletOperationResultEntity(
+      wallet: response.data!,
+      message: response.message,
+    );
   }
 }
