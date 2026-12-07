@@ -270,10 +270,8 @@ final class PayvTextShapingProvider {
     );
   }
 
-  static ({
-    payv.ShapedRun run,
-    Map<int, int> replacedCodepoints,
-  }) _shapeRunWithMissingGlyphFallback(
+  static ({payv.ShapedRun run, Map<int, int> replacedCodepoints})
+  _shapeRunWithMissingGlyphFallback(
     _PayvFontFace face,
     List<int> sourceScalars, {
     required int script,
