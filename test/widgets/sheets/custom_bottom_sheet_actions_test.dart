@@ -90,9 +90,7 @@ void main() {
                 onPressed: () {
                   unawaited(() async {
                     final selection =
-                        await CustomBottomSheet.show<
-                          MembershipActionSelection
-                        >(
+                        await CustomBottomSheet.show<MembershipActionSelection>(
                           title: 'إجراءات العضو',
                           child: MemberActionsSheet(
                             items: [
