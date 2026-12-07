@@ -22,8 +22,7 @@ class PosWalletCreditLimitSheet extends StatelessWidget {
   ) async {
     final wallet = controller.wallet.value;
     if (wallet == null || !controller.canManageCreditLimit) return;
-    controller.creditLimitController.text =
-        wallet.creditLimit?.toStringAsFixed(2) ?? '';
+    controller.prepareCreditLimitEditor();
 
     await CustomBottomSheet.show<void>(
       title: 'إدارة السقف الائتماني',
