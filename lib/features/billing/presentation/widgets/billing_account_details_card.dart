@@ -77,7 +77,7 @@ class BillingAccountDetailsCard extends StatelessWidget {
               crossAxisCount: columns,
               crossAxisSpacing: AppSpacing.lg,
               mainAxisSpacing: AppSpacing.lg,
-              mainAxisExtent: 64,
+              mainAxisExtent: 72,
             ),
             children: [
               Column(
