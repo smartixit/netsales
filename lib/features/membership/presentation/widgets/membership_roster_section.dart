@@ -5,7 +5,7 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/membership/domain/entities/workspace_member_entity.dart';
 import 'package:netsales/features/membership/presentation/widgets/membership_card.dart';
 
-/// One continuous roster surface that keeps member identity in a compact rhythm.
+/// Lazy, visually continuous member roster within the membership scroll view.
 class MembershipRosterSection extends StatelessWidget {
   const MembershipRosterSection({
     super.key,
@@ -29,63 +29,70 @@ class MembershipRosterSection extends StatelessWidget {
         ? '$totalCount عضو'
         : '${members.length} عضو محمّل';
 
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Padding(
-          padding: EdgeInsets.only(bottom: AppSpacing.xs),
-          child: Row(
-            children: [
-              Text(
-                'الأعضاء',
-                style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                  color: colors.onSurface,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const Spacer(),
-              Text(
-                countLabel,
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: colors.onSurfaceVariant,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-          ),
-        ),
-        ClipRRect(
-          borderRadius: BorderRadius.circular(18.r),
-          child: Container(
-            width: double.infinity,
-            decoration: BoxDecoration(
-              color: colors.surface,
-              borderRadius: BorderRadius.circular(18.r),
-              border: Border.all(
-                color: colors.outlineVariant.withValues(alpha: .42),
-              ),
-            ),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: AppSpacing.xs),
+            child: Row(
               children: [
-                for (var index = 0; index < members.length; index++) ...[
-                  if (index > 0)
-                    Divider(
-                      height: 1,
-                      thickness: .7,
-                      indent: 14.r,
-                      endIndent: 14.r,
-                      color: colors.outlineVariant.withValues(alpha: .55),
-                    ),
-                  MembershipCard(
-                    key: ValueKey<String>('workspace-member-${members[index].id}'),
-                    member: members[index],
-                    onTap: () => onMemberTap(members[index]),
-                    actions: actionsBuilder(members[index]),
+                Text(
+                  'الأعضاء',
+                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w800,
                   ),
-                ],
+                ),
+                const Spacer(),
+                Text(
+                  countLabel,
+                  style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ],
             ),
+          ),
+        ),
+        SliverList(
+          delegate: SliverChildBuilderDelegate(
+            (context, index) {
+              final member = members[index];
+              final isFirst = index == 0;
+              final isLast = index == members.length - 1;
+              return Container(
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  border: BorderDirectional(
+                    start: BorderSide(
+                      color: colors.outlineVariant.withValues(alpha: .42),
+                    ),
+                    end: BorderSide(
+                      color: colors.outlineVariant.withValues(alpha: .42),
+                    ),
+                    top: BorderSide(
+                      color: colors.outlineVariant.withValues(alpha: .42),
+                    ),
+                    bottom: BorderSide(
+                      color: colors.outlineVariant.withValues(alpha: .42),
+                    ),
+                  ),
+                  borderRadius: BorderRadius.vertical(
+                    top: isFirst ? Radius.circular(18.r) : Radius.zero,
+                    bottom: isLast ? Radius.circular(18.r) : Radius.zero,
+                  ),
+                ),
+                clipBehavior: Clip.antiAlias,
+                child: MembershipCard(
+                  key: ValueKey<String>('workspace-member-${member.id}'),
+                  member: member,
+                  onTap: () => onMemberTap(member),
+                  actions: actionsBuilder(member),
+                ),
+              );
+            },
+            childCount: members.length,
           ),
         ),
       ],
