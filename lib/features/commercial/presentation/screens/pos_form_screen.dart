@@ -46,8 +46,7 @@ class PosFormScreen extends GetView<PosFormController> {
                 title: controller.isEditing
                     ? 'تعديل نقطة البيع'
                     : 'إنشاء نقطة بيع جديدة',
-                subtitle:
-                    'بيانات الكيان الأساسية فقط؛ لا تتغير العلاقات أو العضويات أو الالتزامات المالية هنا.',
+                subtitle: 'بيانات الكيان الأساسية فقط؛ لا تتغير العلاقات أو العضويات أو الالتزامات المالية هنا.',
                 icon: Icons.storefront_rounded,
               ),
               AppSpacing.vMd,
@@ -69,10 +68,8 @@ class PosFormScreen extends GetView<PosFormController> {
                 selectedDirectorate: controller.selectedDirectorate,
                 isLoadingGovernorates: controller.isLoadingGovernorates,
                 isLoadingDirectorates: controller.isLoadingDirectorates,
-                governoratesErrorMessage:
-                    controller.governoratesErrorMessage,
-                directoratesErrorMessage:
-                    controller.directoratesErrorMessage,
+                governoratesErrorMessage: controller.governoratesErrorMessage,
+                directoratesErrorMessage: controller.directoratesErrorMessage,
                 onGovernorateChanged: controller.onGovernorateChanged,
                 onDirectorateChanged: (value) {
                   controller.selectedDirectorate.value = value;

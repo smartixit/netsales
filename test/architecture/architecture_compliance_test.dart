@@ -10,10 +10,9 @@ void main() {
       expect(featuresDir.existsSync(), isTrue);
     });
 
-    final featureSubDirs = featuresDir
-        .listSync()
-        .whereType<Directory>()
-        .toList(growable: false);
+    final featureSubDirs = featuresDir.listSync().whereType<Directory>().toList(
+      growable: false,
+    );
 
     test('Zero StatefulWidget or setState in ALL lib/features/', () {
       final violations = <String>[];
@@ -134,32 +133,35 @@ void main() {
       );
     });
 
-    test('Zero raw Switch or Switch.adaptive in lib/ (must use CustomSwitch)', () {
-      final libDir = Directory('lib');
-      final dartFiles = libDir
-          .listSync(recursive: true)
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.dart'))
-          .where((f) => !f.path.endsWith('custom_switch.dart'));
+    test(
+      'Zero raw Switch or Switch.adaptive in lib/ (must use CustomSwitch)',
+      () {
+        final libDir = Directory('lib');
+        final dartFiles = libDir
+            .listSync(recursive: true)
+            .whereType<File>()
+            .where((f) => f.path.endsWith('.dart'))
+            .where((f) => !f.path.endsWith('custom_switch.dart'));
 
-      final violations = <String>[];
+        final violations = <String>[];
 
-      for (final file in dartFiles) {
-        final content = file.readAsStringSync();
-        if (content.contains('Switch.adaptive(') ||
-            RegExp(r'\bSwitch\(').hasMatch(content)) {
-          violations.add(file.path);
+        for (final file in dartFiles) {
+          final content = file.readAsStringSync();
+          if (content.contains('Switch.adaptive(') ||
+              RegExp(r'\bSwitch\(').hasMatch(content)) {
+            violations.add(file.path);
+          }
         }
-      }
 
-      expect(
-        violations,
-        isEmpty,
-        reason:
-            'All switch controls must use CustomSwitch from lib/widgets/inputs/custom_switch.dart. '
-            'Violations found in: $violations',
-      );
-    });
+        expect(
+          violations,
+          isEmpty,
+          reason:
+              'All switch controls must use CustomSwitch from lib/widgets/inputs/custom_switch.dart. '
+              'Violations found in: $violations',
+        );
+      },
+    );
 
     test('Commercial directory controllers use server-side search and pagination', () {
       const controllerPaths = [
@@ -185,80 +187,101 @@ void main() {
       }
     });
 
-    test('Public settings GetX lifecycle loads cache without starting a request', () {
-      final serviceFile = File(
-        'lib/core/services/public_settings_service.dart',
-      );
-      expect(serviceFile.existsSync(), isTrue);
+    test(
+      'Public settings GetX lifecycle loads cache without starting a request',
+      () {
+        final serviceFile = File(
+          'lib/core/services/public_settings_service.dart',
+        );
+        expect(serviceFile.existsSync(), isTrue);
 
-      final content = serviceFile.readAsStringSync();
-      final onInit = RegExp(
-        r'void onInit\(\)\s*\{([\s\S]*?)\n  \}',
-      ).firstMatch(content);
+        final content = serviceFile.readAsStringSync();
+        final onInit = RegExp(r'void onInit\(\)\s*\{([\s\S]*?)\n  \}')
+            .firstMatch(content);
 
-      expect(onInit, isNotNull);
-      expect(onInit!.group(1), contains('_loadFromLocalCache();'));
-      expect(onInit.group(1), isNot(contains('fetchSettings')));
-    });
+        expect(onInit, isNotNull);
+        expect(onInit!.group(1), contains('_loadFromLocalCache();'));
+        expect(onInit.group(1), isNot(contains('fetchSettings')));
+      },
+    );
 
-    test('Splash refreshes public settings only after connectivity initialization', () {
-      final splashFile = File(
-        'lib/features/splash/data/datasources/splash_local_data_source_impl.dart',
-      );
-      expect(splashFile.existsSync(), isTrue);
+    test(
+      'Splash refreshes public settings only after connectivity initialization',
+      () {
+        final splashFile = File(
+          'lib/features/splash/data/datasources/splash_local_data_source_impl.dart',
+        );
+        expect(splashFile.existsSync(), isTrue);
 
-      final content = splashFile.readAsStringSync();
-      final parallelInitialization = RegExp(
-        r'await Future\.wait\(\s*\[([\s\S]*?)\]\s*\);',
-      ).firstMatch(content);
+        final content = splashFile.readAsStringSync();
+        final parallelInitialization = RegExp(
+          r'await Future\.wait\(\s*\[([\s\S]*?)\]\s*\);',
+        ).firstMatch(content);
 
-      expect(parallelInitialization, isNotNull);
-      expect(
-        parallelInitialization!.group(1),
-        isNot(contains('InternetConnectionService')),
-      );
-      expect(
-        parallelInitialization.group(1),
-        isNot(contains('PublicSettingsService')),
-      );
+        expect(parallelInitialization, isNotNull);
+        expect(
+          parallelInitialization!.group(1),
+          isNot(contains('InternetConnectionService')),
+        );
+        expect(
+          parallelInitialization.group(1),
+          isNot(contains('PublicSettingsService')),
+        );
 
-      final connectivityInitialization = content.indexOf(
-        'await InternetConnectionService.instance.initialize();',
-      );
-      final connectivityGuard = content.indexOf(
-        'if (InternetConnectionService.instance.isConnected)',
-      );
-      final settingsRefresh = content.indexOf(
-        'PublicSettingsService.instance.fetchSettings()',
-      );
+        final connectivityInitialization = content.indexOf(
+          'await InternetConnectionService.instance.initialize();',
+        );
+        final connectivityGuard = content.indexOf(
+          'if (InternetConnectionService.instance.isConnected)',
+        );
+        final settingsRefresh = content.indexOf(
+          'PublicSettingsService.instance.fetchSettings()',
+        );
 
-      expect(connectivityInitialization, greaterThanOrEqualTo(0));
-      expect(connectivityGuard, greaterThan(connectivityInitialization));
-      expect(settingsRefresh, greaterThan(connectivityGuard));
-    });
+        expect(connectivityInitialization, greaterThanOrEqualTo(0));
+        expect(connectivityGuard, greaterThan(connectivityInitialization));
+        expect(settingsRefresh, greaterThan(connectivityGuard));
+      },
+    );
 
     test('Bootstrap restores the device before the local session and connectivity before optional network services', () {
-      final file = File('lib/features/splash/data/datasources/splash_local_data_source_impl.dart');
+      final file = File(
+        'lib/features/splash/data/datasources/splash_local_data_source_impl.dart',
+      );
       final content = file.readAsStringSync();
       final deviceInit = content.indexOf('DeviceService.instance.init()');
       final sessionInit = content.indexOf('SessionService.instance.init()');
       final workspaceInit = content.indexOf('WorkspaceService.instance.init()');
-      final connectivityInit = content.indexOf('InternetConnectionService.instance.initialize()');
-      final pushInit = content.indexOf('PushNotificationService.instance.init()');
+      final connectivityInit = content.indexOf(
+        'InternetConnectionService.instance.initialize()',
+      );
+      final pushInit = content.indexOf(
+        'PushNotificationService.instance.init()',
+      );
 
       expect(deviceInit, greaterThanOrEqualTo(0));
       expect(sessionInit, greaterThan(deviceInit));
       expect(workspaceInit, greaterThan(sessionInit));
       expect(connectivityInit, greaterThan(workspaceInit));
       expect(pushInit, greaterThan(connectivityInit));
-      expect(content, isNot(contains('ServerTaskRunnerService.to.runCatchupTasks')));
-      expect(content, isNot(contains('ServerTaskRunnerService.to.startForegroundHeartbeat')));
+      expect(
+        content,
+        isNot(contains('ServerTaskRunnerService.to.runCatchupTasks')),
+      );
+      expect(
+        content,
+        isNot(contains('ServerTaskRunnerService.to.startForegroundHeartbeat')),
+      );
     });
 
     test('Session verification preserves the distinction between 401, 403, and temporary failures', () {
-      final file = File('lib/features/splash/data/datasources/splash_local_data_source_impl.dart');
+      final file = File(
+        'lib/features/splash/data/datasources/splash_local_data_source_impl.dart',
+      );
       final content = file.readAsStringSync();
-      final validationStart = content.indexOf('Future<SessionValidationResult> validateSessionWithServer()');
+      final validationStart = content.indexOf(
+        'Future<SessionValidationResult> validateSessionWithServer()',
+      );
       final validation = content.substring(validationStart);
 
       expect(validation, contains('response.statusCode == 401'));
@@ -269,21 +292,28 @@ void main() {
     });
 
     test('Protected routes require a server-verified session', () {
-      final authGuard = File('lib/core/routing/middlewares/auth_guard.dart').readAsStringSync();
-      final workspaceGuard = File('lib/core/routing/middlewares/workspace_guard.dart').readAsStringSync();
+      final authGuard = File('lib/core/routing/middlewares/auth_guard.dart')
+          .readAsStringSync();
+      final workspaceGuard = File(
+        'lib/core/routing/middlewares/workspace_guard.dart',
+      ).readAsStringSync();
       expect(authGuard, contains('!SessionService.to.isSessionVerified'));
       expect(workspaceGuard, contains('!SessionService.to.isSessionVerified'));
     });
 
-    test('Restored sessions do not synchronize FCM until server verification', () {
-      final session = File('lib/core/services/session_service.dart').readAsStringSync();
-      final initStart = session.indexOf('Future<SessionService> init()');
-      final startSession = session.indexOf('Future<void> startSession');
-      final initBody = session.substring(initStart, startSession);
-      expect(initBody, isNot(contains('syncTokenWithBackend')));
-      expect(session, contains('bool get isSessionVerified'));
-      expect(session, contains('void markSessionVerified()'));
-    });
+    test(
+      'Restored sessions do not synchronize FCM until server verification',
+      () {
+        final session = File('lib/core/services/session_service.dart')
+            .readAsStringSync();
+        final initStart = session.indexOf('Future<SessionService> init()');
+        final startSession = session.indexOf('Future<void> startSession');
+        final initBody = session.substring(initStart, startSession);
+        expect(initBody, isNot(contains('syncTokenWithBackend')));
+        expect(session, contains('bool get isSessionVerified'));
+        expect(session, contains('void markSessionVerified()'));
+      },
+    );
 
     test('Commercial form screens contain only page composition', () {
       const screenPaths = [
@@ -315,6 +345,5 @@ void main() {
         );
       }
     });
-
   });
 }

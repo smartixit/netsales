@@ -43,8 +43,7 @@ class NetworkFormScreen extends GetView<NetworkFormController> {
                 title: controller.isEditing
                     ? 'تعديل الشبكة'
                     : 'إنشاء شبكة جديدة',
-                subtitle:
-                    'بيانات الكيان الأساسية فقط؛ لا تتغير العلاقات أو العضويات أو الالتزامات المالية هنا.',
+                subtitle: 'بيانات الكيان الأساسية فقط؛ لا تتغير العلاقات أو العضويات أو الالتزامات المالية هنا.',
                 icon: Icons.hub_rounded,
               ),
               AppSpacing.vMd,
@@ -62,10 +61,8 @@ class NetworkFormScreen extends GetView<NetworkFormController> {
                 selectedDirectorate: controller.selectedDirectorate,
                 isLoadingGovernorates: controller.isLoadingGovernorates,
                 isLoadingDirectorates: controller.isLoadingDirectorates,
-                governoratesErrorMessage:
-                    controller.governoratesErrorMessage,
-                directoratesErrorMessage:
-                    controller.directoratesErrorMessage,
+                governoratesErrorMessage: controller.governoratesErrorMessage,
+                directoratesErrorMessage: controller.directoratesErrorMessage,
                 onGovernorateChanged: controller.onGovernorateChanged,
                 onDirectorateChanged: (value) {
                   controller.selectedDirectorate.value = value;

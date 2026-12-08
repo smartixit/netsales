@@ -6,10 +6,7 @@ import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
 
 class PosContactFormSection extends StatelessWidget {
-  const PosContactFormSection({
-    super.key,
-    required this.emailController,
-  });
+  const PosContactFormSection({super.key, required this.emailController});
 
   final TextEditingController emailController;
 

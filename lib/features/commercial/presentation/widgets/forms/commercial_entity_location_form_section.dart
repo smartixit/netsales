@@ -75,8 +75,7 @@ class CommercialEntityLocationFormSection extends StatelessWidget {
                   rxValue: selectedGovernorate,
                   itemSearchText: (item) => item.governorateName,
                   onChanged: onGovernorateChanged,
-                  validator: (value) =>
-                      value == null ? 'اختر المحافظة.' : null,
+                  validator: (value) => value == null ? 'اختر المحافظة.' : null,
                 ),
                 if (governoratesErrorMessage.value != null) ...[
                   AppSpacing.vSm,
@@ -116,8 +115,7 @@ class CommercialEntityLocationFormSection extends StatelessWidget {
                   rxValue: selectedDirectorate,
                   itemSearchText: (item) => item.directorateName,
                   onChanged: onDirectorateChanged,
-                  validator: (value) =>
-                      value == null ? 'اختر المديرية.' : null,
+                  validator: (value) => value == null ? 'اختر المديرية.' : null,
                 ),
                 if (directoratesErrorMessage.value != null) ...[
                   AppSpacing.vSm,
