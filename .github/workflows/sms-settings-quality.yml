@@ -35,7 +35,6 @@ on:
       - 'test/commercial/commercial_entity_form_scroll_view_test.dart'
       - 'test/commercial/commercial_form_controller_test.dart'
       - '.github/workflows/sms-settings-quality.yml'
-      - '.github/workflows/sms-settings-quality.yml'
   workflow_dispatch:
 
 permissions:
