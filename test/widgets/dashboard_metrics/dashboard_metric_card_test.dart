@@ -170,7 +170,6 @@ void main() {
     expect(size.height, greaterThan(0));
   });
 
-
   testWidgets('keeps single-digit values visible in the RTL KPI grid', (
     tester,
   ) async {
@@ -236,5 +235,4 @@ void main() {
       expect(tester.getSize(find.byWidget(digit)).height, greaterThan(0));
     }
   });
-
 }
