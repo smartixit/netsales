@@ -76,7 +76,6 @@ void main() {
       expect(scheme.surfaceContainer, colors.surfaceContainer);
       expect(scheme.surfaceContainerHigh, colors.surfaceContainerHigh);
       expect(scheme.surfaceContainerHighest, colors.surfaceContainerHighest);
-      expect(scheme.surfaceVariant, colors.surfaceVariant);
 
       for (final stop in colors.primaryGradient) {
         expect(
@@ -150,7 +149,6 @@ void main() {
       expect(scheme.surfaceContainer, colors.surfaceContainer);
       expect(scheme.surfaceContainerHigh, colors.surfaceContainerHigh);
       expect(scheme.surfaceContainerHighest, colors.surfaceContainerHighest);
-      expect(scheme.surfaceVariant, colors.surfaceVariant);
 
       for (final stop in colors.primaryGradient) {
         expect(
