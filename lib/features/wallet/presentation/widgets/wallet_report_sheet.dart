@@ -84,7 +84,6 @@ class WalletReportSheet {
         leadingIcon: leadingIcon,
         maxHeightFactor: 0.96,
         scrollable: false,
-        padding: EdgeInsets.zero,
         child: SizedBox(
           height: MediaQuery.sizeOf(context).height * 0.78,
           child: OperationalReportsScreen(

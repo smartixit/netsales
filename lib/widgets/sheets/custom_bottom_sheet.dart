@@ -274,7 +274,6 @@ class CustomBottomSheet extends StatelessWidget {
     bool showDragHandle = true,
     bool showCloseButton = true,
     bool scrollable = false,
-    EdgeInsetsGeometry? padding,
     double? maxHeightFactor,
     double? maxWidth,
     bool isScrollControlled = true,

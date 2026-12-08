@@ -85,7 +85,6 @@ class CustomDatePickerModal extends StatelessWidget {
       showDragHandle: true,
       showCloseButton: false,
       scrollable: true,
-      padding: EdgeInsets.zero,
       isScrollControlled: true,
       isDismissible: true,
       enableDrag: true,
