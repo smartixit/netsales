@@ -5,9 +5,9 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_elevation.dart';
 import 'package:netsales/core/themes/app_motion.dart';
-import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 
 /// أنماط الأزرار المتاحة في النظام
@@ -772,17 +772,7 @@ class CustomButton extends StatelessWidget {
       }
     }
 
-    final overlayBaseColor = switch (variant) {
-      AppButtonVariant.primary ||
-      AppButtonVariant.floating ||
-      AppButtonVariant.danger => colors.onPrimary,
-      AppButtonVariant.secondary ||
-      AppButtonVariant.outline ||
-      AppButtonVariant.text ||
-      AppButtonVariant.icon => colors.secondary,
-      AppButtonVariant.glass => Colors.white,
-      AppButtonVariant.custom => resolvedFgColor,
-    };
+    final overlayBaseColor = resolvedFgColor;
 
     final overlayColor = WidgetStateProperty.resolveWith<Color?>((states) {
       if (states.contains(WidgetState.disabled) || isDisabled) return null;
@@ -831,7 +821,9 @@ class CustomButton extends StatelessWidget {
                           ? AppTypography.buttonSmall
                           : AppTypography.buttonMedium))
                   .copyWith(
-                    color: foregroundColor ?? textStyle?.color ?? resolvedFgColor,
+                    color: isDisabled && variant != AppButtonVariant.custom
+                        ? resolvedFgColor
+                        : foregroundColor ?? textStyle?.color ?? resolvedFgColor,
                   ),
             )
           : null;
