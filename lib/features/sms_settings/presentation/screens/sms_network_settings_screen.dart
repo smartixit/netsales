@@ -27,8 +27,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
       appBarTitle: 'إعدادات الشبكة',
       actions: [
         Obx(() {
-          final hasUnsavedGatewayChanges =
-              controller.isGatewayDirty.value;
+          final hasUnsavedGatewayChanges = controller.isGatewayDirty.value;
           final canTest = controller.canTestGateway;
 
           return Padding(

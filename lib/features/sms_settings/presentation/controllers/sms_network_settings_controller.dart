@@ -332,7 +332,9 @@ class SmsNetworkSettingsController extends GetxController {
     final hasBasicCredentials =
         (gateway.username?.trim().isNotEmpty ?? false) && gateway.hasPassword;
 
-    return gateway.hasApiToken || gateway.hasRefreshToken || hasBasicCredentials;
+    return gateway.hasApiToken ||
+        gateway.hasRefreshToken ||
+        hasBasicCredentials;
   }
 
   void _handleGatewayFormChanged() {
@@ -344,8 +346,10 @@ class SmsNetworkSettingsController extends GetxController {
     final savedGateway = currentSettings.customGateway;
     isGatewayDirty.value =
         baseUrlController.text.trim() != savedGateway.baseUrl.trim() ||
-        usernameController.text.trim() != (savedGateway.username?.trim() ?? '') ||
-        deviceIdController.text.trim() != (savedGateway.deviceId?.trim() ?? '') ||
+        usernameController.text.trim() !=
+            (savedGateway.username?.trim() ?? '') ||
+        deviceIdController.text.trim() !=
+            (savedGateway.deviceId?.trim() ?? '') ||
         passwordController.text.isNotEmpty;
   }
 
