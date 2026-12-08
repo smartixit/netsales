@@ -113,5 +113,5 @@ jobs:
       - name: Test commercial features
         run: flutter test --no-pub test/commercial
 
-      - name: Verify universal architecture invariants
-        run: flutter test --no-pub test/architecture/architecture_compliance_test.dart
+      - name: Verify commercial detail architecture guardrails
+        run: flutter test --no-pub test/commercial/commercial_architecture_guardrails_test.dart
