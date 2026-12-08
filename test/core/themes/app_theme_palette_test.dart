@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/core/themes/app_gradients.dart';
 import 'package:netsales/core/themes/app_themes.dart';
 
 Widget _themeHarness(ThemeData Function() buildTheme) {
@@ -11,7 +12,17 @@ Widget _themeHarness(ThemeData Function() buildTheme) {
     designSize: const Size(375, 812),
     builder: (context, child) => MaterialApp(
       theme: buildTheme(),
-      home: const Scaffold(body: SizedBox.expand()),
+      home: Builder(
+        builder: (context) => Scaffold(
+          body: DecoratedBox(
+            key: const Key('primary-brand-gradient'),
+            decoration: BoxDecoration(
+              gradient: AppGradients.primaryGradient(context),
+            ),
+            child: const SizedBox.expand(),
+          ),
+        ),
+      ),
     ),
   );
 }
@@ -77,20 +88,19 @@ void main() {
         colors.primaryGradient,
         const [Color(0xFF047857), Color(0xFF0F766E)],
       );
+      final brandGradient = tester
+          .widget<DecoratedBox>(find.byKey(const Key('primary-brand-gradient')))
+          .decoration as BoxDecoration;
+      expect(
+        (brandGradient.gradient! as LinearGradient).colors,
+        colors.primaryGradient,
+      );
     });
 
     testWidgets('dark scheme maps the approved palette and Material 3 roles', (
       tester,
     ) async {
-      await tester.pumpWidget(
-        ScreenUtilInit(
-          designSize: const Size(375, 812),
-          builder: (context, child) => MaterialApp(
-            theme: AppThemes.dark,
-            home: const Scaffold(body: SizedBox.expand()),
-          ),
-        ),
-      );
+      await tester.pumpWidget(_themeHarness(() => AppThemes.dark));
 
       final theme = tester.widget<MaterialApp>(find.byType(MaterialApp)).theme!;
       final scheme = theme.colorScheme;
@@ -137,6 +147,13 @@ void main() {
       expect(
         colors.primaryGradient,
         const [Color(0xFF10B981), Color(0xFF14B8A6)],
+      );
+      final brandGradient = tester
+          .widget<DecoratedBox>(find.byKey(const Key('primary-brand-gradient')))
+          .decoration as BoxDecoration;
+      expect(
+        (brandGradient.gradient! as LinearGradient).colors,
+        colors.primaryGradient,
       );
     });
   });
