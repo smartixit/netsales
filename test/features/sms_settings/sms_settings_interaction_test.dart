@@ -29,6 +29,7 @@ class _SmsSettingsRepository implements SmsSettingsRepository {
   Completer<SmsNetworkSettingsUpdateResultEntity>? nextNetworkUpdate;
 
   int globalUpdateCalls = 0;
+  int gatewayTestCalls = 0;
   final List<SmsNetworkSettingsUpdateEntity> networkUpdates = [];
 
   @override
@@ -89,6 +90,7 @@ class _SmsSettingsRepository implements SmsSettingsRepository {
     int networkId,
     String phoneNumber,
   ) {
+    gatewayTestCalls++;
     return Future.value(
       SmsGatewayTestResultEntity(
         networkId: networkId,
@@ -117,8 +119,11 @@ SmsSettingsOverviewEntity _overview() => const SmsSettingsOverviewEntity(
   ],
 );
 
-SmsNetworkSettingsEntity _networkSettings({bool expenseNotifications = true}) =>
-    SmsNetworkSettingsEntity(
+SmsNetworkSettingsEntity _networkSettings({
+  bool expenseNotifications = true,
+  bool useCustomGateway = true,
+  SmsGatewaySettingsEntity? customGateway,
+}) => SmsNetworkSettingsEntity(
       networkId: 7,
       networkName: 'Network 7',
       status: 'ACTIVE',
@@ -126,7 +131,7 @@ SmsNetworkSettingsEntity _networkSettings({bool expenseNotifications = true}) =>
       platformSmsEnabled: true,
       effectiveEnabled: true,
       isEnabled: true,
-      useCustomGateway: true,
+      useCustomGateway: useCustomGateway,
       messageTypes: {
         SmsMessagePreference.receipt: true,
         SmsMessagePreference.payment: true,
@@ -138,19 +143,20 @@ SmsNetworkSettingsEntity _networkSettings({bool expenseNotifications = true}) =>
         SmsMessagePreference.dailySummary: false,
         SmsMessagePreference.monthlySummary: false,
       },
-      customGateway: const SmsGatewaySettingsEntity(
-        serverType: 'cloud',
-        baseUrl: 'https://gateway.example',
-        authType: 'bearer',
-        hasApiToken: true,
-        hasRefreshToken: false,
-        username: null,
-        hasPassword: false,
-        deviceId: 'device-7',
-        simNumber: 1,
-        skipPhoneValidation: false,
-        deviceActiveWithin: 0,
-      ),
+      customGateway: customGateway ??
+          const SmsGatewaySettingsEntity(
+            serverType: 'cloud',
+            baseUrl: 'https://gateway.example',
+            authType: 'bearer',
+            hasApiToken: true,
+            hasRefreshToken: false,
+            username: null,
+            hasPassword: false,
+            deviceId: 'device-7',
+            simNumber: 1,
+            skipPhoneValidation: false,
+            deviceActiveWithin: 0,
+          ),
       effectiveGateway: const SmsEffectiveGatewayEntity(
         serverType: 'cloud',
         baseUrl: 'https://gateway.example',
@@ -321,6 +327,73 @@ void main() {
         controller.settings.value?.messageTypes[SmsMessagePreference.expense],
         isFalse,
       );
+    });
+
+    test('blocks gateway testing while gateway form changes are unsaved', () async {
+      await controller.loadSettings();
+      expect(controller.canTestGateway, isTrue);
+      expect(controller.isGatewayDirty.value, isFalse);
+
+      controller.phoneController.text = '777123456';
+      controller.baseUrlController.text = 'https://draft-gateway.example';
+
+      expect(controller.isGatewayDirty.value, isTrue);
+      expect(controller.canTestGateway, isFalse);
+
+      await controller.testGateway();
+
+      expect(repository.gatewayTestCalls, 0);
+      expect(controller.baseUrlController.text, 'https://draft-gateway.example');
+
+      controller.baseUrlController.text = 'https://gateway.example';
+
+      expect(controller.isGatewayDirty.value, isFalse);
+      expect(controller.canTestGateway, isTrue);
+    });
+
+    test('blocks gateway testing when persisted custom credentials are incomplete', () async {
+      repository.settings = _networkSettings(
+        customGateway: const SmsGatewaySettingsEntity(
+          serverType: 'cloud',
+          baseUrl: 'https://gateway.example',
+          authType: 'bearer',
+          hasApiToken: false,
+          hasRefreshToken: false,
+          username: 'saved-user',
+          hasPassword: false,
+          deviceId: 'device-7',
+          simNumber: 1,
+          skipPhoneValidation: false,
+          deviceActiveWithin: 0,
+        ),
+      );
+
+      await controller.loadSettings();
+
+      expect(controller.isGatewayDirty.value, isFalse);
+      expect(controller.canTestGateway, isFalse);
+
+      controller.phoneController.text = '777123456';
+      await controller.testGateway();
+
+      expect(repository.gatewayTestCalls, 0);
+    });
+
+    test('keeps an unsaved gateway draft when another SMS setting is updated', () async {
+      await controller.loadSettings();
+      controller.baseUrlController.text = 'https://draft-gateway.example';
+
+      expect(controller.isGatewayDirty.value, isTrue);
+
+      final updated = await controller.updateMessagePreference(
+        SmsMessagePreference.expense,
+        false,
+      );
+
+      expect(updated, isTrue);
+      expect(controller.baseUrlController.text, 'https://draft-gateway.example');
+      expect(controller.isGatewayDirty.value, isTrue);
+      expect(controller.canTestGateway, isFalse);
     });
   });
 }
