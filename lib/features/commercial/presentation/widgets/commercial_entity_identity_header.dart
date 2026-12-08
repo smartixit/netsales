@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/images/custom_cached_image.dart';
@@ -63,7 +64,7 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
                       label: 'نسخ المعرف التجاري $reference',
                       child: Material(
                         color: colors.surfaceContainerHighest,
-                        borderRadius: BorderRadius.circular(8),
+                        borderRadius: AppRadius.smRadius,
                         child: InkWell(
                           borderRadius: BorderRadius.circular(8),
                           onTap: onCopyReference,
