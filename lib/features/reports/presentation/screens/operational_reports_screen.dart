@@ -127,11 +127,13 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      OperationalReportTypeSelector(
-                        controller: controller,
-                        types: types,
-                      ),
-                      AppSpacing.vSm,
+                      if (!controller.isReportTypeLocked) ...[
+                        OperationalReportTypeSelector(
+                          controller: controller,
+                          types: types,
+                        ),
+                        AppSpacing.vSm,
+                      ]
                       OperationalReportScopeSelector(controller: controller),
                       OperationalReportExportStatusPanel(
                         controller: controller,

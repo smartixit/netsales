@@ -543,11 +543,15 @@ void main() {
         const firstTag = 'wallet-report-isolation-test-1';
         const secondTag = 'wallet-report-isolation-test-2';
         final firstController = Get.put<OperationalReportsController>(
-          OperationalReportsBinding.createController(),
+          OperationalReportsBinding.createController(
+            lockedReportType: OperationalReportType.posWallet,
+          ),
           tag: firstTag,
         );
         final secondController = Get.put<OperationalReportsController>(
-          OperationalReportsBinding.createController(),
+          OperationalReportsBinding.createController(
+            lockedReportType: OperationalReportType.networkWallet,
+          ),
           tag: secondTag,
         );
 
@@ -562,9 +566,18 @@ void main() {
             same(secondController),
           );
 
+          expect(firstController.isReportTypeLocked, isTrue);
+          expect(secondController.isReportTypeLocked, isTrue);
+          expect(workspaceController.isReportTypeLocked, isFalse);
+
           firstController.selectedType.value = OperationalReportType.posWallet;
+          await firstController.selectType(OperationalReportType.networkWallet);
           firstController.activeReportPane.value = 2;
 
+          expect(
+            firstController.selectedType.value,
+            OperationalReportType.posWallet,
+          );
           expect(secondController.selectedType.value, isNull);
           expect(secondController.activeReportPane.value, 0);
           expect(workspaceController.selectedType.value, isNull);
