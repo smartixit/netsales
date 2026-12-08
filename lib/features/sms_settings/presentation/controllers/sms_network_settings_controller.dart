@@ -240,6 +240,8 @@ class SmsNetworkSettingsController extends GetxController {
   }
 
   Future<void> testGateway() async {
+    if (isClosed || isLoading.value || isMutating.value) return;
+
     final currentSettings = settings.value;
     if (currentSettings == null ||
         !currentSettings.platformSmsEnabled ||
@@ -280,8 +282,6 @@ class SmsNetworkSettingsController extends GetxController {
       );
       return;
     }
-    if (isClosed || isMutating.value) return;
-
     var sent = false;
     var successMessage = '';
 
