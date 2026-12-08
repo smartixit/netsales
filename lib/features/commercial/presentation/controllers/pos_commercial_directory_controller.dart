@@ -152,6 +152,7 @@ class PosCommercialDirectoryController
   }
 
   Future<void> loadInitialData() async {
+    links.value = [];
     isLoading.value = true;
     errorMessage.value = null;
     await loadMyPos();
@@ -184,8 +185,7 @@ class PosCommercialDirectoryController
   }
 
   @override
-  Future<void> refreshDirectory() =>
-      loadInitialData();
+  Future<void> refreshDirectory() => loadInitialData();
 
   Future<void> loadLinks({
     bool isRefresh = false,
