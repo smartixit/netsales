@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_effective_gateway_entity.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_gateway_test_result_entity.dart';
@@ -394,6 +395,83 @@ void main() {
       expect(controller.baseUrlController.text, 'https://draft-gateway.example');
       expect(controller.isGatewayDirty.value, isTrue);
       expect(controller.canTestGateway, isFalse);
+    });
+
+    testWidgets('marks gateway changes saved only after a successful update response', (tester) async {
+      await controller.loadSettings();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Form(
+            key: controller.gatewayFormKey,
+            child: const SizedBox.shrink(),
+          ),
+        ),
+      );
+
+      controller.baseUrlController.text = 'https://saved-gateway.example';
+      repository.settings = _networkSettings(
+        customGateway: const SmsGatewaySettingsEntity(
+          serverType: 'cloud',
+          baseUrl: 'https://saved-gateway.example',
+          authType: 'bearer',
+          hasApiToken: true,
+          hasRefreshToken: false,
+          username: null,
+          hasPassword: false,
+          deviceId: 'device-7',
+          simNumber: 1,
+          skipPhoneValidation: false,
+          deviceActiveWithin: 0,
+        ),
+      );
+
+      expect(controller.isGatewayDirty.value, isTrue);
+      expect(controller.canTestGateway, isFalse);
+
+      await controller.saveGateway();
+
+      expect(repository.networkUpdates, hasLength(1));
+      expect(
+        repository.networkUpdates.single.gateway?.baseUrl,
+        'https://saved-gateway.example',
+      );
+      expect(controller.baseUrlController.text, 'https://saved-gateway.example');
+      expect(controller.isGatewayDirty.value, isFalse);
+      expect(controller.canTestGateway, isTrue);
+    });
+
+    testWidgets('keeps gateway testing blocked when saving edited settings fails', (tester) async {
+      await controller.loadSettings();
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Form(
+            key: controller.gatewayFormKey,
+            child: const SizedBox.shrink(),
+          ),
+        ),
+      );
+
+      controller.phoneController.text = '777123456';
+      controller.baseUrlController.text = 'https://unsaved-gateway.example';
+      final pendingSave = Completer<SmsNetworkSettingsUpdateResultEntity>();
+      repository.nextNetworkUpdate = pendingSave;
+
+      final save = controller.saveGateway();
+      await Future<void>.delayed(Duration.zero);
+
+      expect(controller.isMutating.value, isTrue);
+      expect(controller.isGatewayDirty.value, isTrue);
+      expect(controller.canTestGateway, isFalse);
+
+      pendingSave.completeError(Exception('simulated save failure'));
+      await save;
+
+      expect(controller.isMutating.value, isFalse);
+      expect(controller.isGatewayDirty.value, isTrue);
+      expect(controller.canTestGateway, isFalse);
+
+      await controller.testGateway();
+      expect(repository.gatewayTestCalls, 0);
     });
   });
 }
