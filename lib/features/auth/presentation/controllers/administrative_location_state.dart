@@ -137,7 +137,6 @@ class AdministrativeLocationState {
     if (governorate == null) return;
 
     directorates.clear();
-    selectedDirectorate.value = null;
     await _loadDirectorates(governorate.governorateId);
     if (_disposed) return;
     _restoreInitialDirectorate();
@@ -165,6 +164,7 @@ class AdministrativeLocationState {
             .where((item) => item.governorateId == governorateId)
             .toList(growable: false),
       );
+      _reconcileCurrentDirectorate();
       _restoreInitialDirectorate();
     } catch (error) {
       if (_disposed || revision != _directoratesRequestRevision) return;
@@ -209,6 +209,37 @@ class AdministrativeLocationState {
     directoratesErrorMessage.value = null;
     ++_directoratesRequestRevision;
     isLoadingDirectorates.value = false;
+  }
+
+
+  /// Rebinds an existing dependent selection to the refreshed list. A manually
+  /// selected directorate that no longer exists is cleared; edit-mode entity
+  /// references remain a fallback when the API omits the saved record.
+  void _reconcileCurrentDirectorate() {
+    final current = selectedDirectorate.value;
+    final governorate = selectedGovernorate.value;
+    if (current == null || governorate == null) return;
+
+    final matching = directorates.firstWhereOrNull(
+      (item) =>
+          item.directorateId == current.directorateId &&
+          item.governorateId == governorate.governorateId,
+    );
+    if (matching != null) {
+      selectedDirectorate.value = matching;
+      return;
+    }
+
+    final fallback = _initialDirectorateFallback;
+    if (fallback != null &&
+        fallback.directorateId == current.directorateId &&
+        fallback.governorateId == governorate.governorateId) {
+      directorates.add(fallback);
+      selectedDirectorate.value = fallback;
+      return;
+    }
+
+    selectedDirectorate.value = null;
   }
 
   void _restoreInitialGovernorate() {
