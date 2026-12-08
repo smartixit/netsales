@@ -143,7 +143,8 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
                       ),
                       AppSpacing.vSm,
                     ],
-                                OperationalReportExportStatusPanel(controller: controller),
+                    OperationalReportScopeSelector(controller: controller),
+                    OperationalReportExportStatusPanel(controller: controller),
                     AppSpacing.vXs,
                     CustomSegmentedBar(
                       selectedIndex: controller.activeReportPane.value,
@@ -240,7 +241,6 @@ class _OperationalReportWorkspace extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        OperationalReportScopeSelector(controller: controller),
         OperationalReportExportStatusPanel(controller: controller),
         AppSpacing.vXs,
         Obx(
