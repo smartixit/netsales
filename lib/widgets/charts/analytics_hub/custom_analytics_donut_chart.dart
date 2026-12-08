@@ -192,72 +192,18 @@ class _CenterHud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final selectedColor = selectedSlice == null
-        ? null
-        : AnalyticsHubColorResolver.resolve(
-            colors: colors,
-            role: selectedSlice!.colorRole,
-            override: selectedSlice!.color,
-          );
+    final slice = selectedSlice;
     final isPositive = centerMetricRatio >= 0;
     final ratioColor = isPositive ? colors.success : colors.error;
 
     return AnimatedSwitcher(
       duration: AppMotion.duration(context, AppMotion.fast),
-      child: selectedSlice != null
-          ? KeyedSubtree(
-              key: ValueKey('hud_slice_${selectedSlice.id}'),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 8.w,
-                      vertical: 2.h,
-                    ),
-                    decoration: BoxDecoration(
-                      color: selectedColor!.withValues(alpha: 0.14),
-                      borderRadius: BorderRadius.circular(10.r),
-                    ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          selectedSlice.icon,
-                          size: 10.sp,
-                          color: selectedColor!,
-                        ),
-                        SizedBox(width: 4.w),
-                        Text(
-                          selectedSlice.label,
-                          style: TextStyle(
-                            fontSize: 9.5.sp,
-                            fontWeight: FontWeight.bold,
-                            color: selectedColor!,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  SizedBox(height: 3.h),
-                  Text(
-                    '${AmountFormatter.formatValue(selectedSlice.amount, decimalPlaces: 0)} ${config.unitLabel}',
-                    style: TextStyle(
-                      fontSize: 13.sp,
-                      fontWeight: FontWeight.w900,
-                      color: colors.onSurface,
-                    ),
-                  ),
-                  Text(
-                    '${grandTotal > 0 ? ((selectedSlice.amount / grandTotal) * 100).toStringAsFixed(1) : '0.0'}% من الهيكل',
-                    style: TextStyle(
-                      fontSize: 9.sp,
-                      fontWeight: FontWeight.w700,
-                      color: selectedColor!,
-                    ),
-                  ),
-                ],
-              ),
+      child: slice != null
+          ? _SelectedSliceHud(
+              key: ValueKey('hud_slice_${slice.id}'),
+              slice: slice,
+              grandTotal: grandTotal,
+              unitLabel: config.unitLabel,
             )
           : KeyedSubtree(
               key: const ValueKey('hud_overview'),
@@ -283,11 +229,85 @@ class _CenterHud extends StatelessWidget {
                   ),
                   Text(
                     'انقر شريحة للتفصيل',
-                    style: TextStyle(fontSize: 8.5.sp, color: colors.outline),
+                    style: TextStyle(
+                      fontSize: 8.5.sp,
+                      color: colors.outline,
+                    ),
                   ),
                 ],
               ),
             ),
+    );
+  }
+}
+
+class _SelectedSliceHud extends StatelessWidget {
+  const _SelectedSliceHud({
+    super.key,
+    required this.slice,
+    required this.grandTotal,
+    required this.unitLabel,
+  });
+
+  final AnalyticsDistributionSlice slice;
+  final double grandTotal;
+  final String unitLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    final sliceColor = AnalyticsHubColorResolver.resolve(
+      colors: colors,
+      role: slice.colorRole,
+      override: slice.color,
+    );
+    final share = grandTotal > 0
+        ? ((slice.amount / grandTotal) * 100).toStringAsFixed(1)
+        : '0.0';
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 2.h),
+          decoration: BoxDecoration(
+            color: sliceColor.withValues(alpha: 0.14),
+            borderRadius: BorderRadius.circular(10.r),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(slice.icon, size: 10.sp, color: sliceColor),
+              SizedBox(width: 4.w),
+              Text(
+                slice.label,
+                style: TextStyle(
+                  fontSize: 9.5.sp,
+                  fontWeight: FontWeight.bold,
+                  color: sliceColor,
+                ),
+              ),
+            ],
+          ),
+        ),
+        SizedBox(height: 3.h),
+        Text(
+          '${AmountFormatter.formatValue(slice.amount, decimalPlaces: 0)} $unitLabel',
+          style: TextStyle(
+            fontSize: 13.sp,
+            fontWeight: FontWeight.w900,
+            color: colors.onSurface,
+          ),
+        ),
+        Text(
+          '$share% من الهيكل',
+          style: TextStyle(
+            fontSize: 9.sp,
+            fontWeight: FontWeight.w700,
+            color: sliceColor,
+          ),
+        ),
+      ],
     );
   }
 }
