@@ -13,8 +13,9 @@ void main() {
 
     for (final entity in directory.listSync(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.dart')) continue;
-      if (helper.hasMatch(entity.readAsStringSync()))
+      if (helper.hasMatch(entity.readAsStringSync())) {
         violations.add(entity.path);
+      }
     }
 
     expect(
@@ -108,7 +109,7 @@ void main() {
       expect(source, isNot(contains('CustomDialog')));
       expect(
         RegExp(
-          r'\bclass\s+_[A-Za-z0-9_]+\\s+extends\\s+(?:StatelessWidget|StatefulWidget)',
+          r'\bclass\s+_[A-Za-z0-9_]+\s+extends\s+(?:StatelessWidget|StatefulWidget)',
         ).hasMatch(source),
         isFalse,
         reason: '$path must not declare private embedded widgets.',
@@ -125,8 +126,9 @@ void main() {
 
     for (final entity in directory.listSync(recursive: true)) {
       if (entity is! File || !entity.path.endsWith('.dart')) continue;
-      if (forbidden.hasMatch(entity.readAsStringSync()))
+      if (forbidden.hasMatch(entity.readAsStringSync())) {
         violations.add(entity.path);
+      }
     }
 
     expect(
