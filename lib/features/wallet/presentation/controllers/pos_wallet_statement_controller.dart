@@ -505,10 +505,22 @@ class PosWalletStatementController extends GetxController
             createdLog.walletId == currentWallet.walletId &&
             createdLog.logId > 0 &&
             !hasActiveFilters) {
+          final hadPendingLogLoad =
+              isLoadingLogs.value ||
+              isLoadingMore.value ||
+              _searchDebounceTimer != null;
+          _searchDebounceTimer?.cancel();
+          _searchDebounceTimer = null;
+          ++_logsRevision;
+          isLoadingLogs.value = false;
+          isLoadingMore.value = false;
           logs.removeWhere((entry) => entry.logId == createdLog.logId);
           logs.insert(0, createdLog);
           logsError.value = null;
           isPreservingLogs.value = false;
+          if (hadPendingLogLoad) {
+            await loadLogs(refresh: true, preserveExisting: true);
+          }
         } else {
           // Re-read the server-filtered first page when local insertion would
           // violate the active filters, without hiding the current ledger.
