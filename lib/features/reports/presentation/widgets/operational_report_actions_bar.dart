@@ -94,85 +94,83 @@ class OperationalReportActionsBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return CustomSurfaceCard(
       padding: EdgeInsets.all(AppSpacing.sm),
-      child: Obx(
-        () => LayoutBuilder(
-          builder: (context, constraints) {
-            final pdfBusy = controller.isPdfActionRunning.value;
-            final exportBusy = controller.isExportActionRunning.value;
-            final exportPending = controller.exportJob.value?.isPending == true;
-            final hasSummary = controller.summary.value != null;
+      child: LayoutBuilder(
+        builder: (context, constraints) => Obx(() {
+          final pdfBusy = controller.isPdfActionRunning.value;
+          final exportBusy = controller.isExportActionRunning.value;
+          final exportPending = controller.exportJob.value?.isPending == true;
+          final hasSummary = controller.summary.value != null;
 
-            final previewButton = CustomButton.primary(
-              text: 'معاينة PDF',
-              prefix: Icons.visibility_outlined,
-              size: AppButtonSize.medium,
-              onPressed: pdfBusy || !hasSummary
-                  ? null
-                  : () async {
-                      final preview = await controller
-                          .generateSummaryDocumentPreview();
-                      if (preview == null || !context.mounted) return;
-                      final type = controller.selectedType.value;
-                      await OperationalReportPdfPreviewSheet.show(
-                        context,
-                        preview: preview,
-                        title: type != null
-                            ? controller.reportLabel(type)
-                            : 'معاينة التقرير',
-                        onSave: () =>
-                            controller.exportSummaryPdf(preview: preview),
-                        onShare: () =>
-                            controller.shareSummaryPdf(preview: preview),
-                        onPrint: () =>
-                            controller.printSummaryPdf(preview: preview),
-                      );
-                    },
-              loading: pdfBusy,
-            );
-            final exportButton = CustomButton.secondary(
-              text: 'تصدير CSV',
-              prefix: Icons.table_view_outlined,
-              size: AppButtonSize.medium,
-              onPressed: controller.canExport && !exportBusy && !exportPending
-                  ? controller.requestExport
-                  : null,
-              loading: exportBusy,
-            );
-            final moreButton = CustomButton.outline(
-              text: 'المزيد',
-              prefix: Icons.tune_rounded,
-              size: AppButtonSize.medium,
-              onPressed: _showMoreActions,
-            );
+          final previewButton = CustomButton.primary(
+            text: 'معاينة PDF',
+            prefix: Icons.visibility_outlined,
+            size: AppButtonSize.medium,
+            onPressed: pdfBusy || !hasSummary
+                ? null
+                : () async {
+                    final preview = await controller
+                        .generateSummaryDocumentPreview();
+                    if (preview == null || !context.mounted) return;
+                    final type = controller.selectedType.value;
+                    await OperationalReportPdfPreviewSheet.show(
+                      context,
+                      preview: preview,
+                      title: type != null
+                          ? controller.reportLabel(type)
+                          : 'معاينة التقرير',
+                      onSave: () =>
+                          controller.exportSummaryPdf(preview: preview),
+                      onShare: () =>
+                          controller.shareSummaryPdf(preview: preview),
+                      onPrint: () =>
+                          controller.printSummaryPdf(preview: preview),
+                    );
+                  },
+            loading: pdfBusy,
+          );
+          final exportButton = CustomButton.secondary(
+            text: 'تصدير CSV',
+            prefix: Icons.table_view_outlined,
+            size: AppButtonSize.medium,
+            onPressed: controller.canExport && !exportBusy && !exportPending
+                ? controller.requestExport
+                : null,
+            loading: exportBusy,
+          );
+          final moreButton = CustomButton.outline(
+            text: 'المزيد',
+            prefix: Icons.tune_rounded,
+            size: AppButtonSize.medium,
+            onPressed: _showMoreActions,
+          );
 
-            if (constraints.maxWidth < 520) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  SizedBox(width: double.infinity, child: previewButton),
-                  AppSpacing.vXs,
-                  Row(
-                    children: [
-                      Expanded(child: exportButton),
-                      AppSpacing.hXs,
-                      moreButton,
-                    ],
-                  ),
-                ],
-              );
-            }
-
-            return Row(
+          if (constraints.maxWidth < 520) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(child: previewButton),
-                AppSpacing.hXs,
-                Expanded(child: exportButton),
-                AppSpacing.hXs,
-                moreButton,
+                SizedBox(width: double.infinity, child: previewButton),
+                AppSpacing.vXs,
+                Row(
+                  children: [
+                    Expanded(child: exportButton),
+                    AppSpacing.hXs,
+                    moreButton,
+                  ],
+                ),
               ],
             );
-          },
-        ),
+          }
+
+          return Row(
+            children: [
+              Expanded(child: previewButton),
+              AppSpacing.hXs,
+              Expanded(child: exportButton),
+              AppSpacing.hXs,
+              moreButton,
+            ],
+          );
+        }),
       ),
     );
   }
