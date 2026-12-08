@@ -108,13 +108,17 @@ jobs:
           dart format --output=none --set-exit-if-changed
           lib/core/constants/app_permissions.dart
           lib/features/wallet/domain/entities/pos_wallet_entity.dart
+          lib/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart
+          lib/features/wallet/data/models/pos_wallet_model.dart
           lib/features/wallet/domain/repositories/pos_wallet_repository.dart
           lib/features/wallet/domain/usecases/update_pos_credit_limit_use_case.dart
           lib/features/wallet/data/repositories/pos_wallet_repository_impl.dart
           lib/features/wallet/data/datasources/pos_wallet_remote_data_source_impl.dart
           lib/features/wallet/presentation/bindings/pos_wallet_statement_binding.dart
           lib/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart
+          lib/features/wallet/presentation/controllers/network_wallet_statement_controller.dart
           lib/features/wallet/presentation/screens/pos_wallet_statement_screen.dart
+          lib/features/wallet/presentation/screens/network_wallet_statement_screen.dart
           lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_sheet.dart
           lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_management_tile.dart
           test/wallet/pos_wallet_domain_and_parity_test.dart
@@ -125,13 +129,17 @@ jobs:
           flutter analyze --no-pub
           lib/core/constants/app_permissions.dart
           lib/features/wallet/domain/entities/pos_wallet_entity.dart
+          lib/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart
+          lib/features/wallet/data/models/pos_wallet_model.dart
           lib/features/wallet/domain/repositories/pos_wallet_repository.dart
           lib/features/wallet/domain/usecases/update_pos_credit_limit_use_case.dart
           lib/features/wallet/data/repositories/pos_wallet_repository_impl.dart
           lib/features/wallet/data/datasources/pos_wallet_remote_data_source_impl.dart
           lib/features/wallet/presentation/bindings/pos_wallet_statement_binding.dart
           lib/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart
+          lib/features/wallet/presentation/controllers/network_wallet_statement_controller.dart
           lib/features/wallet/presentation/screens/pos_wallet_statement_screen.dart
+          lib/features/wallet/presentation/screens/network_wallet_statement_screen.dart
           lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_sheet.dart
           lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_management_tile.dart
           test/wallet/pos_wallet_domain_and_parity_test.dart
