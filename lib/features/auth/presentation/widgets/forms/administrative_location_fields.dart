@@ -10,9 +10,8 @@ import 'package:netsales/widgets/inputs/custom_dropdown.dart';
 
 /// Shared governorate/directorate fields and their complete async states.
 ///
-/// Registration, create, and edit forms all use this component. Empty results,
-/// reference endpoint failures, retries, and dependent-field loading therefore
-/// have one presentation and interaction contract.
+/// The dropdowns remain visible while reference data is loading. Loading is
+/// communicated through the field hint, matching the original form behavior.
 class AdministrativeLocationFields extends StatelessWidget {
   const AdministrativeLocationFields({super.key, required this.state});
 
@@ -26,7 +25,7 @@ class AdministrativeLocationFields extends StatelessWidget {
         _AdministrativeLocationDropdownField<GovernorateEntity>(
           label: 'المحافظة',
           hint: 'اختر المحافظة',
-          loadingTitle: 'جارٍ تحميل المحافظات',
+          loadingHint: 'جاري جلب المحافظات...',
           emptyTitle: 'لا توجد محافظات متاحة',
           emptySubtitle: 'تعذر العثور على محافظات يمكن الاختيار منها حالياً.',
           errorTitle: 'تعذر تحميل المحافظات',
@@ -44,7 +43,7 @@ class AdministrativeLocationFields extends StatelessWidget {
         _AdministrativeLocationDropdownField<DirectorateEntity>(
           label: 'المديرية',
           hint: 'اختر المديرية',
-          loadingTitle: 'جارٍ تحميل المديريات',
+          loadingHint: 'جاري جلب المديريات...',
           emptyTitle: 'لا توجد مديريات لهذه المحافظة',
           emptySubtitle: 'لا توجد مديريات متاحة ضمن المحافظة المحددة حالياً.',
           errorTitle: 'تعذر تحميل المديريات',
@@ -55,9 +54,7 @@ class AdministrativeLocationFields extends StatelessWidget {
           errorMessage: state.directoratesErrorMessage,
           itemLabel: (item) => item.directorateName,
           parentGovernorate: state.selectedGovernorate,
-          waitingForParentTitle: 'اختر المحافظة أولاً',
-          waitingForParentSubtitle:
-              'تظهر المديريات بعد تحديد المحافظة التي تتبع لها.',
+          waitingForParentHint: 'اختر المحافظة أولاً',
           onChanged: state.onDirectorateChanged,
           onRetry: state.retryDirectorates,
           validator: (value) => value == null ? 'يرجى اختيار المديرية.' : null,
@@ -71,7 +68,7 @@ class _AdministrativeLocationDropdownField<T> extends StatelessWidget {
   const _AdministrativeLocationDropdownField({
     required this.label,
     required this.hint,
-    required this.loadingTitle,
+    required this.loadingHint,
     required this.emptyTitle,
     required this.emptySubtitle,
     required this.errorTitle,
@@ -85,13 +82,12 @@ class _AdministrativeLocationDropdownField<T> extends StatelessWidget {
     required this.onRetry,
     required this.validator,
     this.parentGovernorate,
-    this.waitingForParentTitle,
-    this.waitingForParentSubtitle,
+    this.waitingForParentHint,
   });
 
   final String label;
   final String hint;
-  final String loadingTitle;
+  final String loadingHint;
   final String emptyTitle;
   final String emptySubtitle;
   final String errorTitle;
@@ -105,58 +101,53 @@ class _AdministrativeLocationDropdownField<T> extends StatelessWidget {
   final Future<void> Function() onRetry;
   final String? Function(T?) validator;
   final Rxn<GovernorateEntity>? parentGovernorate;
-  final String? waitingForParentTitle;
-  final String? waitingForParentSubtitle;
+  final String? waitingForParentHint;
 
   @override
   Widget build(BuildContext context) {
     return Obx(() {
-      if (parentGovernorate != null && parentGovernorate!.value == null) {
-        return CustomStateView.empty(
-          title: waitingForParentTitle ?? 'اختر المحافظة أولاً',
-          subtitle: waitingForParentSubtitle,
-          icon: prefixIcon,
-          presentation: CustomStatePresentation.compact,
-        );
-      }
-
+      final waitingForParent =
+          parentGovernorate != null && parentGovernorate!.value == null;
       final options = items.toList(growable: false);
       final hasOptions = options.isNotEmpty;
+
+      final dropdownHint = isLoading.value
+          ? loadingHint
+          : waitingForParent
+          ? waitingForParentHint ?? 'اختر المحافظة أولاً'
+          : hint;
+
+      // Governorates keep their original enabled behavior. Directorates are
+      // enabled only after a governorate is selected and while not loading.
+      final dropdownEnabled =
+          parentGovernorate == null || (!waitingForParent && !isLoading.value);
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (hasOptions)
-            CustomDropdown<T>(
-              label: label,
-              hint: hint,
-              prefixIcon: prefixIcon,
-              items: options
-                  .map(
-                    (item) => DropdownItem<T>(
-                      value: item,
-                      child: Text(
-                        itemLabel(item),
-                        style: AppTypography.bodyMedium,
-                      ),
+          CustomDropdown<T>(
+            label: label,
+            hint: dropdownHint,
+            prefixIcon: prefixIcon,
+            items: options
+                .map(
+                  (item) => DropdownItem<T>(
+                    value: item,
+                    child: Text(
+                      itemLabel(item),
+                      style: AppTypography.bodyMedium,
                     ),
-                  )
-                  .toList(growable: false),
-              rxValue: selectedValue,
-              itemSearchText: itemLabel,
-              onChanged: onChanged,
-              enabled: !isLoading.value && errorMessage.value == null,
-              validator: validator,
-            ),
-          if (isLoading.value) ...[
-            if (hasOptions) AppSpacing.vSm,
-            CustomStateView.loading(
-              title: loadingTitle,
-              presentation: CustomStatePresentation.compact,
-              showLoadingSkeleton: false,
-            ),
-          ] else if (errorMessage.value != null) ...[
-            if (hasOptions) AppSpacing.vSm,
+                  ),
+                )
+                .toList(growable: false),
+            rxValue: selectedValue,
+            itemSearchText: itemLabel,
+            onChanged: onChanged,
+            enabled: dropdownEnabled,
+            validator: validator,
+          ),
+          if (!isLoading.value && errorMessage.value != null) ...[
+            AppSpacing.vSm,
             CustomStateView.error(
               title: errorTitle,
               subtitle: errorMessage.value,
@@ -164,7 +155,10 @@ class _AdministrativeLocationDropdownField<T> extends StatelessWidget {
               actionLabel: 'إعادة المحاولة',
               onAction: onRetry,
             ),
-          ] else if (!hasOptions) ...[
+          ] else if (!isLoading.value &&
+              errorMessage.value == null &&
+              !hasOptions &&
+              !waitingForParent) ...[
             CustomStateView.empty(
               title: emptyTitle,
               subtitle: emptySubtitle,
