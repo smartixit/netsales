@@ -24,6 +24,7 @@ import 'package:netsales/features/commercial/domain/usecases/update_pos_use_case
 import 'package:netsales/features/commercial/presentation/controllers/network_form_controller.dart';
 import 'package:netsales/features/commercial/presentation/controllers/pos_form_controller.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
+import 'package:netsales/widgets/inputs/custom_dropdown.dart';
 
 const _governorate = GovernorateEntity(governorateId: 3, governorateName: 'إب');
 const _directorate = DirectorateEntity(
@@ -440,6 +441,54 @@ void main() {
   });
 
   group('AdministrativeLocationFields presentation', () {
+    testWidgets(
+      'keeps both dropdowns visible and shows loading in their hints',
+      (tester) async {
+        final auth = _FakeAuthRepository();
+        final state = AdministrativeLocationState(
+          getGovernorates: GetGovernoratesUseCase(auth),
+          getDirectorates: GetDirectoratesUseCase(auth),
+        );
+        state.isLoadingGovernorates.value = true;
+        state.selectedGovernorate.value = _governorate;
+        state.isLoadingDirectorates.value = true;
+
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(375, 812),
+            builder: (context, child) => MaterialApp(
+              home: Scaffold(
+                body: Form(child: AdministrativeLocationFields(state: state)),
+              ),
+            ),
+          ),
+        );
+        await tester.pump();
+
+        final governorateDropdown = tester.widget<CustomDropdown<GovernorateEntity>>(
+          find.byType(CustomDropdown<GovernorateEntity>),
+        );
+        final directorateDropdown = tester.widget<CustomDropdown<DirectorateEntity>>(
+          find.byType(CustomDropdown<DirectorateEntity>),
+        );
+
+        expect(governorateDropdown.hint, 'جاري جلب المحافظات...');
+        expect(governorateDropdown.enabled, isTrue);
+        expect(directorateDropdown.hint, 'جاري جلب المديريات...');
+        expect(directorateDropdown.enabled, isFalse);
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomStateView &&
+                widget.kind == CustomStateKind.loading,
+          ),
+          findsNothing,
+        );
+        expect(tester.takeException(), isNull);
+        state.dispose();
+      },
+    );
+
     testWidgets('shows a consistent empty state for both dependent lists', (
       tester,
     ) async {
