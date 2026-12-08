@@ -5,13 +5,16 @@ import 'package:netsales/features/reports/data/datasources/operational_report_re
 import 'package:netsales/features/reports/data/repositories/operational_report_repository_impl.dart';
 import 'package:netsales/features/reports/domain/repositories/operational_report_repository.dart';
 import 'package:netsales/features/reports/domain/usecases/operational_report_use_cases.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/features/reports/presentation/controllers/operational_reports_controller.dart';
 
 class OperationalReportsBinding extends Bindings {
   /// Builds an isolated editor controller while reusing the registered
   /// report use cases and their shared repository/data source.
   static OperationalReportsController
-  createController() => OperationalReportsController(
+  createController({OperationalReportType? lockedReportType}) =>
+      OperationalReportsController(
+    lockedReportType: lockedReportType,
     getReportCatalogUseCase: Get.find<GetOperationalReportCatalogUseCase>(),
     getReportUseCase: Get.find<GetOperationalReportUseCase>(),
     getSummaryUseCase: Get.find<GetOperationalReportSummaryUseCase>(),
