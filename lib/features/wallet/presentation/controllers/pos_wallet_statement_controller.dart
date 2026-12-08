@@ -54,6 +54,7 @@ class PosWalletStatementController extends GetxController
   final RxBool isLoading = true.obs;
   final RxBool isRefreshingWallet = false.obs;
   final RxBool isLoadingLogs = true.obs;
+  final RxBool isRefreshingLogs = false.obs;
   final RxBool isLoadingMore = false.obs;
   final RxBool isPreservingLogs = false.obs;
   final RxBool isSubmittingRecord = false.obs;
@@ -174,13 +175,23 @@ class PosWalletStatementController extends GetxController
     }
 
     try {
+      // Start the ledger refresh immediately; it must not wait for the wallet
+      // summary request before the statement section can show its own shimmer.
+      final existingWallet = wallet.value;
+      final Future<void>? pendingLogs = existingWallet == null
+          ? null
+          : loadLogs(refresh: true, preserveExisting: isRefresh);
       final result = await getPosWalletByNetworkAndPosUseCase(
         networkId: networkId,
         posId: posId,
       );
       if (isClosed || revision != _walletRevision) return;
       wallet.value = result;
-      await loadLogs(refresh: true, preserveExisting: isRefresh);
+      if (pendingLogs != null) {
+        await pendingLogs;
+      } else {
+        await loadLogs(refresh: true);
+      }
     } catch (error) {
       if (isClosed || revision != _walletRevision) return;
       errorMessage.value = AppException.sanitizeMessage(error);
@@ -223,6 +234,7 @@ class PosWalletStatementController extends GetxController
 
     if (refresh) {
       isLoadingLogs.value = !preserveCurrentPage;
+      isRefreshingLogs.value = preserveCurrentPage;
       isPreservingLogs.value = preserveCurrentPage;
       isLoadingMore.value = false;
       logsError.value = null;
@@ -282,6 +294,7 @@ class PosWalletStatementController extends GetxController
     } finally {
       if (!isClosed && revision == _logsRevision) {
         isLoadingLogs.value = false;
+        isRefreshingLogs.value = false;
         isLoadingMore.value = false;
         if (logsError.value == null) isPreservingLogs.value = false;
       }
@@ -335,6 +348,7 @@ class PosWalletStatementController extends GetxController
     final nextQuery = query.trim();
     if (searchQuery.value == nextQuery) return;
     searchQuery.value = nextQuery;
+    isRefreshingLogs.value = false;
     isPreservingLogs.value = false;
     logsError.value = null;
     ++_logsRevision;
@@ -518,12 +532,20 @@ class PosWalletStatementController extends GetxController
           logs.insert(0, createdLog);
           logsError.value = null;
           isPreservingLogs.value = false;
-          if (hadPendingLogLoad) {
-            await loadLogs(refresh: true, preserveExisting: true);
-          }
+          refreshLedgerAfterMutation = hadPendingLogLoad;
         } else {
           // Re-read the server-filtered first page when local insertion would
           // violate the active filters, without hiding the current ledger.
+          refreshLedgerAfterMutation = true;
+        }
+
+        // The full-screen mutation overlay must be removed before the ledger
+        // shimmer starts; otherwise it would be rendered underneath the route.
+        if (refreshLedgerAfterMutation &&
+            CustomAnimationOverlay.isShowing) {
+          await CustomAnimationOverlay.hide();
+        }
+        if (refreshLedgerAfterMutation && !isClosed) {
           await loadLogs(refresh: true, preserveExisting: true);
         }
       }
