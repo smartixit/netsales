@@ -35,7 +35,7 @@ class SplashBodyContent extends StatelessWidget {
           Text(
                 AppConstants.appNameEn,
                 style: AppTypography.headlineMedium.copyWith(
-                  color: colors.onPrimary,
+                  color: colors.executiveHeroForeground,
                   fontWeight: FontWeight.w900,
                 ),
                 textAlign: TextAlign.center,
@@ -54,7 +54,7 @@ class SplashBodyContent extends StatelessWidget {
           Text(
                 AppConstants.appName,
                 style: AppTypography.titleLarge.copyWith(
-                  color: colors.onPrimary,
+                  color: colors.executiveHeroForeground,
                 ),
                 textAlign: TextAlign.center,
               )

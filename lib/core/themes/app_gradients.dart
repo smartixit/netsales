@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:netsales/core/themes/app_colors.dart';
 
-/// التدرجات اللونية الموحّدة — مشتقة حصراً من هوية المشروع
-/// (`AppColors.primaryGradient` وألوان `ColorScheme`).
+/// التدرجات اللونية الموحّدة — مشتقة من رموز الهوية المركزية في
+/// `AppColors` وأدوار `ColorScheme`.
 ///
 /// ممنوع تعريف أي `LinearGradient` بألوان صريحة داخل الشاشات.
 class AppGradients {
@@ -207,18 +208,9 @@ class AppGradients {
     return LinearGradient(begin: begin, end: end, colors: colors);
   }
 
-  /// Primary Gradient
-  static LinearGradient primaryGradient(BuildContext context) {
-    // final scheme = _scheme(context);
-    return LinearGradient(
-      begin: AlignmentDirectional.topStart,
-      end: AlignmentDirectional.bottomEnd,
-      colors: [
-        Color(0xFF003B32), // Deep Teal
-        Color(0xFF004D40), // Dark Teal
-        Color(0xFF00796B), // Muted Dark Teal
-      ],
-    );
+  /// تدرج Hero الداكن — مرتبط بلون المقدمة الخاص به في [AppColors].
+  static LinearGradient executiveHero(BuildContext context) {
+    return AppColors.of(context).executiveHeroGradient;
   }
 
   /// طبقة زجاجية للهيدر فوق المحتوى المتمرّر.
