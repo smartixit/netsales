@@ -119,6 +119,12 @@ class _RollingNumberState extends State<RollingNumber> {
     }
 
     final codePoints = widget.value.runes.toList(growable: false);
+    // A pure numeric value has no surrounding bidi content to isolate. In
+    // particular, keeping FSI/PDI around a lone WidgetSpan can make the
+    // placeholder's intrinsic placement unreliable in an RTL paragraph.
+    final isDigitsOnly = codePoints.every(
+      (codePoint) => _DigitGlyph.tryParse(codePoint) != null,
+    );
     final digitCount = codePoints
         .where((codePoint) => _DigitGlyph.tryParse(codePoint) != null)
         .length;
