@@ -53,18 +53,20 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(
-        controller.configureScope(
-          networkId: networkId,
-          posId: posId,
-          isNetworkWorkspace: isNetworkWorkspace,
-          organizationName: organizationName,
-          logoUrl: logoUrl,
-          preferredType: initialReportType,
-        ),
-      );
-    });
+    if (!reportSheetMode) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(
+          controller.configureScope(
+            networkId: networkId,
+            posId: posId,
+            isNetworkWorkspace: isNetworkWorkspace,
+            organizationName: organizationName,
+            logoUrl: logoUrl,
+            preferredType: initialReportType,
+          ),
+        );
+      });
+    }
 
     final content = Center(
       child: ConstrainedBox(
@@ -84,7 +86,7 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
             ],
             Expanded(
               child: Obx(() {
-                if (!controller.hasNetworkScope) {
+                if (!reportSheetMode && !controller.hasNetworkScope) {
                   return const CustomEmptyState.boxed(
                     title: 'حدد مساحة العمل أولاً',
                     subtitle: 'اختر شبكة أو نقطة بيع مصرحاً بها حتى يمكن تحميل تقاريرها.',
@@ -141,8 +143,7 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
                       ),
                       AppSpacing.vSm,
                     ],
-                    OperationalReportScopeSelector(controller: controller),
-                    OperationalReportExportStatusPanel(controller: controller),
+                                OperationalReportExportStatusPanel(controller: controller),
                     AppSpacing.vXs,
                     CustomSegmentedBar(
                       selectedIndex: controller.activeReportPane.value,
@@ -243,31 +244,34 @@ class _OperationalReportWorkspace extends StatelessWidget {
         OperationalReportExportStatusPanel(controller: controller),
         AppSpacing.vXs,
         Obx(
-          () => CustomSegmentedBar(
-            selectedIndex: controller.activeReportPane.value,
-            onSegmentChanged: controller.selectReportPane,
-            items: const [
-              CustomSegmentItem(label: 'إعداد', icon: Icons.tune_rounded),
-              CustomSegmentItem(label: 'ملخص', icon: Icons.insights_rounded),
-              CustomSegmentItem(
-                label: 'سجلات',
-                icon: Icons.receipt_long_rounded,
+          () => Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              CustomSegmentedBar(
+                selectedIndex: controller.activeReportPane.value,
+                onSegmentChanged: controller.selectReportPane,
+                items: const [
+                  CustomSegmentItem(label: 'إعداد', icon: Icons.tune_rounded),
+                  CustomSegmentItem(label: 'ملخص', icon: Icons.insights_rounded),
+                  CustomSegmentItem(
+                    label: 'سجلات',
+                    icon: Icons.receipt_long_rounded,
+                  ),
+                ],
+                compact: true,
+              ),
+              AppSpacing.vMd,
+              Expanded(
+                child: switch (controller.activeReportPane.value) {
+                  0 => OperationalReportStudioWorkspace(
+                    controller: controller,
+                    entry: entry,
+                  ),
+                  1 => _ReportSummaryPane(controller: controller),
+                  _ => _ReportRecordsPane(controller: controller),
+                },
               ),
             ],
-            compact: true,
-          ),
-        ),
-        AppSpacing.vMd,
-        Expanded(
-          child: Obx(
-            () => switch (controller.activeReportPane.value) {
-              0 => OperationalReportStudioWorkspace(
-                controller: controller,
-                entry: entry,
-              ),
-              1 => _ReportSummaryPane(controller: controller),
-              _ => _ReportRecordsPane(controller: controller),
-            },
           ),
         ),
       ],
