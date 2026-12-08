@@ -58,13 +58,6 @@ class PosFormController extends GetxController {
   /// خطأ قاتل يمنع عرض النموذج (معرّف غير صالح أو تعذر جلب بيانات الكيان).
   final errorMessage = RxnString();
 
-  /// خطأ تحميل قائمة المحافظات؛ يُعرض داخل قسم الموقع مع إجراء إعادة محاولة
-  /// دون إسقاط النموذج بالكامل.
-  final governoratesErrorMessage = RxnString();
-
-  /// خطأ تحميل قائمة المديريات؛ يُعرض داخل قسم الموقع مع إجراء إعادة محاولة.
-  final directoratesErrorMessage = RxnString();
-
   int? posId;
   PosEntity? _editingEntity;
 
