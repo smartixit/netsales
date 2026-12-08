@@ -409,9 +409,7 @@ class _ShowcaseHeroCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
-    // The dark palette's primary gradient is light; use the corresponding dark on-color.
-    final foreground = isDark ? colors.onPrimaryFixed : colors.onPrimary;
+    final foreground = colors.onPrimary;
 
     return Container(
       width: double.infinity,
