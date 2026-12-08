@@ -130,6 +130,14 @@ void main() {
   });
 
   group('CustomWalletBalanceCard', () {
+    /// سطح الاختبار الافتراضي 800×600 يشوّه نسب ScreenUtil (`.w` تتضخم مقابل
+    /// `.h`)، فتظهر تجاوزات لا وجود لها على جهاز حقيقي. نثبّت مقاسات هاتف.
+    void usePhoneSurface(WidgetTester tester) {
+      tester.view.devicePixelRatio = 3.0;
+      tester.view.physicalSize = const Size(375, 812) * 3.0;
+      addTearDown(tester.view.reset);
+    }
+
     Widget buildWalletCard({
       required double width,
       String? secondaryLogoUrl,
@@ -158,6 +166,7 @@ void main() {
     testWidgets(
       'lays out the complete card at a narrow mobile width',
       (tester) async {
+        usePhoneSurface(tester);
         await tester.pumpWidget(buildTestApp(buildWalletCard(width: 280)));
         await tester.pump();
 
@@ -173,6 +182,7 @@ void main() {
     testWidgets('uses the wallet image as its only background asset', (
       tester,
     ) async {
+      usePhoneSurface(tester);
       await tester.pumpWidget(buildTestApp(buildWalletCard(width: 340)));
       await tester.pump();
 

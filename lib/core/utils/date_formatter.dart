@@ -65,6 +65,39 @@ class DateFormatter {
   /// 2026-07-17 — صيغة API
   static String iso(DateTime d) => DateFormat('yyyy-MM-dd', 'en').format(d);
 
+  /// مفتاح يوم ثابت `yyyy-MM-dd` (بالتوقيت المحلي) مستقل عن اللغة والوقت.
+  ///
+  /// يُستخدم لمفاتيح التجميع (مثل دفتر الأستاذ) حيث يجب أن تنتمي كل حركات
+  /// اليوم نفسه إلى مجموعة واحدة، بخلاف [dateTime] الذي يتضمن الوقت.
+  static String dayKey(DateTime d) {
+    final local = d.toLocal();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${local.year.toString().padLeft(4, '0')}-'
+        '${two(local.month)}-${two(local.day)}';
+  }
+
+  /// عنوان ودّي للمجموعة اليومية: «اليوم» / «أمس» / التاريخ الكامل.
+  static String dayLabel(
+    DateTime d, {
+    DateTime? now,
+    DateLang lang = DateLang.ar,
+  }) {
+    final reference = now ?? DateTime.now();
+    final local = d.toLocal();
+    if (isSameDay(local, reference)) {
+      return lang == DateLang.ar ? 'اليوم' : 'Today';
+    }
+    final yesterday = DateTime(
+      reference.year,
+      reference.month,
+      reference.day - 1,
+    );
+    if (isSameDay(local, yesterday)) {
+      return lang == DateLang.ar ? 'أمس' : 'Yesterday';
+    }
+    return fullDate(local, lang: lang);
+  }
+
   /// الخميس / Thursday
   static String dayName(DateTime d, {DateLang lang = DateLang.ar}) =>
       _digits(DateFormat('EEEE', _locale(lang)).format(d));

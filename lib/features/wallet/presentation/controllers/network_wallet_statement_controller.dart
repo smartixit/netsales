@@ -5,13 +5,13 @@ import 'package:get/get.dart';
 import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
-import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/wallet/domain/entities/network_wallet_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/network_wallet_log_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/wallet_log_entry.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_network_wallet_logs_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_network_wallet_use_case.dart';
 import 'package:netsales/features/wallet/presentation/controllers/wallet_filter_controller.dart';
+import 'package:netsales/features/wallet/presentation/utils/wallet_ledger_grouper.dart';
 import 'package:netsales/features/workspace/presentation/controllers/network_workspace_controller.dart';
 
 /// متحكم كشف حساب ودفتر أستاذ خزينة الشبكة.
@@ -64,18 +64,9 @@ class NetworkWalletStatementController extends GetxController
   void setTableView(bool value) => isTableView.value = value;
   void toggleBalanceVisibility() => isBalanceHidden.toggle();
 
-  Map<String, List<WalletLogEntry>> get groupedLogs {
-    final grouped = <String, List<WalletLogEntry>>{};
-    for (final log in logs) {
-      final raw = log.logDate ?? log.createdAt ?? '';
-      final parsed = DateTime.tryParse(raw);
-      final key = parsed != null
-          ? DateFormatter.dateTime(parsed)
-          : 'حركات أخرى';
-      grouped.putIfAbsent(key, () => <WalletLogEntry>[]).add(log);
-    }
-    return grouped;
-  }
+  /// حركات الدفتر مجمّعة حسب اليوم (لا حسب الطابع الزمني لكل حركة).
+  List<WalletLedgerDayGroup> get ledgerGroups =>
+      WalletLedgerGrouper.group(logs);
 
   bool get hasActiveFilters =>
       searchQuery.value.trim().isNotEmpty ||

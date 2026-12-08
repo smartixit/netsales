@@ -207,7 +207,7 @@ class NetworkWalletStatementScreen
                       if (isTableView)
                         SliverToBoxAdapter(
                           child: WalletLedgerTable(
-                            groupedLogs: controller.groupedLogs,
+                            groups: controller.ledgerGroups,
                             onTapLog: (log) =>
                                 WalletLedgerDetailSheet.show(context, log),
                           ),

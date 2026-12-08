@@ -58,6 +58,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
       height: 250.h,
       child: LayoutBuilder(
         builder: (context, constraints) {
+          final isCompact = constraints.maxWidth < 360;
           return Stack(
             fit: StackFit.expand,
             children: [
@@ -136,15 +137,17 @@ class CustomWalletBalanceCard extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.68),
                         ),
                         AppSpacing.hXs,
-                        Text(
-                          walletUuid.isEmpty ? 'XXXXXXXXXX' : walletUuid,
-                          maxLines: 1,
-                          textDirection: TextDirection.ltr,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTypography.labelMedium.copyWith(
-                            color: Colors.white.withValues(alpha: 0.86),
-                            letterSpacing: 0.2,
-                            fontWeight: FontWeight.w600,
+                        Flexible(
+                          child: Text(
+                            walletUuid.isEmpty ? 'XXXXXXXXXX' : walletUuid,
+                            maxLines: 1,
+                            textDirection: TextDirection.ltr,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelMedium.copyWith(
+                              color: Colors.white.withValues(alpha: 0.86),
+                              letterSpacing: 0.2,
+                              fontWeight: FontWeight.w600,
+                            ),
                           ),
                         ),
                         if (walletUuid.isNotEmpty) ...[
@@ -266,11 +269,18 @@ class CustomWalletBalanceCard extends StatelessWidget {
                       ],
                     ),
                     if (onAddRecord != null)
-                      CustomButton.glass(
-                        icon: Icons.add_rounded,
-                        tooltip: 'إضافة سجل',
-                        onPressed: onAddRecord,
-                      ),
+                      isCompact
+                          ? CustomButton.glass(
+                              icon: Icons.add_rounded,
+                              tooltip: 'إضافة سجل',
+                              onPressed: onAddRecord,
+                            )
+                          : CustomButton.glass(
+                              text: 'إضافة سجل',
+                              prefix: Icons.add_rounded,
+                              tooltip: 'إضافة سجل',
+                              onPressed: onAddRecord,
+                            ),
                   ],
                 ),
               ),

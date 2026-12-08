@@ -84,9 +84,12 @@ class CustomLedgerTable extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Container(
-                  height: 38.h,
+                  constraints: BoxConstraints(minHeight: 38.h),
                   color: colors.surfaceContainerHigh,
-                  padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                  padding: EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xxs,
+                  ),
                   child: Row(
                     children: [
                       for (final column in columns)
@@ -108,9 +111,12 @@ class CustomLedgerTable extends StatelessWidget {
                 ),
                 for (final group in groups) ...[
                   Container(
-                    height: 32.h,
+                    constraints: BoxConstraints(minHeight: 32.h),
                     color: colors.surfaceContainerLow,
-                    padding: EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+                    padding: EdgeInsets.symmetric(
+                      horizontal: AppSpacing.sm,
+                      vertical: AppSpacing.xxs,
+                    ),
                     child: Row(
                       children: [
                         Icon(
@@ -119,11 +125,15 @@ class CustomLedgerTable extends StatelessWidget {
                           color: colors.primary,
                         ),
                         AppSpacing.hXs,
-                        Text(
-                          group.label,
-                          style: AppTypography.labelSmall.copyWith(
-                            color: colors.primary,
-                            fontWeight: FontWeight.w700,
+                        Flexible(
+                          child: Text(
+                            group.label,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.labelSmall.copyWith(
+                              color: colors.primary,
+                              fontWeight: FontWeight.w700,
+                            ),
                           ),
                         ),
                         AppSpacing.hXs,

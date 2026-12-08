@@ -5,18 +5,21 @@ import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
+import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/wallet/domain/entities/wallet_log_entry.dart';
+import 'package:netsales/features/wallet/presentation/utils/wallet_ledger_grouper.dart';
 import 'package:netsales/widgets/tables/custom_ledger_table.dart';
 
 /// محول بيانات دفتر المحفظة إلى جدول السجلات المشترك.
 class WalletLedgerTable extends StatelessWidget {
   const WalletLedgerTable({
     super.key,
-    required this.groupedLogs,
+    required this.groups,
     this.onTapLog,
   });
 
-  final Map<String, List<WalletLogEntry>> groupedLogs;
+  /// مجموعات الأيام الجاهزة من [WalletLedgerGrouper].
+  final List<WalletLedgerDayGroup> groups;
   final void Function(WalletLogEntry log)? onTapLog;
 
   @override
@@ -48,10 +51,10 @@ class WalletLedgerTable extends StatelessWidget {
         ),
       ],
       groups: [
-        for (final group in groupedLogs.entries)
+        for (final group in groups)
           CustomLedgerGroup(
-            label: group.key,
-            rows: group.value.map((log) {
+            label: group.label,
+            rows: group.entries.map((log) {
               final presentation =
                   EnumPresentationRegistry.resolveWalletOperationType(
                 log.typedOperationType,
@@ -61,6 +64,13 @@ class WalletLedgerTable extends StatelessWidget {
                   ? log.statement.trim()
                   : presentation.label;
               final creator = log.createdByName?.trim();
+              final entryDate = WalletLedgerGrouper.entryDate(log);
+              final time =
+                  entryDate == null ? '' : DateFormatter.time(entryDate);
+              final meta = [
+                if (time.isNotEmpty) time,
+                if (creator?.isNotEmpty == true) creator!,
+              ].join(' · ');
               final amount = AmountFormatter.formatValue(
                 log.amount,
               );
@@ -87,9 +97,9 @@ class WalletLedgerTable extends StatelessWidget {
                             fontWeight: FontWeight.w600,
                           ),
                         ),
-                        if (creator?.isNotEmpty == true)
+                        if (meta.isNotEmpty)
                           Text(
-                            creator!,
+                            meta,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: AppTypography.labelSmall.copyWith(

@@ -8,7 +8,6 @@ import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
-import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_log_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart';
@@ -20,6 +19,7 @@ import 'package:netsales/features/wallet/domain/usecases/transfer_network_to_pos
 import 'package:netsales/features/wallet/domain/usecases/update_pos_credit_limit_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/withdraw_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/presentation/controllers/wallet_filter_controller.dart';
+import 'package:netsales/features/wallet/presentation/utils/wallet_ledger_grouper.dart';
 import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
@@ -98,18 +98,9 @@ class PosWalletStatementController extends GetxController
   void setTableView(bool value) => isTableView.value = value;
   void toggleBalanceVisibility() => isBalanceHidden.toggle();
 
-  Map<String, List<WalletLogEntry>> get groupedLogs {
-    final grouped = <String, List<WalletLogEntry>>{};
-    for (final log in logs) {
-      final raw = log.logDate ?? log.createdAt ?? '';
-      final parsed = DateTime.tryParse(raw);
-      final key = parsed != null
-          ? DateFormatter.dateTime(parsed)
-          : 'حركات أخرى';
-      grouped.putIfAbsent(key, () => <WalletLogEntry>[]).add(log);
-    }
-    return grouped;
-  }
+  /// حركات الدفتر مجمّعة حسب اليوم (لا حسب الطابع الزمني لكل حركة).
+  List<WalletLedgerDayGroup> get ledgerGroups =>
+      WalletLedgerGrouper.group(logs);
 
   bool get canManageCreditLimit =>
       PermissionService.to.can(AppPermissions.posWalletsManageCreditLimit);
