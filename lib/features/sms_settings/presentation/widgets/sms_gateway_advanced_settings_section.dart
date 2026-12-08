@@ -25,10 +25,12 @@ class SmsGatewayAdvancedSettingsSection extends StatelessWidget {
   final SmsNetworkSettingsController controller;
   final bool enabled;
 
+  // CustomSegmentedBar follows the ambient RTL reading direction. Reverse
+  // the data order so the visual positions remain SIM 1 (left) → SIM 3 (right).
   static const List<CustomSegmentItem> _simOptions = [
-    CustomSegmentItem(label: 'SIM 1'),
-    CustomSegmentItem(label: 'SIM 2'),
     CustomSegmentItem(label: 'SIM 3'),
+    CustomSegmentItem(label: 'SIM 2'),
+    CustomSegmentItem(label: 'SIM 1'),
   ];
 
   @override
@@ -54,8 +56,8 @@ class SmsGatewayAdvancedSettingsSection extends StatelessWidget {
               duration: const Duration(milliseconds: 160),
               opacity: enabled ? 1 : 0.5,
               child: CustomSegmentedBar(
-                selectedIndex: simNumber - 1,
-                onSegmentChanged: (index) => controller.setSimNumber(index + 1),
+                selectedIndex: 3 - simNumber,
+                onSegmentChanged: (index) => controller.setSimNumber(3 - index),
                 items: _simOptions,
               ),
             ),
