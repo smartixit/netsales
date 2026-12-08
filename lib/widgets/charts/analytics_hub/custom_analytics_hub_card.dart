@@ -88,7 +88,7 @@ class CustomAnalyticsHubCard extends StatelessWidget {
                       Container(
                         width: 6.w,
                         height: 6.w,
-                        decoration: const BoxDecoration(
+                        decoration: BoxDecoration(
                           color: colors.success,
                           shape: BoxShape.circle,
                         ),
