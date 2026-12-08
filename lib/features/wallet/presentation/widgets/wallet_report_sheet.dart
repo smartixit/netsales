@@ -95,6 +95,7 @@ class WalletReportSheet {
             logoUrl: logoUrl,
             embedded: true,
             showHeroCard: false,
+            reportSheetMode: true,
             initialReportType: reportType,
           ),
         ),
