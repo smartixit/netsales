@@ -17,6 +17,7 @@ class AboutDeveloperScreen extends GetView<AboutDeveloperController> {
   @override
   Widget build(BuildContext context) {
     return CustomAppScaffold(
+      useSurfaceMesh: false,
       body: Column(
         children: [
           DeveloperHeroBanner(controller: controller),

@@ -13,6 +13,7 @@ class TermsAndLicensesScreen extends GetView<AboutDeveloperController> {
   Widget build(BuildContext context) {
     return CustomAppScaffold(
       appBarTitle: 'الشروط والتراخيص',
+      useSurfaceMesh: false,
       showBackButton: true,
       body: LegalDocumentView(
         document: controller.profile.termsAndLicenses,
