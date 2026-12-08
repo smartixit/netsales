@@ -17,7 +17,7 @@ Widget _themeHarness(ThemeData Function() buildTheme) {
           body: DecoratedBox(
             key: const Key('primary-brand-gradient'),
             decoration: BoxDecoration(
-              gradient: AppGradients.primaryGradient(context),
+              gradient: AppGradients.executiveHero(context),
             ),
             child: const SizedBox.expand(),
           ),
@@ -78,8 +78,19 @@ void main() {
       expect(scheme.surfaceContainerHighest, colors.surfaceContainerHighest);
       expect(scheme.surfaceVariant, colors.surfaceVariant);
 
-      expect(_contrastRatio(colors.onPrimary, colors.primary), greaterThanOrEqualTo(4.5));
+      for (final stop in colors.primaryGradient) {
+        expect(
+          _contrastRatio(colors.onPrimary, stop),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
       expect(_contrastRatio(colors.onSecondary, colors.secondary), greaterThanOrEqualTo(4.5));
+      for (final stop in colors.executiveHeroGradient.colors) {
+        expect(
+          _contrastRatio(colors.executiveHeroForeground, stop),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
       expect(
         _contrastRatio(colors.onSecondaryContainer, colors.secondaryContainer),
         greaterThanOrEqualTo(4.5),
@@ -88,12 +99,12 @@ void main() {
         colors.primaryGradient,
         const [Color(0xFF047857), Color(0xFF0F766E)],
       );
-      final brandGradient = tester
+      final heroDecoration = tester
           .widget<DecoratedBox>(find.byKey(const Key('primary-brand-gradient')))
           .decoration as BoxDecoration;
       expect(
-        (brandGradient.gradient! as LinearGradient).colors,
-        colors.primaryGradient,
+        (heroDecoration.gradient! as LinearGradient).colors,
+        colors.executiveHeroGradient.colors,
       );
     });
 
@@ -138,8 +149,19 @@ void main() {
       expect(scheme.surfaceContainerHighest, colors.surfaceContainerHighest);
       expect(scheme.surfaceVariant, colors.surfaceVariant);
 
-      expect(_contrastRatio(colors.onPrimary, colors.primary), greaterThanOrEqualTo(4.5));
+      for (final stop in colors.primaryGradient) {
+        expect(
+          _contrastRatio(colors.onPrimary, stop),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
       expect(_contrastRatio(colors.onSecondary, colors.secondary), greaterThanOrEqualTo(4.5));
+      for (final stop in colors.executiveHeroGradient.colors) {
+        expect(
+          _contrastRatio(colors.executiveHeroForeground, stop),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
       expect(
         _contrastRatio(colors.onSecondaryContainer, colors.secondaryContainer),
         greaterThanOrEqualTo(4.5),
@@ -148,12 +170,12 @@ void main() {
         colors.primaryGradient,
         const [Color(0xFF10B981), Color(0xFF14B8A6)],
       );
-      final brandGradient = tester
+      final heroDecoration = tester
           .widget<DecoratedBox>(find.byKey(const Key('primary-brand-gradient')))
           .decoration as BoxDecoration;
       expect(
-        (brandGradient.gradient! as LinearGradient).colors,
-        colors.primaryGradient,
+        (heroDecoration.gradient! as LinearGradient).colors,
+        colors.executiveHeroGradient.colors,
       );
     });
   });
