@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +27,14 @@ Widget _harness({
       ),
     ),
   );
+}
+
+double _contrastRatio(Color foreground, Color background) {
+  final foregroundLuminance = foreground.computeLuminance();
+  final backgroundLuminance = background.computeLuminance();
+  final lighter = math.max(foregroundLuminance, backgroundLuminance);
+  final darker = math.min(foregroundLuminance, backgroundLuminance);
+  return (lighter + 0.05) / (darker + 0.05);
 }
 
 BoxDecoration _decorationForLabel(WidgetTester tester, String label) {
@@ -89,6 +99,10 @@ void main() {
         _textForLabel(tester, 'Danger').style!.color,
         colors.onErrorContainer,
       );
+      expect(
+        _contrastRatio(colors.onErrorContainer, colors.errorContainer),
+        greaterThanOrEqualTo(4.5),
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -132,6 +146,10 @@ void main() {
       expect(
         _textForLabel(tester, 'Dark outline').style!.color,
         colors.secondary,
+      );
+      expect(
+        _contrastRatio(colors.onErrorContainer, colors.errorContainer),
+        greaterThanOrEqualTo(4.5),
       );
       expect(tester.takeException(), isNull);
     });
