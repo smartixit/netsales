@@ -52,6 +52,7 @@ class NetworkFormScreen extends GetView<NetworkFormController> {
                 icon: Icons.hub_rounded,
                 logo: controller.logo,
                 imageLabel: 'شعار الشبكة',
+                existingLogoUrl: controller.existingLogoUrl,
                 nameController: controller.nameController,
                 nameLabel: 'اسم الشبكة',
                 nameHint: 'مثال: شبكة النور اللاسلكية',
