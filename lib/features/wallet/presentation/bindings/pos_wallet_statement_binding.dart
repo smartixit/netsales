@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'package:netsales/features/commercial/presentation/bindings/commercial_binding.dart';
+import 'package:netsales/features/reports/presentation/bindings/operational_reports_binding.dart';
 import 'package:netsales/features/wallet/data/datasources/pos_wallet_remote_data_source.dart';
 import 'package:netsales/features/wallet/data/datasources/pos_wallet_remote_data_source_impl.dart';
 import 'package:netsales/features/wallet/data/repositories/pos_wallet_repository_impl.dart';
@@ -15,6 +17,9 @@ import 'package:netsales/features/wallet/presentation/controllers/pos_wallet_sta
 class PosWalletStatementBinding extends Bindings {
   @override
   void dependencies() {
+    CommercialBinding().dependencies();
+    OperationalReportsBinding().dependencies();
+
     Get.lazyPut<PosWalletRemoteDataSource>(
       () => const PosWalletRemoteDataSourceImpl(),
     );
