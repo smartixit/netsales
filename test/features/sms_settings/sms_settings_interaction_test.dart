@@ -229,6 +229,25 @@ void main() {
       },
     );
 
+    test('preserves the last overview snapshot when a refresh fails', () async {
+      await controller.loadOverview();
+      final previousOverview = controller.overview.value;
+      final pendingRefresh = Completer<SmsSettingsOverviewEntity>();
+      repository.nextOverview = pendingRefresh;
+
+      final refresh = controller.loadOverview();
+
+      expect(controller.isLoading.value, isTrue);
+      expect(controller.overview.value, same(previousOverview));
+
+      pendingRefresh.completeError(Exception('simulated overview failure'));
+      await refresh;
+
+      expect(controller.isLoading.value, isFalse);
+      expect(controller.overview.value, same(previousOverview));
+      expect(controller.errorMessage.value, isNotNull);
+    });
+
     test('locks provider-wide switches until the mutation finishes', () async {
       await controller.loadOverview();
       final pendingUpdate = Completer<SmsProviderGlobalUpdateResultEntity>();
