@@ -1021,11 +1021,16 @@ class _ButtonInteractionState extends State<_ButtonInteraction> {
   @override
   Widget build(BuildContext context) {
     final canInteract = widget.onPressed != null;
-    final scale = widget.enableScaleAnimation && _isPressed ? 0.97 : 1.0;
+    final motionDisabled = AppMotion.disabled(context);
+    final scale = widget.enableScaleAnimation &&
+            !motionDisabled &&
+            _isPressed
+        ? 0.97
+        : 1.0;
 
     return AnimatedScale(
       scale: scale,
-      duration: AppMotion.fast,
+      duration: AppMotion.duration(context, AppMotion.fast),
       curve: AppMotion.emphasized,
       child: InkWell(
         onTap: widget.onPressed,
