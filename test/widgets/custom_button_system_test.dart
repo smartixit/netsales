@@ -501,6 +501,133 @@ void main() {
       );
     });
 
+    testWidgets('applies explicit disabled styling to each visual variant', (
+      tester,
+    ) async {
+      final colors = AppColors.lightColors;
+      await tester.pumpWidget(
+        _harness(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomButton.secondary(
+                text: 'Disabled secondary',
+                enabled: false,
+                onPressed: () {},
+              ),
+              CustomButton.outline(
+                text: 'Disabled outline',
+                enabled: false,
+                onPressed: () {},
+              ),
+              CustomButton.text(
+                text: 'Disabled text',
+                enabled: false,
+                onPressed: () {},
+              ),
+              CustomButton.danger(
+                text: 'Disabled danger',
+                enabled: false,
+                onPressed: () {},
+              ),
+              CustomButton.icon(
+                icon: Icons.close_rounded,
+                tooltip: 'Disabled icon',
+                enabled: false,
+                onPressed: () {},
+              ),
+              CustomButton.floating(
+                icon: Icons.add_rounded,
+                tooltip: 'Disabled floating',
+                enabled: false,
+                onPressed: () {},
+              ),
+              CustomButton.glass(
+                text: 'Disabled glass',
+                enabled: false,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+
+      for (final inkWell in tester.widgetList<InkWell>(find.byType(InkWell))) {
+        expect(inkWell.onTap, isNull);
+        expect(inkWell.canRequestFocus, isFalse);
+      }
+
+      expect(
+        _decorationForLabel(tester, 'Disabled secondary').color,
+        colors.disabled,
+      );
+      expect(
+        _textForLabel(tester, 'Disabled secondary').style!.color,
+        colors.onDisabled,
+      );
+
+      final outline = _decorationForLabel(tester, 'Disabled outline');
+      expect(outline.color, Colors.transparent);
+      expect(outline.border!.top.color, colors.disabled);
+      expect(
+        _textForLabel(tester, 'Disabled outline').style!.color,
+        colors.onDisabled,
+      );
+
+      expect(
+        _decorationForLabel(tester, 'Disabled text').color,
+        Colors.transparent,
+      );
+      expect(
+        _textForLabel(tester, 'Disabled text').style!.color,
+        colors.onDisabled,
+      );
+
+      expect(
+        _decorationForLabel(tester, 'Disabled danger').color,
+        colors.disabled,
+      );
+      expect(
+        _textForLabel(tester, 'Disabled danger').style!.color,
+        colors.onDisabled,
+      );
+
+      final icon = tester.widget<Icon>(find.byIcon(Icons.close_rounded));
+      expect(icon.color, colors.onDisabled);
+      final iconSurface = find
+          .ancestor(
+            of: find.byIcon(Icons.close_rounded),
+            matching: find.byType(Container),
+          )
+          .first;
+      expect(
+        tester.widget<Container>(iconSurface).decoration!.color,
+        colors.surfaceContainerLow,
+      );
+
+      final floating = tester.widget<Icon>(find.byIcon(Icons.add_rounded));
+      expect(floating.color, colors.onDisabled);
+      final floatingSurface = find
+          .ancestor(
+            of: find.byIcon(Icons.add_rounded),
+            matching: find.byType(Container),
+          )
+          .first;
+      final floatingDecoration = tester
+          .widget<Container>(floatingSurface)
+          .decoration! as BoxDecoration;
+      expect(floatingDecoration.gradient, isNull);
+      expect(floatingDecoration.color, colors.disabled);
+
+      final glass = _decorationForLabel(tester, 'Disabled glass');
+      expect(glass.color, Colors.white.withValues(alpha: 0.08));
+      expect(
+        _textForLabel(tester, 'Disabled glass').style!.color,
+        Colors.white.withValues(alpha: 0.55),
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('a null callback renders a non-interactive button', (
       tester,
     ) async {
