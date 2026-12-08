@@ -109,6 +109,7 @@ class AppColors {
 
   // ── 15. Executive Brand & Hero Tokens (توكنز الهوية القيادية والترويسة) ──
   final LinearGradient executiveHeroGradient;
+  final Color executiveHeroForeground;
   final Color executiveGoldAccent;
   final Color executiveGoldIcon;
   final Color emeraldDark;
@@ -194,6 +195,7 @@ class AppColors {
     required this.warningGradient,
     required this.infoGradient,
     required this.executiveHeroGradient,
+    required this.executiveHeroForeground,
     required this.executiveGoldAccent,
     required this.executiveGoldIcon,
     required this.emeraldDark,
@@ -314,6 +316,8 @@ class AppColors {
       end: Alignment.bottomLeft,
       colors: [Color(0xFF087F68), Color(0xFF075B55), Color(0xFF123F49)],
     ),
+    executiveHeroForeground: Color(0xFFFFFFFF),
+    executiveHeroForeground: Color(0xFFFFFFFF),
     executiveGoldAccent: Color(0xFFFFD98A),
     executiveGoldIcon: Color(0xFFFFE7B0),
     emeraldDark: Color(0xFF087F68),
