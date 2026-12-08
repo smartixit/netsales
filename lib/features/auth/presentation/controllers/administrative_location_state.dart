@@ -177,7 +177,6 @@ class AdministrativeLocationState {
     }
   }
 
-
   /// Rebinds a user-selected governorate to the latest reference result.
   /// If the selected entry disappeared, invalidate the dependent selection
   /// instead of leaving a stale value that can be submitted to the API.
@@ -194,8 +193,7 @@ class AdministrativeLocationState {
     }
 
     final fallback = _initialGovernorateFallback;
-    if (fallback != null &&
-        fallback.governorateId == current.governorateId) {
+    if (fallback != null && fallback.governorateId == current.governorateId) {
       if (!governorates.any(
         (item) => item.governorateId == fallback.governorateId,
       )) {
@@ -220,7 +218,8 @@ class AdministrativeLocationState {
     final matching = governorates.firstWhereOrNull(
       (item) => item.governorateId == governorateId,
     );
-    final governorate = matching ??
+    final governorate =
+        matching ??
         (_initialGovernorateFallback?.governorateId == governorateId
             ? _initialGovernorateFallback
             : null);
@@ -245,7 +244,8 @@ class AdministrativeLocationState {
           item.governorateId == governorate.governorateId,
     );
     final fallback = _initialDirectorateFallback;
-    final directorate = matching ??
+    final directorate =
+        matching ??
         (fallback?.directorateId == directorateId &&
                 fallback?.governorateId == governorate.governorateId
             ? fallback

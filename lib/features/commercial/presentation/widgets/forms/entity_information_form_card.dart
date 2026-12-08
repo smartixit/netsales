@@ -66,128 +66,131 @@ class EntityInformationFormCard extends StatelessWidget {
     final colors = context.colors;
 
     return Container(
-      padding: EdgeInsets.all(AppSpacing.xl),
-      decoration: BoxDecoration(
-        color: colors.surface,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.3),
-        ),
-        boxShadow: AppElevation.level1(context),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
+          padding: EdgeInsets.all(AppSpacing.xl),
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(AppRadius.xl),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.3),
+            ),
+            boxShadow: AppElevation.level1(context),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                width: 36.r,
-                height: 36.r,
-                decoration: BoxDecoration(
-                  color: colors.primaryContainer.withValues(alpha: 0.5),
-                  borderRadius: BorderRadius.circular(AppRadius.md),
-                ),
-                child: Icon(icon, color: colors.primary, size: 20.r),
-              ),
-              AppSpacing.hSm,
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: AppTypography.titleMedium.copyWith(
-                        color: colors.onSurface,
-                        fontWeight: FontWeight.w800,
+              Row(
+                children: [
+                  Container(
+                    width: 36.r,
+                    height: 36.r,
+                    decoration: BoxDecoration(
+                      color: colors.primaryContainer.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: Icon(icon, color: colors.primary, size: 20.r),
+                  ),
+                  AppSpacing.hSm,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: AppTypography.titleMedium.copyWith(
+                            color: colors.onSurface,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        AppSpacing.vXxs,
+                        Text(
+                          subtitle,
+                          style: AppTypography.labelSmall.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (stepLabel != null)
+                    Container(
+                      padding: EdgeInsets.symmetric(
+                        horizontal: AppSpacing.sm,
+                        vertical: AppSpacing.xxs,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colors.surfaceContainerHighest.withValues(
+                          alpha: 0.4,
+                        ),
+                        borderRadius: BorderRadius.circular(AppRadius.full),
+                      ),
+                      child: Text(
+                        stepLabel!,
+                        style: AppTypography.labelSmall.copyWith(
+                          color: colors.onSurfaceVariant,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
-                    AppSpacing.vXxs,
-                    Text(
-                      subtitle,
-                      style: AppTypography.labelSmall.copyWith(
-                        color: colors.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
+                ],
+              ),
+              AppSpacing.vLg,
+              CustomImagePicker.logo(
+                label: imageLabel,
+                hint: 'PNG, JPG حتى 2MB (اختياري)',
+                valueListenable: logo,
+                existingImageUrl: existingLogoUrl,
+              ),
+              AppSpacing.vMd,
+              CustomTextField(
+                controller: nameController,
+                label: nameLabel,
+                hint: nameHint,
+                textInputAction: TextInputAction.next,
+                prefixIcon: Icon(nameIcon, size: 20.r),
+                validator: FormValidators.nameValidator(
+                  fieldName: nameLabel,
+                  minWordsCount: 2,
+                  maxWordsCount: 6,
                 ),
               ),
-              if (stepLabel != null)
-                Container(
-                  padding: EdgeInsets.symmetric(
-                    horizontal: AppSpacing.sm,
-                    vertical: AppSpacing.xxs,
-                  ),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerHighest.withValues(
-                      alpha: 0.4,
-                    ),
-                    borderRadius: BorderRadius.circular(AppRadius.full),
-                  ),
-                  child: Text(
-                    stepLabel!,
-                    style: AppTypography.labelSmall.copyWith(
-                      color: colors.onSurfaceVariant,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+              AppSpacing.vMd,
+              AdministrativeLocationFields(state: locationState),
+              AppSpacing.vMd,
+              CustomTextField(
+                controller: addressController,
+                label: 'العنوان التفصيلي',
+                hint: addressHint,
+                textInputAction: TextInputAction.next,
+                prefixIcon: Icon(Icons.place_outlined, size: 20.r),
+                validator: FormValidators.addressValidator(
+                  fieldName: addressFieldName,
+                  isRequired: true,
                 ),
+              ),
+              AppSpacing.vMd,
+              CustomTextField(
+                controller: emailController,
+                label: emailLabel,
+                hint: emailHint,
+                prefixIcon: Icon(Icons.alternate_email_rounded, size: 20.r),
+                keyboardType: TextInputType.emailAddress,
+                isRequired: false,
+                textInputAction: TextInputAction.next,
+                validator: FormValidators.emailValidator(
+                  fieldName: emailFieldName,
+                  isRequired: false,
+                ),
+              ),
             ],
           ),
-          AppSpacing.vLg,
-          CustomImagePicker.logo(
-            label: imageLabel,
-            hint: 'PNG, JPG حتى 2MB (اختياري)',
-            valueListenable: logo,
-            existingImageUrl: existingLogoUrl,
-          ),
-          AppSpacing.vMd,
-          CustomTextField(
-            controller: nameController,
-            label: nameLabel,
-            hint: nameHint,
-            textInputAction: TextInputAction.next,
-            prefixIcon: Icon(nameIcon, size: 20.r),
-            validator: FormValidators.nameValidator(
-              fieldName: nameLabel,
-              minWordsCount: 2,
-              maxWordsCount: 6,
-            ),
-          ),
-          AppSpacing.vMd,
-          AdministrativeLocationFields(state: locationState),
-          AppSpacing.vMd,
-          CustomTextField(
-            controller: addressController,
-            label: 'العنوان التفصيلي',
-            hint: addressHint,
-            textInputAction: TextInputAction.next,
-            prefixIcon: Icon(Icons.place_outlined, size: 20.r),
-            validator: FormValidators.addressValidator(
-              fieldName: addressFieldName,
-              isRequired: true,
-            ),
-          ),
-          AppSpacing.vMd,
-          CustomTextField(
-            controller: emailController,
-            label: emailLabel,
-            hint: emailHint,
-            prefixIcon: Icon(Icons.alternate_email_rounded, size: 20.r),
-            keyboardType: TextInputType.emailAddress,
-            isRequired: false,
-            textInputAction: TextInputAction.next,
-            validator: FormValidators.emailValidator(
-              fieldName: emailFieldName,
-              isRequired: false,
-            ),
-          ),
-        ],
-      ),
-    ).animate().fadeIn(duration: AppMotion.normal).slideY(
-      begin: 0.1,
-      end: 0,
-      duration: AppMotion.normal,
-      curve: AppMotion.emphasized,
-    );
+        )
+        .animate()
+        .fadeIn(duration: AppMotion.normal)
+        .slideY(
+          begin: 0.1,
+          end: 0,
+          duration: AppMotion.normal,
+          curve: AppMotion.emphasized,
+        );
   }
 }

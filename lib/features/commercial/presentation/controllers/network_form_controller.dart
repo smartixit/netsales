@@ -115,11 +115,9 @@ class NetworkFormController extends GetxController {
         directorateFallback: entity.directorate,
       );
 
-  Future<void> retryLoadGovernorates() =>
-      locationState.retryGovernorates();
+  Future<void> retryLoadGovernorates() => locationState.retryGovernorates();
 
-  Future<void> retryLoadDirectorates() =>
-      locationState.retryDirectorates();
+  Future<void> retryLoadDirectorates() => locationState.retryDirectorates();
 
   Future<void> onGovernorateChanged(GovernorateEntity? value) =>
       locationState.onGovernorateChanged(value);

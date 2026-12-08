@@ -14,10 +14,7 @@ import 'package:netsales/widgets/inputs/custom_dropdown.dart';
 /// reference endpoint failures, retries, and dependent-field loading therefore
 /// have one presentation and interaction contract.
 class AdministrativeLocationFields extends StatelessWidget {
-  const AdministrativeLocationFields({
-    super.key,
-    required this.state,
-  });
+  const AdministrativeLocationFields({super.key, required this.state});
 
   final AdministrativeLocationState state;
 
@@ -41,8 +38,7 @@ class AdministrativeLocationFields extends StatelessWidget {
           itemLabel: (item) => item.governorateName,
           onChanged: state.onGovernorateChanged,
           onRetry: state.retryGovernorates,
-          validator: (value) =>
-              value == null ? 'يرجى اختيار المحافظة.' : null,
+          validator: (value) => value == null ? 'يرجى اختيار المحافظة.' : null,
         ),
         AppSpacing.vMd,
         _AdministrativeLocationDropdownField<DirectorateEntity>(
@@ -64,8 +60,7 @@ class AdministrativeLocationFields extends StatelessWidget {
               'تظهر المديريات بعد تحديد المحافظة التي تتبع لها.',
           onChanged: state.onDirectorateChanged,
           onRetry: state.retryDirectorates,
-          validator: (value) =>
-              value == null ? 'يرجى اختيار المديرية.' : null,
+          validator: (value) => value == null ? 'يرجى اختيار المديرية.' : null,
         ),
       ],
     );
