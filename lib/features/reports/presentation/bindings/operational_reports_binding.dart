@@ -8,6 +8,37 @@ import 'package:netsales/features/reports/domain/usecases/operational_report_use
 import 'package:netsales/features/reports/presentation/controllers/operational_reports_controller.dart';
 
 class OperationalReportsBinding extends Bindings {
+  /// Builds an isolated editor controller while reusing the registered
+  /// report use cases and their shared repository/data source.
+  static OperationalReportsController createController() =>
+      OperationalReportsController(
+        getReportCatalogUseCase:
+            Get.find<GetOperationalReportCatalogUseCase>(),
+        getReportUseCase: Get.find<GetOperationalReportUseCase>(),
+        getSummaryUseCase: Get.find<GetOperationalReportSummaryUseCase>(),
+        generateSummaryDocumentPreviewUseCase:
+            Get.find<GenerateOperationalReportSummaryDocumentPreviewUseCase>(),
+        requestExportUseCase: Get.find<RequestOperationalReportExportUseCase>(),
+        getExportStatusUseCase:
+            Get.find<GetOperationalReportExportStatusUseCase>(),
+        downloadExportUseCase:
+            Get.find<DownloadOperationalReportExportUseCase>(),
+        saveExportFileUseCase: Get.find<SaveOperationalReportCsvFileUseCase>(),
+        getNetworkPosListUseCase: Get.find<GetNetworkPosListUseCase>(),
+        saveSummaryPdfUseCase:
+            Get.find<SaveOperationalReportSummaryPdfUseCase>(),
+        saveDetailedPdfUseCase:
+            Get.find<SaveOperationalReportDetailedPdfUseCase>(),
+        shareSummaryPdfUseCase:
+            Get.find<ShareOperationalReportSummaryPdfUseCase>(),
+        printSummaryPdfUseCase:
+            Get.find<PrintOperationalReportSummaryPdfUseCase>(),
+        getPresetsUseCase: Get.find<GetOperationalReportPresetsUseCase>(),
+        savePresetUseCase: Get.find<SaveOperationalReportPresetUseCase>(),
+        updatePresetUseCase: Get.find<UpdateOperationalReportPresetUseCase>(),
+        deletePresetUseCase: Get.find<DeleteOperationalReportPresetUseCase>(),
+      );
+
   @override
   void dependencies() {
     if (!Get.isRegistered<OperationalReportRemoteDataSource>()) {
@@ -156,37 +187,7 @@ class OperationalReportsBinding extends Bindings {
     }
     if (!Get.isRegistered<OperationalReportsController>()) {
       Get.lazyPut<OperationalReportsController>(
-        () => OperationalReportsController(
-          getReportCatalogUseCase:
-              Get.find<GetOperationalReportCatalogUseCase>(),
-          getReportUseCase: Get.find<GetOperationalReportUseCase>(),
-          getSummaryUseCase: Get.find<GetOperationalReportSummaryUseCase>(),
-          generateSummaryDocumentPreviewUseCase:
-              Get.find<
-                GenerateOperationalReportSummaryDocumentPreviewUseCase
-              >(),
-          requestExportUseCase:
-              Get.find<RequestOperationalReportExportUseCase>(),
-          getExportStatusUseCase:
-              Get.find<GetOperationalReportExportStatusUseCase>(),
-          downloadExportUseCase:
-              Get.find<DownloadOperationalReportExportUseCase>(),
-          saveExportFileUseCase:
-              Get.find<SaveOperationalReportCsvFileUseCase>(),
-          getNetworkPosListUseCase: Get.find<GetNetworkPosListUseCase>(),
-          saveSummaryPdfUseCase:
-              Get.find<SaveOperationalReportSummaryPdfUseCase>(),
-          saveDetailedPdfUseCase:
-              Get.find<SaveOperationalReportDetailedPdfUseCase>(),
-          shareSummaryPdfUseCase:
-              Get.find<ShareOperationalReportSummaryPdfUseCase>(),
-          printSummaryPdfUseCase:
-              Get.find<PrintOperationalReportSummaryPdfUseCase>(),
-          getPresetsUseCase: Get.find<GetOperationalReportPresetsUseCase>(),
-          savePresetUseCase: Get.find<SaveOperationalReportPresetUseCase>(),
-          updatePresetUseCase: Get.find<UpdateOperationalReportPresetUseCase>(),
-          deletePresetUseCase: Get.find<DeleteOperationalReportPresetUseCase>(),
-        ),
+        createController,
       );
     }
   }
