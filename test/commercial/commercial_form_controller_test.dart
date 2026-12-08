@@ -23,6 +23,7 @@ import 'package:netsales/features/commercial/domain/usecases/update_network_use_
 import 'package:netsales/features/commercial/domain/usecases/update_pos_use_case.dart';
 import 'package:netsales/features/commercial/presentation/controllers/network_form_controller.dart';
 import 'package:netsales/features/commercial/presentation/controllers/pos_form_controller.dart';
+import 'package:netsales/widgets/feedback/custom_state_view.dart';
 
 const _governorate = GovernorateEntity(governorateId: 3, governorateName: 'إب');
 const _directorate = DirectorateEntity(
@@ -468,6 +469,38 @@ void main() {
     });
 
     testWidgets(
+      'shows the standard empty state after selecting a governorate with no directorates',
+      (tester) async {
+        final auth = _FakeAuthRepository(
+          governorates: const [_governorate],
+        );
+        final state = AdministrativeLocationState(
+          getGovernorates: GetGovernoratesUseCase(auth),
+          getDirectorates: GetDirectoratesUseCase(auth),
+        );
+        await state.loadGovernorates();
+        await state.onGovernorateChanged(_governorate);
+
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(375, 812),
+            builder: (context, child) => MaterialApp(
+              home: Scaffold(
+                body: Form(child: AdministrativeLocationFields(state: state)),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('لا توجد مديريات لهذه المحافظة'), findsOneWidget);
+        expect(find.text('إعادة تحميل'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        state.dispose();
+      },
+    );
+
+    testWidgets(
       'shows the same inline error and retry affordance for governorates',
       (tester) async {
         final auth = _FakeAuthRepository(failGovernorates: true);
@@ -489,14 +522,28 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('تعذر تحميل المحافظات'), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomStateView &&
+                widget.kind == CustomStateKind.error,
+          ),
+          findsOneWidget,
+        );
         expect(find.text('إعادة المحاولة'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         auth.failGovernorates = false;
         await tester.tap(find.text('إعادة المحاولة'));
         await tester.pumpAndSettle();
-        expect(find.text('تعذر تحميل المحافظات'), findsNothing);
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomStateView &&
+                widget.kind == CustomStateKind.error,
+          ),
+          findsNothing,
+        );
         expect(find.text('لا توجد محافظات متاحة'), findsOneWidget);
         state.dispose();
       },
@@ -528,14 +575,28 @@ void main() {
         );
         await tester.pumpAndSettle();
 
-        expect(find.text('تعذر تحميل المديريات'), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomStateView &&
+                widget.kind == CustomStateKind.error,
+          ),
+          findsOneWidget,
+        );
         expect(find.text('إعادة المحاولة'), findsOneWidget);
         expect(tester.takeException(), isNull);
 
         auth.failDirectorates = false;
         await tester.tap(find.text('إعادة المحاولة'));
         await tester.pumpAndSettle();
-        expect(find.text('تعذر تحميل المديريات'), findsNothing);
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomStateView &&
+                widget.kind == CustomStateKind.error,
+          ),
+          findsNothing,
+        );
         expect(find.text('لا توجد مديريات لهذه المحافظة'), findsOneWidget);
         state.dispose();
       },
