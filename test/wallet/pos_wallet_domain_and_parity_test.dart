@@ -480,7 +480,11 @@ void main() {
     testWidgets(
       'rejects duplicate concurrent record submissions while first request is pending',
       (tester) async {
-        _grantPosPermissions([AppPermissions.posWalletsDeposit]);
+        _grantPosPermissions([
+          AppPermissions.posWalletsDeposit,
+          AppPermissions.posWalletsWithdraw,
+        ]);
+        controller.prepareRecordSheet();
         final pending = Completer<PosWalletOperationResultEntity>();
         repository.pendingDeposit = pending;
         await tester.pumpWidget(
@@ -491,17 +495,19 @@ void main() {
         controller.recordAmountController.text = '100';
         controller.recordStatementController.text = 'إيداع اختباري';
 
-        final firstSubmission = controller.submitRecord(
-          PosWalletRecordAction.deposit,
-        );
+        final firstSubmission = controller.submitRecord();
         await tester.pump();
 
         expect(controller.isSubmittingRecord.value, isTrue);
         expect(repository.depositCalls, 1);
 
-        final secondSubmission = await controller.submitRecord(
+        controller.selectRecordAction(PosWalletRecordAction.withdraw);
+        expect(
+          controller.selectedRecordAction.value,
           PosWalletRecordAction.deposit,
         );
+
+        final secondSubmission = await controller.submitRecord();
         expect(secondSubmission, isFalse);
         expect(repository.depositCalls, 1);
 
@@ -608,6 +614,7 @@ void main() {
       'updates the authoritative wallet balance after a successful record',
       (tester) async {
         _grantPosPermissions([AppPermissions.posWalletsDeposit]);
+        controller.prepareRecordSheet();
         repository.depositResult = PosWalletOperationResultEntity(
           wallet: _wallet(balance: 1250),
           log: _log(101),
@@ -621,9 +628,7 @@ void main() {
         controller.recordAmountController.text = '250';
         controller.recordStatementController.text = 'تغذية المحفظة';
 
-        final success = await controller.submitRecord(
-          PosWalletRecordAction.deposit,
-        );
+        final success = await controller.submitRecord();
 
         expect(success, isTrue);
         expect(controller.wallet.value?.walletBalance, 1250);
@@ -734,25 +739,60 @@ void main() {
     });
 
     test(
-      'does not call a wallet mutation when its permission is missing',
+      'does not expose or submit record actions without their permissions',
       () async {
         PermissionService.instance.clear();
+        controller.prepareRecordSheet();
 
-        final deposit = await controller.submitRecord(
-          PosWalletRecordAction.deposit,
-        );
-        final withdraw = await controller.submitRecord(
-          PosWalletRecordAction.withdraw,
-        );
-        final transfer = await controller.submitRecord(
-          PosWalletRecordAction.transferFromNetwork,
-        );
+        expect(controller.availableRecordActions, isEmpty);
+        expect(controller.selectedRecordAction.value, isNull);
 
-        expect([deposit, withdraw, transfer], everyElement(isFalse));
+        controller.selectRecordAction(PosWalletRecordAction.deposit);
+        expect(controller.selectedRecordAction.value, isNull);
+
+        final success = await controller.submitRecord();
+
+        expect(success, isFalse);
         expect(repository.depositCalls, 0);
         expect(repository.withdrawCalls, 0);
         expect(repository.transferCalls, 0);
       },
     );
+
+    test('filters actions by permission and preserves form input when switching', () {
+      _grantPosPermissions([
+        AppPermissions.posWalletsDeposit,
+        AppPermissions.posWalletsWithdraw,
+      ]);
+      controller.prepareRecordSheet();
+
+      expect(controller.availableRecordActions, [
+        PosWalletRecordAction.deposit,
+        PosWalletRecordAction.withdraw,
+      ]);
+      expect(
+        controller.selectedRecordAction.value,
+        PosWalletRecordAction.deposit,
+      );
+
+      controller.recordAmountController.text = '275.50';
+      controller.recordStatementController.text = 'إيداع تجريبي';
+
+      controller.selectRecordAction(PosWalletRecordAction.withdraw);
+
+      expect(
+        controller.selectedRecordAction.value,
+        PosWalletRecordAction.withdraw,
+      );
+      expect(controller.recordAmountController.text, '275.50');
+      expect(controller.recordStatementController.text, 'إيداع تجريبي');
+      expect(controller.selectedOperationType.value, isNull);
+
+      controller.selectRecordAction(PosWalletRecordAction.transferFromNetwork);
+      expect(
+        controller.selectedRecordAction.value,
+        PosWalletRecordAction.withdraw,
+      );
+    });
   });
 }
