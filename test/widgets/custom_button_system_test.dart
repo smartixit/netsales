@@ -1,0 +1,315 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/core/themes/app_themes.dart';
+import 'package:netsales/widgets/buttons/custom_button.dart';
+
+Widget _harness({
+  required Widget child,
+  bool isDark = false,
+}) {
+  return ScreenUtilInit(
+    designSize: const Size(375, 812),
+    builder: (context, _) => MaterialApp(
+      theme: AppThemes.light,
+      darkTheme: AppThemes.dark,
+      themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(width: 320, child: SingleChildScrollView(child: child)),
+        ),
+      ),
+    ),
+  );
+}
+
+BoxDecoration _decorationForLabel(WidgetTester tester, String label) {
+  final surface = find
+      .ancestor(of: find.text(label), matching: find.byType(Container))
+      .first;
+  return tester.widget<Container>(surface).decoration! as BoxDecoration;
+}
+
+Text _textForLabel(WidgetTester tester, String label) {
+  return tester.widget<Text>(find.text(label));
+}
+
+void main() {
+  group('CustomButton visual hierarchy', () {
+    testWidgets('uses approved action and semantic colors in light theme', (
+      tester,
+    ) async {
+      final colors = AppColors.lightColors;
+      await tester.pumpWidget(
+        _harness(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomButton.primary(text: 'Primary', onPressed: () {}),
+              CustomButton.secondary(text: 'Secondary', onPressed: () {}),
+              CustomButton.outline(text: 'Outline', onPressed: () {}),
+              CustomButton.text(text: 'Text', onPressed: () {}),
+              CustomButton.danger(text: 'Danger', onPressed: () {}),
+            ],
+          ),
+        ),
+      );
+
+      final primary = _decorationForLabel(tester, 'Primary');
+      expect(primary.gradient, isA<LinearGradient>());
+      expect((primary.gradient! as LinearGradient).colors, colors.primaryGradient);
+      expect(_textForLabel(tester, 'Primary').style!.color, colors.onPrimary);
+
+      final secondary = _decorationForLabel(tester, 'Secondary');
+      expect(secondary.color, colors.secondaryContainer);
+      expect(_textForLabel(tester, 'Secondary').style!.color, colors.onSecondaryContainer);
+
+      final outline = _decorationForLabel(tester, 'Outline');
+      expect(outline.color, Colors.transparent);
+      expect(outline.border!.top.color, colors.secondary);
+      expect(_textForLabel(tester, 'Outline').style!.color, colors.secondary);
+
+      final text = _decorationForLabel(tester, 'Text');
+      expect(text.color, Colors.transparent);
+      expect(_textForLabel(tester, 'Text').style!.color, colors.secondary);
+
+      final danger = _decorationForLabel(tester, 'Danger');
+      expect(danger.color, colors.errorContainer);
+      expect(_textForLabel(tester, 'Danger').style!.color, colors.onErrorContainer);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('uses matching dark-theme action and secondary tokens', (
+      tester,
+    ) async {
+      final colors = AppColors.darkColors;
+      await tester.pumpWidget(
+        _harness(
+          isDark: true,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomButton.primary(text: 'Dark primary', onPressed: () {}),
+              CustomButton.secondary(text: 'Dark secondary', onPressed: () {}),
+              CustomButton.outline(text: 'Dark outline', onPressed: () {}),
+            ],
+          ),
+        ),
+      );
+
+      final primary = _decorationForLabel(tester, 'Dark primary');
+      expect((primary.gradient! as LinearGradient).colors, colors.primaryGradient);
+      expect(_textForLabel(tester, 'Dark primary').style!.color, colors.onPrimary);
+
+      final secondary = _decorationForLabel(tester, 'Dark secondary');
+      expect(secondary.color, colors.secondaryContainer);
+      expect(
+        _textForLabel(tester, 'Dark secondary').style!.color,
+        colors.onSecondaryContainer,
+      );
+
+      final outline = _decorationForLabel(tester, 'Dark outline');
+      expect(outline.border!.top.color, colors.secondary);
+      expect(_textForLabel(tester, 'Dark outline').style!.color, colors.secondary);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('backgroundColor overrides the default primary gradient', (
+      tester,
+    ) async {
+      const background = Color(0xFF334155);
+      const foreground = Color(0xFFFFFFFF);
+
+      await tester.pumpWidget(
+        _harness(
+          child: CustomButton.primary(
+            text: 'Custom surface',
+            backgroundColor: background,
+            foregroundColor: foreground,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      final decoration = _decorationForLabel(tester, 'Custom surface');
+      expect(decoration.gradient, isNull);
+      expect(decoration.color, background);
+      expect(_textForLabel(tester, 'Custom surface').style!.color, foreground);
+    });
+
+    testWidgets('an explicitly supplied gradient takes precedence', (
+      tester,
+    ) async {
+      const gradient = LinearGradient(
+        colors: [Color(0xFF123456), Color(0xFF654321)],
+      );
+
+      await tester.pumpWidget(
+        _harness(
+          child: CustomButton.primary(
+            text: 'Explicit gradient',
+            gradient: gradient,
+            backgroundColor: Colors.red,
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      final decoration = _decorationForLabel(tester, 'Explicit gradient');
+      expect(decoration.gradient, same(gradient));
+      expect(decoration.color, isNull);
+    });
+
+    testWidgets('preserves textStyle color unless foregroundColor overrides', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomButton.text(
+                text: 'Text style color',
+                textStyle: const TextStyle(color: Colors.orange),
+                onPressed: () {},
+              ),
+              CustomButton.text(
+                text: 'Foreground priority',
+                textStyle: const TextStyle(color: Colors.orange),
+                foregroundColor: Colors.purple,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(_textForLabel(tester, 'Text style color').style!.color, Colors.orange);
+      expect(_textForLabel(tester, 'Foreground priority').style!.color, Colors.purple);
+    });
+  });
+
+  group('CustomButton interaction states', () {
+    testWidgets('exposes hover, focus, and pressed overlays and focusability', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          child: CustomButton.primary(
+            text: 'Interactive',
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      final inkWell = tester.widget<InkWell>(find.byType(InkWell));
+      final overlay = inkWell.overlayColor!;
+      expect(inkWell.onTap, isNotNull);
+      expect(inkWell.canRequestFocus, isTrue);
+      expect(overlay.resolve({WidgetState.hovered}), isNotNull);
+      expect(overlay.resolve({WidgetState.focused}), isNotNull);
+      expect(overlay.resolve({WidgetState.pressed}), isNotNull);
+      expect(overlay.resolve({WidgetState.disabled}), isNull);
+    });
+
+    testWidgets('animates its pressed scale and restores it on release', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          child: CustomButton.primary(
+            text: 'Press me',
+            onPressed: () {},
+          ),
+        ),
+      );
+
+      final scaleFinder = find.ancestor(
+        of: find.byType(InkWell),
+        matching: find.byType(AnimatedScale),
+      ).first;
+      expect(tester.widget<AnimatedScale>(scaleFinder).scale, 1);
+
+      final gesture = await tester.press(find.byType(InkWell));
+      await tester.pump();
+      expect(tester.widget<AnimatedScale>(scaleFinder).scale, lessThan(1));
+
+      await gesture.up();
+      await tester.pumpAndSettle();
+      expect(tester.widget<AnimatedScale>(scaleFinder).scale, 1);
+    });
+
+    testWidgets('disabled and loading buttons do not invoke callbacks', (
+      tester,
+    ) async {
+      var calls = 0;
+      await tester.pumpWidget(
+        _harness(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomButton.primary(
+                text: 'Disabled',
+                enabled: false,
+                onPressed: () => calls++,
+              ),
+              CustomButton.primary(
+                text: 'Loading',
+                loading: true,
+                onPressed: () => calls++,
+              ),
+            ],
+          ),
+        ),
+      );
+
+      final disabled = tester.widget<InkWell>(
+        find.ancestor(
+          of: find.text('Disabled'),
+          matching: find.byType(InkWell),
+        ).first,
+      );
+      final loading = tester.widget<InkWell>(
+        find.ancestor(
+          of: find.byType(CircularProgressIndicator),
+          matching: find.byType(InkWell),
+        ).first,
+      );
+
+      expect(disabled.onTap, isNull);
+      expect(disabled.canRequestFocus, isFalse);
+      expect(loading.onTap, isNull);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+
+      await tester.tap(find.text('Disabled'));
+      await tester.tap(find.byType(InkWell).last);
+      expect(calls, 0);
+
+      final disabledDecoration = _decorationForLabel(tester, 'Disabled');
+      expect(disabledDecoration.gradient, isNull);
+      expect(disabledDecoration.color, AppColors.lightColors.disabled);
+    });
+
+    testWidgets('a null callback renders a non-interactive button', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          child: CustomButton.primary(
+            text: 'No callback',
+            onPressed: null,
+          ),
+        ),
+      );
+
+      final inkWell = tester.widget<InkWell>(find.byType(InkWell));
+      expect(inkWell.onTap, isNull);
+      expect(inkWell.canRequestFocus, isFalse);
+      expect(
+        _decorationForLabel(tester, 'No callback').color,
+        AppColors.lightColors.disabled,
+      );
+    });
+  });
+}
