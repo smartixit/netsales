@@ -25,7 +25,6 @@ on:
       - 'test/commercial/**'
       - 'test/architecture/architecture_compliance_test.dart'
       - '.github/workflows/commercial-details-quality.yml'
-  workflow_dispatch:
 
 permissions:
   contents: write
