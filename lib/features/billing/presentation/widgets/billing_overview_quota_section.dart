@@ -51,7 +51,7 @@ class BillingOverviewQuotaSection extends StatelessWidget {
                     ),
                     AppSpacing.vXxs,
                     Text(
-                      'الحدود والاستخدام وفق الاستحقاقات الحالية من الخادم.',
+                      'الحدود والاستخدام وفق الاستحقاقات الحالية.',
                       style: AppTypography.bodySmall.copyWith(
                         color: colors.onSurfaceVariant,
                       ),

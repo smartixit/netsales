@@ -108,7 +108,7 @@ abstract final class OperationalReportDocumentSnapshotFactory {
               direction: DocumentTextDirection.rightToLeft,
             ),
             DocumentStatusBanner(
-              label: 'إجماليات محسوبة من الخادم',
+              label: 'الإجماليات',
               tone: DocumentStatusTone.success,
               detail:
                   'تشمل جميع السجلات المطابقة للفلاتر، وليس الصفحة الحالية فقط',

@@ -89,7 +89,7 @@ class RequestModificationSummaryPanel extends StatelessWidget {
           ),
           AppSpacing.vXs,
           Text(
-            'هذه القيم ملخص من الخادم؛ تفاصيل المبالغ والبنود النهائية موجودة في الفاتورة المرتبطة.',
+            'تفاصيل المبالغ والبنود النهائية موجودة في الفاتورة المرتبطة.',
             style: AppTypography.labelSmall.copyWith(
               color: colors.onSurfaceVariant,
               height: 1.4,

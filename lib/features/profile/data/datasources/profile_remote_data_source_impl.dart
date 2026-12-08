@@ -52,7 +52,7 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     });
 
     if (user.userId <= 0) {
-      throw const AppException('معرِّف الحساب المستلم من الخادم غير صالح.');
+      throw const AppException('معرِّف الحساب المستلم غير صالح.');
     }
 
     return user;

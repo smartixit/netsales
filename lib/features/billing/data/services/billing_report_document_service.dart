@@ -275,14 +275,6 @@ class BillingReportDocumentService implements BillingReportDocumentExporter {
                 style: DocumentTableStyle(stripedRows: true, compact: true),
               ),
             ],
-            DocumentParagraph(
-              text: isArabic
-                  ? 'المبالغ محفوظة كما وردت من الخادم وبوحداتها الأصلية. لا تجمع القيم بين عملات مختلفة.'
-                  : 'Amounts are presented in their original minor units. Values across currencies are never combined.',
-              direction: isArabic
-                  ? DocumentTextDirection.rightToLeft
-                  : DocumentTextDirection.leftToRight,
-            ),
           ],
         ),
       ],
@@ -333,9 +325,9 @@ class BillingReportDocumentService implements BillingReportDocumentExporter {
           (isArabic ? 'إلى تاريخ' : 'To'): ?toDate,
         },
         headerText: 'NetSales · $reportLabel',
-        footerText: isArabic
-            ? 'تقرير فوترة — بيانات معتمدة من الخادم'
-            : 'Billing report — server-authoritative data',
+        // footerText: isArabic
+        //     ? 'تقرير فوترة — بيانات معتمدة من الخادم'
+        //     : 'Billing report — server-authoritative data',
         watermark: logo == null
             ? null
             : DocumentWatermark(

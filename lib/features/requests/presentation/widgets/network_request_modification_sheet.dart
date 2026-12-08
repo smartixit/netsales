@@ -819,7 +819,7 @@ class _NetworkRequestQuotationVoucherCard extends StatelessWidget {
                 AppSpacing.hXs,
                 Expanded(
                   child: Text(
-                    'تسعير رسمي صادر وموثق من الخادم',
+                    'تسعير رسمي',
                     style: AppTypography.labelSmall.copyWith(
                       color: colors.onSurface,
                       fontWeight: FontWeight.w700,
