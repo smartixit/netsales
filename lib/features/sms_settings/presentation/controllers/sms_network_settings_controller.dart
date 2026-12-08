@@ -19,7 +19,12 @@ class SmsNetworkSettingsController extends GetxController {
     required this.getSettingsUseCase,
     required this.updateSettingsUseCase,
     required this.testGatewayUseCase,
-  });
+  }) {
+    baseUrlController.addListener(_handleGatewayFormChanged);
+    usernameController.addListener(_handleGatewayFormChanged);
+    passwordController.addListener(_handleGatewayFormChanged);
+    deviceIdController.addListener(_handleGatewayFormChanged);
+  }
 
   final int networkId;
   final GetSmsNetworkSettingsUseCase getSettingsUseCase;
@@ -33,6 +38,7 @@ class SmsNetworkSettingsController extends GetxController {
   final RxBool isTesting = false.obs;
   final RxBool isMutating = false.obs;
   final RxnString errorMessage = RxnString();
+  final RxBool isGatewayDirty = false.obs;
 
   final GlobalKey<FormState> gatewayFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> testPhoneFormKey = GlobalKey<FormState>();
@@ -43,6 +49,19 @@ class SmsNetworkSettingsController extends GetxController {
   final deviceIdController = TextEditingController();
 
   int _revision = 0;
+  bool _isSyncingGatewayForm = false;
+
+  bool get canTestGateway {
+    final currentSettings = settings.value;
+    return currentSettings != null &&
+        currentSettings.platformSmsEnabled &&
+        currentSettings.isNetworkActive &&
+        currentSettings.isEnabled &&
+        !isLoading.value &&
+        !isMutating.value &&
+        !isGatewayDirty.value &&
+        _hasSavedGatewayCredentials(currentSettings);
+  }
 
   @override
   void onInit() {
@@ -52,6 +71,10 @@ class SmsNetworkSettingsController extends GetxController {
 
   @override
   void onClose() {
+    baseUrlController.removeListener(_handleGatewayFormChanged);
+    usernameController.removeListener(_handleGatewayFormChanged);
+    passwordController.removeListener(_handleGatewayFormChanged);
+    deviceIdController.removeListener(_handleGatewayFormChanged);
     phoneController.dispose();
     baseUrlController.dispose();
     usernameController.dispose();
@@ -61,6 +84,16 @@ class SmsNetworkSettingsController extends GetxController {
   }
 
   Future<void> loadSettings() async {
+    if (isMutating.value) return;
+    if (settings.value != null && isGatewayDirty.value) {
+      CustomSnackbar.show(
+        title: 'توجد تغييرات غير محفوظة',
+        message: 'احفظ إعدادات البوابة قبل إعادة تحميل الإعدادات.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
     final revision = ++_revision;
     isLoading.value = true;
     errorMessage.value = null;
@@ -107,6 +140,7 @@ class SmsNetworkSettingsController extends GetxController {
   Future<bool> _updateSettings(
     SmsNetworkSettingsUpdateEntity update, {
     required String loadingMessage,
+    bool syncGatewayForm = false,
   }) async {
     if (isClosed ||
         isMutating.value ||
@@ -126,7 +160,9 @@ class SmsNetworkSettingsController extends GetxController {
       if (isClosed) return false;
 
       settings.value = result.settings;
-      _syncGatewayControllers(result.settings);
+      if (syncGatewayForm) {
+        _syncGatewayControllers(result.settings);
+      }
       successMessage = result.message;
       updated = true;
     } catch (error) {
@@ -197,6 +233,7 @@ class SmsNetworkSettingsController extends GetxController {
         ),
       ),
       loadingMessage: 'جاري حفظ إعدادات بوابة الرسائل...',
+      syncGatewayForm: true,
     );
 
     if (result && !isClosed) passwordController.clear();
@@ -211,6 +248,24 @@ class SmsNetworkSettingsController extends GetxController {
       CustomSnackbar.show(
         title: 'الرسائل غير متاحة',
         message: 'تأكد من تفعيل الرسائل على مستوى المنصة والشبكة أولاً.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
+    if (isGatewayDirty.value) {
+      CustomSnackbar.show(
+        title: 'توجد تغييرات غير محفوظة',
+        message: 'احفظ إعدادات البوابة أولاً. الاختبار يستخدم آخر إعدادات محفوظة على الخادم.',
+        type: SnackType.warning,
+      );
+      return;
+    }
+
+    if (!_hasSavedGatewayCredentials(currentSettings)) {
+      CustomSnackbar.show(
+        title: 'بيانات اعتماد البوابة غير مكتملة',
+        message: 'احفظ اسم المستخدم وكلمة المرور أو بيانات المصادقة المعتمدة للبوابة قبل الاختبار.',
         type: SnackType.warning,
       );
       return;
@@ -270,10 +325,40 @@ class SmsNetworkSettingsController extends GetxController {
     }
   }
 
+  bool _hasSavedGatewayCredentials(SmsNetworkSettingsEntity value) {
+    if (!value.useCustomGateway) return true;
+
+    final gateway = value.customGateway;
+    final hasBasicCredentials =
+        (gateway.username?.trim().isNotEmpty ?? false) && gateway.hasPassword;
+
+    return gateway.hasApiToken || gateway.hasRefreshToken || hasBasicCredentials;
+  }
+
+  void _handleGatewayFormChanged() {
+    if (_isSyncingGatewayForm || isClosed) return;
+
+    final currentSettings = settings.value;
+    if (currentSettings == null) return;
+
+    final savedGateway = currentSettings.customGateway;
+    isGatewayDirty.value =
+        baseUrlController.text.trim() != savedGateway.baseUrl.trim() ||
+        usernameController.text.trim() != (savedGateway.username?.trim() ?? '') ||
+        deviceIdController.text.trim() != (savedGateway.deviceId?.trim() ?? '') ||
+        passwordController.text.isNotEmpty;
+  }
+
   void _syncGatewayControllers(SmsNetworkSettingsEntity value) {
-    baseUrlController.text = value.customGateway.baseUrl;
-    usernameController.text = value.customGateway.username ?? '';
-    passwordController.clear();
-    deviceIdController.text = value.customGateway.deviceId ?? '';
+    _isSyncingGatewayForm = true;
+    try {
+      baseUrlController.text = value.customGateway.baseUrl;
+      usernameController.text = value.customGateway.username ?? '';
+      passwordController.clear();
+      deviceIdController.text = value.customGateway.deviceId ?? '';
+    } finally {
+      _isSyncingGatewayForm = false;
+      isGatewayDirty.value = false;
+    }
   }
 }
