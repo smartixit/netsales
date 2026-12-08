@@ -55,6 +55,7 @@ class AdministrativeLocationState {
       final result = await _getGovernorates.execute();
       if (_disposed || revision != _governoratesRequestRevision) return;
       governorates.assignAll(result);
+      _reconcileCurrentGovernorate();
       _restoreInitialGovernorate();
     } catch (error) {
       if (_disposed || revision != _governoratesRequestRevision) return;
@@ -174,6 +175,41 @@ class AdministrativeLocationState {
         isLoadingDirectorates.value = false;
       }
     }
+  }
+
+
+  /// Rebinds a user-selected governorate to the latest reference result.
+  /// If the selected entry disappeared, invalidate the dependent selection
+  /// instead of leaving a stale value that can be submitted to the API.
+  void _reconcileCurrentGovernorate() {
+    final current = selectedGovernorate.value;
+    if (current == null) return;
+
+    final matching = governorates.firstWhereOrNull(
+      (item) => item.governorateId == current.governorateId,
+    );
+    if (matching != null) {
+      selectedGovernorate.value = matching;
+      return;
+    }
+
+    final fallback = _initialGovernorateFallback;
+    if (fallback?.governorateId == current.governorateId) {
+      if (!governorates.any(
+        (item) => item.governorateId == fallback!.governorateId,
+      )) {
+        governorates.add(fallback);
+      }
+      selectedGovernorate.value = fallback;
+      return;
+    }
+
+    selectedGovernorate.value = null;
+    selectedDirectorate.value = null;
+    directorates.clear();
+    directoratesErrorMessage.value = null;
+    ++_directoratesRequestRevision;
+    isLoadingDirectorates.value = false;
   }
 
   void _restoreInitialGovernorate() {
