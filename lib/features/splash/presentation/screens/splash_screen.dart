@@ -33,7 +33,7 @@ class SplashScreen extends GetView<SplashController> {
           width: double.infinity,
           height: double.infinity,
           decoration: BoxDecoration(
-            gradient: AppGradients.primaryGradient(context),
+            gradient: AppGradients.executiveHero(context),
           ),
           child: Stack(
             children: [
