@@ -16,7 +16,6 @@ class PosDetailsContent extends StatelessWidget {
     super.key,
     required this.pos,
     required this.errorMessage,
-    required this.canViewFinancials,
     required this.canOpenWalletStatement,
     required this.canViewRelationships,
     required this.canManageMembers,
@@ -35,7 +34,6 @@ class PosDetailsContent extends StatelessWidget {
 
   final PosEntity pos;
   final String? errorMessage;
-  final bool canViewFinancials;
   final bool canOpenWalletStatement;
   final bool canViewRelationships;
   final bool canManageMembers;
