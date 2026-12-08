@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/features/auth/presentation/controllers/register_pos_controller.dart';
-import 'package:netsales/widgets/forms/entity_information_form_card.dart';
+import 'package:netsales/features/commercial/presentation/widgets/forms/entity_information_form_card.dart';
 
 class PosInfoCard extends GetView<RegisterPosController> {
   const PosInfoCard({super.key});
