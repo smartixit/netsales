@@ -5,10 +5,9 @@ import 'package:netsales/features/commercial/presentation/controllers/network_fo
 import 'package:netsales/features/commercial/presentation/flows/commercial_entity_form_submit_flow.dart';
 import 'package:netsales/features/commercial/presentation/widgets/forms/commercial_entity_form_action_section.dart';
 import 'package:netsales/features/commercial/presentation/widgets/forms/commercial_entity_form_scroll_view.dart';
-import 'package:netsales/features/commercial/presentation/widgets/forms/commercial_entity_identity_form_section.dart';
-import 'package:netsales/features/commercial/presentation/widgets/forms/commercial_entity_location_form_section.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
+import 'package:netsales/widgets/forms/entity_information_form_card.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 
 class NetworkFormScreen extends GetView<NetworkFormController> {
@@ -47,29 +46,24 @@ class NetworkFormScreen extends GetView<NetworkFormController> {
                 icon: Icons.hub_rounded,
               ),
               AppSpacing.vMd,
-              CommercialEntityIdentityFormSection(
-                entityLabel: 'الشبكة',
-                nameController: controller.nameController,
+              EntityInformationFormCard(
+                title: 'بيانات الشبكة والموقع',
+                subtitle: 'المعلومات الأساسية وموقع التغطية',
+                icon: Icons.hub_rounded,
                 logo: controller.logo,
-                existingLogoUrl: controller.existingLogoUrl,
-              ),
-              AppSpacing.vMd,
-              CommercialEntityLocationFormSection(
-                governorates: controller.governorates,
-                directorates: controller.directorates,
-                selectedGovernorate: controller.selectedGovernorate,
-                selectedDirectorate: controller.selectedDirectorate,
-                isLoadingGovernorates: controller.isLoadingGovernorates,
-                isLoadingDirectorates: controller.isLoadingDirectorates,
-                governoratesErrorMessage: controller.governoratesErrorMessage,
-                directoratesErrorMessage: controller.directoratesErrorMessage,
-                onGovernorateChanged: controller.onGovernorateChanged,
-                onDirectorateChanged: (value) {
-                  controller.selectedDirectorate.value = value;
-                },
-                onRetryGovernorates: controller.retryLoadGovernorates,
-                onRetryDirectorates: controller.retryLoadDirectorates,
+                imageLabel: 'شعار الشبكة',
+                nameController: controller.nameController,
+                nameLabel: 'اسم الشبكة',
+                nameHint: 'مثال: شبكة النور اللاسلكية',
+                nameIcon: Icons.wifi_rounded,
+                locationState: controller.locationState,
                 addressController: controller.addressController,
+                addressHint: 'مثال: الشارع العام، بجوار البريد',
+                addressFieldName: 'عنوان الشبكة',
+                emailController: controller.emailController,
+                emailLabel: 'البريد الإلكتروني للشبكة',
+                emailHint: 'info@network.com',
+                emailFieldName: 'بريد الشبكة',
               ),
               AppSpacing.vLg,
               Obx(
