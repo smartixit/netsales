@@ -131,7 +131,8 @@ class PosWalletStatementController extends GetxController
     if (isSubmittingRecord.value) return;
     recordAmountController.clear();
     recordStatementController.clear();
-    selectedRecordAction.value = availableRecordActions.firstOrNull;
+    final actions = availableRecordActions;
+    selectedRecordAction.value = actions.isEmpty ? null : actions.first;
   }
 
   /// تغيير نوع الحركة دون إعادة إنشاء النموذج أو فقدان مدخلاته.
