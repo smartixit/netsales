@@ -9,7 +9,6 @@ import 'package:netsales/core/themes/app_elevation.dart';
 import 'package:netsales/core/themes/app_motion.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
-import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
 
 /// أنماط الأزرار المتاحة في النظام
 enum AppButtonVariant {
@@ -623,7 +622,7 @@ class CustomButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final isDisabled = !enabled || loading;
+    final isDisabled = !enabled || loading || onPressed == null;
 
     // 1. حساب الألوان والظلال عبر AppElevation ونظام الثيمات
     Color? resolvedBgColor;
@@ -636,11 +635,13 @@ class CustomButton extends StatelessWidget {
       case AppButtonVariant.primary:
         resolvedGradient =
             gradient ??
-            LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [colors.primary, colors.secondary],
-            );
+            (backgroundColor == null
+                ? LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: colors.primaryGradient,
+                  )
+                : null);
         resolvedBgColor = backgroundColor ?? colors.primary;
         resolvedFgColor = foregroundColor ?? colors.onPrimary;
         resolvedShadow ??= AppElevation.tinted(
@@ -658,50 +659,43 @@ class CustomButton extends StatelessWidget {
         break;
 
       case AppButtonVariant.danger:
-        resolvedBgColor = backgroundColor ?? colors.error;
-        resolvedFgColor = foregroundColor ?? colors.onError;
-        resolvedShadow ??= AppElevation.tinted(
-          context,
-          colors.error,
-          alpha: 0.22,
-          blur: 16.r,
-          dy: 6.h,
-        );
+        resolvedBgColor = backgroundColor ?? colors.errorContainer;
+        resolvedFgColor = foregroundColor ?? colors.onErrorContainer;
         break;
 
       case AppButtonVariant.outline:
         resolvedBgColor = backgroundColor ?? Colors.transparent;
-        resolvedFgColor = foregroundColor ?? colors.primary;
+        resolvedFgColor = foregroundColor ?? colors.secondary;
         resolvedBorder = Border.all(
-          color: borderColor ?? colors.primary,
+          color: borderColor ?? colors.secondary,
           width: borderWidth ?? 1.5.w,
         );
         break;
 
       case AppButtonVariant.text:
         resolvedBgColor = Colors.transparent;
-        resolvedFgColor = foregroundColor ?? colors.primary;
+        resolvedFgColor = foregroundColor ?? colors.secondary;
         break;
 
       case AppButtonVariant.icon:
         resolvedBgColor = backgroundColor ?? colors.surfaceContainer;
-        resolvedFgColor = foregroundColor ?? colors.primary;
-        // if (borderColor != null) {
+        resolvedFgColor = foregroundColor ?? colors.secondary;
         resolvedBorder = Border.all(
           color: borderColor ?? Colors.transparent,
           width: borderWidth ?? 0,
         );
-        // }
         break;
 
       case AppButtonVariant.floating:
         resolvedGradient =
             gradient ??
-            LinearGradient(
-              begin: Alignment.topRight,
-              end: Alignment.bottomLeft,
-              colors: [colors.primary, colors.secondary],
-            );
+            (backgroundColor == null
+                ? LinearGradient(
+                    begin: Alignment.topRight,
+                    end: Alignment.bottomLeft,
+                    colors: colors.primaryGradient,
+                  )
+                : null);
         resolvedBgColor = backgroundColor ?? colors.primary;
         resolvedFgColor = foregroundColor ?? colors.onPrimary;
         resolvedShadow ??= AppElevation.level4(context);
@@ -729,6 +723,84 @@ class CustomButton extends StatelessWidget {
         break;
     }
 
+    // Disabled styles are semantic, not a blanket opacity overlay.
+    if (isDisabled) {
+      resolvedShadow = null;
+      switch (variant) {
+        case AppButtonVariant.primary:
+        case AppButtonVariant.floating:
+        case AppButtonVariant.danger:
+        case AppButtonVariant.secondary:
+          resolvedGradient = null;
+          resolvedBgColor = colors.disabled;
+          resolvedFgColor = colors.onDisabled;
+          resolvedBorder = null;
+          break;
+
+        case AppButtonVariant.outline:
+          resolvedBgColor = Colors.transparent;
+          resolvedFgColor = colors.onDisabled;
+          resolvedBorder = Border.all(
+            color: colors.disabled,
+            width: borderWidth ?? 1.5.w,
+          );
+          break;
+
+        case AppButtonVariant.text:
+          resolvedBgColor = Colors.transparent;
+          resolvedFgColor = colors.onDisabled;
+          resolvedBorder = null;
+          break;
+
+        case AppButtonVariant.icon:
+          resolvedBgColor = colors.surfaceContainerLow;
+          resolvedFgColor = colors.onDisabled;
+          resolvedBorder = null;
+          break;
+
+        case AppButtonVariant.glass:
+          resolvedBgColor = Colors.white.withValues(alpha: 0.08);
+          resolvedFgColor = Colors.white.withValues(alpha: 0.55);
+          resolvedBorder = Border.all(
+            color: Colors.white.withValues(alpha: 0.18),
+            width: 1.w,
+          );
+          break;
+
+        case AppButtonVariant.custom:
+          break;
+      }
+    }
+
+    final overlayBaseColor = switch (variant) {
+      AppButtonVariant.primary ||
+      AppButtonVariant.floating ||
+      AppButtonVariant.danger => colors.onPrimary,
+      AppButtonVariant.secondary ||
+      AppButtonVariant.outline ||
+      AppButtonVariant.text ||
+      AppButtonVariant.icon => colors.secondary,
+      AppButtonVariant.glass => Colors.white,
+      AppButtonVariant.custom => resolvedFgColor,
+    };
+
+    final overlayColor = WidgetStateProperty.resolveWith<Color?>((states) {
+      if (states.contains(WidgetState.disabled) || isDisabled) return null;
+      if (states.contains(WidgetState.pressed)) {
+        return overlayBaseColor.withValues(alpha: 0.16);
+      }
+      if (states.contains(WidgetState.focused)) {
+        return overlayBaseColor.withValues(alpha: 0.12);
+      }
+      if (states.contains(WidgetState.hovered)) {
+        return overlayBaseColor.withValues(alpha: 0.08);
+      }
+      return null;
+    });
+
+    final disabledCustomOpacity =
+        isDisabled && variant == AppButtonVariant.custom ? 0.55 : 1.0;
+
     // 2. بناء المحتوى مع AppTypography و ScreenUtil
     Widget content;
     if (loading) {
@@ -754,14 +826,13 @@ class CustomButton extends StatelessWidget {
               text!,
               overflow: TextOverflow.ellipsis,
               maxLines: 1,
-              style:
-                  textStyle ??
-                  (size == AppButtonSize.small
+              style: (textStyle ??
+                      (size == AppButtonSize.small
                           ? AppTypography.buttonSmall
-                          : (size == AppButtonSize.large
-                                ? AppTypography.buttonMedium
-                                : AppTypography.buttonMedium))
-                      .copyWith(color: resolvedFgColor),
+                          : AppTypography.buttonMedium))
+                  .copyWith(
+                    color: foregroundColor ?? textStyle?.color ?? resolvedFgColor,
+                  ),
             )
           : null;
 
@@ -820,10 +891,8 @@ class CustomButton extends StatelessWidget {
 
     // 4. بناء هيكل الزر مع الحواف والظلال والتأثيرات والحماية من الانهيار في القيود اللانهائية
     Widget buildBody(double? resolvedWidth) {
-      final button = AnimatedOpacity(
-        opacity: isDisabled ? 0.55 : 1.0,
-        duration: AppMotion.fast,
-        curve: AppMotion.emphasized,
+      final button = Opacity(
+        opacity: disabledCustomOpacity,
         child: Container(
           margin: margin,
           width: resolvedWidth,
@@ -837,11 +906,14 @@ class CustomButton extends StatelessWidget {
           ),
           child: Material(
             color: Colors.transparent,
-            child: InkWell(
+            child: _ButtonInteraction(
+              onPressed: isDisabled ? null : _handleTap,
+              enableScaleAnimation: enableScaleAnimation,
+              overlayColor: overlayColor,
               borderRadius: _effectiveBorderRadius,
-              onTap: (enableScaleAnimation && !isDisabled)
-                  ? null
-                  : (isDisabled ? null : _handleTap),
+              mouseCursor: isDisabled
+                  ? SystemMouseCursors.basic
+                  : SystemMouseCursors.click,
               child: Padding(
                 padding: padding ??
                     (variant == AppButtonVariant.icon ||
@@ -889,14 +961,6 @@ class CustomButton extends StatelessWidget {
       buttonBody = buildBody(effectiveWidth);
     }
 
-    // 5. ربط تفاعل اللمس النابض مع CustomInteractiveBounce من lib/widgets
-    if (enableScaleAnimation && !isDisabled) {
-      buttonBody = CustomInteractiveBounce(
-        onTap: _handleTap,
-        child: buttonBody,
-      );
-    }
-
     // 6. إضافة Tooltip إن وجد
     if (tooltip != null && tooltip!.isNotEmpty) {
       buttonBody = Tooltip(message: tooltip!, child: buttonBody);
@@ -919,5 +983,62 @@ class CustomButton extends StatelessWidget {
       return item;
     }
     return null;
+  }
+}
+
+/// Owns transient pointer/press state for the button surface only.
+/// InkWell remains responsible for focus, keyboard activation, semantics,
+/// hover feedback, splash clipping, and the enabled/disabled tap contract.
+class _ButtonInteraction extends StatefulWidget {
+  const _ButtonInteraction({
+    required this.onPressed,
+    required this.enableScaleAnimation,
+    required this.overlayColor,
+    required this.borderRadius,
+    required this.mouseCursor,
+    required this.child,
+  });
+
+  final VoidCallback? onPressed;
+  final bool enableScaleAnimation;
+  final WidgetStateProperty<Color?> overlayColor;
+  final BorderRadius borderRadius;
+  final MouseCursor mouseCursor;
+  final Widget child;
+
+  @override
+  State<_ButtonInteraction> createState() => _ButtonInteractionState();
+}
+
+class _ButtonInteractionState extends State<_ButtonInteraction> {
+  bool _isPressed = false;
+
+  void _setPressed(bool value) {
+    if (_isPressed == value || !mounted) return;
+    setState(() => _isPressed = value);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final canInteract = widget.onPressed != null;
+    final scale = widget.enableScaleAnimation && _isPressed ? 0.97 : 1.0;
+
+    return AnimatedScale(
+      scale: scale,
+      duration: AppMotion.fast,
+      curve: AppMotion.emphasized,
+      child: InkWell(
+        onTap: widget.onPressed,
+        onTapDown: canInteract ? (_) => _setPressed(true) : null,
+        onTapUp: canInteract ? (_) => _setPressed(false) : null,
+        onTapCancel: canInteract ? () => _setPressed(false) : null,
+        borderRadius: widget.borderRadius,
+        overlayColor: widget.overlayColor,
+        mouseCursor: widget.mouseCursor,
+        canRequestFocus: canInteract,
+        enableFeedback: false,
+        child: widget.child,
+      ),
+    );
   }
 }
