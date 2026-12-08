@@ -194,10 +194,7 @@ class _OperationalReportWorkspace extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (!controller.isReportTypeLocked) ...[
-          OperationalReportTypeSelector(
-            controller: controller,
-            types: types,
-          ),
+          OperationalReportTypeSelector(controller: controller, types: types),
           AppSpacing.vSm,
         ],
         OperationalReportScopeSelector(controller: controller),
