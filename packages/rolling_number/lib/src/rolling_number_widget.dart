@@ -119,12 +119,6 @@ class _RollingNumberState extends State<RollingNumber> {
     }
 
     final codePoints = widget.value.runes.toList(growable: false);
-    // A pure numeric value has no surrounding bidi content to isolate. In
-    // particular, keeping FSI/PDI around a lone WidgetSpan can make the
-    // placeholder's intrinsic placement unreliable in an RTL paragraph.
-    final isDigitsOnly = codePoints.every(
-      (codePoint) => _DigitGlyph.tryParse(codePoint) != null,
-    );
     final digitCount = codePoints
         .where((codePoint) => _DigitGlyph.tryParse(codePoint) != null)
         .length;
@@ -207,11 +201,10 @@ class _RollingNumberState extends State<RollingNumber> {
 
       flushLiteral();
 
-      // Isolate numeric runs only when they coexist with surrounding text.
-      // A digits-only value (including a single digit) needs no bidi controls.
-      if (!isDigitsOnly) {
-        spans.add(const TextSpan(text: '\u2066'));
-      }
+      // Isolate the complete numeric run from the surrounding paragraph.
+      // In RTL layouts, this prevents neutral punctuation such as "," and
+      // "." from changing visual position relative to rolling digit widgets.
+      spans.add(const TextSpan(text: '\u2066'));
 
       if (startsWithSign) {
         spans.add(TextSpan(text: String.fromCharCode(codePoint)));
@@ -264,9 +257,7 @@ class _RollingNumberState extends State<RollingNumber> {
         break;
       }
 
-      if (!isDigitsOnly) {
-        spans.add(const TextSpan(text: '\u2069'));
-      }
+      spans.add(const TextSpan(text: '\u2069'));
     }
 
     flushLiteral();
