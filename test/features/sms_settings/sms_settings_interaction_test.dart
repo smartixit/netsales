@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_effective_gateway_entity.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_gateway_test_result_entity.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_gateway_settings_entity.dart';
@@ -19,6 +21,7 @@ import 'package:netsales/features/sms_settings/domain/usecases/test_sms_network_
 import 'package:netsales/features/sms_settings/domain/usecases/update_sms_network_settings_use_case.dart';
 import 'package:netsales/features/sms_settings/domain/usecases/update_sms_provider_global_use_case.dart';
 import 'package:netsales/features/sms_settings/presentation/controllers/sms_network_settings_controller.dart';
+import 'package:netsales/features/sms_settings/presentation/widgets/sms_gateway_advanced_settings_section.dart';
 import 'package:netsales/features/sms_settings/presentation/controllers/sms_settings_controller.dart';
 
 class _SmsSettingsRepository implements SmsSettingsRepository {
@@ -123,6 +126,9 @@ SmsSettingsOverviewEntity _overview() => const SmsSettingsOverviewEntity(
 SmsNetworkSettingsEntity _networkSettings({
   bool expenseNotifications = true,
   bool useCustomGateway = true,
+  int simNumber = 1,
+  bool skipPhoneValidation = false,
+  int deviceActiveWithin = 0,
   SmsGatewaySettingsEntity? customGateway,
 }) => SmsNetworkSettingsEntity(
   networkId: 7,
@@ -146,7 +152,7 @@ SmsNetworkSettingsEntity _networkSettings({
   },
   customGateway:
       customGateway ??
-      const SmsGatewaySettingsEntity(
+      SmsGatewaySettingsEntity(
         serverType: 'cloud',
         baseUrl: 'https://gateway.example',
         authType: 'bearer',
@@ -155,9 +161,9 @@ SmsNetworkSettingsEntity _networkSettings({
         username: null,
         hasPassword: false,
         deviceId: 'device-7',
-        simNumber: 1,
-        skipPhoneValidation: false,
-        deviceActiveWithin: 0,
+        simNumber: simNumber,
+        skipPhoneValidation: skipPhoneValidation,
+        deviceActiveWithin: deviceActiveWithin,
       ),
   effectiveGateway: const SmsEffectiveGatewayEntity(
     serverType: 'cloud',
@@ -331,6 +337,46 @@ void main() {
       );
     });
 
+    testWidgets('keeps the SIM selector ordered from left to right in RTL', (
+      tester,
+    ) async {
+      await controller.loadSettings();
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (context, child) => MaterialApp(
+            theme: AppThemes.light,
+            home: Scaffold(
+              body: Directionality(
+                textDirection: TextDirection.rtl,
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: SmsGatewayAdvancedSettingsSection(
+                      controller: controller,
+                      enabled: true,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      final simOneCenter = tester.getCenter(find.text('SIM 1'));
+      final simThreeCenter = tester.getCenter(find.text('SIM 3'));
+      expect(simOneCenter.dx, lessThan(simThreeCenter.dx));
+
+      await tester.tap(find.text('SIM 3'));
+      await tester.pumpAndSettle();
+
+      expect(controller.simNumber.value, 3);
+      expect(controller.isGatewayDirty.value, isTrue);
+    });
+
     test(
       'blocks gateway testing while gateway form changes are unsaved',
       () async {
@@ -457,6 +503,47 @@ void main() {
           controller.baseUrlController.text,
           'https://saved-gateway.example',
         );
+        expect(controller.isGatewayDirty.value, isFalse);
+        expect(controller.canTestGateway, isTrue);
+      },
+    );
+
+    testWidgets(
+      'persists advanced gateway values and synchronizes only the saved response',
+      (tester) async {
+        await controller.loadSettings();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Form(
+              key: controller.gatewayFormKey,
+              child: const SizedBox.shrink(),
+            ),
+          ),
+        );
+
+        controller.setSimNumber(3);
+        controller.setSkipPhoneValidation(true);
+        controller.setDeviceActiveWithin(24);
+
+        expect(controller.isGatewayDirty.value, isTrue);
+        expect(controller.canTestGateway, isFalse);
+
+        // Simulate the authoritative response returned after the server saves.
+        repository.settings = _networkSettings(
+          simNumber: 3,
+          skipPhoneValidation: true,
+          deviceActiveWithin: 24,
+        );
+
+        await controller.saveGateway();
+
+        final savedGateway = repository.networkUpdates.single.gateway;
+        expect(savedGateway?.simNumber, 3);
+        expect(savedGateway?.skipPhoneValidation, isTrue);
+        expect(savedGateway?.deviceActiveWithin, 24);
+        expect(controller.simNumber.value, 3);
+        expect(controller.skipPhoneValidation.value, isTrue);
+        expect(controller.deviceActiveWithin.value, 24);
         expect(controller.isGatewayDirty.value, isFalse);
         expect(controller.canTestGateway, isTrue);
       },

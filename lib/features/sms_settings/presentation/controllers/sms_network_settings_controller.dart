@@ -39,6 +39,9 @@ class SmsNetworkSettingsController extends GetxController {
   final RxBool isMutating = false.obs;
   final RxnString errorMessage = RxnString();
   final RxBool isGatewayDirty = false.obs;
+  final RxInt simNumber = 1.obs;
+  final RxBool skipPhoneValidation = false.obs;
+  final RxInt deviceActiveWithin = 0.obs;
 
   final GlobalKey<FormState> gatewayFormKey = GlobalKey<FormState>();
   final GlobalKey<FormState> testPhoneFormKey = GlobalKey<FormState>();
@@ -230,6 +233,9 @@ class SmsNetworkSettingsController extends GetxController {
           username: username.isEmpty ? null : username,
           password: password.isEmpty ? null : password,
           deviceId: deviceIdController.text.trim(),
+          simNumber: simNumber.value,
+          skipPhoneValidation: skipPhoneValidation.value,
+          deviceActiveWithin: deviceActiveWithin.value,
         ),
       ),
       loadingMessage: 'جاري حفظ إعدادات بوابة الرسائل...',
@@ -337,6 +343,24 @@ class SmsNetworkSettingsController extends GetxController {
         hasBasicCredentials;
   }
 
+  void setSimNumber(int value) {
+    if (value < 1 || value > 3 || simNumber.value == value) return;
+    simNumber.value = value;
+    _handleGatewayFormChanged();
+  }
+
+  void setSkipPhoneValidation(bool value) {
+    if (skipPhoneValidation.value == value) return;
+    skipPhoneValidation.value = value;
+    _handleGatewayFormChanged();
+  }
+
+  void setDeviceActiveWithin(int value) {
+    if (value < 0 || deviceActiveWithin.value == value) return;
+    deviceActiveWithin.value = value;
+    _handleGatewayFormChanged();
+  }
+
   void _handleGatewayFormChanged() {
     if (_isSyncingGatewayForm || isClosed) return;
 
@@ -350,6 +374,9 @@ class SmsNetworkSettingsController extends GetxController {
             (savedGateway.username?.trim() ?? '') ||
         deviceIdController.text.trim() !=
             (savedGateway.deviceId?.trim() ?? '') ||
+        simNumber.value != savedGateway.simNumber ||
+        skipPhoneValidation.value != savedGateway.skipPhoneValidation ||
+        deviceActiveWithin.value != savedGateway.deviceActiveWithin ||
         passwordController.text.isNotEmpty;
   }
 
@@ -360,6 +387,9 @@ class SmsNetworkSettingsController extends GetxController {
       usernameController.text = value.customGateway.username ?? '';
       passwordController.clear();
       deviceIdController.text = value.customGateway.deviceId ?? '';
+      simNumber.value = value.customGateway.simNumber;
+      skipPhoneValidation.value = value.customGateway.skipPhoneValidation;
+      deviceActiveWithin.value = value.customGateway.deviceActiveWithin;
     } finally {
       _isSyncingGatewayForm = false;
       isGatewayDirty.value = false;

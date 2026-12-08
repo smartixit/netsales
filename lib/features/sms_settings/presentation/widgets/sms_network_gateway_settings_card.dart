@@ -8,6 +8,7 @@ import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/inputs/custom_password_field.dart';
 import 'package:netsales/widgets/inputs/custom_text_field.dart';
 import 'package:netsales/features/sms_settings/presentation/widgets/sms_network_settings_sections.dart';
+import 'package:netsales/features/sms_settings/presentation/widgets/sms_gateway_advanced_settings_section.dart';
 
 class SmsNetworkGatewaySettingsCard extends StatelessWidget {
   const SmsNetworkGatewaySettingsCard({
@@ -210,6 +211,11 @@ class SmsNetworkGatewaySettingsCard extends StatelessWidget {
                       ),
                     ],
                   ),
+                ),
+                AppSpacing.vLg,
+                SmsGatewayAdvancedSettingsSection(
+                  controller: controller,
+                  enabled: enabled,
                 ),
                 AppSpacing.vMd,
                 if (hasUnsavedChanges) ...[
