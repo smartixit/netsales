@@ -469,7 +469,8 @@ void main() {
     });
 
     testWidgets(
-      'shows the standard empty state after selecting a governorate with no directorates',
+      'shows the standard empty state after selecting a governorate with no '
+      'directorates',
       (tester) async {
         final auth = _FakeAuthRepository(
           governorates: const [_governorate],
