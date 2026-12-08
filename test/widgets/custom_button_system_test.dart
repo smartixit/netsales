@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/themes/app_colors.dart';
@@ -626,7 +627,7 @@ void main() {
           )
           .first;
       expect(
-        tester.widget<Container>(iconSurface).decoration!.color,
+        tester.widget<Container>(iconSurface).decoration,
         colors.surfaceContainerLow,
       );
 

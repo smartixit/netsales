@@ -221,7 +221,7 @@ class NetworkCommercialDirectoryController
   }
 
   Future<void> loadInitialData() async {
-    links.value=[];
+    links.value = [];
     isLoading.value = true;
     errorMessage.value = null;
     await loadMyNetworks();

@@ -7,7 +7,6 @@ import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/wallet/domain/entities/network_wallet_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/network_wallet_log_entity.dart';
-import 'package:netsales/features/wallet/domain/entities/wallet_log_entry.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_network_wallet_logs_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_network_wallet_use_case.dart';
 import 'package:netsales/features/wallet/presentation/controllers/wallet_filter_controller.dart';

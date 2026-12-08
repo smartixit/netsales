@@ -11,7 +11,6 @@ import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_log_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart';
-import 'package:netsales/features/wallet/domain/entities/wallet_log_entry.dart';
 import 'package:netsales/features/wallet/domain/usecases/deposit_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_by_network_and_pos_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/get_pos_wallet_logs_use_case.dart';
