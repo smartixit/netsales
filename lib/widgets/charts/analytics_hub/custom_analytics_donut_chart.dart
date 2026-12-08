@@ -229,10 +229,7 @@ class _CenterHud extends StatelessWidget {
                   ),
                   Text(
                     'انقر شريحة للتفصيل',
-                    style: TextStyle(
-                      fontSize: 8.5.sp,
-                      color: colors.outline,
-                    ),
+                    style: TextStyle(fontSize: 8.5.sp, color: colors.outline),
                   ),
                 ],
               ),
