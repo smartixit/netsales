@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 
-/// التدرجات اللونية الموحّدة — مشتقة حصراً من هوية المشروع
-/// (`AppColors.primaryGradient` وألوان `ColorScheme`).
+/// التدرجات اللونية الموحّدة — مشتقة من رموز الهوية المركزية في
+/// `AppColors` وأدوار `ColorScheme`.
 ///
 /// ممنوع تعريف أي `LinearGradient` بألوان صريحة داخل الشاشات.
 class AppGradients {
