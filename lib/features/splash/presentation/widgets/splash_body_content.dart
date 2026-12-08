@@ -36,7 +36,7 @@ class SplashBodyContent extends StatelessWidget {
                 AppConstants.appNameEn,
                 style: AppTypography.headlineMedium.copyWith(
                   color: colors.onPrimary,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w900,
                 ),
                 textAlign: TextAlign.center,
               )
@@ -51,15 +51,12 @@ class SplashBodyContent extends StatelessWidget {
           AppSpacing.vSm,
 
           // 3. النص الوصفي
-          Padding(
-                padding: EdgeInsets.symmetric(horizontal: AppSpacing.xl),
-                child: Text(
-                  'المنظومة الذكية لإدارة مبيعات الشبكات ونقاط البيع',
-                  style: AppTypography.bodyMedium.copyWith(
-                    color: colors.onPrimary.withValues(alpha: 0.85),
-                  ),
-                  textAlign: TextAlign.center,
+          Text(
+                AppConstants.appName,
+                style: AppTypography.headlineSmall.copyWith(
+                  color: colors.onPrimary,
                 ),
+                textAlign: TextAlign.center,
               )
               .animate()
               .fadeIn(duration: AppMotion.slow)
