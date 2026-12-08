@@ -194,9 +194,10 @@ class AdministrativeLocationState {
     }
 
     final fallback = _initialGovernorateFallback;
-    if (fallback?.governorateId == current.governorateId) {
+    if (fallback != null &&
+        fallback.governorateId == current.governorateId) {
       if (!governorates.any(
-        (item) => item.governorateId == fallback!.governorateId,
+        (item) => item.governorateId == fallback.governorateId,
       )) {
         governorates.add(fallback);
       }
