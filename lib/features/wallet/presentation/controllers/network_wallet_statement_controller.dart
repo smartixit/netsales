@@ -33,6 +33,7 @@ class NetworkWalletStatementController extends GetxController
   final RxBool isRefreshingWallet = false.obs;
   final RxBool isLoadingLogs = true.obs;
   final RxBool isLoadingMore = false.obs;
+  final RxBool isPreservingLogs = false.obs;
   final RxBool isBalanceHidden = false.obs;
   final RxnString errorMessage = RxnString();
   final RxnString logsError = RxnString();
@@ -133,7 +134,7 @@ class NetworkWalletStatementController extends GetxController
       final result = await getNetworkWalletUseCase(networkId);
       if (isClosed || revision != _walletRevision) return;
       wallet.value = result;
-      await loadLogs(refresh: true);
+      await loadLogs(refresh: true, preserveExisting: isRefresh);
     } catch (error) {
       if (isClosed || revision != _walletRevision) return;
       errorMessage.value = AppException.sanitizeMessage(error);
@@ -145,7 +146,10 @@ class NetworkWalletStatementController extends GetxController
     }
   }
 
-  Future<void> loadLogs({bool refresh = true}) async {
+  Future<void> loadLogs({
+    bool refresh = true,
+    bool preserveExisting = false,
+  }) async {
     if (refresh) {
       _searchDebounceTimer?.cancel();
       _searchDebounceTimer = null;
@@ -153,7 +157,10 @@ class NetworkWalletStatementController extends GetxController
     final currentWallet = wallet.value;
     if (currentWallet == null) return;
     if (!refresh &&
-        (isLoadingLogs.value || isLoadingMore.value || !hasMore.value)) {
+        (isLoadingLogs.value ||
+            isLoadingMore.value ||
+            isPreservingLogs.value ||
+            !hasMore.value)) {
       return;
     }
 
@@ -164,14 +171,19 @@ class NetworkWalletStatementController extends GetxController
     final to = toDate.value;
     final search = searchQuery.value.trim();
     final cursor = refresh ? null : nextCursor.value;
+    final preserveCurrentPage =
+        refresh && preserveExisting && logs.isNotEmpty && !isLoadingLogs.value;
 
     if (refresh) {
-      isLoadingLogs.value = true;
+      isLoadingLogs.value = !preserveCurrentPage;
+      isPreservingLogs.value = preserveCurrentPage;
       isLoadingMore.value = false;
       logsError.value = null;
       loadMoreError.value = null;
-      nextCursor.value = null;
-      hasMore.value = false;
+      if (!preserveCurrentPage) {
+        nextCursor.value = null;
+        hasMore.value = false;
+      }
     } else {
       isLoadingMore.value = true;
       loadMoreError.value = null;
@@ -208,6 +220,7 @@ class NetworkWalletStatementController extends GetxController
       }
       nextCursor.value = page.nextCursor;
       hasMore.value = page.hasMore;
+      isPreservingLogs.value = false;
       logsError.value = null;
       loadMoreError.value = null;
     } catch (error) {
@@ -215,6 +228,7 @@ class NetworkWalletStatementController extends GetxController
       final message = AppException.sanitizeMessage(error);
       if (refresh) {
         logsError.value = message;
+        isPreservingLogs.value = preserveCurrentPage && logs.isNotEmpty;
       } else {
         loadMoreError.value = message;
       }
@@ -222,6 +236,7 @@ class NetworkWalletStatementController extends GetxController
       if (!isClosed && revision == _logsRevision) {
         isLoadingLogs.value = false;
         isLoadingMore.value = false;
+        if (logsError.value == null) isPreservingLogs.value = false;
       }
     }
   }
