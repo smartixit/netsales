@@ -1019,6 +1019,14 @@ class _ButtonInteractionState extends State<_ButtonInteraction> {
   }
 
   @override
+  void didUpdateWidget(covariant _ButtonInteraction oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.onPressed != null && widget.onPressed == null) {
+      _isPressed = false;
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
     final canInteract = widget.onPressed != null;
     final scale = widget.enableScaleAnimation && _isPressed ? 0.97 : 1.0;
