@@ -2,6 +2,7 @@ import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/wallet/data/datasources/pos_wallet_remote_data_source.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_model.dart';
+import 'package:netsales/features/wallet/data/models/pos_wallet_log_model.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_operation_result_entity.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_log_entity.dart';
@@ -82,9 +83,11 @@ class PosWalletRepositoryImpl implements PosWalletRepository {
     final response = await _remoteDataSource.transferFromNetwork(payload);
     final data = response.data ?? {};
     final walletJson = data['pos_wallet'] as Map<String, dynamic>? ?? data;
+    final logJson = data['pos_log'] as Map<String, dynamic>?;
     return PosWalletOperationResultEntity(
       wallet: PosWalletModel.fromJson(walletJson),
       message: response.message,
+      log: logJson == null ? null : PosWalletLogModel.fromJson(logJson),
     );
   }
 
@@ -104,9 +107,11 @@ class PosWalletRepositoryImpl implements PosWalletRepository {
     final response = await _remoteDataSource.deposit(walletId, payload);
     final data = response.data ?? {};
     final walletJson = data['wallet'] as Map<String, dynamic>? ?? data;
+    final logJson = data['log'] as Map<String, dynamic>?;
     return PosWalletOperationResultEntity(
       wallet: PosWalletModel.fromJson(walletJson),
       message: response.message,
+      log: logJson == null ? null : PosWalletLogModel.fromJson(logJson),
     );
   }
 
@@ -126,9 +131,11 @@ class PosWalletRepositoryImpl implements PosWalletRepository {
     final response = await _remoteDataSource.withdraw(walletId, payload);
     final data = response.data ?? {};
     final walletJson = data['wallet'] as Map<String, dynamic>? ?? data;
+    final logJson = data['log'] as Map<String, dynamic>?;
     return PosWalletOperationResultEntity(
       wallet: PosWalletModel.fromJson(walletJson),
       message: response.message,
+      log: logJson == null ? null : PosWalletLogModel.fromJson(logJson),
     );
   }
 
