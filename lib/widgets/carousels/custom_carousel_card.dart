@@ -304,7 +304,7 @@ class CustomCarouselCard extends StatelessWidget {
                         width: 20.w,
                         height: 15.h,
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
+                          gradient: LinearGradient(
                             colors: [
                               colors.executiveGoldIcon,
                               colors.amberAccent,
