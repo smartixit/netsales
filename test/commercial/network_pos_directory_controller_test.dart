@@ -11,6 +11,7 @@ import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
+import 'package:netsales/features/commercial/domain/entities/commercial_entity_operation_result.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_challenge_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_challenge_status_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
@@ -320,12 +321,12 @@ class _FakeCommercialRepository implements CommercialRepository {
   }
 
   @override
-  Future<void> deleteNetwork(int networkId) async {
+  Future<CommercialEntityOperationResult> deleteNetwork(int networkId) async {
     throw UnimplementedError();
   }
 
   @override
-  Future<void> deletePos(int posId) async {
+  Future<CommercialEntityOperationResult> deletePos(int posId) async {
     throw UnimplementedError();
   }
 
