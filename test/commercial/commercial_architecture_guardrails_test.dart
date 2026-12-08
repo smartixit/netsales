@@ -68,6 +68,35 @@ void main() {
     );
   });
 
+  test('Network and POS detail screens remain composition-only and use scaffold-managed padding', () {
+    const screenPaths = [
+      'lib/features/commercial/presentation/screens/network_details_screen.dart',
+      'lib/features/commercial/presentation/screens/pos_details_screen.dart',
+    ];
+
+    for (final path in screenPaths) {
+      final source = File(path).readAsStringSync();
+
+      expect(source, contains('extends GetView<'));
+      expect(source, contains('CustomAppScaffold('));
+      expect(source, contains('applyDefaultContentPadding: true'));
+      expect(source, contains('body: CustomRefreshablePage('));
+      expect(source, contains('child: Obx('));
+      expect(source, isNot(contains('AppRoutes.')));
+      expect(source, isNot(contains('UrlLauncherService')));
+      expect(source, isNot(contains('PermissionService')));
+      expect(source, isNot(contains('CommercialEntityEditFlow')));
+      expect(source, isNot(contains('CustomDialog')));
+      expect(
+        RegExp(
+          r'\\bclass\\s+_[A-Za-z0-9_]+\\s+extends\\s+(?:StatelessWidget|StatefulWidget)',
+        ).hasMatch(source),
+        isFalse,
+        reason: '$path must not declare private embedded widgets.',
+      );
+    }
+  });
+
   test('commercial widgets do not use raw Material action buttons', () {
     final directory = Directory('lib/features/commercial/presentation/widgets');
     final forbidden = RegExp(
