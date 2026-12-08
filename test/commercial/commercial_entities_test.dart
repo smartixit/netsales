@@ -38,7 +38,15 @@ void main() {
       expect(entityWithUuid.displayReference, equals('NET-2026-UUID-1234'));
       expect(entityWithUuid.displayName, equals('شبكة الأمل'));
       expect(entityWithUuid.displayPhone, equals('771234567'));
-      expect(entityWithUuid.displayLocation, contains('صنعاء'));
+      expect(
+        entityWithUuid.displayAdministrativeArea,
+        equals('صنعاء - حدة'),
+      );
+      expect(entityWithUuid.displayAddress, equals('شارع حدة'));
+      expect(
+        entityWithUuid.displayLocation,
+        equals('صنعاء - حدة (شارع حدة)'),
+      );
       expect(entityWithUuid.typedStatus, equals(NetworkStatus.active));
       expect(entityWithUuid.isActive, isTrue);
 
@@ -51,6 +59,9 @@ void main() {
       );
 
       expect(entityWithoutUuid.displayReference, equals('#5'));
+      expect(entityWithoutUuid.displayAdministrativeArea, equals('غير محدد'));
+      expect(entityWithoutUuid.displayAddress, equals('غير محدد'));
+      expect(entityWithoutUuid.displayLocation, equals('غير محدد'));
       expect(entityWithoutUuid.isActive, isFalse);
     });
 
@@ -71,6 +82,48 @@ void main() {
       expect(pos.displayName, equals('نقطة بيع النصر'));
       expect(pos.typedStatus, equals(PosStatus.active));
       expect(pos.isActive, isTrue);
+    });
+
+    test('PosEntity formats administrative area and address consistently', () {
+      const pos = PosEntity(
+        posId: 26,
+        ownerId: 3,
+        posUuid: 'POS-LOCATION-26',
+        posName: 'نقطة بيع الموقع',
+        posPhoneNumber: '773333334',
+        posAddress: '  شارع المنصورة  ',
+        governorate: GovernorateEntity(
+          governorateId: 3,
+          governorateName: 'عدن',
+        ),
+        directorate: DirectorateEntity(
+          directorateId: 4,
+          governorateId: 3,
+          directorateName: 'المنصورة',
+        ),
+      );
+
+      expect(pos.displayAdministrativeArea, equals('عدن - المنصورة'));
+      expect(pos.displayAddress, equals('شارع المنصورة'));
+      expect(
+        pos.displayLocation,
+        equals('عدن - المنصورة (شارع المنصورة)'),
+      );
+
+      const unresolvedPos = PosEntity(
+        posId: 27,
+        ownerId: 3,
+        posUuid: 'POS-LOCATION-27',
+        posName: 'نقطة بلا علاقات جغرافية محملة',
+        posPhoneNumber: '773333335',
+        governorateId: 3,
+        directorateId: 4,
+        posAddress: '   ',
+      );
+
+      expect(unresolvedPos.displayAdministrativeArea, equals('غير محدد'));
+      expect(unresolvedPos.displayAddress, equals('غير محدد'));
+      expect(unresolvedPos.displayLocation, equals('غير محدد'));
     });
 
     test('NetworkPosLinkEntity resolves both partner names and getters', () {
@@ -148,6 +201,7 @@ void main() {
 
       final locatedModel = NetworkModel.fromJson({
         ...json,
+        'network_address': 'شارع التحرير',
         'governorate_id': 1,
         'directorate_id': 2,
         'governorate': {'governorate_id': 1, 'governorate_name': 'صنعاء'},
@@ -163,6 +217,9 @@ void main() {
       final restored = NetworkModel.fromJson(locatedJson);
       expect(restored.governorate?.governorateName, 'صنعاء');
       expect(restored.directorate?.directorateName, 'التحرير');
+      expect(restored.displayAdministrativeArea, 'صنعاء - التحرير');
+      expect(restored.displayAddress, 'شارع التحرير');
+      expect(restored.displayLocation, 'صنعاء - التحرير (شارع التحرير)');
     });
 
     test('PosModel fromJson and toJson serialization', () {
@@ -187,6 +244,7 @@ void main() {
 
       final locatedModel = PosModel.fromJson({
         ...json,
+        'pos_address': 'شارع المنصورة',
         'governorate_id': 3,
         'directorate_id': 4,
         'governorate': {'governorate_id': 3, 'governorate_name': 'عدن'},
@@ -202,6 +260,9 @@ void main() {
       final restored = PosModel.fromJson(locatedJson);
       expect(restored.governorate?.governorateName, 'عدن');
       expect(restored.directorate?.directorateName, 'المنصورة');
+      expect(restored.displayAdministrativeArea, 'عدن - المنصورة');
+      expect(restored.displayAddress, 'شارع المنصورة');
+      expect(restored.displayLocation, 'عدن - المنصورة (شارع المنصورة)');
     });
 
     test('PaginatedList handles items and cursors accurately', () {
