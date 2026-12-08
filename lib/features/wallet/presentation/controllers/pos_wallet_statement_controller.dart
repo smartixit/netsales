@@ -101,7 +101,9 @@ class PosWalletStatementController extends GetxController
     for (final log in logs) {
       final raw = log.logDate ?? log.createdAt ?? '';
       final parsed = DateTime.tryParse(raw);
-      final key = parsed != null ? DateFormatter.dateTime(parsed) : 'حركات أخرى';
+      final key = parsed != null
+          ? DateFormatter.dateTime(parsed)
+          : 'حركات أخرى';
       grouped.putIfAbsent(key, () => <WalletLogEntry>[]).add(log);
     }
     return grouped;
@@ -542,8 +544,7 @@ class PosWalletStatementController extends GetxController
 
         // The full-screen mutation overlay must be removed before the ledger
         // shimmer starts; otherwise it would be rendered underneath the route.
-        if (refreshLedgerAfterMutation &&
-            CustomAnimationOverlay.isShowing) {
+        if (refreshLedgerAfterMutation && CustomAnimationOverlay.isShowing) {
           await CustomAnimationOverlay.hide();
         }
         if (refreshLedgerAfterMutation && !isClosed) {
