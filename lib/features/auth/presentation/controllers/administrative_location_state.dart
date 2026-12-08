@@ -211,7 +211,6 @@ class AdministrativeLocationState {
     isLoadingDirectorates.value = false;
   }
 
-
   /// Rebinds an existing dependent selection to the refreshed list. A manually
   /// selected directorate that no longer exists is cleared; edit-mode entity
   /// references remain a fallback when the API omits the saved record.
