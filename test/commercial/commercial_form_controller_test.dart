@@ -7,6 +7,8 @@ import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
 import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
+import 'package:netsales/core/routing/app_pages.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/features/auth/domain/repositories/auth_repository.dart';
 import 'package:netsales/features/auth/presentation/controllers/administrative_location_state.dart';
 import 'package:netsales/features/auth/presentation/widgets/forms/administrative_location_fields.dart';
@@ -189,6 +191,31 @@ void main() {
   });
 
   tearDown(Get.reset);
+
+  group('Commercial entity route result contracts', () {
+    test('all Network/POS entity pages use the nullable bool result type', () {
+      const resultRoutes = [
+        AppRoutes.networkEntityCreate,
+        AppRoutes.networkEntityEdit,
+        AppRoutes.networkEntityDetails,
+        AppRoutes.posEntityCreate,
+        AppRoutes.posEntityEdit,
+        AppRoutes.posEntityDetails,
+      ];
+
+      for (final routeName in resultRoutes) {
+        final route = AppPages.routes.singleWhere(
+          (page) => page.name == routeName,
+        );
+
+        expect(
+          route,
+          isA<GetPage<bool?>>(),
+          reason: '$routeName must match Get.toNamed<bool> result typing.',
+        );
+      }
+    });
+  });
 
   group('PosFormController P0 correctness', () {
     test(
