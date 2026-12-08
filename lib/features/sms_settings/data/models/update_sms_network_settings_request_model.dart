@@ -46,7 +46,11 @@ class UpdateSmsNetworkSettingsRequestModel {
     _addIfNotNull(payload, 'device_id', gateway.deviceId);
     // Do not use truthiness checks here: false and zero are valid API values.
     _addIfNotNull(payload, 'sim_number', gateway.simNumber);
-    _addIfNotNull(payload, 'skip_phone_validation', gateway.skipPhoneValidation);
+    _addIfNotNull(
+      payload,
+      'skip_phone_validation',
+      gateway.skipPhoneValidation,
+    );
     _addIfNotNull(payload, 'device_active_within', gateway.deviceActiveWithin);
   }
 

@@ -62,22 +62,14 @@ void main() {
     var changes = 0;
 
     await tester.pumpWidget(
-      _harness(
-        value: 0,
-        maxValue: 5,
-        onChanged: (_) => changes++,
-      ),
+      _harness(value: 0, maxValue: 5, onChanged: (_) => changes++),
     );
 
     await tester.tap(find.byTooltip('تقليل مدة النشاط ساعة واحدة'));
     expect(changes, 0);
 
     await tester.pumpWidget(
-      _harness(
-        value: 5,
-        maxValue: 5,
-        onChanged: (_) => changes++,
-      ),
+      _harness(value: 5, maxValue: 5, onChanged: (_) => changes++),
     );
 
     await tester.tap(find.byTooltip('زيادة مدة النشاط ساعة واحدة'));
@@ -89,11 +81,7 @@ void main() {
     var changes = 0;
 
     await tester.pumpWidget(
-      _harness(
-        value: 2,
-        onChanged: (_) => changes++,
-        enabled: false,
-      ),
+      _harness(value: 2, onChanged: (_) => changes++, enabled: false),
     );
 
     await tester.tap(find.byTooltip('زيادة مدة النشاط ساعة واحدة'));

@@ -55,8 +55,7 @@ class SmsGatewayAdvancedSettingsSection extends StatelessWidget {
               opacity: enabled ? 1 : 0.5,
               child: CustomSegmentedBar(
                 selectedIndex: simNumber - 1,
-                onSegmentChanged: (index) =>
-                    controller.setSimNumber(index + 1),
+                onSegmentChanged: (index) => controller.setSimNumber(index + 1),
                 items: _simOptions,
               ),
             ),
@@ -115,9 +114,7 @@ class SmsGatewayAdvancedSettingsSection extends StatelessWidget {
               CustomSwitch(
                 value: skipPhoneValidation,
                 enabled: enabled,
-                onChanged: enabled
-                    ? controller.setSkipPhoneValidation
-                    : null,
+                onChanged: enabled ? controller.setSkipPhoneValidation : null,
               ),
             ],
           ),
@@ -134,8 +131,7 @@ class SmsGatewayAdvancedSettingsSection extends StatelessWidget {
           AppSpacing.vLg,
           _SectionHeading(
             title: 'ثالثاً: حداثة نشاط جهاز الإرسال',
-            description:
-                'تصفية أجهزة الإرسال وفق آخر نشاط لها، بوحدة الساعات.',
+            description: 'تصفية أجهزة الإرسال وفق آخر نشاط لها، بوحدة الساعات.',
           ),
           AppSpacing.vMd,
           CustomNumericStepper(
@@ -184,9 +180,7 @@ class _SectionHeading extends StatelessWidget {
       children: [
         Text(
           title,
-          style: AppTypography.titleMedium.copyWith(
-            color: colors.onSurface,
-          ),
+          style: AppTypography.titleMedium.copyWith(color: colors.onSurface),
         ),
         AppSpacing.vXs,
         Text(

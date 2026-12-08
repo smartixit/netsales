@@ -77,9 +77,10 @@ class CustomNumericStepper extends StatelessWidget {
                     transitionBuilder: (child, animation) => FadeTransition(
                       opacity: animation,
                       child: ScaleTransition(
-                        scale: Tween<double>(begin: 0.94, end: 1).animate(
-                          animation,
-                        ),
+                        scale: Tween<double>(
+                          begin: 0.94,
+                          end: 1,
+                        ).animate(animation),
                         child: child,
                       ),
                     ),
