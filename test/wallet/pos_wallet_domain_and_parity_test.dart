@@ -539,6 +539,7 @@ void main() {
         CommercialBinding().dependencies();
         OperationalReportsBinding().dependencies();
 
+        final workspaceController = Get.find<OperationalReportsController>();
         const firstTag = 'wallet-report-isolation-test-1';
         const secondTag = 'wallet-report-isolation-test-2';
         final firstController = Get.put<OperationalReportsController>(
@@ -564,11 +565,10 @@ void main() {
           firstController.selectedType.value = OperationalReportType.posWallet;
           firstController.activeReportPane.value = 2;
 
-          expect(
-            secondController.selectedType.value,
-            isNull,
-          );
+          expect(secondController.selectedType.value, isNull);
           expect(secondController.activeReportPane.value, 0);
+          expect(workspaceController.selectedType.value, isNull);
+          expect(workspaceController.activeReportPane.value, 0);
         } finally {
           Get.delete<OperationalReportsController>(
             tag: firstTag,
@@ -578,6 +578,7 @@ void main() {
             tag: secondTag,
             force: true,
           );
+          Get.delete<OperationalReportsController>(force: true);
         }
       },
     );
