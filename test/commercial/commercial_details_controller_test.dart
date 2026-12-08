@@ -68,20 +68,23 @@ void main() {
       expect(controller.isLoading.value, isFalse);
     });
 
-    test('normalizes blank contact data without enabling copy actions', () async {
-      repository.network = const NetworkEntity(
-        networkId: 12,
-        ownerId: 4,
-        networkName: 'الشبكة الاختبارية',
-        networkPhoneNumber: ' ',
-        networkEmail: '  ',
-      );
-      await controller.load();
+    test(
+      'normalizes blank contact data without enabling copy actions',
+      () async {
+        repository.network = const NetworkEntity(
+          networkId: 12,
+          ownerId: 4,
+          networkName: 'الشبكة الاختبارية',
+          networkPhoneNumber: ' ',
+          networkEmail: '  ',
+        );
+        await controller.load();
 
-      expect(controller.network.value?.hasPhoneNumber, isFalse);
-      expect(controller.network.value?.hasEmail, isFalse);
-      expect(controller.network.value?.displayEmail, 'غير محدد');
-    });
+        expect(controller.network.value?.hasPhoneNumber, isFalse);
+        expect(controller.network.value?.hasEmail, isFalse);
+        expect(controller.network.value?.displayEmail, 'غير محدد');
+      },
+    );
   });
 
   group('PosDetailsController', () {
@@ -118,20 +121,23 @@ void main() {
       expect(controller.isLoading.value, isFalse);
     });
 
-    test('normalizes blank contact data without enabling copy actions', () async {
-      repository.pos = const PosEntity(
-        posId: 8,
-        ownerId: 2,
-        posUuid: 'POS-0008',
-        posName: 'نقطة البيع الاختبارية',
-        posPhoneNumber: ' ',
-        posEmail: '  ',
-      );
-      await controller.load();
+    test(
+      'normalizes blank contact data without enabling copy actions',
+      () async {
+        repository.pos = const PosEntity(
+          posId: 8,
+          ownerId: 2,
+          posUuid: 'POS-0008',
+          posName: 'نقطة البيع الاختبارية',
+          posPhoneNumber: ' ',
+          posEmail: '  ',
+        );
+        await controller.load();
 
-      expect(controller.pos.value?.hasPhoneNumber, isFalse);
-      expect(controller.pos.value?.hasEmail, isFalse);
-      expect(controller.pos.value?.displayEmail, 'غير محدد');
-    });
+        expect(controller.pos.value?.hasPhoneNumber, isFalse);
+        expect(controller.pos.value?.hasEmail, isFalse);
+        expect(controller.pos.value?.displayEmail, 'غير محدد');
+      },
+    );
   });
 }

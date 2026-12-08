@@ -109,8 +109,7 @@ class NetworkDetailsController extends GetxController {
 
     await CustomDialog.showDanger(
       title: 'تأكيد حذف الشبكة',
-      message:
-          'سيتم نقل الكيان إلى المحذوفات مؤقتاً. لن يتم حذف علاقاته أو سجلاته المالية من خلال هذا الإجراء.',
+      message: 'سيتم نقل الكيان إلى المحذوفات مؤقتاً. لن يتم حذف علاقاته أو سجلاته المالية من خلال هذا الإجراء.',
       confirmLabel: 'نقل إلى المحذوفات',
       onConfirm: () => deleteEntity(),
     );

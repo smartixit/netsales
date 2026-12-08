@@ -34,11 +34,7 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CustomCachedImage.logo(
-            url: logoUrl,
-            size: 68,
-            fallbackText: name,
-          ),
+          CustomCachedImage.logo(url: logoUrl, size: 68, fallbackText: name),
           AppSpacing.hMd,
           Expanded(
             child: Column(
@@ -48,9 +44,8 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
                   name,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: Theme.of(context).textTheme.titleLarge
+                      ?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 AppSpacing.vXs,
                 Wrap(

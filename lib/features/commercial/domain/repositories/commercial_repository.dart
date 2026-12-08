@@ -151,7 +151,10 @@ abstract class CommercialRepository {
   Future<NetworkEntity> createNetwork(Map<String, dynamic> payload);
 
   /// تحديث بيانات الشبكة فقط دون تغيير علاقاتها أو عضوياتها أو التزاماتها.
-  Future<NetworkEntity> updateNetwork(int networkId, Map<String, dynamic> payload);
+  Future<NetworkEntity> updateNetwork(
+    int networkId,
+    Map<String, dynamic> payload,
+  );
 
   /// إنشاء نقطة بيع للمستخدم المصادق عليه. لا يتضمن payload المالك أو الحالة.
   Future<PosEntity> createPos(Map<String, dynamic> payload);
@@ -180,7 +183,6 @@ abstract class CommercialRepository {
   });
 
   Future<void> restorePos(int posId);
-
 
   /// استرجاع التفاصيل الكاملة لشبكة محددة
   Future<NetworkEntity> getNetworkDetails(int networkId);

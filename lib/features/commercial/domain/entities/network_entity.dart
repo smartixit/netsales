@@ -57,14 +57,12 @@ class NetworkEntity extends Equatable {
 
   bool get hasPhoneNumber => networkPhoneNumber.trim().isNotEmpty;
 
-  String get displayPhone => hasPhoneNumber
-      ? networkPhoneNumber.trim()
-      : 'غير متوفر';
+  String get displayPhone =>
+      hasPhoneNumber ? networkPhoneNumber.trim() : 'غير متوفر';
 
   bool get hasEmail => networkEmail?.trim().isNotEmpty ?? false;
 
-  String get displayEmail =>
-      hasEmail ? networkEmail!.trim() : 'غير محدد';
+  String get displayEmail => hasEmail ? networkEmail!.trim() : 'غير محدد';
 
   String get displayOwnerName =>
       ownerName != null && ownerName!.trim().isNotEmpty

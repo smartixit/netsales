@@ -31,9 +31,8 @@ class CommercialEntityManagementSection extends StatelessWidget {
         children: [
           Text(
             'إدارة $entityLabel',
-            style: Theme.of(context).textTheme.titleSmall?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
           ),
           AppSpacing.vSm,
           if (canEdit)

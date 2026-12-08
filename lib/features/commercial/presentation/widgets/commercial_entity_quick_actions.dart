@@ -24,10 +24,7 @@ class CommercialEntityQuickAction {
 
 /// Responsive presentation of the actions available for a Network or POS.
 class CommercialEntityQuickActions extends StatelessWidget {
-  const CommercialEntityQuickActions({
-    super.key,
-    required this.items,
-  });
+  const CommercialEntityQuickActions({super.key, required this.items});
 
   final List<CommercialEntityQuickAction> items;
 
@@ -97,17 +94,15 @@ class _QuickActionTile extends StatelessWidget {
                   item.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 Text(
                   item.subtitle,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.onSurfaceVariant),
                 ),
               ],
             ),

@@ -132,7 +132,10 @@ abstract class CommercialRemoteDataSource {
 
   Future<NetworkModel> createNetwork(Map<String, dynamic> payload);
 
-  Future<NetworkModel> updateNetwork(int networkId, Map<String, dynamic> payload);
+  Future<NetworkModel> updateNetwork(
+    int networkId,
+    Map<String, dynamic> payload,
+  );
 
   Future<PosModel> createPos(Map<String, dynamic> payload);
 
@@ -157,7 +160,6 @@ abstract class CommercialRemoteDataSource {
   });
 
   Future<void> restorePos(int posId);
-
 
   Future<NetworkModel> getNetworkDetails(int networkId);
 
