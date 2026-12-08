@@ -15,7 +15,7 @@ void main() {
 
     test('resolves six-digit and hash-prefixed hex values', () {
       expect(
-        ColorResolver.resolve('0D7A5F', fallback),
+        ColorResolver.resolve('123456', fallback),
         const Color(0xFF123456),
       );
       expect(
@@ -26,8 +26,8 @@ void main() {
 
     test('keeps alpha from eight-digit values', () {
       expect(
-        ColorResolver.resolve('#800D7A5F', fallback),
-        const Color(0x800D7A5F),
+        ColorResolver.resolve('#80123456', fallback),
+        const Color(0x80123456),
       );
     });
 
