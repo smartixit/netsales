@@ -15,11 +15,13 @@ class SmsNetworkGatewaySettingsCard extends StatelessWidget {
     required this.controller,
     required this.settings,
     required this.enabled,
+    required this.hasUnsavedChanges,
   });
 
   final SmsNetworkSettingsController controller;
   final SmsNetworkSettingsEntity settings;
   final bool enabled;
+  final bool hasUnsavedChanges;
 
   @override
   Widget build(BuildContext context) {
@@ -209,6 +211,15 @@ class SmsNetworkGatewaySettingsCard extends StatelessWidget {
                   ),
                 ),
                 AppSpacing.vMd,
+                if (hasUnsavedChanges) ...[
+                  AppSpacing.vSm,
+                  const SmsSettingsStatusNotice(
+                    icon: Icons.info_outline_rounded,
+                    title: 'توجد تغييرات غير محفوظة',
+                    message: 'احفظ إعدادات البوابة أولاً. اختبار الاتصال يستخدم آخر إعدادات محفوظة على الخادم.',
+                    isWarning: true,
+                  ),
+                ],
                 CustomButton.primary(
                   text: 'حفظ إعدادات البوابة',
                   onPressed: enabled ? controller.saveGateway : null,
