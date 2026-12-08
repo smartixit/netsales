@@ -1,4 +1,4 @@
-name: SMS Settings Quality Gate
+name: Shared Scaffold and Commercial Forms Quality Gate
 
 on:
   pull_request:
@@ -19,6 +19,16 @@ on:
       - 'lib/core/constants/api_constants.dart'
       - 'lib/core/constants/app_permissions.dart'
       - 'test/features/sms_settings/**'
+      - 'lib/features/commercial/presentation/controllers/network_form_controller.dart'
+      - 'lib/features/commercial/presentation/controllers/pos_form_controller.dart'
+      - 'lib/features/commercial/presentation/flows/commercial_entity_form_submit_flow.dart'
+      - 'lib/features/commercial/presentation/screens/network_form_screen.dart'
+      - 'lib/features/commercial/presentation/screens/pos_form_screen.dart'
+      - 'lib/features/commercial/presentation/widgets/forms/**'
+      - 'lib/widgets/forms/form_validation_scroller.dart'
+      - 'test/commercial/commercial_entity_form_scroll_view_test.dart'
+      - 'test/commercial/commercial_form_controller_test.dart'
+      - 'test/architecture/architecture_compliance_test.dart'
       - '.github/workflows/sms-settings-quality.yml'
   workflow_dispatch:
 
@@ -26,12 +36,12 @@ permissions:
   contents: write
 
 concurrency:
-  group: sms-settings-quality-${{ github.workflow }}-${{ github.ref }}
+  group: shared-scaffold-commercial-forms-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   flutter-sms-settings:
-    name: Format, analyze and test SMS settings
+    name: Format, analyze and test shared scaffold and commercial forms
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -66,6 +76,16 @@ jobs:
           test/widgets/foundation/custom_app_scaffold_test.dart
           test/widgets/layouts/custom_refreshable_page_test.dart
           lib/widgets/inputs/custom_numeric_stepper.dart
+          lib/features/commercial/presentation/controllers/network_form_controller.dart
+          lib/features/commercial/presentation/controllers/pos_form_controller.dart
+          lib/features/commercial/presentation/flows/commercial_entity_form_submit_flow.dart
+          lib/features/commercial/presentation/screens/network_form_screen.dart
+          lib/features/commercial/presentation/screens/pos_form_screen.dart
+          lib/features/commercial/presentation/widgets/forms
+          lib/widgets/forms/form_validation_scroller.dart
+          test/commercial/commercial_entity_form_scroll_view_test.dart
+          test/commercial/commercial_form_controller_test.dart
+          test/architecture/architecture_compliance_test.dart
           test/widgets/custom_numeric_stepper_test.dart
 
       - name: Commit formatter changes
@@ -73,7 +93,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add lib/features/sms_settings lib/features/profile/presentation/widgets/profile_sms_settings_card.dart lib/features/profile/presentation/widgets/profile_body.dart lib/core/routing/app_pages.dart lib/core/routing/app_routes.dart lib/core/constants/api_constants.dart lib/core/constants/app_permissions.dart test/features/sms_settings lib/widgets/foundation/custom_app_scaffold.dart lib/widgets/layouts/custom_refreshable_page.dart test/widgets/foundation/custom_app_scaffold_test.dart test/widgets/layouts/custom_refreshable_page_test.dart lib/widgets/inputs/custom_numeric_stepper.dart test/widgets/custom_numeric_stepper_test.dart
+          git add lib/features/sms_settings lib/features/profile/presentation/widgets/profile_sms_settings_card.dart lib/features/profile/presentation/widgets/profile_body.dart lib/core/routing/app_pages.dart lib/core/routing/app_routes.dart lib/core/constants/api_constants.dart lib/core/constants/app_permissions.dart test/features/sms_settings lib/widgets/foundation/custom_app_scaffold.dart lib/widgets/layouts/custom_refreshable_page.dart test/widgets/foundation/custom_app_scaffold_test.dart test/widgets/layouts/custom_refreshable_page_test.dart lib/widgets/inputs/custom_numeric_stepper.dart lib/features/commercial/presentation/controllers/network_form_controller.dart lib/features/commercial/presentation/controllers/pos_form_controller.dart lib/features/commercial/presentation/flows/commercial_entity_form_submit_flow.dart lib/features/commercial/presentation/screens/network_form_screen.dart lib/features/commercial/presentation/screens/pos_form_screen.dart lib/features/commercial/presentation/widgets/forms lib/widgets/forms/form_validation_scroller.dart test/commercial/commercial_entity_form_scroll_view_test.dart test/commercial/commercial_form_controller_test.dart test/architecture/architecture_compliance_test.dart test/widgets/custom_numeric_stepper_test.dart
           if ! git diff --cached --quiet; then
             git commit -m "style(sms): format SMS settings implementation"
             git push origin "HEAD:${GITHUB_HEAD_REF:-${GITHUB_REF_NAME}}"
@@ -95,6 +115,16 @@ jobs:
           test/widgets/foundation/custom_app_scaffold_test.dart
           test/widgets/layouts/custom_refreshable_page_test.dart
           lib/widgets/inputs/custom_numeric_stepper.dart
+          lib/features/commercial/presentation/controllers/network_form_controller.dart
+          lib/features/commercial/presentation/controllers/pos_form_controller.dart
+          lib/features/commercial/presentation/flows/commercial_entity_form_submit_flow.dart
+          lib/features/commercial/presentation/screens/network_form_screen.dart
+          lib/features/commercial/presentation/screens/pos_form_screen.dart
+          lib/features/commercial/presentation/widgets/forms
+          lib/widgets/forms/form_validation_scroller.dart
+          test/commercial/commercial_entity_form_scroll_view_test.dart
+          test/commercial/commercial_form_controller_test.dart
+          test/architecture/architecture_compliance_test.dart
           test/widgets/custom_numeric_stepper_test.dart
 
       - name: Run SMS settings and scroll-layout regression tests
@@ -103,4 +133,7 @@ jobs:
           test/features/sms_settings
           test/widgets/foundation/custom_app_scaffold_test.dart
           test/widgets/layouts/custom_refreshable_page_test.dart
+          test/commercial/commercial_entity_form_scroll_view_test.dart
+          test/commercial/commercial_form_controller_test.dart
+          test/architecture/architecture_compliance_test.dart
           test/widgets/custom_numeric_stepper_test.dart
