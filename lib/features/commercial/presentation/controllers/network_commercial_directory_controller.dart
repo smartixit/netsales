@@ -119,6 +119,7 @@ class NetworkCommercialDirectoryController
   bool _isInvitationTargetConfirmed = false;
   bool _isCreatingInvitation = false;
   final selectedNetworkId = RxnInt();
+  int? _defaultNetworkId;
 
   String? _nextCursor;
   int _listRevision = 0;
@@ -241,9 +242,11 @@ class NetworkCommercialDirectoryController
                   .map((network) => network.networkId)
                   .toList(growable: false),
             );
+      _defaultNetworkId = resolvedNetworkId;
     } catch (error) {
       authorizedNetworks.clear();
       selectedNetworkId.value = null;
+      _defaultNetworkId = null;
       CustomSnackbar.show(
         title: 'تعذر تحميل الشبكات',
         message: AppException.sanitizeMessage(error),
@@ -394,7 +397,7 @@ class NetworkCommercialDirectoryController
     searchController.clear();
     searchQuery.value = '';
     statusFilter.value = null;
-    selectedNetworkId.value = null;
+    selectedNetworkId.value = _defaultNetworkId;
     loadLinks(isRefresh: true, clearOnStart: true);
   }
 
@@ -427,6 +430,10 @@ class NetworkCommercialDirectoryController
 
   @override
   RxnInt get selectedScopeId => selectedNetworkId;
+
+  @override
+  bool get hasActiveScopeFilter =>
+      scopeFilterOptions.isNotEmpty && resolvedNetworkId != _defaultNetworkId;
 
   @override
   String get scopeFilterLabel => 'تصفية بحسب الشبكة';
