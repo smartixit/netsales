@@ -218,7 +218,8 @@ class NetworkWalletStatementScreen
                 child: Padding(
                   padding: EdgeInsets.only(top: AppSpacing.md),
                   child: CustomCursorLoadMore(
-                    hasMore: controller.hasMore.value,
+                    hasMore: controller.hasMore.value &&
+                      !controller.isPreservingLogs.value,
                     isLoading: controller.isLoadingMore.value,
                     error: controller.loadMoreError.value,
                     onPressed: controller.loadMoreLogs,
