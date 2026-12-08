@@ -229,19 +229,7 @@ class _ProfileExecutiveCanvas extends GetView<ProfileController> {
                                       ],
                                     ),
                                     AppSpacing.vMd,
-                                    Center(
-                                      child: SizedBox(
-                                        width: 120.w,
-                                        child: Divider(
-                                          color: colors.outlineVariant,
-                                          thickness: 3,
-                                          radius: BorderRadius.circular(
-                                            AppRadius.full,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    AppSpacing.vLg,
+
                                     Expanded(
                                       child: Stack(
                                         children: [
