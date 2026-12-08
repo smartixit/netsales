@@ -197,6 +197,56 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('preserves explicit styling for the custom variant', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomButton(
+                text: 'Custom style',
+                variant: AppButtonVariant.custom,
+                backgroundColor: Colors.indigo,
+                foregroundColor: Colors.white,
+                onPressed: () {},
+              ),
+              CustomButton(
+                text: 'Custom disabled',
+                variant: AppButtonVariant.custom,
+                backgroundColor: Colors.indigo,
+                foregroundColor: Colors.white,
+                enabled: false,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+
+      expect(_decorationForLabel(tester, 'Custom style').color, Colors.indigo);
+      expect(_textForLabel(tester, 'Custom style').style!.color, Colors.white);
+      expect(
+        _decorationForLabel(tester, 'Custom disabled').color,
+        Colors.indigo,
+      );
+      expect(
+        _textForLabel(tester, 'Custom disabled').style!.color,
+        Colors.white,
+      );
+      final disabledOpacity = tester.widget<Opacity>(
+        find
+            .ancestor(
+              of: find.text('Custom disabled'),
+              matching: find.byType(Opacity),
+            )
+            .first,
+      );
+      expect(disabledOpacity.opacity, 0.55);
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('backgroundColor overrides the default primary gradient', (
       tester,
     ) async {
