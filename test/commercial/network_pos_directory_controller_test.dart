@@ -483,19 +483,21 @@ void main() {
       expect(controller.isLoading.value, isFalse);
     });
 
-    test('Default network workspace is not an active filter and reset preserves it', () async {
+    test(
+      'Default network workspace is not an active filter and reset preserves it',
+      () async {
       await controller.loadInitialData();
 
       expect(controller.hasActiveScopeFilter, isFalse);
       controller.statusFilter.value = '1';
       controller.searchQuery.value = 'نقطة';
       controller.resetFilters();
-      await controller.loadLinks();
 
       expect(controller.selectedNetworkId.value, 1);
       expect(controller.resolvedNetworkId, 1);
       expect(controller.hasActiveScopeFilter, isFalse);
-    });
+      },
+    );
 
     test('Filters links by status correctly', () async {
       await controller.loadInitialData();
@@ -699,18 +701,20 @@ void main() {
       expect(controller.isLoading.value, isFalse);
     });
 
-    test('Default POS workspace is not an active filter and reset preserves it', () async {
+    test(
+      'Default POS workspace is not an active filter and reset preserves it',
+      () async {
       await controller.loadInitialData();
 
       expect(controller.hasActiveScopeFilter, isFalse);
       controller.statusFilter.value = '1';
       controller.searchQuery.value = 'شبكة';
       controller.resetFilters();
-      await controller.loadLinks();
 
       expect(controller.selectedPosId.value, 10);
       expect(controller.resolvedPosId, 10);
       expect(controller.hasActiveScopeFilter, isFalse);
-    });
+      },
+    );
   });
 }
