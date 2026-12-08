@@ -138,9 +138,9 @@ abstract class CommercialRemoteDataSource {
 
   Future<PosModel> updatePos(int posId, Map<String, dynamic> payload);
 
-  Future<void> deleteNetwork(int networkId);
+  Future<String> deleteNetwork(int networkId);
 
-  Future<void> deletePos(int posId);
+  Future<String> deletePos(int posId);
 
   Future<PaginatedList<NetworkModel>> getTrashedNetworks({
     String? search,
