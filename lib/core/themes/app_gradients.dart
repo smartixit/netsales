@@ -208,13 +208,9 @@ class AppGradients {
     return LinearGradient(begin: begin, end: end, colors: colors);
   }
 
-  /// تدرج الهوية الأساسي — مصدره الوحيد [AppColors.primaryGradient].
-  static LinearGradient primaryGradient(BuildContext context) {
-    return LinearGradient(
-      begin: AlignmentDirectional.topStart,
-      end: AlignmentDirectional.bottomEnd,
-      colors: AppColors.of(context).primaryGradient,
-    );
+  /// تدرج Hero الداكن — مرتبط بلون المقدمة الخاص به في [AppColors].
+  static LinearGradient executiveHero(BuildContext context) {
+    return AppColors.of(context).executiveHeroGradient;
   }
 
   /// طبقة زجاجية للهيدر فوق المحتوى المتمرّر.
