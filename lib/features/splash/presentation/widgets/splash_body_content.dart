@@ -53,7 +53,7 @@ class SplashBodyContent extends StatelessWidget {
           // 3. النص الوصفي
           Text(
                 AppConstants.appName,
-                style: AppTypography.headlineSmall.copyWith(
+                style: AppTypography.titleLarge.copyWith(
                   color: colors.onPrimary,
                 ),
                 textAlign: TextAlign.center,
