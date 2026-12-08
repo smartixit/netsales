@@ -1,6 +1,8 @@
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/routing/app_routes.dart';
+import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/delete_network_use_case.dart';
@@ -42,6 +44,55 @@ class NetworkDetailsController extends GetxController {
       return;
     }
     load();
+  }
+
+  void copyReference() {
+    final currentNetwork = network.value;
+    if (currentNetwork == null) return;
+    UrlLauncherService.copyToClipboard(currentNetwork.displayReference);
+  }
+
+  void copyPhone() {
+    final currentNetwork = network.value;
+    if (currentNetwork == null || !currentNetwork.hasPhoneNumber) return;
+    UrlLauncherService.copyToClipboard(currentNetwork.displayPhone);
+  }
+
+  void copyEmail() {
+    final currentNetwork = network.value;
+    if (currentNetwork == null || !currentNetwork.hasEmail) return;
+    UrlLauncherService.copyToClipboard(currentNetwork.displayEmail);
+  }
+
+  Future<void> openWalletStatement() async {
+    final currentNetwork = network.value;
+    if (currentNetwork == null || !canViewFinancials) return;
+    await Get.toNamed<void>(
+      AppRoutes.networkWalletStatement,
+      arguments: {'network_id': currentNetwork.networkId},
+    );
+  }
+
+  Future<void> openRelationships() async {
+    final currentNetwork = network.value;
+    if (currentNetwork == null || !canViewRelationships) return;
+    await Get.toNamed<void>(
+      AppRoutes.networkEntityRelationships.replaceFirst(
+        ':id',
+        currentNetwork.networkId.toString(),
+      ),
+    );
+  }
+
+  Future<void> openMembers() async {
+    final currentNetwork = network.value;
+    if (currentNetwork == null || !canManageMembers) return;
+    await Get.toNamed<void>(
+      AppRoutes.networkEntityMembers.replaceFirst(
+        ':id',
+        currentNetwork.networkId.toString(),
+      ),
+    );
   }
 
   Future<void> editEntity() async {
