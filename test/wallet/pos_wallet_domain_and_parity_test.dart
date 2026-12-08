@@ -535,7 +535,7 @@ void main() {
 
     test(
       'wallet report editor sessions use independent tagged controllers',
-      () {
+      () async {
         CommercialBinding().dependencies();
         OperationalReportsBinding().dependencies();
 
@@ -570,9 +570,9 @@ void main() {
           expect(workspaceController.selectedType.value, isNull);
           expect(workspaceController.activeReportPane.value, 0);
         } finally {
-          Get.delete<OperationalReportsController>(tag: firstTag, force: true);
-          Get.delete<OperationalReportsController>(tag: secondTag, force: true);
-          Get.delete<OperationalReportsController>(force: true);
+          await Get.delete<OperationalReportsController>(tag: firstTag, force: true);
+          await Get.delete<OperationalReportsController>(tag: secondTag, force: true);
+          await Get.delete<OperationalReportsController>(force: true);
         }
       },
     );
