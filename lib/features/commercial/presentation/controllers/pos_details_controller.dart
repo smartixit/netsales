@@ -8,6 +8,7 @@ import 'package:netsales/features/commercial/domain/usecases/delete_pos_use_case
 import 'package:netsales/features/commercial/domain/usecases/get_pos_details_use_case.dart';
 import 'package:netsales/features/commercial/presentation/flows/commercial_entity_edit_flow.dart';
 import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
+import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
@@ -59,6 +60,46 @@ class PosDetailsController extends GetxController {
       return;
     }
     load();
+  }
+
+  void copyReference() {
+    final currentPos = pos.value;
+    if (currentPos == null) return;
+    UrlLauncherService.copyToClipboard(currentPos.displayReference);
+  }
+
+  void copyPhone() {
+    final currentPos = pos.value;
+    if (currentPos == null || !currentPos.hasPhoneNumber) return;
+    UrlLauncherService.copyToClipboard(currentPos.displayPhone);
+  }
+
+  void copyEmail() {
+    final currentPos = pos.value;
+    if (currentPos == null || !currentPos.hasEmail) return;
+    UrlLauncherService.copyToClipboard(currentPos.displayEmail);
+  }
+
+  Future<void> openRelationships() async {
+    final currentPos = pos.value;
+    if (currentPos == null || !canViewRelationships) return;
+    await Get.toNamed<void>(
+      AppRoutes.posEntityRelationships.replaceFirst(
+        ':id',
+        currentPos.posId.toString(),
+      ),
+    );
+  }
+
+  Future<void> openMembers() async {
+    final currentPos = pos.value;
+    if (currentPos == null || !canManageMembers) return;
+    await Get.toNamed<void>(
+      AppRoutes.posEntityMembers.replaceFirst(
+        ':id',
+        currentPos.posId.toString(),
+      ),
+    );
   }
 
   Future<void> openWalletStatement() async {
