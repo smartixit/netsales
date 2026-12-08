@@ -285,5 +285,36 @@ void main() {
       expect(session, contains('void markSessionVerified()'));
     });
 
+    test('Commercial form screens contain only page composition', () {
+      const screenPaths = [
+        'lib/features/commercial/presentation/screens/network_form_screen.dart',
+        'lib/features/commercial/presentation/screens/pos_form_screen.dart',
+      ];
+
+      for (final path in screenPaths) {
+        final file = File(path);
+        expect(file.existsSync(), isTrue, reason: 'Missing form screen: $path');
+
+        final source = file.readAsStringSync();
+        expect(
+          RegExp(
+            r'\\bclass\\s+_[A-Za-z0-9_]+\\s+extends\\s+(?:StatelessWidget|StatefulWidget)',
+          ).hasMatch(source),
+          isFalse,
+          reason: '$path must compose extracted feature widgets only.',
+        );
+        expect(
+          source.contains('FormValidationScroller'),
+          isFalse,
+          reason: '$path must delegate submission flow outside the screen.',
+        );
+        expect(
+          source.split('\\n').length,
+          lessThanOrEqualTo(160),
+          reason: '$path should remain a page-composition file.',
+        );
+      }
+    });
+
   });
 }
