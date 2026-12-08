@@ -486,12 +486,10 @@ class CustomBottomSheet extends StatelessWidget {
                     : const ClampingScrollPhysics(),
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
-                padding:
-                  
-                    EdgeInsets.symmetric(
-                      horizontal: AppSpacing.cardPadding,
-                      vertical: AppSpacing.sm,
-                    ),
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.cardPadding,
+                  vertical: AppSpacing.sm,
+                ),
                 child: child,
               ),
             ),
