@@ -96,7 +96,12 @@ jobs:
           lib/features/workspace/presentation/widgets/workspace_entity_picker_sheet.dart
           lib/widgets/buttons/custom_theme_toggle_button.dart
           lib/widgets/carousels/custom_carousel_card.dart
-          lib/widgets/charts/analytics_hub
+          lib/widgets/charts/analytics_hub/analytics_hub_models.dart
+          lib/widgets/charts/analytics_hub/analytics_hub_color_resolver.dart
+          lib/widgets/charts/analytics_hub/custom_analytics_donut_chart.dart
+          lib/widgets/charts/analytics_hub/custom_analytics_hub_card.dart
+          lib/widgets/charts/analytics_hub/custom_analytics_metrics_ribbon.dart
+          lib/widgets/charts/analytics_hub/custom_analytics_spline_chart.dart
           lib/widgets/charts/src/models/chart_plot_band_config.dart
           lib/widgets/charts/src/renderers/cartesian_chart_renderer.dart
           lib/widgets/feedback/custom_skeleton_shimmer.dart
