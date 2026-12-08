@@ -40,7 +40,7 @@ class AdministrativeLocationFields extends StatelessWidget {
           errorMessage: state.governoratesErrorMessage,
           itemLabel: (item) => item.governorateName,
           onChanged: state.onGovernorateChanged,
-          onRetry: state.loadGovernorates,
+          onRetry: state.retryGovernorates,
           validator: (value) =>
               value == null ? 'يرجى اختيار المحافظة.' : null,
         ),
