@@ -133,7 +133,7 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
                           types: types,
                         ),
                         AppSpacing.vSm,
-                      ]
+                      ],
                       OperationalReportScopeSelector(controller: controller),
                       OperationalReportExportStatusPanel(
                         controller: controller,
