@@ -488,7 +488,7 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
   }
 
   @override
-  Future<void> deleteNetwork(int networkId) async {
+  Future<String> deleteNetwork(int networkId) async {
     final response = await ApiService.instance.delete<void>(
       ApiConstants.network(networkId),
     );
@@ -497,10 +497,11 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
         response.message.isNotEmpty ? response.message : 'تعذر حذف الشبكة.',
       );
     }
+    return response.message;
   }
 
   @override
-  Future<void> deletePos(int posId) async {
+  Future<String> deletePos(int posId) async {
     final response = await ApiService.instance.delete<void>(
       ApiConstants.posItem(posId),
     );
@@ -509,6 +510,7 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
         response.message.isNotEmpty ? response.message : 'تعذر حذف نقطة البيع.',
       );
     }
+    return response.message;
   }
 
   @override
