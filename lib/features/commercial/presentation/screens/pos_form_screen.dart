@@ -7,7 +7,8 @@ import 'package:netsales/features/commercial/presentation/widgets/forms/commerci
 import 'package:netsales/features/commercial/presentation/widgets/forms/commercial_entity_form_scroll_view.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
-import 'package:netsales/features/auth/presentation/widgets/forms/entity_information_form_card.dart';
+import 'package:netsales/widgets/forms/entity_information_form_card.dart';
+import 'package:netsales/features/auth/presentation/widgets/forms/administrative_location_fields.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 
 class PosFormScreen extends GetView<PosFormController> {
@@ -59,7 +60,7 @@ class PosFormScreen extends GetView<PosFormController> {
                 nameLabel: 'اسم نقطة البيع / المحل',
                 nameHint: 'مثال: سوبرماركت الأمانة / مركز النور',
                 nameIcon: Icons.store_outlined,
-                locationState: controller.locationState,
+                locationFields: AdministrativeLocationFields(state: controller.locationState),
                 addressController: controller.addressController,
                 addressHint: 'مثال: الشارع العام، بجوار مسجد الفاروق',
                 addressFieldName: 'عنوان نقطة البيع',
