@@ -133,9 +133,7 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
                       AppSpacing.vSm,
                     ],
                     OperationalReportScopeSelector(controller: controller),
-                    OperationalReportExportStatusPanel(
-                      controller: controller,
-                    ),
+                    OperationalReportExportStatusPanel(controller: controller),
                     AppSpacing.vXs,
                     CustomSegmentedBar(
                       selectedIndex: controller.activeReportPane.value,

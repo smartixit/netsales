@@ -254,8 +254,7 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                       return PosWalletLedgerTile(
                         key: ValueKey(log.logId),
                         log: log,
-                        onTap: () =>
-                            WalletLedgerDetailSheet.show(context, log),
+                        onTap: () => WalletLedgerDetailSheet.show(context, log),
                       );
                     },
                   ),
