@@ -77,7 +77,6 @@ class AppThemes {
         surfaceContainer: c.surfaceContainer,
         surfaceContainerHigh: c.surfaceContainerHigh,
         surfaceContainerHighest: c.surfaceContainerHighest,
-        surfaceVariant: c.surfaceVariant,
         onSurfaceVariant: c.onSurfaceVariant,
         outline: c.outline,
         outlineVariant: c.outlineVariant,
