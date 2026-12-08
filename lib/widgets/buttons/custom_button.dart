@@ -38,7 +38,7 @@ enum AppButtonIconPosition { start, end }
 /// مدمج كلياً مع:
 /// - AppRadius & AppSpacing (core/constants)
 /// - AppElevation, AppMotion & AppTypography (core/themes)
-/// - CustomInteractiveBounce (micro-interaction scale)
+/// - InkWell + local press-scale interaction (pointer, focus, and keyboard)
 /// - ScreenUtil (.h, .w, .sp, .r) لكافة الأبعاد
 class CustomButton extends StatelessWidget {
   const CustomButton({
