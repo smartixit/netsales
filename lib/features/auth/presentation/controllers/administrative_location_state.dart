@@ -12,13 +12,12 @@ import 'package:netsales/features/auth/domain/usecases/get_governorates_use_case
 /// cannot drift between those flows.
 class AdministrativeLocationState {
   AdministrativeLocationState({
-    required GetGovernoratesUseCase getGovernorates,
-    required GetDirectoratesUseCase getDirectorates,
-  }) : _getGovernorates = getGovernorates,
-       _getDirectorates = getDirectorates;
+    required this.getGovernorates,
+    required this.getDirectorates,
+  });
 
-  final GetGovernoratesUseCase _getGovernorates;
-  final GetDirectoratesUseCase _getDirectorates;
+  final GetGovernoratesUseCase getGovernorates;
+  final GetDirectoratesUseCase getDirectorates;
 
   final governorates = <GovernorateEntity>[].obs;
   final directorates = <DirectorateEntity>[].obs;
@@ -52,7 +51,7 @@ class AdministrativeLocationState {
     governoratesErrorMessage.value = null;
 
     try {
-      final result = await _getGovernorates.execute();
+      final result = await getGovernorates.execute();
       if (_disposed || revision != _governoratesRequestRevision) return;
       governorates.assignAll(result);
       _reconcileCurrentGovernorate();
@@ -157,7 +156,7 @@ class AdministrativeLocationState {
     directoratesErrorMessage.value = null;
 
     try {
-      final result = await _getDirectorates.execute(governorateId);
+      final result = await getDirectorates.execute(governorateId);
       if (_disposed || revision != _directoratesRequestRevision) return;
       directorates.assignAll(
         result
