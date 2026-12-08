@@ -35,50 +35,53 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
               settings.isEnabled &&
               !controller.isMutating.value;
 
-          return CustomButton.icon(
-            icon: Icons.send_rounded,
-            tooltip: 'اختبار بوابة الرسائل',
-            foregroundColor: context.colors.primary,
-            backgroundColor: context.colors.primary.withValues(alpha: .09),
-            enabled: canTest,
-            onPressed: canTest
-                ? () async {
-                    final confirmed = await CustomDialog.show(
-                      type: DialogType.custom,
-                      title: 'اختبار بوابة الرسائل',
-                      message:
-                          'أدخل رقم الهاتف الذي تريد إرسال رسالة تجريبية إليه.',
-                      content: Padding(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.lg,
-                        ),
-                        child: Form(
-                          key: controller.testPhoneFormKey,
-                          child: CustomPhoneField(
-                            controller: controller.phoneController,
-                            label: 'رقم الهاتف',
-                            textInputAction: TextInputAction.done,
-                            autofocus: true,
+          return Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: CustomButton.icon(
+              icon: Icons.send_rounded,
+              tooltip: 'اختبار بوابة الرسائل',
+              dimension: 40,
+              foregroundColor: context.colors.primary,
+              backgroundColor: context.colors.primary.withValues(alpha: .09),
+              enabled: canTest,
+              onPressed: canTest
+                  ? () async {
+                      final confirmed = await CustomDialog.show(
+                        type: DialogType.custom,
+                        title: 'اختبار بوابة الرسائل',
+                        message: 'أدخل رقم الهاتف الذي تريد إرسال رسالة تجريبية إليه.',
+                        content: Padding(
+                          padding: EdgeInsets.symmetric(
+                            horizontal: AppSpacing.lg,
+                          ),
+                          child: Form(
+                            key: controller.testPhoneFormKey,
+                            child: CustomPhoneField(
+                              controller: controller.phoneController,
+                              label: 'رقم الهاتف',
+                              textInputAction: TextInputAction.done,
+                              autofocus: true,
+                            ),
                           ),
                         ),
-                      ),
-                      confirmLabel: 'إرسال الرسالة',
-                      cancelLabel: 'إلغاء',
-                      autoCloseOnConfirm: false,
-                      onConfirm: () {
-                        if (controller.testPhoneFormKey.currentState
-                                ?.validate() ==
-                            true) {
-                          Get.back(result: true);
-                        }
-                      },
-                    );
+                        confirmLabel: 'إرسال الرسالة',
+                        cancelLabel: 'إلغاء',
+                        autoCloseOnConfirm: false,
+                        onConfirm: () {
+                          if (controller.testPhoneFormKey.currentState
+                                  ?.validate() ==
+                              true) {
+                            Get.back(result: true);
+                          }
+                        },
+                      );
 
-                    if (confirmed == true) {
-                      await controller.testGateway();
+                      if (confirmed == true) {
+                        await controller.testGateway();
+                      }
                     }
-                  }
-                : null,
+                  : null,
+            ),
           );
         }),
       ],
