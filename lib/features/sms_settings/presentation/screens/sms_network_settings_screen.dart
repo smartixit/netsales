@@ -27,19 +27,17 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
       appBarTitle: 'إعدادات الشبكة',
       actions: [
         Obx(() {
-          final settings = controller.settings.value;
-          final canTest =
-              settings != null &&
-              settings.platformSmsEnabled &&
-              settings.isNetworkActive &&
-              settings.isEnabled &&
-              !controller.isMutating.value;
+          final hasUnsavedGatewayChanges =
+              controller.isGatewayDirty.value;
+          final canTest = controller.canTestGateway;
 
           return Padding(
             padding: const EdgeInsets.all(8.0),
             child: CustomButton.icon(
               icon: Icons.send_rounded,
-              tooltip: 'اختبار بوابة الرسائل',
+              tooltip: hasUnsavedGatewayChanges
+                  ? 'احفظ إعدادات البوابة قبل الاختبار'
+                  : 'اختبار بوابة الرسائل',
               dimension: 40,
               foregroundColor: context.colors.primary,
               backgroundColor: context.colors.primary.withValues(alpha: .09),
@@ -177,6 +175,7 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                     controller: controller,
                     settings: settings,
                     enabled: canEdit,
+                    hasUnsavedChanges: controller.isGatewayDirty.value,
                   ),
                 ],
               ),
