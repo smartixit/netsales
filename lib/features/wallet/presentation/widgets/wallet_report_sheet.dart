@@ -104,7 +104,7 @@ class WalletReportSheet {
       // Dispose only this sheet's controller. The workspace report controller
       // and the shared report use cases remain registered and unaffected.
       if (Get.isRegistered<OperationalReportsController>(tag: controllerTag)) {
-        Get.delete<OperationalReportsController>(
+        await Get.delete<OperationalReportsController>(
           tag: controllerTag,
           force: true,
         );
