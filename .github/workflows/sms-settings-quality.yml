@@ -41,8 +41,8 @@ permissions:
   contents: write
 
 concurrency:
-  group: sms-settings-quality-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: sms-settings-quality-${{ github.run_id }}
+  cancel-in-progress: false
 
 jobs:
   detect-changes:
