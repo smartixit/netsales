@@ -39,12 +39,12 @@ class CommercialEntityLocationSection extends StatelessWidget {
           label: 'تاريخ الإنشاء',
           value: createdAt,
         ),
-        if (updatedAt != null && updatedAt!.isNotEmpty) ...[
+        if (updatedAt?.trim().isNotEmpty ?? false) ...[
           const CustomDetailInfoDivider(),
           CustomDetailInfoTile(
             icon: Icons.update_rounded,
             label: 'آخر تحديث',
-            value: updatedAt!,
+            value: updatedAt ?? '',
           ),
         ],
       ],
