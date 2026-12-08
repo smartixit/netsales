@@ -1,6 +1,7 @@
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/commercial/data/datasources/commercial_remote_data_source.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
+import 'package:netsales/features/commercial/domain/entities/commercial_entity_operation_result.dart';
 import 'package:netsales/features/commercial/domain/entities/network_linkable_pos_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_challenge_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_challenge_status_entity.dart';
@@ -313,13 +314,15 @@ class CommercialRepositoryImpl implements CommercialRepository {
   }
 
   @override
-  Future<void> deleteNetwork(int networkId) {
-    return _remoteDataSource.deleteNetwork(networkId);
+  Future<CommercialEntityOperationResult> deleteNetwork(int networkId) async {
+    final message = await _remoteDataSource.deleteNetwork(networkId);
+    return CommercialEntityOperationResult(message: message);
   }
 
   @override
-  Future<void> deletePos(int posId) {
-    return _remoteDataSource.deletePos(posId);
+  Future<CommercialEntityOperationResult> deletePos(int posId) async {
+    final message = await _remoteDataSource.deletePos(posId);
+    return CommercialEntityOperationResult(message: message);
   }
 
   @override
