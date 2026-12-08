@@ -199,11 +199,12 @@ class SmsNetworkGatewaySettingsCard extends StatelessWidget {
                         textInputAction: TextInputAction.done,
                         isRequired: false,
                         enabled: enabled,
+                        maxLength: 21,
                         validator: FormValidators.customTextValidator(
                           fieldName: 'معرّف الجهاز',
                           isRequired: false,
                           minLength: null,
-                          maxLength: 100,
+                          maxLength: 21,
                           minWordsCount: null,
                         ),
                       ),
