@@ -77,7 +77,7 @@ class WalletReportSheet {
     CommercialBinding().dependencies();
     OperationalReportsBinding().dependencies();
 
-    final controllerTag = 'wallet-report-session-\${++_sessionSequence}';
+    final controllerTag = 'wallet-report-session-${++_sessionSequence}';
     Get.put<OperationalReportsController>(
       OperationalReportsBinding.createController(),
       tag: controllerTag,
