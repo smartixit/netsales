@@ -26,7 +26,6 @@ on:
       - 'lib/features/wallet/presentation/widgets/wallet_report_sheet.dart'
       - 'lib/features/reports/presentation/bindings/operational_reports_binding.dart'
       - 'lib/features/reports/presentation/screens/operational_reports_screen.dart'
-      - 'lib/features/reports/presentation/widgets/operational_report_type_selector.dart'
       - 'lib/widgets/indicators/custom_segmented_bar.dart'
       - 'test/widgets/custom_segmented_bar_test.dart'
       - 'test/wallet/pos_wallet_domain_and_parity_test.dart'
@@ -84,7 +83,6 @@ jobs:
           lib/features/wallet/presentation/widgets/wallet_report_sheet.dart
           lib/features/reports/presentation/bindings/operational_reports_binding.dart
           lib/features/reports/presentation/screens/operational_reports_screen.dart
-          lib/features/reports/presentation/widgets/operational_report_type_selector.dart
           lib/widgets/indicators/custom_segmented_bar.dart
           test/widgets/custom_segmented_bar_test.dart
           test/wallet/pos_wallet_domain_and_parity_test.dart
