@@ -122,7 +122,10 @@ void main() {
 
         expect(find.text('محتوى مخصص'), findsOneWidget);
         final button = tester.widget<CustomButton>(find.byType(CustomButton));
-        final buttonSize = tester.getSize(find.byType(AnimatedOpacity));
+        // نقيس الزر نفسه لا غلاف الحركة الداخلي: زر الزجاج أصبح يعتمد
+        // AnimatedScale بعد توحيد حالات التفاعل، وقياس الغلاف الداخلي
+        // يجعل الاختبار هشاً أمام أي إعادة هيكلة للحركة.
+        final buttonSize = tester.getSize(find.byType(CustomButton));
         expect(button.variant, AppButtonVariant.glass);
         expect(buttonSize.width, greaterThan(buttonSize.height));
       },
@@ -207,6 +210,7 @@ void main() {
     testWidgets(
       'sizes itself from its content inside an unbounded-height sliver',
       (tester) async {
+        usePhoneSurface(tester);
         await tester.pumpWidget(
           ScreenUtilInit(
             designSize: const Size(375, 812),
@@ -238,6 +242,7 @@ void main() {
     testWidgets(
       'renders remote wallet logos through the shared cached image widget',
       (tester) async {
+        usePhoneSurface(tester);
         await tester.pumpWidget(
           buildTestApp(
             buildWalletCard(
@@ -263,6 +268,7 @@ void main() {
     testWidgets(
       'adapts all card sections across common mobile widths without flex errors',
       (tester) async {
+        usePhoneSurface(tester);
         for (final width in [280.0, 320.0, 359.0, 360.0, 390.0, 430.0]) {
           await tester.pumpWidget(
             buildTestApp(
@@ -290,6 +296,7 @@ void main() {
     testWidgets(
       'keeps the footer stable when actions or wallet identifier are absent',
       (tester) async {
+        usePhoneSurface(tester);
         await tester.pumpWidget(
           buildTestApp(
             buildWalletCard(

@@ -179,7 +179,6 @@ class PosCommercialDirectoryController
   }
 
   void onPosFilterChanged(int? posId) {
-    if (selectedPosId.value == posId) return;
     selectedPosId.value = posId;
     loadLinks(isRefresh: true, clearOnStart: true);
   }

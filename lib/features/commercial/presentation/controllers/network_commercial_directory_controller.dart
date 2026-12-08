@@ -257,7 +257,6 @@ class NetworkCommercialDirectoryController
   }
 
   void onNetworkFilterChanged(int? networkId) {
-    if (selectedNetworkId.value == networkId) return;
     selectedNetworkId.value = networkId;
     loadLinks(isRefresh: true, clearOnStart: true);
   }

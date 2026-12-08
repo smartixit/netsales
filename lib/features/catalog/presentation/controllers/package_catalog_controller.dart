@@ -238,7 +238,6 @@ class PackageCatalogController extends GetxController {
 
   /// تغيير الشبكة المحددة للفلترة
   void selectNetwork(int? networkId) {
-    if (selectedNetworkId.value == networkId) return;
     selectedNetworkId.value = networkId;
     fetchPackages(refresh: true, clearOnStart: true);
   }
