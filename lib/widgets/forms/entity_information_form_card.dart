@@ -25,6 +25,7 @@ class EntityInformationFormCard extends StatelessWidget {
     required this.icon,
     required this.logo,
     required this.imageLabel,
+    this.existingLogoUrl,
     required this.nameController,
     required this.nameLabel,
     required this.nameHint,
@@ -45,6 +46,7 @@ class EntityInformationFormCard extends StatelessWidget {
   final IconData icon;
   final ValueListenable<File?> logo;
   final String imageLabel;
+  final String? existingLogoUrl;
   final TextEditingController nameController;
   final String nameLabel;
   final String nameHint;
@@ -136,6 +138,7 @@ class EntityInformationFormCard extends StatelessWidget {
             label: imageLabel,
             hint: 'PNG, JPG حتى 2MB (اختياري)',
             valueListenable: logo,
+            existingImageUrl: existingLogoUrl,
           ),
           AppSpacing.vMd,
           CustomTextField(
