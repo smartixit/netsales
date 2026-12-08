@@ -7,7 +7,7 @@ import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_record.dart';
 import 'package:netsales/widgets/cards/custom_detail_info_section.dart';
 
-/// نافذة تفاصيل السجل التشغيلي عند النقر على أي بطاقة سجل.
+/// Presents report record data using the report catalog's user-facing labels.
 class OperationalReportRecordDetailSheet extends StatelessWidget {
   const OperationalReportRecordDetailSheet({
     required this.record,
@@ -39,14 +39,15 @@ class OperationalReportRecordDetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final entries = record.values.entries
-        .where(
-          (entry) =>
-              entry.value != null &&
-              entry.value.toString().trim().isNotEmpty &&
-              entry.value is! Map &&
-              entry.value is! List,
-        )
+    final entries = columnLabels.entries
+        .where((column) {
+          final value = record.values[column.key];
+          return column.value.trim().isNotEmpty &&
+              value != null &&
+              value.toString().trim().isNotEmpty &&
+              value is! Map &&
+              value is! List;
+        })
         .toList(growable: false);
 
     return Container(
@@ -88,20 +89,31 @@ class OperationalReportRecordDetailSheet extends StatelessWidget {
           AppSpacing.vMd,
           Flexible(
             child: SingleChildScrollView(
-              child: CustomDetailInfoSection(
-                title: 'حقول السجل من الخادم',
-                icon: Icons.dataset_outlined,
-                children: [
-                  for (var i = 0; i < entries.length; i++) ...[
-                    if (i > 0) const CustomDetailInfoDivider(),
-                    CustomDetailInfoTile(
-                      icon: Icons.label_outline_rounded,
-                      label: columnLabels[entries[i].key] ?? entries[i].key,
-                      value: entries[i].value.toString(),
+              child: entries.isEmpty
+                  ? Padding(
+                      padding: EdgeInsets.symmetric(vertical: AppSpacing.xl),
+                      child: Text(
+                        'لا توجد تفاصيل إضافية متاحة لهذا السجل.',
+                        textAlign: TextAlign.center,
+                        style: AppTypography.bodyMedium.copyWith(
+                          color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    )
+                  : CustomDetailInfoSection(
+                      title: 'تفاصيل السجل',
+                      icon: Icons.receipt_long_outlined,
+                      children: [
+                        for (var i = 0; i < entries.length; i++) ...[
+                          if (i > 0) const CustomDetailInfoDivider(),
+                          CustomDetailInfoTile(
+                            icon: Icons.info_outline_rounded,
+                            label: entries[i].value,
+                            value: record.values[entries[i].key].toString(),
+                          ),
+                        ],
+                      ],
                     ),
-                  ],
-                ],
-              ),
             ),
           ),
         ],
