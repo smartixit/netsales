@@ -32,6 +32,7 @@ class NetworkWalletStatementController extends GetxController
   final RxBool isLoading = true.obs;
   final RxBool isRefreshingWallet = false.obs;
   final RxBool isLoadingLogs = true.obs;
+  final RxBool isRefreshingLogs = false.obs;
   final RxBool isLoadingMore = false.obs;
   final RxBool isPreservingLogs = false.obs;
   final RxBool isBalanceHidden = false.obs;
@@ -131,10 +132,19 @@ class NetworkWalletStatementController extends GetxController
     }
 
     try {
+      // Request statement refresh concurrently with wallet summary retrieval.
+      final existingWallet = wallet.value;
+      final Future<void>? pendingLogs = existingWallet == null
+          ? null
+          : loadLogs(refresh: true, preserveExisting: isRefresh);
       final result = await getNetworkWalletUseCase(networkId);
       if (isClosed || revision != _walletRevision) return;
       wallet.value = result;
-      await loadLogs(refresh: true, preserveExisting: isRefresh);
+      if (pendingLogs != null) {
+        await pendingLogs;
+      } else {
+        await loadLogs(refresh: true);
+      }
     } catch (error) {
       if (isClosed || revision != _walletRevision) return;
       errorMessage.value = AppException.sanitizeMessage(error);
@@ -176,6 +186,7 @@ class NetworkWalletStatementController extends GetxController
 
     if (refresh) {
       isLoadingLogs.value = !preserveCurrentPage;
+      isRefreshingLogs.value = preserveCurrentPage;
       isPreservingLogs.value = preserveCurrentPage;
       isLoadingMore.value = false;
       logsError.value = null;
@@ -235,6 +246,7 @@ class NetworkWalletStatementController extends GetxController
     } finally {
       if (!isClosed && revision == _logsRevision) {
         isLoadingLogs.value = false;
+        isRefreshingLogs.value = false;
         isLoadingMore.value = false;
         if (logsError.value == null) isPreservingLogs.value = false;
       }
