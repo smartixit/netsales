@@ -84,7 +84,10 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
       }
-      expect(_contrastRatio(colors.onSecondary, colors.secondary), greaterThanOrEqualTo(4.5));
+      expect(
+        _contrastRatio(colors.onSecondary, colors.secondary),
+        greaterThanOrEqualTo(4.5),
+      );
       for (final stop in colors.executiveHeroGradient.colors) {
         expect(
           _contrastRatio(colors.executiveHeroForeground, stop),
