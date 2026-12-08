@@ -107,6 +107,8 @@ void main() {
         expect(result.customGateway.hasRefreshToken, isFalse);
         expect(result.customGateway.deviceId, 'device-12');
         expect(result.customGateway.simNumber, 2);
+        expect(result.customGateway.skipPhoneValidation, isTrue);
+        expect(result.customGateway.deviceActiveWithin, 30);
         expect(result.effectiveGateway?.isCustom, isTrue);
       },
     );
@@ -177,6 +179,9 @@ void main() {
             username: 'gateway-user',
             password: 'secret',
             deviceId: 'device-12',
+            simNumber: 2,
+            skipPhoneValidation: false,
+            deviceActiveWithin: 0,
           ),
         ),
       );
@@ -186,6 +191,9 @@ void main() {
         'username': 'gateway-user',
         'password': 'secret',
         'device_id': 'device-12',
+        'sim_number': 2,
+        'skip_phone_validation': false,
+        'device_active_within': 0,
       });
       expect(request.toJson().containsKey('use_custom_gateway'), isFalse);
       expect(request.toJson().containsKey('api_token'), isFalse);
