@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/features/auth/presentation/controllers/register_network_controller.dart';
-import 'package:netsales/widgets/forms/entity_information_form_card.dart';
+import 'package:netsales/features/commercial/presentation/widgets/forms/entity_information_form_card.dart';
 
 class NetworkInfoCard extends GetView<RegisterNetworkController> {
   const NetworkInfoCard({super.key});
