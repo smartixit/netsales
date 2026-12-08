@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_effective_gateway_entity.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_gateway_test_result_entity.dart';
@@ -22,6 +24,9 @@ import 'package:netsales/features/sms_settings/domain/usecases/update_sms_networ
 import 'package:netsales/features/sms_settings/domain/usecases/update_sms_provider_global_use_case.dart';
 import 'package:netsales/features/sms_settings/presentation/controllers/sms_network_settings_controller.dart';
 import 'package:netsales/features/sms_settings/presentation/widgets/sms_gateway_advanced_settings_section.dart';
+import 'package:netsales/features/sms_settings/presentation/widgets/sms_network_tile.dart';
+import 'package:netsales/features/sms_settings/presentation/widgets/sms_settings_switch_tile.dart';
+import 'package:netsales/widgets/inputs/custom_switch.dart';
 import 'package:netsales/features/sms_settings/presentation/controllers/sms_settings_controller.dart';
 
 class _SmsSettingsRepository implements SmsSettingsRepository {
@@ -34,10 +39,12 @@ class _SmsSettingsRepository implements SmsSettingsRepository {
 
   int globalUpdateCalls = 0;
   int gatewayTestCalls = 0;
+  int overviewCalls = 0;
   final List<SmsNetworkSettingsUpdateEntity> networkUpdates = [];
 
   @override
   Future<SmsSettingsOverviewEntity> getOverview() {
+    overviewCalls++;
     final pending = nextOverview;
     if (pending != null) {
       nextOverview = null;
@@ -106,18 +113,21 @@ class _SmsSettingsRepository implements SmsSettingsRepository {
   }
 }
 
-SmsSettingsOverviewEntity _overview() => const SmsSettingsOverviewEntity(
+SmsSettingsOverviewEntity _overview({
+  bool networkEnabled = true,
+  bool providerEnabled = true,
+}) => SmsSettingsOverviewEntity(
   platformSmsEnabled: true,
-  providerEnabled: true,
+  providerEnabled: providerEnabled,
   networks: [
     SmsNetworkEntity(
       networkId: 7,
       name: 'Network 7',
       status: 'ACTIVE',
       isActive: true,
-      isEnabled: true,
+      isEnabled: networkEnabled,
       hasEnabledTypes: true,
-      effectiveEnabled: true,
+      effectiveEnabled: networkEnabled && providerEnabled,
       useCustomGateway: true,
     ),
   ],
@@ -221,6 +231,25 @@ void main() {
         expect(controller.overview.value?.networks, hasLength(1));
       },
     );
+
+    test('preserves the last overview snapshot when a refresh fails', () async {
+      await controller.loadOverview();
+      final previousOverview = controller.overview.value;
+      final pendingRefresh = Completer<SmsSettingsOverviewEntity>();
+      repository.nextOverview = pendingRefresh;
+
+      final refresh = controller.loadOverview();
+
+      expect(controller.isLoading.value, isTrue);
+      expect(controller.overview.value, same(previousOverview));
+
+      pendingRefresh.completeError(Exception('simulated overview failure'));
+      await refresh;
+
+      expect(controller.isLoading.value, isFalse);
+      expect(controller.overview.value, same(previousOverview));
+      expect(controller.errorMessage.value, isNotNull);
+    });
 
     test('locks provider-wide switches until the mutation finishes', () async {
       await controller.loadOverview();
@@ -586,4 +615,164 @@ void main() {
       },
     );
   });
+
+  group('SMS overview navigation synchronization', () {
+    late _SmsSettingsRepository repository;
+    late SmsSettingsController controller;
+
+    setUp(() {
+      Get.testMode = false;
+      Get.reset();
+      repository = _SmsSettingsRepository();
+      controller = SmsSettingsController(
+        getOverviewUseCase: GetSmsSettingsOverviewUseCase(repository),
+        updateProviderGlobalUseCase: UpdateSmsProviderGlobalUseCase(repository),
+        updateNetworkSettingsUseCase: UpdateSmsNetworkSettingsUseCase(
+          repository,
+        ),
+      );
+      Get.put<SmsSettingsController>(controller);
+    });
+
+    tearDown(() {
+      Get.reset();
+      Get.testMode = false;
+    });
+
+    testWidgets(
+      'reloads authoritative network and provider states after returning from details',
+      (tester) async {
+        await tester.pumpWidget(
+          GetMaterialApp(
+            initialRoute: AppRoutes.smsSettings,
+            getPages: [
+              GetPage(
+                name: AppRoutes.smsSettings,
+                page: () => _SmsOverviewNavigationHarness(
+                  controller: controller,
+                ),
+              ),
+              GetPage(
+                name: AppRoutes.smsSettingsNetworkRoute,
+                page: () => _SmsNetworkDetailsReturnHarness(
+                  onSaveAndReturn: () {
+                    repository.overview = _overview(
+                      networkEnabled: false,
+                      providerEnabled: false,
+                    );
+                    Get.back<void>();
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(repository.overviewCalls, 1);
+        expect(find.byType(CustomSwitch), findsNWidgets(2));
+        var renderedSwitches = tester.widgetList<CustomSwitch>(find.byType(CustomSwitch)).toList();
+        expect(renderedSwitches[0].value, isTrue);
+        expect(renderedSwitches[1].value, isTrue);
+
+        final pendingOverview = Completer<SmsSettingsOverviewEntity>();
+        repository.nextOverview = pendingOverview;
+
+        await tester.tap(find.text('Open network settings'));
+        await tester.pumpAndSettle();
+        expect(Get.currentRoute, AppRoutes.smsSettingsNetwork(7));
+
+        await tester.tap(find.text('Save and return'));
+        await tester.pumpAndSettle();
+
+        expect(repository.overviewCalls, 2);
+        expect(controller.isLoading.value, isTrue);
+        expect(controller.isRefreshingNetworks.value, isFalse);
+        // Keep the previously rendered state until the authoritative response
+        // arrives; do not replace the whole overview with a loading skeleton.
+        expect(controller.overview.value?.networks.single.isEnabled, isTrue);
+        renderedSwitches = tester.widgetList<CustomSwitch>(find.byType(CustomSwitch)).toList();
+        expect(renderedSwitches[0].value, isTrue);
+        expect(renderedSwitches[1].value, isTrue);
+        expect(renderedSwitches.every((element) => !element.enabled), isTrue);
+
+        pendingOverview.complete(repository.overview);
+        await tester.pumpAndSettle();
+
+        expect(controller.isLoading.value, isFalse);
+        expect(controller.overview.value?.networks.single.isEnabled, isFalse);
+        expect(controller.overview.value?.providerEnabled, isFalse);
+        renderedSwitches = tester.widgetList<CustomSwitch>(find.byType(CustomSwitch)).toList();
+        expect(renderedSwitches[0].value, isFalse);
+        expect(renderedSwitches[1].value, isFalse);
+        expect(renderedSwitches.every((element) => element.enabled), isTrue);
+      },
+    );
+  });
+}
+
+class _SmsOverviewNavigationHarness extends StatelessWidget {
+  const _SmsOverviewNavigationHarness({required this.controller});
+
+  final SmsSettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Column(
+        children: [
+          Obx(() {
+            final overview = controller.overview.value;
+            if (overview == null) return const Text('Loading');
+            return Column(
+              children: [
+                SmsSettingsSwitchTile(
+                  title: 'تفعيل الرسائل لجميع شبكاتك',
+                  value: overview.providerEnabled,
+                  enabled:
+                      !controller.isLoading.value &&
+                      !controller.isMutating.value &&
+                      overview.networks.isNotEmpty,
+                  onChanged: controller.toggleProviderGlobal,
+                ),
+                SmsNetworkTile(
+                  network: overview.networks.single,
+                  platformSmsEnabled: overview.platformSmsEnabled,
+                  isUpdating:
+                      controller.isLoading.value ||
+                      controller.isMutating.value,
+                  onTap: () => controller.openNetwork(7),
+                  onChanged: (value) => controller.toggleNetwork(7, value),
+                ),
+              ],
+            );
+          }),
+          ElevatedButton(
+            onPressed: () => controller.openNetwork(7),
+            child: const Text('Open network settings'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SmsNetworkDetailsReturnHarness extends StatelessWidget {
+  const _SmsNetworkDetailsReturnHarness({
+    required this.onSaveAndReturn,
+  });
+
+  final VoidCallback onSaveAndReturn;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: ElevatedButton(
+          onPressed: onSaveAndReturn,
+          child: const Text('Save and return'),
+        ),
+      ),
+    );
+  }
 }
