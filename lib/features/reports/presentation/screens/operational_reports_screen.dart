@@ -243,35 +243,37 @@ class _OperationalReportWorkspace extends StatelessWidget {
       children: [
         OperationalReportExportStatusPanel(controller: controller),
         AppSpacing.vXs,
-        Obx(
-          () => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              CustomSegmentedBar(
-                selectedIndex: controller.activeReportPane.value,
-                onSegmentChanged: controller.selectReportPane,
-                items: const [
-                  CustomSegmentItem(label: 'إعداد', icon: Icons.tune_rounded),
-                  CustomSegmentItem(label: 'ملخص', icon: Icons.insights_rounded),
-                  CustomSegmentItem(
-                    label: 'سجلات',
-                    icon: Icons.receipt_long_rounded,
-                  ),
-                ],
-                compact: true,
-              ),
-              AppSpacing.vMd,
-              Expanded(
-                child: switch (controller.activeReportPane.value) {
-                  0 => OperationalReportStudioWorkspace(
-                    controller: controller,
-                    entry: entry,
-                  ),
-                  1 => _ReportSummaryPane(controller: controller),
-                  _ => _ReportRecordsPane(controller: controller),
-                },
-              ),
-            ],
+        Expanded(
+          child: Obx(
+            () => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CustomSegmentedBar(
+                  selectedIndex: controller.activeReportPane.value,
+                  onSegmentChanged: controller.selectReportPane,
+                  items: const [
+                    CustomSegmentItem(label: 'إعداد', icon: Icons.tune_rounded),
+                    CustomSegmentItem(label: 'ملخص', icon: Icons.insights_rounded),
+                    CustomSegmentItem(
+                      label: 'سجلات',
+                      icon: Icons.receipt_long_rounded,
+                    ),
+                  ],
+                  compact: true,
+                ),
+                AppSpacing.vMd,
+                Expanded(
+                  child: switch (controller.activeReportPane.value) {
+                    0 => OperationalReportStudioWorkspace(
+                      controller: controller,
+                      entry: entry,
+                    ),
+                    1 => _ReportSummaryPane(controller: controller),
+                    _ => _ReportRecordsPane(controller: controller),
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ],
