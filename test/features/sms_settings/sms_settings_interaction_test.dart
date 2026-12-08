@@ -24,6 +24,9 @@ import 'package:netsales/features/sms_settings/domain/usecases/update_sms_networ
 import 'package:netsales/features/sms_settings/domain/usecases/update_sms_provider_global_use_case.dart';
 import 'package:netsales/features/sms_settings/presentation/controllers/sms_network_settings_controller.dart';
 import 'package:netsales/features/sms_settings/presentation/widgets/sms_gateway_advanced_settings_section.dart';
+import 'package:netsales/features/sms_settings/presentation/widgets/sms_network_tile.dart';
+import 'package:netsales/features/sms_settings/presentation/widgets/sms_settings_switch_tile.dart';
+import 'package:netsales/widgets/inputs/custom_switch.dart';
 import 'package:netsales/features/sms_settings/presentation/controllers/sms_settings_controller.dart';
 
 class _SmsSettingsRepository implements SmsSettingsRepository {
@@ -667,8 +670,10 @@ void main() {
         await tester.pumpAndSettle();
 
         expect(repository.overviewCalls, 1);
-        expect(find.text('Network switch: enabled'), findsOneWidget);
-        expect(find.text('Provider switch: enabled'), findsOneWidget);
+        expect(find.byType(CustomSwitch), findsNWidgets(2));
+        var renderedSwitches = tester.widgetList<CustomSwitch>(find.byType(CustomSwitch)).toList();
+        expect(renderedSwitches[0].value, isTrue);
+        expect(renderedSwitches[1].value, isTrue);
 
         final pendingOverview = Completer<SmsSettingsOverviewEntity>();
         repository.nextOverview = pendingOverview;
@@ -686,7 +691,10 @@ void main() {
         // Keep the previously rendered state until the authoritative response
         // arrives; do not replace the whole overview with a loading skeleton.
         expect(controller.overview.value?.networks.single.isEnabled, isTrue);
-        expect(find.text('Network switch: enabled'), findsOneWidget);
+        renderedSwitches = tester.widgetList<CustomSwitch>(find.byType(CustomSwitch)).toList();
+        expect(renderedSwitches[0].value, isTrue);
+        expect(renderedSwitches[1].value, isTrue);
+        expect(renderedSwitches.every((element) => !element.enabled), isTrue);
 
         pendingOverview.complete(repository.overview);
         await tester.pumpAndSettle();
@@ -694,8 +702,10 @@ void main() {
         expect(controller.isLoading.value, isFalse);
         expect(controller.overview.value?.networks.single.isEnabled, isFalse);
         expect(controller.overview.value?.providerEnabled, isFalse);
-        expect(find.text('Network switch: disabled'), findsOneWidget);
-        expect(find.text('Provider switch: disabled'), findsOneWidget);
+        renderedSwitches = tester.widgetList<CustomSwitch>(find.byType(CustomSwitch)).toList();
+        expect(renderedSwitches[0].value, isFalse);
+        expect(renderedSwitches[1].value, isFalse);
+        expect(renderedSwitches.every((element) => element.enabled), isTrue);
       },
     );
   });
@@ -716,13 +726,23 @@ class _SmsOverviewNavigationHarness extends StatelessWidget {
             if (overview == null) return const Text('Loading');
             return Column(
               children: [
-                Text(
-                  'Network switch: '
-                  '${overview.networks.single.isEnabled ? 'enabled' : 'disabled'}',
+                SmsSettingsSwitchTile(
+                  title: 'تفعيل الرسائل لجميع شبكاتك',
+                  value: overview.providerEnabled,
+                  enabled:
+                      !controller.isLoading.value &&
+                      !controller.isMutating.value &&
+                      overview.networks.isNotEmpty,
+                  onChanged: controller.toggleProviderGlobal,
                 ),
-                Text(
-                  'Provider switch: '
-                  '${overview.providerEnabled ? 'enabled' : 'disabled'}',
+                SmsNetworkTile(
+                  network: overview.networks.single,
+                  platformSmsEnabled: overview.platformSmsEnabled,
+                  isUpdating:
+                      controller.isLoading.value ||
+                      controller.isMutating.value,
+                  onTap: () => controller.openNetwork(7),
+                  onChanged: (value) => controller.toggleNetwork(7, value),
                 ),
               ],
             );
