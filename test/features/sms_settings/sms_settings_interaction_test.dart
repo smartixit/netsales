@@ -123,6 +123,9 @@ SmsSettingsOverviewEntity _overview() => const SmsSettingsOverviewEntity(
 SmsNetworkSettingsEntity _networkSettings({
   bool expenseNotifications = true,
   bool useCustomGateway = true,
+  int simNumber = 1,
+  bool skipPhoneValidation = false,
+  int deviceActiveWithin = 0,
   SmsGatewaySettingsEntity? customGateway,
 }) => SmsNetworkSettingsEntity(
   networkId: 7,
@@ -146,7 +149,7 @@ SmsNetworkSettingsEntity _networkSettings({
   },
   customGateway:
       customGateway ??
-      const SmsGatewaySettingsEntity(
+      SmsGatewaySettingsEntity(
         serverType: 'cloud',
         baseUrl: 'https://gateway.example',
         authType: 'bearer',
@@ -155,9 +158,9 @@ SmsNetworkSettingsEntity _networkSettings({
         username: null,
         hasPassword: false,
         deviceId: 'device-7',
-        simNumber: 1,
-        skipPhoneValidation: false,
-        deviceActiveWithin: 0,
+        simNumber: simNumber,
+        skipPhoneValidation: skipPhoneValidation,
+        deviceActiveWithin: deviceActiveWithin,
       ),
   effectiveGateway: const SmsEffectiveGatewayEntity(
     serverType: 'cloud',
@@ -457,6 +460,47 @@ void main() {
           controller.baseUrlController.text,
           'https://saved-gateway.example',
         );
+        expect(controller.isGatewayDirty.value, isFalse);
+        expect(controller.canTestGateway, isTrue);
+      },
+    );
+
+    testWidgets(
+      'persists advanced gateway values and synchronizes only the saved response',
+      (tester) async {
+        await controller.loadSettings();
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Form(
+              key: controller.gatewayFormKey,
+              child: const SizedBox.shrink(),
+            ),
+          ),
+        );
+
+        controller.setSimNumber(3);
+        controller.setSkipPhoneValidation(true);
+        controller.setDeviceActiveWithin(24);
+
+        expect(controller.isGatewayDirty.value, isTrue);
+        expect(controller.canTestGateway, isFalse);
+
+        // Simulate the authoritative response returned after the server saves.
+        repository.settings = _networkSettings(
+          simNumber: 3,
+          skipPhoneValidation: true,
+          deviceActiveWithin: 24,
+        );
+
+        await controller.saveGateway();
+
+        final savedGateway = repository.networkUpdates.single.gateway;
+        expect(savedGateway?.simNumber, 3);
+        expect(savedGateway?.skipPhoneValidation, isTrue);
+        expect(savedGateway?.deviceActiveWithin, 24);
+        expect(controller.simNumber.value, 3);
+        expect(controller.skipPhoneValidation.value, isTrue);
+        expect(controller.deviceActiveWithin.value, 24);
         expect(controller.isGatewayDirty.value, isFalse);
         expect(controller.canTestGateway, isTrue);
       },
