@@ -58,7 +58,9 @@ class NetworkFormScreen extends GetView<NetworkFormController> {
                 nameLabel: 'اسم الشبكة',
                 nameHint: 'مثال: شبكة النور اللاسلكية',
                 nameIcon: Icons.wifi_rounded,
-                locationFields: AdministrativeLocationFields(state: controller.locationState),
+                locationFields: AdministrativeLocationFields(
+                  state: controller.locationState,
+                ),
                 addressController: controller.addressController,
                 addressHint: 'مثال: الشارع العام، بجوار البريد',
                 addressFieldName: 'عنوان الشبكة',
