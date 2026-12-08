@@ -308,6 +308,7 @@ void main() {
         _harness(
           child: CustomButton.primary(
             text: 'Press me',
+            enableFeedback: false,
             onPressed: () {},
           ),
         ),
@@ -336,6 +337,7 @@ void main() {
         _harness(
           child: CustomButton.primary(
             text: 'Keyboard action',
+            enableFeedback: false,
             onPressed: () => calls++,
           ),
         ),
@@ -362,6 +364,7 @@ void main() {
               CustomButton.primary(
                 text: 'Disabled',
                 enabled: false,
+                textStyle: const TextStyle(color: Colors.orange),
                 onPressed: () => calls++,
               ),
               CustomButton.primary(
@@ -399,6 +402,10 @@ void main() {
       final disabledDecoration = _decorationForLabel(tester, 'Disabled');
       expect(disabledDecoration.gradient, isNull);
       expect(disabledDecoration.color, AppColors.lightColors.disabled);
+      expect(
+        _textForLabel(tester, 'Disabled').style!.color,
+        AppColors.lightColors.onDisabled,
+      );
     });
 
     testWidgets('a null callback renders a non-interactive button', (
