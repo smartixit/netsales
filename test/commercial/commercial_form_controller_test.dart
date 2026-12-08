@@ -9,7 +9,7 @@ import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
 import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
 import 'package:netsales/features/auth/domain/repositories/auth_repository.dart';
 import 'package:netsales/features/auth/presentation/controllers/administrative_location_state.dart';
-import 'package:netsales/widgets/forms/administrative_location_fields.dart';
+import 'package:netsales/features/commercial/presentation/widgets/forms/administrative_location_fields.dart';
 import 'package:netsales/features/auth/domain/usecases/get_directorates_use_case.dart';
 import 'package:netsales/features/auth/domain/usecases/get_governorates_use_case.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
