@@ -352,6 +352,31 @@ void main() {
       expect(calls, 1);
     });
 
+    testWidgets('respects the system reduced-motion preference', (
+      tester,
+    ) async {
+      await tester.pumpWidget(
+        _harness(
+          child: MediaQuery(
+            data: const MediaQueryData(disableAnimations: true),
+            child: CustomButton.primary(
+              text: 'Reduced motion',
+              enableFeedback: false,
+              onPressed: () {},
+            ),
+          ),
+        ),
+      );
+
+      final scaleFinder = find.ancestor(
+        of: find.byType(InkWell),
+        matching: find.byType(AnimatedScale),
+      ).first;
+      final scale = tester.widget<AnimatedScale>(scaleFinder);
+      expect(scale.scale, 1);
+      expect(scale.duration, Duration.zero);
+    });
+
     testWidgets('disabled and loading buttons do not invoke callbacks', (
       tester,
     ) async {
