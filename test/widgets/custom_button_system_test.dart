@@ -19,10 +19,7 @@ Widget _harness({
       themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
       home: Scaffold(
         body: Center(
-          child: SizedBox(
-            width: 320,
-            child: SingleChildScrollView(child: child),
-          ),
+          child: SizedBox(width: 320, child: child),
         ),
       ),
     ),
