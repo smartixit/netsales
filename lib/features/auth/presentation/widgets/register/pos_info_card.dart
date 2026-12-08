@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/features/auth/presentation/controllers/register_pos_controller.dart';
-import 'package:netsales/features/auth/presentation/widgets/forms/entity_information_form_card.dart';
+import 'package:netsales/widgets/forms/entity_information_form_card.dart';
+import 'package:netsales/features/auth/presentation/widgets/forms/administrative_location_fields.dart';
 
 class PosInfoCard extends GetView<RegisterPosController> {
   const PosInfoCard({super.key});
@@ -18,7 +19,7 @@ class PosInfoCard extends GetView<RegisterPosController> {
     nameLabel: 'اسم نقطة البيع / المحل',
     nameHint: 'مثال: سوبرماركت الأمانة / مركز النور',
     nameIcon: Icons.store_outlined,
-    locationState: controller.locationState,
+    locationFields: AdministrativeLocationFields(state: controller.locationState),
     addressController: controller.posAddressController,
     addressHint: 'مثال: الشارع العام، بجوار مسجد الفاروق',
     addressFieldName: 'عنوان نقطة البيع',
