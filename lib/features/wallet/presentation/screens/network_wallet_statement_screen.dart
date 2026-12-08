@@ -177,6 +177,17 @@ class NetworkWalletStatementScreen
             else
               SliverMainAxisGroup(
                 slivers: [
+                  if (controller.isRefreshingLogs.value)
+                    const SliverToBoxAdapter(
+                      child: CustomStateView.loading(
+                        presentation: CustomStatePresentation.skeletonOnly,
+                        skeleton: CustomStateSkeleton(
+                          layout: CustomStateSkeletonLayout.list,
+                          itemCount: 2,
+                          cardHeight: 68,
+                        ),
+                      ),
+                    ),
                   if (controller.logsError.value != null)
                     SliverToBoxAdapter(
                       child: CustomStateView.error(
