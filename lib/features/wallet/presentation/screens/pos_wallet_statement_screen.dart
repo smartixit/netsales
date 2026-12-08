@@ -215,24 +215,25 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                     ),
                   if (isTableView)
                     SliverToBoxAdapter(
-                child: WalletLedgerTable(
-                  groupedLogs: controller.groupedLogs,
-                  onTapLog: (log) => WalletLedgerDetailSheet.show(context, log),
-                ),
-              )
+                    child: WalletLedgerTable(
+                      groupedLogs: controller.groupedLogs,
+                      onTapLog: (log) =>
+                          WalletLedgerDetailSheet.show(context, log),
+                    ),
+                  )
                   else
                     SliverList.separated(
-                itemCount: controller.logs.length,
-                separatorBuilder: (_, _) => AppSpacing.vSm,
-                itemBuilder: (context, index) {
-                  final log = controller.logs[index];
-                  return PosWalletLedgerTile(
-                    key: ValueKey(log.logId),
-                    log: log,
-                    onTap: () => WalletLedgerDetailSheet.show(context, log),
-                  );
-                },
-              ),
+                    itemCount: controller.logs.length,
+                    separatorBuilder: (_, _) => AppSpacing.vSm,
+                    itemBuilder: (context, index) {
+                      final log = controller.logs[index];
+                      return PosWalletLedgerTile(
+                        key: ValueKey(log.logId),
+                        log: log,
+                        onTap: () => WalletLedgerDetailSheet.show(context, log),
+                      );
+                    },
+                  ),
                 ],
               ),
             if (controller.logs.isNotEmpty)
