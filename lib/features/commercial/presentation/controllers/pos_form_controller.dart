@@ -59,6 +59,8 @@ class PosFormController extends GetxController {
 
   bool get isEditing => posId != null;
 
+  String? get existingLogoUrl => _editingEntity?.posProfileLogoUrl;
+
   @override
   void onInit() {
     super.onInit();

@@ -58,6 +58,8 @@ class NetworkFormController extends GetxController {
 
   bool get isEditing => networkId != null;
 
+  String? get existingLogoUrl => _editingEntity?.networkProfileLogoUrl;
+
   @override
   void onInit() {
     super.onInit();
