@@ -66,7 +66,7 @@ class CommercialDirectorySearchFilterHeader extends StatelessWidget {
               onClearSearch: controller.searchController.clear,
               hasActiveFilters:
                   controller.statusFilter.value != null ||
-                  controller.selectedScopeId.value != null ||
+                  controller.hasActiveScopeFilter ||
                   controller.searchQuery.value.trim().isNotEmpty,
               onClearAll: controller.resetFilters,
             );

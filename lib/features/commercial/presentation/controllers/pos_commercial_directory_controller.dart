@@ -66,6 +66,7 @@ class PosCommercialDirectoryController
 
   final authorizedPosList = <PosEntity>[].obs;
   final selectedPosId = RxnInt();
+  int? _defaultPosId;
   bool _isPreviewingLink = false;
   bool _isConfirmingLink = false;
 
@@ -168,9 +169,11 @@ class PosCommercialDirectoryController
           : WorkspaceService.to.resolveActivePosId(
               posList.map((pos) => pos.posId).toList(growable: false),
             );
+      _defaultPosId = resolvedPosId;
     } catch (_) {
       authorizedPosList.clear();
       selectedPosId.value = null;
+      _defaultPosId = null;
     }
   }
 
@@ -317,12 +320,16 @@ class PosCommercialDirectoryController
     searchController.clear();
     searchQuery.value = '';
     statusFilter.value = null;
-    selectedPosId.value = null;
+    selectedPosId.value = _defaultPosId;
     loadLinks(isRefresh: true, clearOnStart: true);
   }
 
   @override
   RxnInt get selectedScopeId => selectedPosId;
+
+  @override
+  bool get hasActiveScopeFilter =>
+      scopeFilterOptions.isNotEmpty && resolvedPosId != _defaultPosId;
 
   @override
   String get scopeFilterLabel => 'تصفية بحسب نقطة البيع';

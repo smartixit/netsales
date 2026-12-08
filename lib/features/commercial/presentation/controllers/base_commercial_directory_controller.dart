@@ -31,6 +31,9 @@ abstract class BaseCommercialDirectoryController extends GetxController {
   void openPosWalletStatement(NetworkPosLinkEntity link);
   void openRelationshipLifecycle(NetworkPosLinkEntity link);
   RxnInt get selectedScopeId;
+
+  /// نطاق اختاره المستخدم يدوياً ويختلف عن نطاق مساحة العمل الافتراضي.
+  bool get hasActiveScopeFilter;
   String get scopeFilterLabel;
   List<CustomSearchFilterOption<int?>> get scopeFilterOptions;
   void onScopeFilterChanged(int? id);
