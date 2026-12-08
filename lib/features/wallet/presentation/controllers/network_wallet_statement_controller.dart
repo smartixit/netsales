@@ -140,13 +140,6 @@ class NetworkWalletStatementController extends GetxController
       final result = await getNetworkWalletUseCase(networkId);
       if (isClosed || revision != _walletRevision) return;
       wallet.value = result;
-
-      // The wallet summary and ledger have independent loading lifecycles.
-      // Release the summary state as soon as its data is available so the
-      // screen can render the card while the first ledger page is loading.
-      isLoading.value = false;
-      isRefreshingWallet.value = false;
-
       if (pendingLogs != null) {
         await pendingLogs;
       } else {
