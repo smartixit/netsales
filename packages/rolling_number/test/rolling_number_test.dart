@@ -372,6 +372,11 @@ void main() {
     expect(size.width, greaterThan(0));
     expect(size.height, greaterThan(0));
     expect(semanticLabel('1'), findsOneWidget);
+
+    final richText = tester.widgetList<RichText>(find.byType(RichText)).first;
+    final renderedSpan = richText.text.toPlainText(includePlaceholders: true);
+    expect(renderedSpan, isNot(contains(String.fromCharCode(0x2066))));
+    expect(renderedSpan, isNot(contains(String.fromCharCode(0x2069))));
   });
 
 }
