@@ -17,6 +17,7 @@ class PosInfoCard extends GetView<RegisterPosController> {
     imageLabel: 'شعار أو واجهة نقطة البيع',
     nameController: controller.posNameController,
     nameLabel: 'اسم نقطة البيع / المحل',
+    nameFieldName: 'اسم نقطة البيع',
     nameHint: 'مثال: سوبرماركت الأمانة / مركز النور',
     nameIcon: Icons.store_outlined,
     locationFields: AdministrativeLocationFields(
