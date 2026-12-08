@@ -486,16 +486,16 @@ void main() {
     test(
       'Default network workspace is not an active filter and reset preserves it',
       () async {
-      await controller.loadInitialData();
+        await controller.loadInitialData();
 
-      expect(controller.hasActiveScopeFilter, isFalse);
-      controller.statusFilter.value = '1';
-      controller.searchQuery.value = 'نقطة';
-      controller.resetFilters();
+        expect(controller.hasActiveScopeFilter, isFalse);
+        controller.statusFilter.value = '1';
+        controller.searchQuery.value = 'نقطة';
+        controller.resetFilters();
 
-      expect(controller.selectedNetworkId.value, 1);
-      expect(controller.resolvedNetworkId, 1);
-      expect(controller.hasActiveScopeFilter, isFalse);
+        expect(controller.selectedNetworkId.value, 1);
+        expect(controller.resolvedNetworkId, 1);
+        expect(controller.hasActiveScopeFilter, isFalse);
       },
     );
 
@@ -704,16 +704,16 @@ void main() {
     test(
       'Default POS workspace is not an active filter and reset preserves it',
       () async {
-      await controller.loadInitialData();
+        await controller.loadInitialData();
 
-      expect(controller.hasActiveScopeFilter, isFalse);
-      controller.statusFilter.value = '1';
-      controller.searchQuery.value = 'شبكة';
-      controller.resetFilters();
+        expect(controller.hasActiveScopeFilter, isFalse);
+        controller.statusFilter.value = '1';
+        controller.searchQuery.value = 'شبكة';
+        controller.resetFilters();
 
-      expect(controller.selectedPosId.value, 10);
-      expect(controller.resolvedPosId, 10);
-      expect(controller.hasActiveScopeFilter, isFalse);
+        expect(controller.selectedPosId.value, 10);
+        expect(controller.resolvedPosId, 10);
+        expect(controller.hasActiveScopeFilter, isFalse);
       },
     );
   });
