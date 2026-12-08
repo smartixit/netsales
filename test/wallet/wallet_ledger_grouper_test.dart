@@ -10,7 +10,6 @@ class _FakeLog implements WalletLogEntry {
     required this.logId,
     this.logDate,
     this.createdAt,
-    this.createdByName,
   });
 
   @override
@@ -19,8 +18,9 @@ class _FakeLog implements WalletLogEntry {
   final String? logDate;
   @override
   final String? createdAt;
+
   @override
-  final String? createdByName;
+  String? get createdByName => null;
 
   @override
   int get walletId => 1;

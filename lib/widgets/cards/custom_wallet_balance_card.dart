@@ -122,7 +122,7 @@ class CustomWalletBalanceCard extends StatelessWidget {
               ),
 
               PositionedDirectional(
-                top: 120.h,
+                top: 115.h,
                 start: 0.w,
                 end: 0.w,
                 child: Column(

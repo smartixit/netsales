@@ -42,9 +42,20 @@ class PosFormController extends GetxController {
   final isLoadingGovernorates = false.obs;
   final isLoadingDirectorates = false.obs;
   final isSaving = false.obs;
+
+  /// خطأ قاتل يمنع عرض النموذج (معرّف غير صالح أو تعذر جلب بيانات الكيان).
   final errorMessage = RxnString();
+
+  /// خطأ تحميل قائمة المحافظات؛ يُعرض داخل قسم الموقع مع إجراء إعادة محاولة
+  /// دون إسقاط النموذج بالكامل.
+  final governoratesErrorMessage = RxnString();
+
+  /// خطأ تحميل قائمة المديريات؛ يُعرض داخل قسم الموقع مع إجراء إعادة محاولة.
+  final directoratesErrorMessage = RxnString();
+
   int? posId;
   int _directorateRevision = 0;
+  PosEntity? _editingEntity;
 
   bool get isEditing => posId != null;
 
@@ -62,6 +73,8 @@ class PosFormController extends GetxController {
 
   Future<void> retryInitialize() async {
     errorMessage.value = null;
+    governoratesErrorMessage.value = null;
+    directoratesErrorMessage.value = null;
     await _initialize();
   }
 
@@ -74,36 +87,108 @@ class PosFormController extends GetxController {
       final argument = Get.arguments;
       final entity = argument is PosEntity ? argument : await getPosDetails(id);
       if (isClosed) return;
+      _editingEntity = entity;
       nameController.text = entity.posName;
       emailController.text = entity.posEmail ?? '';
       addressController.text = entity.posAddress ?? '';
-      final governorate = governorates.firstWhereOrNull(
-        (item) => item.governorateId == entity.governorateId,
-      );
-      selectedGovernorate.value = governorate;
-      if (governorate != null) {
-        await _loadDirectorates(governorate.governorateId);
-        selectedDirectorate.value = directorates.firstWhereOrNull(
-          (item) => item.directorateId == entity.directorateId,
-        );
-      }
+      await _applyEntityLocation(entity);
     } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(error);
+      if (!isClosed) errorMessage.value = AppException.sanitizeMessage(error);
     } finally {
       if (!isClosed) isLoading.value = false;
     }
   }
 
+  /// تثبيت موقع الكيان في القوائم المنسدلة مع دمج المرجع الناقص.
+  ///
+  /// قد تفشل قائمة المحافظات أو المديريات الأصلية، أو تكون قائمة مرجعية مقسّمة
+  /// لا تحتوي مرجع الكيان. في هذه الحالة نضيف مرجع الكيان نفسه حتى لا يظهر
+  /// الحقل فارغاً ويوحي بأن الموقع غير محدد.
+  Future<void> _applyEntityLocation(PosEntity entity) async {
+    final governorate = _resolveGovernorate(entity);
+    selectedGovernorate.value = governorate;
+    if (governorate == null) return;
+
+    await _loadDirectorates(governorate.governorateId);
+    if (isClosed) return;
+    selectedDirectorate.value = _resolveDirectorate(entity);
+  }
+
+  GovernorateEntity? _resolveGovernorate(PosEntity entity) {
+    final match = governorates.firstWhereOrNull(
+      (item) => item.governorateId == entity.governorateId,
+    );
+    if (match != null) return match;
+
+    final fallback = entity.governorate;
+    if (fallback == null) return null;
+    if (!governorates.any(
+      (item) => item.governorateId == fallback.governorateId,
+    )) {
+      governorates.add(fallback);
+    }
+    return fallback;
+  }
+
+  DirectorateEntity? _resolveDirectorate(PosEntity entity) {
+    final match = directorates.firstWhereOrNull(
+      (item) => item.directorateId == entity.directorateId,
+    );
+    if (match != null) return match;
+
+    final fallback = entity.directorate;
+    if (fallback == null) return null;
+    if (!directorates.any(
+      (item) => item.directorateId == fallback.directorateId,
+    )) {
+      directorates.add(fallback);
+    }
+    return fallback;
+  }
+
   Future<void> _loadGovernorates() async {
     isLoadingGovernorates.value = true;
+    governoratesErrorMessage.value = null;
     try {
       final result = await getGovernorates.execute();
       if (isClosed) return;
       governorates.assignAll(result);
     } catch (error) {
-      errorMessage.value = AppException.sanitizeMessage(error);
+      if (!isClosed) {
+        governoratesErrorMessage.value = AppException.sanitizeMessage(error);
+      }
     } finally {
       if (!isClosed) isLoadingGovernorates.value = false;
+    }
+  }
+
+  /// إعادة محاولة تحميل المحافظات من داخل قسم الموقع.
+  Future<void> retryLoadGovernorates() async {
+    await _loadGovernorates();
+    if (isClosed || governoratesErrorMessage.value != null) return;
+
+    final entity = _editingEntity;
+    if (entity == null) return;
+
+    final governorate = _resolveGovernorate(entity);
+    selectedGovernorate.value = governorate;
+    if (governorate != null && directorates.isEmpty) {
+      await _loadDirectorates(governorate.governorateId);
+      if (!isClosed) selectedDirectorate.value = _resolveDirectorate(entity);
+    }
+  }
+
+  /// إعادة محاولة تحميل مديريات المحافظة المحددة.
+  Future<void> retryLoadDirectorates() async {
+    final governorate = selectedGovernorate.value;
+    if (governorate == null) return;
+
+    await _loadDirectorates(governorate.governorateId);
+    if (isClosed || directoratesErrorMessage.value != null) return;
+
+    final entity = _editingEntity;
+    if (entity != null && selectedDirectorate.value == null) {
+      selectedDirectorate.value = _resolveDirectorate(entity);
     }
   }
 
@@ -111,19 +196,21 @@ class PosFormController extends GetxController {
     selectedGovernorate.value = value;
     selectedDirectorate.value = null;
     directorates.clear();
+    directoratesErrorMessage.value = null;
     if (value != null) await _loadDirectorates(value.governorateId);
   }
 
   Future<void> _loadDirectorates(int governorateId) async {
     final revision = ++_directorateRevision;
     isLoadingDirectorates.value = true;
+    directoratesErrorMessage.value = null;
     try {
       final result = await getDirectorates.execute(governorateId);
       if (isClosed || revision != _directorateRevision) return;
       directorates.assignAll(result);
     } catch (error) {
       if (!isClosed && revision == _directorateRevision) {
-        errorMessage.value = AppException.sanitizeMessage(error);
+        directoratesErrorMessage.value = AppException.sanitizeMessage(error);
       }
     } finally {
       if (!isClosed && revision == _directorateRevision) {
@@ -132,11 +219,29 @@ class PosFormController extends GetxController {
     }
   }
 
-  Future<void> save() async {
-    if (isSaving.value || !(formKey.currentState?.validate() ?? false)) return;
+  /// يحفظ الكيان ويعيد `true` فقط عند نجاح الحفظ وملاحقة الخروج.
+  Future<bool> save() async {
+    if (isSaving.value) return false;
+
+    if (!(formKey.currentState?.validate() ?? false)) {
+      CustomSnackbar.show(
+        type: SnackType.warning,
+        title: 'بيانات غير مكتملة',
+        message: 'يرجى تصحيح الحقول المطلوبة قبل الحفظ.',
+      );
+      return false;
+    }
+
     final governorate = selectedGovernorate.value;
     final directorate = selectedDirectorate.value;
-    if (governorate == null || directorate == null) return;
+    if (governorate == null || directorate == null) {
+      CustomSnackbar.show(
+        type: SnackType.warning,
+        title: 'الموقع الجغرافي مطلوب',
+        message: 'يرجى اختيار المحافظة والمديرية قبل الحفظ.',
+      );
+      return false;
+    }
 
     try {
       isSaving.value = true;
@@ -168,18 +273,21 @@ class PosFormController extends GetxController {
             : 'تم إنشاء نقطة البيع بنجاح.',
       );
       Get.back(result: true);
+      return true;
     } on AppException catch (error) {
       CustomSnackbar.show(
         type: SnackType.error,
         title: 'تعذر حفظ نقطة البيع',
         message: error.message,
       );
+      return false;
     } catch (error) {
       CustomSnackbar.show(
         type: SnackType.error,
         title: 'خطأ غير متوقع',
         message: AppException.sanitizeMessage(error),
       );
+      return false;
     } finally {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();

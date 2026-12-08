@@ -8,7 +8,7 @@ import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/commercial/presentation/controllers/pos_details_controller.dart';
-import 'package:netsales/features/commercial/presentation/controllers/pos_directory_controller.dart';
+import 'package:netsales/features/commercial/presentation/flows/commercial_entity_edit_flow.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_detail_info_section.dart';
@@ -129,7 +129,7 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
                 CustomDetailInfoTile(
                   icon: Icons.home_work_outlined,
                   label: 'العنوان',
-                  value: pos.displayAdministrativeArea,
+                  value: pos.displayLocation,
                 ),
                 const CustomDetailInfoDivider(),
                 CustomDetailInfoTile(
@@ -148,9 +148,8 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
                   children: [
                     Text(
                       'إدارة الكيان',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     AppSpacing.vSm,
                     if (controller.canEdit)
@@ -168,8 +167,7 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
                         onPressed: () => Get.dialog<void>(
                           CustomDialog.confirmation(
                             title: 'تأكيد حذف نقطة البيع',
-                            message:
-                                'سيتم نقل الكيان إلى المحذوفات مؤقتاً. لن يتم حذف علاقاته أو سجلاته المالية من خلال هذا الإجراء.',
+                            message: 'سيتم نقل الكيان إلى المحذوفات مؤقتاً. لن يتم حذف علاقاته أو سجلاته المالية من خلال هذا الإجراء.',
                             confirmLabel: 'نقل إلى المحذوفات',
                             onConfirm: controller.deleteEntity,
                           ),
@@ -187,16 +185,9 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
   );
 
   Future<void> _openEdit(PosEntity pos) async {
-   await Get.toNamed<bool>(
-      AppRoutes.posEntityEdit.replaceFirst(':id', pos.posId.toString()),
-      arguments: pos,
-    );
-  
-      await controller.load();
-      if (Get.isRegistered<PosDirectoryController>()) {
-        await Get.find<PosDirectoryController>().refreshDirectory();
-      
-    }
+    final saved = await CommercialEntityEditFlow.openPos(pos);
+    if (!saved) return;
+    await controller.load();
   }
 }
 
@@ -242,9 +233,8 @@ class _PosIdentityHeader extends StatelessWidget {
                   children: [
                     Text(
                       pos.displayName,
-                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                        fontWeight: FontWeight.w800,
-                      ),
+                      style: Theme.of(context).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.w800),
                     ),
                     AppSpacing.vXs,
                     Wrap(
@@ -393,17 +383,15 @@ class _QuickActionTile extends StatelessWidget {
                   item.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 Text(
                   item.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.onSurfaceVariant),
                 ),
               ],
             ),

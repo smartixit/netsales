@@ -98,9 +98,9 @@ void main() {
       );
 
       expect(pos.displayAdministrativeArea, equals('عدن - المنصورة'));
-      expect(pos.displayAdministrativeArea, equals('شارع المنصورة'));
+      expect(pos.displayAddress, equals('شارع المنصورة'));
       expect(
-        pos.displayAdministrativeArea,
+        pos.displayLocation,
         equals('عدن - المنصورة (شارع المنصورة)'),
       );
 
@@ -116,8 +116,8 @@ void main() {
       );
 
       expect(unresolvedPos.displayAdministrativeArea, equals('غير محدد'));
-      expect(unresolvedPos.displayAdministrativeArea, equals('غير محدد'));
-      expect(unresolvedPos.displayAdministrativeArea, equals('غير محدد'));
+      expect(unresolvedPos.displayAddress, equals('غير محدد'));
+      expect(unresolvedPos.displayLocation, equals('غير محدد'));
     });
 
     test('NetworkPosLinkEntity resolves both partner names and getters', () {
@@ -255,9 +255,9 @@ void main() {
       expect(restored.governorate?.governorateName, 'عدن');
       expect(restored.directorate?.directorateName, 'المنصورة');
       expect(restored.displayAdministrativeArea, 'عدن - المنصورة');
-      expect(restored.displayAdministrativeArea, 'شارع المنصورة');
+      expect(restored.displayAddress, 'شارع المنصورة');
       expect(
-        restored.displayAdministrativeArea,
+        restored.displayLocation,
         'عدن - المنصورة (شارع المنصورة)',
       );
     });

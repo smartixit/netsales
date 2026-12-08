@@ -68,6 +68,8 @@ class ProcurementOrdersScreen extends GetView<BaseProcurementOrdersController> {
                 ),
               ),
 
+              AppSpacing.vSm,
+
               controller.buildExtraFilters(context) ?? const SizedBox.shrink(),
 
               SizedBox(height: AppSpacing.sm),

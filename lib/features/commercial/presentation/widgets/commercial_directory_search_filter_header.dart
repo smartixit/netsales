@@ -25,59 +25,57 @@ class CommercialDirectorySearchFilterHeader extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Obx(
-          () {
-            final kpiCards = [
-              CustomKpiCardData(
-                label: 'المحمّل',
-                count: controller.totalPartnersCount,
-                icon: Icons.all_inbox_rounded,
-                accentColor: colors.primary,
-                statusKey: null,
-              ),
-              CustomKpiCardData(
-                label: 'نشط',
-                count: controller.activePartnersCount,
-                icon: active.icon ?? Icons.check_circle_rounded,
-                accentColor: active.tone.color(context),
-                statusKey: '1',
-              ),
-              CustomKpiCardData(
-                label: 'غير نشط',
-                count: controller.inactivePartnersCount,
-                icon: inactive.icon ?? Icons.pause_circle_rounded,
-                accentColor: inactive.tone.color(context),
-                statusKey: '0',
-              ),
-            ];
+        Obx(() {
+          final kpiCards = [
+            CustomKpiCardData(
+              label: 'المحمّل',
+              count: controller.totalPartnersCount,
+              icon: Icons.all_inbox_rounded,
+              accentColor: colors.primary,
+              statusKey: null,
+            ),
+            CustomKpiCardData(
+              label: 'نشط',
+              count: controller.activePartnersCount,
+              icon: active.icon ?? Icons.check_circle_rounded,
+              accentColor: active.tone.color(context),
+              statusKey: '1',
+            ),
+            CustomKpiCardData(
+              label: 'غير نشط',
+              count: controller.inactivePartnersCount,
+              icon: inactive.icon ?? Icons.pause_circle_rounded,
+              accentColor: inactive.tone.color(context),
+              statusKey: '0',
+            ),
+          ];
 
-            return CustomSearchFilterBar<String?>(
-              kpiCards: kpiCards,
-              isKpiLoading:
-                  controller.isLoading.value && controller.links.isEmpty,
-              selectedKpiKey: controller.statusFilter.value,
-              onKpiSelected: controller.setStatusFilter,
-              searchController: controller.searchController,
-              searchQuery: controller.searchQuery.value,
-              searchHint: controller.searchHint,
-              selectedFilter: controller.statusFilter.value,
-              filterOptions: controller.filterOptions,
-              onFilterChanged: controller.setStatusFilter,
-              onClearSearch: controller.searchController.clear,
-              hasActiveFilters:
-                  controller.statusFilter.value != null ||
-                  controller.hasActiveScopeFilter ||
-                  controller.searchQuery.value.trim().isNotEmpty,
-              onClearAll: controller.resetFilters,
-            );
-          },
-        ),
+          return CustomSearchFilterBar<String?>(
+            kpiCards: kpiCards,
+            isKpiLoading:
+                controller.isLoading.value && controller.links.isEmpty,
+            selectedKpiKey: controller.statusFilter.value,
+            onKpiSelected: controller.setStatusFilter,
+            searchController: controller.searchController,
+            searchQuery: controller.searchQuery.value,
+            searchHint: controller.searchHint,
+            selectedFilter: controller.statusFilter.value,
+            filterOptions: controller.filterOptions,
+            onFilterChanged: controller.setStatusFilter,
+            onClearSearch: controller.searchController.clear,
+            hasActiveFilters:
+                controller.statusFilter.value != null ||
+                controller.hasActiveScopeFilter ||
+                controller.searchQuery.value.trim().isNotEmpty,
+            onClearAll: controller.resetFilters,
+          );
+        }),
         Obx(() {
           final options = controller.scopeFilterOptions;
           if (options.isEmpty) return const SizedBox.shrink();
 
           return Padding(
-            padding: EdgeInsets.only(bottom: AppSpacing.sm),
+            padding: EdgeInsets.only(top: AppSpacing.sm),
             child: CustomDropdown<int>(
               label: controller.scopeFilterLabel,
               searchEnabled: false,

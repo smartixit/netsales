@@ -8,7 +8,7 @@ import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/presentation/controllers/network_details_controller.dart';
-import 'package:netsales/features/commercial/presentation/controllers/network_directory_controller.dart';
+import 'package:netsales/features/commercial/presentation/flows/commercial_entity_edit_flow.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_detail_info_section.dart';
@@ -142,7 +142,7 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
                 CustomDetailInfoTile(
                   icon: Icons.home_work_outlined,
                   label: 'العنوان',
-                  value: network.displayAddress,
+                  value: network.displayLocation,
                 ),
                 const CustomDetailInfoDivider(),
                 CustomDetailInfoTile(
@@ -198,18 +198,9 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
   );
 
   Future<void> _openEdit(NetworkEntity network) async {
-    await Get.toNamed<void>(
-      AppRoutes.networkEntityEdit.replaceFirst(
-        ':id',
-        network.networkId.toString(),
-      ),
-      arguments: network,
-    );
-
+    final saved = await CommercialEntityEditFlow.openNetwork(network);
+    if (!saved) return;
     await controller.load();
-    if (Get.isRegistered<NetworkDirectoryController>()) {
-      await Get.find<NetworkDirectoryController>().refreshDirectory();
-    }
   }
 }
 

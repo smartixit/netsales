@@ -76,6 +76,13 @@ void main() {
     testWidgets('NetworkPosLinkConfirmSheet renders preview network details', (
       tester,
     ) async {
+      // الورقة تُعرض في الإنتاج داخل CustomBottomSheet.show(scrollable: true)
+      // على شاشة هاتف فعلية. تثبيت السطح يمنع تضخّم ScreenUtil المصطنع على
+      // سطح 800×600 الافتراضي من إظهار فيض لا وجود له.
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(375, 812);
+      addTearDown(tester.view.reset);
+
       final preview = NetworkPosLinkPreviewModel.fromJson({
         'challenge_uuid': 'test-challenge-uuid',
         'is_targeted': false,
@@ -144,6 +151,7 @@ void main() {
       for (final width in [320.0, 375.0]) {
         tester.view.physicalSize = Size(width, 812);
         tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
         await tester.pumpWidget(
           ScreenUtilInit(
             designSize: const Size(375, 812),

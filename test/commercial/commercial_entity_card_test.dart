@@ -8,12 +8,22 @@ import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/features/commercial/presentation/widgets/commercial_entity_card.dart';
 
 void main() {
+  // سطح الاختبار الافتراضي 800×600 بينما ScreenUtilInit مضبوط على تصميم
+  // 375×812، فيتضخّم كل مقياس `.sp`/`.w` بنحو 2.13× ويصبح القياس مضلّلاً.
+  // تثبيت سطح هاتف فعلي يجعل معامل التحجيم 1.0 ويقيس التخطيط الحقيقي.
+  void usePhoneSurface(WidgetTester tester, {double width = 375}) {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = Size(width, 812);
+    addTearDown(tester.view.reset);
+  }
+
   Widget harness(Widget child, {double width = 375}) => ScreenUtilInit(
     designSize: const Size(375, 812),
     builder: (context, _) => MaterialApp(theme: AppThemes.light, darkTheme: AppThemes.dark,
       home: Scaffold(body: SizedBox(width: width, child: SingleChildScrollView(child: child)))),
   );
   testWidgets('shows network identity and details once', (tester) async {
+    usePhoneSurface(tester);
     var tapped = false;
     await tester.pumpWidget(harness(CommercialEntityCard(
       displayName: 'الشبكة المركزية', reference: 'NET-2026-0001', logoUrl: null,
@@ -31,6 +41,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
   testWidgets('archived POS has a distinct archive badge and restore action', (tester) async {
+    usePhoneSurface(tester);
     var restored = false;
     await tester.pumpWidget(harness(CommercialEntityCard(
       displayName: 'نقطة الأمل', reference: 'POS-2026-0010', logoUrl: null,
@@ -48,6 +59,7 @@ void main() {
   });
   for (final width in [320.0, 360.0, 375.0, 430.0]) {
     testWidgets('layout safe at phone width', (tester) async {
+      usePhoneSurface(tester, width: width);
       await tester.pumpWidget(harness(CommercialEntityCard(
         displayName: 'نقطة بيع ذات اسم طويل لاختبار المساحة',
         reference: 'POS-2026-REFERENCE-LONG-000001', logoUrl: null,

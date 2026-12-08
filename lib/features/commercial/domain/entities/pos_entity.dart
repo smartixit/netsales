@@ -72,6 +72,10 @@ class PosEntity extends Equatable {
   String get displayAdministrativeArea =>
       commercialLocation.displayAdministrativeArea;
 
+  String get displayAddress => commercialLocation.displayAddress;
+
+  String get displayLocation => commercialLocation.displayLocation;
+
   DateTime? get parsedCreatedAt => DateTime.tryParse(createdAt ?? '');
 
   String get formattedCreatedAt => parsedCreatedAt != null
