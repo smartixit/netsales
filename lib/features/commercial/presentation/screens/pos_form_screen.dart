@@ -7,7 +7,7 @@ import 'package:netsales/features/commercial/presentation/widgets/forms/commerci
 import 'package:netsales/features/commercial/presentation/widgets/forms/commercial_entity_form_scroll_view.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
-import 'package:netsales/features/commercial/presentation/widgets/forms/entity_information_form_card.dart';
+import 'package:netsales/features/auth/presentation/widgets/forms/entity_information_form_card.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 
 class PosFormScreen extends GetView<PosFormController> {
