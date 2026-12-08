@@ -170,4 +170,71 @@ void main() {
     expect(size.height, greaterThan(0));
   });
 
+
+  testWidgets('keeps single-digit values visible in the RTL KPI grid', (
+    tester,
+  ) async {
+    final metrics = [
+      DashboardMetricData(
+        id: 'requests',
+        title: 'طلبات التوريد',
+        value: '1',
+        unit: 'طلب',
+        icon: Icons.inbox_rounded,
+        tone: DashboardMetricTone.warning,
+        variant: DashboardMetricVariant.standard,
+        description: 'بانتظار الاعتماد 0',
+      ),
+      DashboardMetricData(
+        id: 'pos',
+        title: 'نقاط البيع',
+        value: '1',
+        unit: 'نقطة',
+        icon: Icons.storefront_rounded,
+        tone: DashboardMetricTone.primary,
+        variant: DashboardMetricVariant.standard,
+        description: 'نشطة 1 · غير نشطة 0',
+      ),
+    ];
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Directionality(
+          textDirection: TextDirection.rtl,
+          child: Scaffold(
+            body: Center(
+              child: SizedBox(
+                width: 360,
+                child: DashboardMetricGrid(
+                  metrics: metrics,
+                  minimumCardWidth: 140,
+                  maximumColumns: 2,
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byType(DashboardMetricCard), findsNWidgets(2));
+    expect(find.byType(RollingNumber), findsNWidgets(2));
+    expect(find.text('1'), findsNWidgets(2));
+
+    for (final number in tester.widgetList<RollingNumber>(
+      find.byType(RollingNumber),
+    )) {
+      expect(number.value, '1');
+    }
+
+    for (final digit in tester.widgetList<SizedBox>(
+      find.byWidgetPredicate(
+        (widget) => widget is SizedBox && widget.key is ValueKey<int>,
+      ),
+    )) {
+      expect(tester.getSize(find.byWidget(digit)).width, greaterThan(0));
+      expect(tester.getSize(find.byWidget(digit)).height, greaterThan(0));
+    }
+  });
+
 }
