@@ -50,18 +50,13 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
                         type: DialogType.custom,
                         title: 'اختبار بوابة الرسائل',
                         message: 'أدخل رقم الهاتف الذي تريد إرسال رسالة تجريبية إليه.',
-                        content: Padding(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: AppSpacing.lg,
-                          ),
-                          child: Form(
-                            key: controller.testPhoneFormKey,
-                            child: CustomPhoneField(
-                              controller: controller.phoneController,
-                              label: 'رقم الهاتف',
-                              textInputAction: TextInputAction.done,
-                              autofocus: true,
-                            ),
+                        content: Form(
+                          key: controller.testPhoneFormKey,
+                          child: CustomPhoneField(
+                            controller: controller.phoneController,
+                            label: 'رقم الهاتف',
+                            textInputAction: TextInputAction.done,
+                            autofocus: true,
                           ),
                         ),
                         confirmLabel: 'إرسال الرسالة',
