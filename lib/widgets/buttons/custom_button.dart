@@ -1022,11 +1022,9 @@ class _ButtonInteractionState extends State<_ButtonInteraction> {
   Widget build(BuildContext context) {
     final canInteract = widget.onPressed != null;
     final motionDisabled = AppMotion.disabled(context);
-    final scale = widget.enableScaleAnimation &&
-            !motionDisabled &&
-            _isPressed
-        ? 0.97
-        : 1.0;
+    final shouldAnimatePress = widget.enableScaleAnimation && !motionDisabled;
+    final canAnimatePress = canInteract && shouldAnimatePress;
+    final scale = shouldAnimatePress && _isPressed ? 0.97 : 1.0;
 
     return AnimatedScale(
       scale: scale,
@@ -1034,9 +1032,9 @@ class _ButtonInteractionState extends State<_ButtonInteraction> {
       curve: AppMotion.emphasized,
       child: InkWell(
         onTap: widget.onPressed,
-        onTapDown: canInteract ? (_) => _setPressed(true) : null,
-        onTapUp: canInteract ? (_) => _setPressed(false) : null,
-        onTapCancel: canInteract ? () => _setPressed(false) : null,
+        onTapDown: canAnimatePress ? (_) => _setPressed(true) : null,
+        onTapUp: canAnimatePress ? (_) => _setPressed(false) : null,
+        onTapCancel: canAnimatePress ? () => _setPressed(false) : null,
         borderRadius: widget.borderRadius,
         overlayColor: widget.overlayColor,
         mouseCursor: widget.mouseCursor,
