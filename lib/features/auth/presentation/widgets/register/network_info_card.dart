@@ -21,8 +21,8 @@ class NetworkInfoCard extends GetView<RegisterNetworkController> {
     nameHint: 'مثال: شبكة النور اللاسلكية',
     nameIcon: Icons.wifi_rounded,
     locationFields: AdministrativeLocationFields(
-                  state: controller.locationState,
-                ),
+      state: controller.locationState,
+    ),
     addressController: controller.networkAddressController,
     addressHint: 'مثال: الشارع العام، بجوار البريد',
     addressFieldName: 'عنوان الشبكة',
