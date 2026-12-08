@@ -32,10 +32,12 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
     this.showHeroCard = true,
     this.initialReportType,
     this.controllerTag,
+    this.reportSheetMode = false,
     super.key,
   });
 
   final String? controllerTag;
+  final bool reportSheetMode;
 
   @override
   String? get tag => controllerTag;
@@ -123,10 +125,56 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
                     icon: Icons.pending_outlined,
                   );
                 }
-                return _OperationalReportWorkspace(
-                  controller: controller,
-                  types: types,
-                  entry: entry,
+                if (reportSheetMode) {
+                  return _OperationalReportWorkspace(
+                    controller: controller,
+                    entry: entry,
+                  );
+                }
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (!controller.isReportTypeLocked) ...[
+                      OperationalReportTypeSelector(
+                        controller: controller,
+                        types: types,
+                      ),
+                      AppSpacing.vSm,
+                    ],
+                    OperationalReportScopeSelector(controller: controller),
+                    OperationalReportExportStatusPanel(controller: controller),
+                    AppSpacing.vXs,
+                    CustomSegmentedBar(
+                      selectedIndex: controller.activeReportPane.value,
+                      onSegmentChanged: controller.selectReportPane,
+                      items: const [
+                        CustomSegmentItem(
+                          label: 'إعداد',
+                          icon: Icons.tune_rounded,
+                        ),
+                        CustomSegmentItem(
+                          label: 'ملخص',
+                          icon: Icons.insights_rounded,
+                        ),
+                        CustomSegmentItem(
+                          label: 'سجلات',
+                          icon: Icons.receipt_long_rounded,
+                        ),
+                      ],
+                      compact: true,
+                    ),
+                    AppSpacing.vMd,
+                    Expanded(
+                      child: switch (controller.activeReportPane.value) {
+                        0 => OperationalReportStudioWorkspace(
+                          controller: controller,
+                          entry: entry,
+                        ),
+                        1 => _ReportSummaryPane(controller: controller),
+                        _ => _ReportRecordsPane(controller: controller),
+                      },
+                    ),
+                  ],
                 );
               }),
             ),
@@ -180,12 +228,10 @@ class _ReportRecordsPane extends StatelessWidget {
 class _OperationalReportWorkspace extends StatelessWidget {
   const _OperationalReportWorkspace({
     required this.controller,
-    required this.types,
     required this.entry,
   });
 
   final OperationalReportsController controller;
-  final List<OperationalReportType> types;
   final OperationalReportCatalogEntry entry;
 
   @override
