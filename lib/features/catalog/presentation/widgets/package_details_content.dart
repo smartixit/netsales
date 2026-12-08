@@ -238,6 +238,7 @@ class PackageDetailsContent extends StatelessWidget {
         AppSpacing.vXs,
         Obx(
           () => CustomSegmentedBar(
+            scrollable: true,
             selectedIndex: controller.selectedValidityFilter.value,
             onSegmentChanged: controller.changeValidityFilter,
             items: const [
