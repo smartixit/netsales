@@ -5,7 +5,6 @@ import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/features/commercial/presentation/controllers/pos_details_controller.dart';
 import 'package:netsales/features/commercial/presentation/widgets/pos_details_content.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
-import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
