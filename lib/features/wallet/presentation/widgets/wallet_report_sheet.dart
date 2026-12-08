@@ -73,9 +73,7 @@ class WalletReportSheet {
   }) async {
     final controllerTag = 'wallet-report-session-${++_sessionSequence}';
     Get.put<OperationalReportsController>(
-      OperationalReportsBinding.createController(
-        lockedReportType: reportType,
-      ),
+      OperationalReportsBinding.createController(lockedReportType: reportType),
       tag: controllerTag,
     );
 

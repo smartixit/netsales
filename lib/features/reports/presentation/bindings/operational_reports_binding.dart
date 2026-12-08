@@ -11,9 +11,9 @@ import 'package:netsales/features/reports/presentation/controllers/operational_r
 class OperationalReportsBinding extends Bindings {
   /// Builds an isolated editor controller while reusing the registered
   /// report use cases and their shared repository/data source.
-  static OperationalReportsController
-  createController({OperationalReportType? lockedReportType}) =>
-      OperationalReportsController(
+  static OperationalReportsController createController({
+    OperationalReportType? lockedReportType,
+  }) => OperationalReportsController(
     lockedReportType: lockedReportType,
     getReportCatalogUseCase: Get.find<GetOperationalReportCatalogUseCase>(),
     getReportUseCase: Get.find<GetOperationalReportUseCase>(),
