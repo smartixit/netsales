@@ -61,7 +61,8 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                         foregroundColor: colors.primary,
                         onPressed: controller.toggleArchiveView,
                       ),
-                      if (controller.canCreate && !controller.showArchived.value)
+                      if (controller.canCreate &&
+                          !controller.showArchived.value)
                         CustomButton.icon(
                           icon: Icons.add_rounded,
                           tooltip: 'إنشاء نقطة بيع',
@@ -117,12 +118,13 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                           ),
                         ],
                   onFilterChanged: controller.setStatusFilter,
-                  resultsCount: controller.isLoading.value &&
-                          controller.points.isEmpty
+                  resultsCount:
+                      controller.isLoading.value && controller.points.isEmpty
                       ? null
                       : controller.points.length,
                   recordLabel: 'نقطة بيع',
-                  hasActiveFilters: controller.searchQuery.value.isNotEmpty ||
+                  hasActiveFilters:
+                      controller.searchQuery.value.isNotEmpty ||
                       controller.statusFilter.value != null,
                   onClearAll: () {
                     controller.clearSearch();
@@ -199,15 +201,13 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                   onTap: controller.showArchived.value
                       ? null
                       : () async {
-                          final changed = await Get.toNamed<bool>(
+                          await Get.toNamed<bool>(
                             AppRoutes.posEntityDetails.replaceFirst(
                               ':id',
                               pos.posId.toString(),
                             ),
                           );
-                          if (changed == true) {
-                            await controller.refreshDirectory();
-                          }
+                          await controller.refreshDirectory();
                         },
                   onRestore: controller.canRestore
                       ? () => controller.restorePos(pos)

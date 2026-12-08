@@ -187,15 +187,15 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
   );
 
   Future<void> _openEdit(PosEntity pos) async {
-    final saved = await Get.toNamed<bool>(
+   await Get.toNamed<bool>(
       AppRoutes.posEntityEdit.replaceFirst(':id', pos.posId.toString()),
       arguments: pos,
     );
-    if (saved == true) {
+  
       await controller.load();
       if (Get.isRegistered<PosDirectoryController>()) {
         await Get.find<PosDirectoryController>().refreshDirectory();
-      }
+      
     }
   }
 }

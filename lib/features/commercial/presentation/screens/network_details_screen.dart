@@ -161,9 +161,8 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
                   children: [
                     Text(
                       'إدارة الكيان',
-                      style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                        fontWeight: FontWeight.w700,
-                      ),
+                      style: Theme.of(context).textTheme.titleSmall
+                          ?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     AppSpacing.vSm,
                     if (controller.canEdit)
@@ -181,8 +180,7 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
                         onPressed: () => Get.dialog<void>(
                           CustomDialog.confirmation(
                             title: 'تأكيد حذف الشبكة',
-                            message:
-                                'سيتم نقل الكيان إلى المحذوفات مؤقتاً. لن يتم حذف علاقاته أو سجلاته المالية من خلال هذا الإجراء.',
+                            message: 'سيتم نقل الكيان إلى المحذوفات مؤقتاً. لن يتم حذف علاقاته أو سجلاته المالية من خلال هذا الإجراء.',
                             confirmLabel: 'نقل إلى المحذوفات',
                             onConfirm: controller.deleteEntity,
                           ),
@@ -200,18 +198,17 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
   );
 
   Future<void> _openEdit(NetworkEntity network) async {
-    final saved = await Get.toNamed<bool>(
+    await Get.toNamed<void>(
       AppRoutes.networkEntityEdit.replaceFirst(
         ':id',
         network.networkId.toString(),
       ),
       arguments: network,
     );
-    if (saved == true) {
-      await controller.load();
-      if (Get.isRegistered<NetworkDirectoryController>()) {
-        await Get.find<NetworkDirectoryController>().refreshDirectory();
-      }
+
+    await controller.load();
+    if (Get.isRegistered<NetworkDirectoryController>()) {
+      await Get.find<NetworkDirectoryController>().refreshDirectory();
     }
   }
 }
@@ -418,17 +415,15 @@ class _QuickActionTile extends StatelessWidget {
                   item.title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w700,
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w700),
                 ),
                 Text(
                   item.subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: context.colors.onSurfaceVariant,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: context.colors.onSurfaceVariant),
                 ),
               ],
             ),
