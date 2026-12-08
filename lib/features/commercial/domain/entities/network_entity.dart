@@ -55,9 +55,16 @@ class NetworkEntity extends Equatable {
   String get displayName =>
       networkName.trim().isNotEmpty ? networkName.trim() : 'شبكة #$networkId';
 
-  String get displayPhone => networkPhoneNumber.trim().isNotEmpty
+  bool get hasPhoneNumber => networkPhoneNumber.trim().isNotEmpty;
+
+  String get displayPhone => hasPhoneNumber
       ? networkPhoneNumber.trim()
       : 'غير متوفر';
+
+  bool get hasEmail => networkEmail?.trim().isNotEmpty ?? false;
+
+  String get displayEmail =>
+      hasEmail ? networkEmail!.trim() : 'غير محدد';
 
   String get displayOwnerName =>
       ownerName != null && ownerName!.trim().isNotEmpty
@@ -81,7 +88,16 @@ class NetworkEntity extends Equatable {
 
   String get formattedCreatedAt => parsedCreatedAt != null
       ? DateFormatter.date(parsedCreatedAt!)
-      : (createdAt ?? 'غير متوفر');
+      : (createdAt?.trim().isNotEmpty ?? false
+            ? createdAt!.trim()
+            : 'غير متوفر');
+
+  String? get formattedUpdatedAt {
+    final rawValue = updatedAt?.trim() ?? '';
+    if (rawValue.isEmpty) return null;
+    final parsedValue = DateTime.tryParse(rawValue);
+    return parsedValue != null ? DateFormatter.date(parsedValue) : rawValue;
+  }
 
   NetworkStatus get typedStatus => NetworkStatus.fromWire(status);
   bool get isActive => typedStatus == NetworkStatus.active;
