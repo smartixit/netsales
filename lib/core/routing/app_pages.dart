@@ -8,6 +8,10 @@ import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/routing/middlewares/workspace_guard.dart';
 import 'package:netsales/core/services/session_service.dart';
+import 'package:netsales/features/about_developer/presentation/bindings/about_developer_binding.dart';
+import 'package:netsales/features/about_developer/presentation/screens/about_developer_screen.dart';
+import 'package:netsales/features/about_developer/presentation/screens/privacy_policy_screen.dart';
+import 'package:netsales/features/about_developer/presentation/screens/terms_and_licenses_screen.dart';
 import 'package:netsales/features/profile/presentation/bindings/profile_binding.dart';
 import 'package:netsales/features/auth/presentation/bindings/forgot_password_binding.dart';
 import 'package:netsales/features/auth/presentation/bindings/login_binding.dart';
@@ -124,8 +128,18 @@ abstract final class AppPages {
 
     GetPage(
       name: AppRoutes.aboutDeveloper,
-      page: () => const Placeholder(),
-      // binding: SplashBinding(),
+      page: () => const AboutDeveloperScreen(),
+      binding: AboutDeveloperBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.privacyPolicy,
+      page: () => const PrivacyPolicyScreen(),
+      binding: AboutDeveloperBinding(),
+    ),
+    GetPage(
+      name: AppRoutes.termsAndLicenses,
+      page: () => const TermsAndLicensesScreen(),
+      binding: AboutDeveloperBinding(),
     ),
 
     // Not Found

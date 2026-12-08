@@ -9,6 +9,8 @@ abstract final class AppRoutes {
   static const String initial = '/splash';
 
   static const String aboutDeveloper = '/about-developer';
+  static const String privacyPolicy = '/about-developer/privacy-policy';
+  static const String termsAndLicenses = '/about-developer/terms-and-licenses';
 
   // مسارات المصادقة العامة (Public / Auth Routes)
   static const String onboarding = '/onboarding';
