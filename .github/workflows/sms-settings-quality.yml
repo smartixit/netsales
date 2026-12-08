@@ -32,6 +32,7 @@ on:
       - 'lib/features/commercial/presentation/screens/pos_form_screen.dart'
       - 'lib/features/commercial/presentation/widgets/forms/**'
       - 'lib/widgets/forms/form_validation_scroller.dart'
+      - 'lib/widgets/forms/entity_information_form_card.dart'
       - 'test/commercial/commercial_entity_form_scroll_view_test.dart'
       - 'test/commercial/commercial_form_controller_test.dart'
       - '.github/workflows/sms-settings-quality.yml'
@@ -73,7 +74,7 @@ jobs:
           else
             echo "sms=false" >> "$GITHUB_OUTPUT"
           fi
-          if grep -Eq '^(lib/features/auth/presentation/controllers/administrative_location_state\.dart$|lib/features/auth/presentation/controllers/register_(network|pos)_controller\.dart$|lib/features/auth/presentation/widgets/forms/|lib/features/auth/presentation/widgets/register/(network|pos)_info_card\.dart$|lib/features/commercial/presentation/controllers/(network|pos)_form_controller\.dart$|lib/features/commercial/presentation/flows/commercial_entity_form_submit_flow\.dart$|lib/features/commercial/presentation/screens/(network|pos)_form_screen\.dart$|lib/features/commercial/presentation/widgets/forms/|lib/widgets/forms/form_validation_scroller\.dart$|test/commercial/|lib/widgets/foundation/custom_app_scaffold\.dart$|lib/widgets/layouts/custom_refreshable_page\.dart$|test/widgets/foundation/custom_app_scaffold_test\.dart$|test/widgets/layouts/custom_refreshable_page_test\.dart$)' <<< "$changed_files"; then
+          if grep -Eq '^(lib/features/auth/presentation/controllers/administrative_location_state\.dart$|lib/features/auth/presentation/controllers/register_(network|pos)_controller\.dart$|lib/features/auth/presentation/widgets/forms/|lib/features/auth/presentation/widgets/register/(network|pos)_info_card\.dart$|lib/features/commercial/presentation/controllers/(network|pos)_form_controller\.dart$|lib/features/commercial/presentation/flows/commercial_entity_form_submit_flow\.dart$|lib/features/commercial/presentation/screens/(network|pos)_form_screen\.dart$|lib/features/commercial/presentation/widgets/forms/|lib/widgets/forms/form_validation_scroller\.dart$|lib/widgets/forms/entity_information_form_card\.dart$|test/commercial/|lib/widgets/foundation/custom_app_scaffold\.dart$|lib/widgets/layouts/custom_refreshable_page\.dart$|test/widgets/foundation/custom_app_scaffold_test\.dart$|test/widgets/layouts/custom_refreshable_page_test\.dart$)' <<< "$changed_files"; then
             echo "commercial_forms=true" >> "$GITHUB_OUTPUT"
           else
             echo "commercial_forms=false" >> "$GITHUB_OUTPUT"
@@ -194,6 +195,7 @@ jobs:
           lib/features/commercial/presentation/screens/pos_form_screen.dart
           lib/features/commercial/presentation/widgets/forms
           lib/widgets/forms/form_validation_scroller.dart
+          lib/widgets/forms/entity_information_form_card.dart
           test/commercial/commercial_entity_form_scroll_view_test.dart
           test/commercial/commercial_form_controller_test.dart
 
@@ -213,6 +215,7 @@ jobs:
           lib/features/commercial/presentation/screens/pos_form_screen.dart
           lib/features/commercial/presentation/widgets/forms
           lib/widgets/forms/form_validation_scroller.dart
+          lib/widgets/forms/entity_information_form_card.dart
           test/commercial/commercial_entity_form_scroll_view_test.dart
           test/commercial/commercial_form_controller_test.dart
 
