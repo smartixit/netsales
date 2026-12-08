@@ -158,19 +158,10 @@ class NetworkWalletStatementScreen
                 ),
               )
             else if (controller.logsError.value != null &&
-                controller.logs.isEmpty)
+                !controller.isPreservingLogs.value)
               SliverToBoxAdapter(
                 child: CustomStateView.error(
                   title: 'تعذر تحميل سجلات الخزينة',
-                  subtitle: controller.logsError.value,
-                  actionLabel: 'إعادة المحاولة',
-                  onAction: () => controller.loadLogs(refresh: true),
-                ),
-              )
-            else if (controller.logsError.value != null)
-              SliverToBoxAdapter(
-                child: CustomStateView.error(
-                  title: 'تعذر تحديث نتائج دفتر الأستاذ',
                   subtitle: controller.logsError.value,
                   actionLabel: 'إعادة المحاولة',
                   onAction: () => controller.loadLogs(refresh: true),
@@ -183,15 +174,31 @@ class NetworkWalletStatementScreen
                   subtitle: 'لم يتم العثور على أي حركات تطابق معايير التصفية الحالية.',
                 ),
               )
-            else if (isTableView)
-              SliverToBoxAdapter(
+            else
+              SliverMainAxisGroup(
+                slivers: [
+                  if (controller.logsError.value != null)
+                    SliverToBoxAdapter(
+                      child: CustomStateView.error(
+                        title: 'تعذر تحديث دفتر الأستاذ',
+                        subtitle:
+                            'نعرض آخر السجلات المحملة دون إخفائها. ${controller.logsError.value}',
+                        actionLabel: 'إعادة المحاولة',
+                        onAction: () => controller.loadLogs(
+                          refresh: true,
+                          preserveExisting: true,
+                        ),
+                      ),
+                    ),
+                  if (isTableView)
+                    SliverToBoxAdapter(
                 child: WalletLedgerTable(
                   groupedLogs: controller.groupedLogs,
                   onTapLog: (log) => WalletLedgerDetailSheet.show(context, log),
                 ),
               )
-            else
-              SliverList.separated(
+                  else
+                    SliverList.separated(
                 itemCount: controller.logs.length,
                 separatorBuilder: (_, _) => AppSpacing.vSm,
                 itemBuilder: (context, index) {
@@ -202,6 +209,8 @@ class NetworkWalletStatementScreen
                     onTap: () => WalletLedgerDetailSheet.show(context, log),
                   );
                 },
+              ),
+                ],
               ),
             if (controller.logs.isNotEmpty)
               SliverToBoxAdapter(
