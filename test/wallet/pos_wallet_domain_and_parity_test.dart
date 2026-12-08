@@ -570,8 +570,14 @@ void main() {
           expect(workspaceController.selectedType.value, isNull);
           expect(workspaceController.activeReportPane.value, 0);
         } finally {
-          await Get.delete<OperationalReportsController>(tag: firstTag, force: true);
-          await Get.delete<OperationalReportsController>(tag: secondTag, force: true);
+          await Get.delete<OperationalReportsController>(
+            tag: firstTag,
+            force: true,
+          );
+          await Get.delete<OperationalReportsController>(
+            tag: secondTag,
+            force: true,
+          );
           await Get.delete<OperationalReportsController>(force: true);
         }
       },
