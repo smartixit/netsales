@@ -17,6 +17,7 @@ class NetworkInfoCard extends GetView<RegisterNetworkController> {
     imageLabel: 'شعار الشبكة',
     nameController: controller.networkNameController,
     nameLabel: 'اسم الشبكة',
+    nameFieldName: 'اسم الشبكة',
     nameHint: 'مثال: شبكة النور اللاسلكية',
     nameIcon: Icons.wifi_rounded,
     locationFields: AdministrativeLocationFields(
