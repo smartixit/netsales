@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/themes/app_colors.dart';
@@ -37,7 +38,8 @@ class CommercialEntityQuickActions extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         final columns = AppBreakpoints.columnsFor(context)
-            .clamp(1, items.length);
+            .clamp(1, items.length)
+            .toInt();
         final spacing = AppBreakpoints.gridGutter(context);
         final itemWidth =
             (constraints.maxWidth - spacing * (columns - 1)) / columns;
@@ -82,7 +84,7 @@ class _QuickActionTile extends StatelessWidget {
             height: 40,
             decoration: BoxDecoration(
               color: accent.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: AppRadius.mdRadius,
             ),
             child: Icon(item.icon, size: 20, color: accent),
           ),
