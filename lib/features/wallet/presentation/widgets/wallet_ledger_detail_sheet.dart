@@ -71,12 +71,15 @@ class WalletLedgerDetailSheet extends StatelessWidget {
           ],
         ),
         SizedBox(height: AppSpacing.md),
-        Text(
-          '$prefix$amountFormatted ${log.currencyCode}',
-          textDirection: TextDirection.ltr,
-          style: AppTypography.headlineMedium.copyWith(
-            color: amountColor,
-            fontWeight: FontWeight.w900,
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Text(
+            '$prefix$amountFormatted ${log.currencyCode}',
+            textDirection: TextDirection.ltr,
+            style: AppTypography.headlineMedium.copyWith(
+              color: amountColor,
+              fontWeight: FontWeight.w900,
+            ),
           ),
         ),
 
