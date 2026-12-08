@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/features/workspace/domain/entities/network_analytics_entities.dart';
 import 'package:netsales/features/workspace/domain/entities/network_expenses_metrics_entity.dart';
 import 'package:netsales/features/workspace/domain/entities/network_packages_metrics_entity.dart';
 import 'package:netsales/features/workspace/domain/entities/network_points_of_sale_metrics_entity.dart';
@@ -7,6 +8,7 @@ import 'package:netsales/features/workspace/domain/entities/network_sales_metric
 import 'package:netsales/features/workspace/domain/entities/network_sales_trend_point_entity.dart';
 import 'package:netsales/features/workspace/domain/entities/network_workspace_overview_entity.dart';
 import 'package:netsales/features/workspace/presentation/mappers/network_workspace_dashboard_mapper.dart';
+import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_models.dart';
 
 void main() {
   group('NetworkWorkspaceDashboardMapper', () {
@@ -53,6 +55,27 @@ void main() {
           count: 1,
           totalAmount: '300.00',
         ),
+        financialBreakdown: const NetworkFinancialBreakdownEntity(
+          salesTotal: 2500,
+          collectedAmount: 2000,
+          outstandingAmount: 500,
+          expensesAmount: 1875,
+          netCashflow: 625,
+          collectionRate: 80,
+          expenseRatio: 75,
+        ),
+        analyticsTrend: [
+          const NetworkAnalyticsPointEntity(
+            period: '2026-11-15',
+            granularity: 'day',
+            invoiceCount: 2,
+            salesTotal: 2500,
+            paidAmount: 2000,
+            outstandingAmount: 500,
+            expensesTotal: 1875,
+            netCashflow: 625,
+          ),
+        ],
         recentPendingRequests: const [],
       );
 
@@ -72,6 +95,26 @@ void main() {
         isNot(contains('wallet')),
       );
       expect(result.salesChartDefinition.state.name, 'data');
+      expect(result.distributionSlices, hasLength(3));
+      expect(result.distributionSlices.map((slice) => slice.colorRole), [
+        AnalyticsHubColorRole.success,
+        AnalyticsHubColorRole.accent,
+        AnalyticsHubColorRole.warning,
+      ]);
+      expect(
+        result.distributionSlices.every((slice) => slice.color == null),
+        isTrue,
+      );
+      expect(result.ribbonMetrics, hasLength(3));
+      expect(result.ribbonMetrics.map((metric) => metric.colorRole), [
+        AnalyticsHubColorRole.info,
+        AnalyticsHubColorRole.danger,
+        AnalyticsHubColorRole.success,
+      ]);
+      expect(
+        result.ribbonMetrics.every((metric) => metric.accentColor == null),
+        isTrue,
+      );
     });
 
     test('returns an empty presentation model when overview is absent', () {

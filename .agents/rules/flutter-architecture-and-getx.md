@@ -60,7 +60,7 @@ Never re-implement components or utilities that already exist in `lib/widgets/` 
 - **Utils (`lib/core/utils/`):** `DateFormatter`, `AmountFormatter`, `TextFormatter`, `FileSizeFormatter`, `FormValidators`, `IdempotencyHelper`, `SystemUiStyleResolver`, `ConnectionFailure`.
 - **Core Services (`lib/core/services/`):** `ApiService`, `WorkspaceService`, `SessionService`, `ThemeService`, `StorageService`, `CredentialService`, `AppCryptoService`, `AppCacheService`, `InternetConnectionService`, `PermissionService`, `DeviceService`, `PushNotificationService`, `SmsRetrieverService`, `SoundService`, `ShareService`, `UrlLauncherService`, `FilePickerService`, `FileExportService`, `DatePickerService`, `ContactPickerService`, `QrCodeService`, `PublicSettingsService`, `AppExitService`.
 - **Theme & Design Tokens (`lib/core/themes/` & `lib/core/constants/`):**
-  - Colors: `AppColors.primary` (`0xFF0D7A5F`), `AppColors.secondary` (`0xFF1ABC9C`), `AppColors.tertiary` (`0xFF2ECC71`), and Material 3 surface container hierarchy.
+  - Colors: `AppColors` is the sole application UI palette (`primary`: light `0xFF047857`, dark `0xFF10B981`; `secondary`: light `0xFF0F766E`, dark `0xFF14B8A6`; `tertiary` and semantic status tokens are theme-aware), plus the Material 3 surface hierarchy. Keep feature shortcut identity in `AppFeatureColors` and user/data visualization colors in their owning domain contracts.
   - Typography: `AppTypography` (`badgeText`, `bodyLarge`, `titleMedium`, etc.).
   - Radii & Spacing: `AppRadius.full`, `AppRadius.chip`, `AppRadius.card`, `AppSpacing`.
   - Elevation, Gradients & Motion: `AppElevation`, `AppGradients`, `AppMotion`, `AppThemes`.

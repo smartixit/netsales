@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:syncfusion_flutter_charts/charts.dart' as sf;
+import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/widgets/charts/charting.dart';
 
 void main() {
@@ -18,7 +19,6 @@ void main() {
             ChartPlotBandConfig.referenceLine(
               value: 25,
               text: 'الحد المستهدف',
-              borderColor: Color(0xFF0D7A5F),
               borderWidth: 2,
             ),
           ],
@@ -54,6 +54,9 @@ void main() {
 
     await tester.pumpWidget(
       MaterialApp(
+        theme: ThemeData(
+          colorScheme: const ColorScheme.light(primary: Color(0xFF047857)),
+        ),
         home: SizedBox(
           width: 520,
           height: 300,
@@ -80,6 +83,7 @@ void main() {
     expect(yAxis.plotBands.single.start, 25);
     expect(yAxis.plotBands.single.end, 25);
     expect(yAxis.plotBands.single.text, 'الحد المستهدف');
+    expect(yAxis.plotBands.single.borderColor, AppColors.lightColors.primary);
     expect(tester.takeException(), isNull);
   });
 
@@ -142,9 +146,7 @@ void main() {
     final definition = ChartDefinition(
       family: ChartFamily.cartesian,
       type: ChartType.line,
-      series: [
-        ChartSeries(id: 'live', name: 'Live', liveDataSource: source),
-      ],
+      series: [ChartSeries(id: 'live', name: 'Live', liveDataSource: source)],
     );
     expect(definition.hasData, isFalse);
     expect(definition.hasLiveSources, isTrue);

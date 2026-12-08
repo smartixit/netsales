@@ -17,7 +17,7 @@ import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 /// يجمع بين عينات الوصول السريع الأكثر استخداماً وعجلة الألوان المتقدمة [ColorPicker].
 /// يوفر تجربة سلسة بدون أي كتابة يدوية لأكواد الألوان مع تحويل Hex فوري وآمن.
 class CustomColorPicker extends StatelessWidget {
-  /// اللون المحدد حالياً بصيغة Hex (مثل "0xFF0D7A5F" أو "#0D7A5F")
+  /// اللون المحدد حالياً بصيغة Hex (مثل "0xFF047857" أو "#047857")
   final String selectedColorHex;
 
   /// حدث تغير اللون المختار
@@ -33,8 +33,10 @@ class CustomColorPicker extends StatelessWidget {
   final bool enableCustomWheel;
 
   /// قائمة الألوان المؤسسية المتوافقة مع النظام البصري
-  static const List<String> defaultPalette = [
-    '0xFF0D7A5F', // الأخضر الزمردي الرسمي
+  static final List<String> defaultPalette = List<String>.unmodifiable([
+    AppColors.toArgbHex(
+      AppColors.lightColors.primary,
+    ), // هوية NetSales الأساسية
     '0xFF1976D2', // الأزرق الكلاسيكي
     '0xFF7B1FA2', // البنفسجي الملكي
     '0xFFE65100', // الكهرماني البرتقالي
@@ -44,7 +46,7 @@ class CustomColorPicker extends StatelessWidget {
     '0xFFD32F2F', // القرمزي الداكن
     '0xFFF57C00', // البرتقالي الدافئ
     '0xFF37474F', // الرمادي المعدني
-  ];
+  ]);
 
   const CustomColorPicker({
     super.key,
@@ -56,11 +58,9 @@ class CustomColorPicker extends StatelessWidget {
   });
 
   /// دالة مساعدة عامة لتحويل أي صيغة Hex إلى كائن [Color] بأمان تام
-  static Color parseHex(
-    String? hexString, {
-    Color fallback = const Color(0xFF0D7A5F),
-  }) {
-    if (hexString == null || hexString.trim().isEmpty) return fallback;
+  static Color parseHex(String? hexString, {Color? fallback}) {
+    final fallbackColor = fallback ?? AppColors.lightColors.primary;
+    if (hexString == null || hexString.trim().isEmpty) return fallbackColor;
     try {
       final clean = hexString
           .replaceAll('#', '')
@@ -69,17 +69,15 @@ class CustomColorPicker extends StatelessWidget {
           .trim();
       final hex = clean.length == 6 ? 'FF$clean' : clean;
       final val = int.tryParse(hex, radix: 16);
-      if (val == null) return fallback;
+      if (val == null) return fallbackColor;
       return Color(val);
     } catch (_) {
-      return fallback;
+      return fallbackColor;
     }
   }
 
   /// دالة مساعدة لتحويل كائن [Color] إلى نص Hex متوافق مع قاعدة البيانات
-  static String toHex(Color color) {
-    return '0x${color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase()}';
-  }
+  static String toHex(Color color) => AppColors.toArgbHex(color);
 
   /// فتح نافذة عجلة الألوان المتقدمة بصرياً ومؤسسياً
   static Future<String?> showColorPickerSheet({

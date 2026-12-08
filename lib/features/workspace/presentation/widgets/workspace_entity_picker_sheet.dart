@@ -38,7 +38,6 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final controller = WorkspaceEntityPickerController.to;
     return Obx(() {
       final isLoading = controller.isLoading.value;
@@ -218,11 +217,7 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
           // زر التبديل المباشر بين مساحتي العمل إذا كان مصرحاً له
           if (controller.canSwitchWorkspace) ...[
             SizedBox(height: AppSpacing.sm),
-            Divider(
-              color: isDark
-                  ? Colors.white.withValues(alpha: 0.08)
-                  : colors.outlineVariant,
-            ),
+            Divider(color: colors.outlineVariant.withValues(alpha: 0.6)),
             SizedBox(height: AppSpacing.xs),
             CustomInteractiveBounce(
               onTap: () {
@@ -234,9 +229,7 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
                   vertical: 10.h,
                 ),
                 decoration: BoxDecoration(
-                  color: isDark
-                      ? const Color(0xFF131D2E)
-                      : colors.surfaceContainerLow,
+                  color: colors.surfaceContainerLow,
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                   border: Border.all(
                     color: colors.primary.withValues(alpha: 0.3),

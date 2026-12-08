@@ -127,7 +127,7 @@ class NetworkWorkspaceDashboardMapper {
           id: 'collected',
           label: 'المحصّل النقدي',
           amount: breakdown.collectedAmount,
-          color: const Color(0xFF10B981),
+          colorRole: AnalyticsHubColorRole.success,
           icon: Icons.payments_rounded,
         ),
       if (breakdown.outstandingAmount > 0)
@@ -135,7 +135,7 @@ class NetworkWorkspaceDashboardMapper {
           id: 'outstanding',
           label: 'المستحق الآجل',
           amount: breakdown.outstandingAmount,
-          color: const Color(0xFF8B5CF6),
+          colorRole: AnalyticsHubColorRole.accent,
           icon: Icons.account_balance_wallet_outlined,
         ),
       if (breakdown.expensesAmount > 0)
@@ -143,7 +143,7 @@ class NetworkWorkspaceDashboardMapper {
           id: 'expenses',
           label: 'المصروفات',
           amount: breakdown.expensesAmount,
-          color: const Color(0xFFF59E0B),
+          colorRole: AnalyticsHubColorRole.warning,
           icon: Icons.receipt_long_rounded,
         ),
     ];
@@ -171,11 +171,6 @@ class NetworkWorkspaceDashboardMapper {
 
     final expenseRatio = breakdown?.expenseRatio ?? 0.0;
     final isHealthyExpense = expenseRatio <= 45;
-    final expenseColor = isHealthyExpense
-        ? const Color(0xFF10B981)
-        : (expenseRatio <= 70
-              ? const Color(0xFFF59E0B)
-              : const Color(0xFFEF4444));
     final expenseStatus = isHealthyExpense
         ? 'إنفاق متوازن'
         : (expenseRatio <= 70 ? 'إنفاق متوسط' : 'إنفاق مرتفع');
@@ -197,7 +192,7 @@ class NetworkWorkspaceDashboardMapper {
         unit: 'ر.ي',
         badgeText: peakRatio > 0 ? '$peakRatio%' : null,
         icon: Icons.auto_graph_rounded,
-        accentColor: const Color(0xFF0EA5E9),
+        colorRole: AnalyticsHubColorRole.info,
       ),
       AnalyticsRibbonMetric(
         label: 'نسبة المصاريف',
@@ -205,7 +200,11 @@ class NetworkWorkspaceDashboardMapper {
         subValueText: expenseStatus,
         badgeText: isHealthyExpense ? 'ممتاز' : 'تنبيه',
         icon: Icons.balance_rounded,
-        accentColor: expenseColor,
+        colorRole: isHealthyExpense
+            ? AnalyticsHubColorRole.success
+            : (expenseRatio <= 70
+                  ? AnalyticsHubColorRole.warning
+                  : AnalyticsHubColorRole.danger),
       ),
       AnalyticsRibbonMetric(
         label: points.length > 1 ? 'متوسط الفترة' : 'صافي التدفق',
@@ -217,9 +216,9 @@ class NetworkWorkspaceDashboardMapper {
         unit: 'ر.ي',
         badgeText: netCashflow >= 0 ? 'موجب' : 'عجز',
         icon: Icons.savings_rounded,
-        accentColor: netCashflow >= 0
-            ? const Color(0xFF10B981)
-            : const Color(0xFFEF4444),
+        colorRole: netCashflow >= 0
+            ? AnalyticsHubColorRole.success
+            : AnalyticsHubColorRole.danger,
       ),
     ];
   }

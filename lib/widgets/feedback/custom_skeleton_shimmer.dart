@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shimmer/shimmer.dart';
+import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_motion.dart';
 
 /// ============================================================================
@@ -43,18 +44,17 @@ class CustomSkeletonShimmer extends StatelessWidget {
       return child;
     }
 
+    final colors = AppColors.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
 
-    // ألوان شيمر ناصعة ومصممة وفق معايير Fintech العالمية (Light & Dark)
-    // في الوضع الفاتح: لون أساسي ناعم ونظيف مع وميض أبيض مشرق لمنع المظهر الداكن/المعتم
-    final resolvedBaseColor =
-        baseColor ??
-        (isDark ? const Color(0xFF132B20) : const Color(0xFFE9EEF0));
-
+    // Use the surface hierarchy so skeletons track the active light/dark theme.
+    final resolvedBaseColor = baseColor ?? colors.surfaceContainerLow;
     final resolvedHighlightColor =
         highlightColor ??
-        (isDark ? const Color(0xFF1E4634) : const Color(0xFFFFFFFF));
+        (isDark
+            ? colors.surfaceContainerHighest
+            : colors.surfaceContainerLowest);
 
     final resolvedPeriod = period ?? const Duration(milliseconds: 1300);
     final resolvedDirection =

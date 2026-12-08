@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/routing/app_routes.dart';
-import 'package:netsales/core/services/theme_service.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/notifications/presentation/controllers/notification_controller.dart';
@@ -38,7 +37,6 @@ class NotificationBadgeButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final iconColor = color ?? colors.onSurfaceVariant;
-    final isDark = ThemeService.to.isDarkMode;
 
     final isRegistered = Get.isRegistered<NotificationController>();
 
@@ -53,15 +51,9 @@ class NotificationBadgeButton extends StatelessWidget {
             height: 42.r,
             decoration: asContainer
                 ? BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF131D2E)
-                        : colors.surfaceContainerLow,
+                    color: colors.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.1)
-                          : colors.outlineVariant,
-                    ),
+                    border: Border.all(color: colors.outlineVariant),
                   )
                 : null,
             alignment: Alignment.center,
