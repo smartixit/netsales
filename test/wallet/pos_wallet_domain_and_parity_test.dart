@@ -13,6 +13,10 @@ import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/themes/app_themes.dart';
+import 'package:netsales/features/commercial/presentation/bindings/commercial_binding.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
+import 'package:netsales/features/reports/presentation/bindings/operational_reports_binding.dart';
+import 'package:netsales/features/reports/presentation/controllers/operational_reports_controller.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_log_model.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_model.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
@@ -529,6 +533,55 @@ void main() {
       },
     );
 
+    test(
+      'wallet report editor sessions use independent tagged controllers',
+      () {
+        CommercialBinding().dependencies();
+        OperationalReportsBinding().dependencies();
+
+        const firstTag = 'wallet-report-isolation-test-1';
+        const secondTag = 'wallet-report-isolation-test-2';
+        final firstController = Get.put<OperationalReportsController>(
+          OperationalReportsBinding.createController(),
+          tag: firstTag,
+        );
+        final secondController = Get.put<OperationalReportsController>(
+          OperationalReportsBinding.createController(),
+          tag: secondTag,
+        );
+
+        try {
+          expect(firstController, isNot(same(secondController)));
+          expect(
+            Get.find<OperationalReportsController>(tag: firstTag),
+            same(firstController),
+          );
+          expect(
+            Get.find<OperationalReportsController>(tag: secondTag),
+            same(secondController),
+          );
+
+          firstController.selectedType.value = OperationalReportType.posWallet;
+          firstController.activeReportPane.value = 2;
+
+          expect(
+            secondController.selectedType.value,
+            isNull,
+          );
+          expect(secondController.activeReportPane.value, 0);
+        } finally {
+          Get.delete<OperationalReportsController>(
+            tag: firstTag,
+            force: true,
+          );
+          Get.delete<OperationalReportsController>(
+            tag: secondTag,
+            force: true,
+          );
+        }
+      },
+    );
+
     testWidgets(
       'record type selection stays inside the same sheet and preserves entered values',
       (tester) async {
@@ -673,6 +726,8 @@ void main() {
       (tester) async {
         _grantPosPermissions([AppPermissions.posWalletsDeposit]);
         controller.prepareRecordSheet();
+        controller.isLoadingLogs.value = false;
+        controller.isLoadingMore.value = false;
         repository.depositResult = PosWalletOperationResultEntity(
           wallet: _wallet(balance: 1250),
           log: _log(101),
