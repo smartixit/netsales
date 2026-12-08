@@ -40,11 +40,6 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
       }
       if (pos == null) return const SizedBox.shrink();
 
-      final location = [
-        pos.governorate,
-        pos.directorate,
-      ].whereType<String>().where((v) => v.trim().isNotEmpty).join(' - ');
-
       final actionTiles = <_QuickActionItem>[
         if (controller.canViewRelationships)
           _QuickActionItem(
@@ -128,13 +123,13 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
                 CustomDetailInfoTile(
                   icon: Icons.map_outlined,
                   label: 'المحافظة والمديرية',
-                  value: location.isEmpty ? 'غير محدد' : location,
+                  value: pos.displayAdministrativeArea,
                 ),
                 const CustomDetailInfoDivider(),
                 CustomDetailInfoTile(
                   icon: Icons.home_work_outlined,
                   label: 'العنوان',
-                  value: pos.posAddress ?? 'غير محدد',
+                  value: pos.displayAddress,
                 ),
                 const CustomDetailInfoDivider(),
                 CustomDetailInfoTile(
