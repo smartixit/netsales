@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_effective_gateway_entity.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_gateway_test_result_entity.dart';
@@ -34,10 +36,12 @@ class _SmsSettingsRepository implements SmsSettingsRepository {
 
   int globalUpdateCalls = 0;
   int gatewayTestCalls = 0;
+  int overviewCalls = 0;
   final List<SmsNetworkSettingsUpdateEntity> networkUpdates = [];
 
   @override
   Future<SmsSettingsOverviewEntity> getOverview() {
+    overviewCalls++;
     final pending = nextOverview;
     if (pending != null) {
       nextOverview = null;
@@ -106,18 +110,21 @@ class _SmsSettingsRepository implements SmsSettingsRepository {
   }
 }
 
-SmsSettingsOverviewEntity _overview() => const SmsSettingsOverviewEntity(
+SmsSettingsOverviewEntity _overview({
+  bool networkEnabled = true,
+  bool providerEnabled = true,
+}) => SmsSettingsOverviewEntity(
   platformSmsEnabled: true,
-  providerEnabled: true,
+  providerEnabled: providerEnabled,
   networks: [
     SmsNetworkEntity(
       networkId: 7,
       name: 'Network 7',
       status: 'ACTIVE',
       isActive: true,
-      isEnabled: true,
+      isEnabled: networkEnabled,
       hasEnabledTypes: true,
-      effectiveEnabled: true,
+      effectiveEnabled: networkEnabled && providerEnabled,
       useCustomGateway: true,
     ),
   ],
@@ -586,4 +593,147 @@ void main() {
       },
     );
   });
+
+  group('SMS overview navigation synchronization', () {
+    late _SmsSettingsRepository repository;
+    late SmsSettingsController controller;
+
+    setUp(() {
+      Get.testMode = false;
+      Get.reset();
+      repository = _SmsSettingsRepository();
+      controller = SmsSettingsController(
+        getOverviewUseCase: GetSmsSettingsOverviewUseCase(repository),
+        updateProviderGlobalUseCase: UpdateSmsProviderGlobalUseCase(repository),
+        updateNetworkSettingsUseCase: UpdateSmsNetworkSettingsUseCase(
+          repository,
+        ),
+      );
+      Get.put<SmsSettingsController>(controller);
+    });
+
+    tearDown(() {
+      Get.reset();
+      Get.testMode = false;
+    });
+
+    testWidgets(
+      'reloads authoritative network and provider states after returning from details',
+      (tester) async {
+        await tester.pumpWidget(
+          GetMaterialApp(
+            initialRoute: AppRoutes.smsSettings,
+            getPages: [
+              GetPage(
+                name: AppRoutes.smsSettings,
+                page: () => _SmsOverviewNavigationHarness(
+                  controller: controller,
+                ),
+              ),
+              GetPage(
+                name: AppRoutes.smsSettingsNetworkRoute,
+                page: () => _SmsNetworkDetailsReturnHarness(
+                  onSaveAndReturn: () {
+                    repository.overview = _overview(
+                      networkEnabled: false,
+                      providerEnabled: false,
+                    );
+                    Get.back<void>();
+                  },
+                ),
+              ),
+            ],
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(repository.overviewCalls, 1);
+        expect(find.text('Network switch: enabled'), findsOneWidget);
+        expect(find.text('Provider switch: enabled'), findsOneWidget);
+
+        final pendingOverview = Completer<SmsSettingsOverviewEntity>();
+        repository.nextOverview = pendingOverview;
+
+        await tester.tap(find.text('Open network settings'));
+        await tester.pumpAndSettle();
+        expect(Get.currentRoute, AppRoutes.smsSettingsNetwork(7));
+
+        await tester.tap(find.text('Save and return'));
+        await tester.pumpAndSettle();
+
+        expect(repository.overviewCalls, 2);
+        expect(controller.isLoading.value, isTrue);
+        expect(controller.isRefreshingNetworks.value, isFalse);
+        // Keep the previously rendered state until the authoritative response
+        // arrives; do not replace the whole overview with a loading skeleton.
+        expect(controller.overview.value?.networks.single.isEnabled, isTrue);
+        expect(find.text('Network switch: enabled'), findsOneWidget);
+
+        pendingOverview.complete(repository.overview);
+        await tester.pumpAndSettle();
+
+        expect(controller.isLoading.value, isFalse);
+        expect(controller.overview.value?.networks.single.isEnabled, isFalse);
+        expect(controller.overview.value?.providerEnabled, isFalse);
+        expect(find.text('Network switch: disabled'), findsOneWidget);
+        expect(find.text('Provider switch: disabled'), findsOneWidget);
+      },
+    );
+  });
+}
+
+class _SmsOverviewNavigationHarness extends StatelessWidget {
+  const _SmsOverviewNavigationHarness({required this.controller});
+
+  final SmsSettingsController controller;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Column(
+        children: [
+          Obx(() {
+            final overview = controller.overview.value;
+            if (overview == null) return const Text('Loading');
+            return Column(
+              children: [
+                Text(
+                  'Network switch: '
+                  '${overview.networks.single.isEnabled ? 'enabled' : 'disabled'}',
+                ),
+                Text(
+                  'Provider switch: '
+                  '${overview.providerEnabled ? 'enabled' : 'disabled'}',
+                ),
+              ],
+            );
+          }),
+          ElevatedButton(
+            onPressed: () => controller.openNetwork(7),
+            child: const Text('Open network settings'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SmsNetworkDetailsReturnHarness extends StatelessWidget {
+  const _SmsNetworkDetailsReturnHarness({
+    required this.onSaveAndReturn,
+  });
+
+  final VoidCallback onSaveAndReturn;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: ElevatedButton(
+          onPressed: onSaveAndReturn,
+          child: const Text('Save and return'),
+        ),
+      ),
+    );
+  }
 }
