@@ -1,15 +1,20 @@
 import 'package:get/get.dart';
-import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
+import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
-import 'package:netsales/features/commercial/domain/usecases/get_pos_details_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/delete_pos_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_pos_details_use_case.dart';
+import 'package:netsales/features/commercial/presentation/flows/commercial_entity_edit_flow.dart';
+import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
+import 'package:netsales/widgets/dialogs/custom_dialog.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class PosDetailsController extends GetxController {
   PosDetailsController(this._getDetails, this._deleteEntity);
+
   final GetPosDetailsUseCase _getDetails;
   final DeletePosUseCase _deleteEntity;
 
@@ -17,9 +22,33 @@ class PosDetailsController extends GetxController {
   final isLoading = false.obs;
   final errorMessage = RxnString();
   final isDeleting = false.obs;
+
   int? posId;
-  bool get canEdit => PermissionService.to.can(AppPermissions.posEdit);
   int _revision = 0;
+
+  bool get canEdit => PermissionService.to.can(AppPermissions.posEdit);
+  bool get canDelete => PermissionService.to.can(AppPermissions.posDelete);
+  bool get canViewRelationships =>
+      PermissionService.to.can(AppPermissions.posView);
+  bool get canManageMembers =>
+      PermissionService.to.can(AppPermissions.posMembersView);
+  bool get canViewFinancials =>
+      PermissionService.to.can(AppPermissions.posWalletsView);
+
+  int? get _activeWalletNetworkId {
+    if (!Get.isRegistered<PosWorkspaceController>()) return null;
+
+    final workspace = Get.find<PosWorkspaceController>();
+    final currentPosId = pos.value?.posId;
+    if (currentPosId == null ||
+        workspace.activePos.value?.posId != currentPosId) {
+      return null;
+    }
+    return workspace.selectedNetworkLink.value?.networkId;
+  }
+
+  bool get canOpenWalletStatement =>
+      canViewFinancials && _activeWalletNetworkId != null;
 
   @override
   void onInit() {
@@ -32,24 +61,49 @@ class PosDetailsController extends GetxController {
     load();
   }
 
-  bool get canDelete => PermissionService.to.can(AppPermissions.posDelete);
-  bool get canViewRelationships =>
-      PermissionService.to.can(AppPermissions.posView);
-  bool get canManageMembers =>
-      PermissionService.to.can(AppPermissions.posMembersView);
+  Future<void> openWalletStatement() async {
+    final currentPos = pos.value;
+    final networkId = _activeWalletNetworkId;
+    if (currentPos == null || !canViewFinancials || networkId == null) return;
+
+    await Get.toNamed<void>(
+      AppRoutes.posWalletStatement,
+      arguments: {'network_id': networkId, 'pos_id': currentPos.posId},
+    );
+  }
+
+  Future<void> editEntity() async {
+    final currentPos = pos.value;
+    if (currentPos == null || !canEdit) return;
+
+    final saved = await CommercialEntityEditFlow.openPos(currentPos);
+    if (saved) await load();
+  }
+
+  Future<void> confirmDelete() async {
+    final currentPos = pos.value;
+    if (currentPos == null || !canDelete || isDeleting.value) return;
+
+    await CustomDialog.showDanger(
+      title: 'تأكيد حذف نقطة البيع',
+      message:
+          'سيتم نقل الكيان إلى المحذوفات مؤقتاً. لن يتم حذف علاقاته أو سجلاته المالية من خلال هذا الإجراء.',
+      confirmLabel: 'نقل إلى المحذوفات',
+      onConfirm: () => deleteEntity(),
+    );
+  }
 
   Future<void> deleteEntity() async {
     final id = posId;
     if (id == null || !canDelete || isDeleting.value) return;
+
     try {
       isDeleting.value = true;
       await CustomAnimationOverlay.showLoading(
         message: 'جاري نقل نقطة البيع إلى المحذوفات...',
       );
-      await _deleteEntity(id);
-      await CustomAnimationOverlay.showSuccess(
-        message: 'تم نقل نقطة البيع إلى المحذوفات بنجاح.',
-      );
+      final result = await _deleteEntity(id);
+      await CustomAnimationOverlay.showSuccess(message: result.message);
       Get.back(result: true);
     } on AppException catch (error) {
       CustomSnackbar.show(
@@ -74,9 +128,11 @@ class PosDetailsController extends GetxController {
   Future<void> load() async {
     final id = posId;
     if (id == null) return;
+
     final revision = ++_revision;
     isLoading.value = true;
     errorMessage.value = null;
+
     try {
       final result = await _getDetails(id);
       if (isClosed || revision != _revision) return;
@@ -86,7 +142,9 @@ class PosDetailsController extends GetxController {
         errorMessage.value = AppException.sanitizeMessage(error);
       }
     } finally {
-      if (!isClosed && revision == _revision) isLoading.value = false;
+      if (!isClosed && revision == _revision) {
+        isLoading.value = false;
+      }
     }
   }
 }
