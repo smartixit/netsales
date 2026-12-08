@@ -72,7 +72,6 @@ class _FakeAuthRepository implements AuthRepository {
     this.directorates = const [],
     this.failGovernorates = false,
     this.failDirectorates = false,
-    this.governoratesLoader,
     this.directoratesLoader,
   });
 
@@ -80,13 +79,11 @@ class _FakeAuthRepository implements AuthRepository {
   final List<DirectorateEntity> directorates;
   bool failGovernorates;
   bool failDirectorates;
-  final Future<List<GovernorateEntity>> Function()? governoratesLoader;
   final Future<List<DirectorateEntity>> Function(int governorateId)?
   directoratesLoader;
 
   @override
   Future<List<GovernorateEntity>> getGovernorates() async {
-    if (governoratesLoader != null) return governoratesLoader!();
     if (failGovernorates) {
       throw const AppException('تعذر تحميل المحافظات');
     }
