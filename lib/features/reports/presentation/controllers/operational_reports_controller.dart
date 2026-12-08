@@ -25,6 +25,7 @@ import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class OperationalReportsController extends GetxController {
   OperationalReportsController({
+    this.lockedReportType,
     required this.getReportCatalogUseCase,
     required this.getReportUseCase,
     required this.getSummaryUseCase,
@@ -43,6 +44,8 @@ class OperationalReportsController extends GetxController {
     required this.updatePresetUseCase,
     required this.deletePresetUseCase,
   });
+
+  final OperationalReportType? lockedReportType;
 
   final GetOperationalReportCatalogUseCase getReportCatalogUseCase;
   final GetOperationalReportUseCase getReportUseCase;
