@@ -542,9 +542,7 @@ class NetworkDirectInvoiceController extends GetxController {
     );
 
     paidAmountController.addListener(() {
-      final normalizedAmount = AmountFormatter.clean(
-        paidAmountController.text,
-      );
+      final normalizedAmount = AmountFormatter.clean(paidAmountController.text);
       final parsed = double.tryParse(normalizedAmount) ?? 0.0;
       paidAmount.value = parsed >= 0 ? parsed : 0.0;
     });
@@ -710,7 +708,7 @@ class NetworkDirectInvoiceController extends GetxController {
     await loadEffectivePackageDiscounts();
   }
 
-  /// تحميل المزيد من باقات الكتالوج (Cursor Pagination)
+  /// تحميل المزيد من كتالوج الباقات (Cursor Pagination)
   Future<void> loadMorePackages() async {
     final netId = activeNetworkId;
     if (netId == null) return;

@@ -474,7 +474,7 @@ class _NetworkRequestCatalogSection
                 ),
               ),
               child: Text(
-                'تمت إضافة جميع باقات الكتالوج المتاحة إلى مسودة الطلب.',
+                'تمت إضافة جميع كتالوج الباقات المتاحة إلى مسودة الطلب.',
                 style: AppTypography.bodySmall.copyWith(
                   color: colors.onSurfaceVariant,
                 ),

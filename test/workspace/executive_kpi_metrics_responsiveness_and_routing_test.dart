@@ -33,7 +33,7 @@ void main() {
     ),
     DashboardMetricData(
       id: 'packages',
-      title: 'باقات الكتالوج',
+      title: 'كتالوج الباقات',
       value: '26',
       unit: 'باقة',
       icon: Icons.widgets_rounded,
@@ -99,7 +99,7 @@ void main() {
         // Full labels and descriptions must be rendered without being completely cut off
         expect(find.text('نقاط البيع'), findsOneWidget);
         expect(find.text('طلبات التوريد'), findsOneWidget);
-        expect(find.text('باقات الكتالوج'), findsOneWidget);
+        expect(find.text('كتالوج الباقات'), findsOneWidget);
         expect(find.text('نشطة 35 · غير نشطة 7'), findsOneWidget);
         expect(find.text('بانتظار الاعتماد 4'), findsOneWidget);
       },
@@ -198,7 +198,7 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text('باقات الكتالوج'));
+      await tester.tap(find.text('كتالوج الباقات'));
       await tester.pumpAndSettle();
 
       expect(packagesTapped, isTrue);

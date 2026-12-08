@@ -39,7 +39,9 @@ class NetworkWorkspaceDashboardMapper {
         const <ChartDataPoint>[];
 
     final analyticsPoints = _mapAnalyticsPoints(overview.analyticsTrend);
-    final distributionSlices = _mapDistributionSlices(overview.financialBreakdown);
+    final distributionSlices = _mapDistributionSlices(
+      overview.financialBreakdown,
+    );
     final ribbonMetrics = _mapRibbonMetrics(
       points: analyticsPoints,
       breakdown: overview.financialBreakdown,
@@ -157,11 +159,11 @@ class NetworkWorkspaceDashboardMapper {
 
     final peak = points.isNotEmpty
         ? points.reduce(
-            (curr, next) =>
-                next.primaryValue > curr.primaryValue ? next : curr,
+            (curr, next) => next.primaryValue > curr.primaryValue ? next : curr,
           )
         : null;
-    final totalSales = breakdown?.salesTotal ??
+    final totalSales =
+        breakdown?.salesTotal ??
         points.fold<double>(0, (sum, p) => sum + p.primaryValue);
     final peakRatio = (totalSales > 0 && peak != null)
         ? ((peak.primaryValue / totalSales) * 100).round()
@@ -178,7 +180,9 @@ class NetworkWorkspaceDashboardMapper {
         ? 'إنفاق متوازن'
         : (expenseRatio <= 70 ? 'إنفاق متوسط' : 'إنفاق مرتفع');
 
-    final avgSales = points.isNotEmpty ? totalSales / points.length : totalSales;
+    final avgSales = points.isNotEmpty
+        ? totalSales / points.length
+        : totalSales;
     final netCashflow = breakdown?.netCashflow ?? 0.0;
     final collectionRate = breakdown?.collectionRate ?? 0.0;
 
@@ -279,20 +283,25 @@ class NetworkWorkspaceDashboardMapper {
             value: AmountFormatter.format(today.amount),
             unit: 'ر.ي',
             icon: Icons.trending_up_rounded,
-            tone: isPositive ? DashboardMetricTone.success : DashboardMetricTone.warning,
+            tone: isPositive
+                ? DashboardMetricTone.success
+                : DashboardMetricTone.warning,
             variant: DashboardMetricVariant.trend,
             trend: DashboardMetricTrend(
               direction: today.growthRate > 0
                   ? DashboardMetricDirection.increase
                   : (today.growthRate < 0
-                      ? DashboardMetricDirection.decrease
-                      : DashboardMetricDirection.unchanged),
-              tone: isPositive ? DashboardMetricTone.success : DashboardMetricTone.danger,
+                        ? DashboardMetricDirection.decrease
+                        : DashboardMetricDirection.unchanged),
+              tone: isPositive
+                  ? DashboardMetricTone.success
+                  : DashboardMetricTone.danger,
               valueLabel: '$growthSign${today.growthRate.toStringAsFixed(1)}%',
               comparisonLabel: '',
             ),
             description: '${today.invoiceCount} فاتورة صادرة',
-            tooltip: 'مقارنة بالأمس (${AmountFormatter.format(today.yesterdayAmount)})',
+            tooltip:
+                'مقارنة بالأمس (${AmountFormatter.format(today.yesterdayAmount)})',
           ),
         );
       } else {
@@ -311,11 +320,13 @@ class NetworkWorkspaceDashboardMapper {
       }
     }
 
-    // 2. رصيد محفظة الشبكة أو باقات الكتالوج
+    // 2. رصيد محفظة الشبكة أو كتالوج الباقات
     if (wallet != null) {
       final String walletDesc;
-      if (wallet.todayCashCollected.isNotEmpty && wallet.todayCashCollected != '0.00') {
-        walletDesc = 'تحصيل اليوم: ${AmountFormatter.format(wallet.todayCashCollected)}';
+      if (wallet.todayCashCollected.isNotEmpty &&
+          wallet.todayCashCollected != '0.00') {
+        walletDesc =
+            'تحصيل اليوم: ${AmountFormatter.format(wallet.todayCashCollected)}';
       } else {
         walletDesc = wallet.isActive ? 'السيولة المتاحة' : 'المحفظة مجمدة';
       }
@@ -336,7 +347,7 @@ class NetworkWorkspaceDashboardMapper {
       items.add(
         DashboardMetricData(
           id: 'packages',
-          title: 'باقات الكتالوج',
+          title: 'كتالوج الباقات',
           value: packages.total.toString(),
           unit: 'باقة',
           icon: Icons.widgets_rounded,
