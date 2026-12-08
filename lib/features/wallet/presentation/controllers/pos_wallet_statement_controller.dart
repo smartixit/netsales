@@ -335,6 +335,8 @@ class PosWalletStatementController extends GetxController
     final nextQuery = query.trim();
     if (searchQuery.value == nextQuery) return;
     searchQuery.value = nextQuery;
+    isPreservingLogs.value = false;
+    logsError.value = null;
     ++_logsRevision;
     nextCursor.value = null;
     hasMore.value = false;
