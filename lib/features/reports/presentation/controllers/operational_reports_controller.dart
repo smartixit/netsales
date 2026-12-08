@@ -187,9 +187,9 @@ class OperationalReportsController extends GetxController {
         catalog.value?.availableTypes ?? const <OperationalReportType>[];
     final lockedType = lockedReportType;
     if (lockedType == null) return catalogTypes;
-    return catalogTypes
-        .where((type) => type == lockedType)
-        .toList(growable: false);
+    return catalogTypes.where((type) => type == lockedType).toList(
+      growable: false,
+    );
   }
 
   OperationalReportCatalogEntry? get selectedReportEntry {
