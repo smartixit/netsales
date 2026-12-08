@@ -354,4 +354,24 @@ void main() {
 
     expect(semanticLabel('9,875'), findsOneWidget);
   });
+
+  testWidgets('renders a single digit in RTL with a non-zero layout box', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      host(
+        const RollingNumber(value: '1'),
+        textDirection: TextDirection.rtl,
+      ),
+    );
+
+    final digit = find.byKey(const ValueKey<int>(0));
+    expect(digit, findsOneWidget);
+    expect(find.descendant(of: digit, matching: find.text('1')), findsOneWidget);
+    final size = tester.getSize(digit);
+    expect(size.width, greaterThan(0));
+    expect(size.height, greaterThan(0));
+    expect(semanticLabel('1'), findsOneWidget);
+  });
+
 }
