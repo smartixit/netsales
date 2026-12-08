@@ -120,13 +120,6 @@ class _CustomAnalyticsDonutChartState extends State<CustomAnalyticsDonutChart> {
     final hasSelection =
         _selectedIndex >= 0 && _selectedIndex < validSlices.length;
     final selectedSlice = hasSelection ? validSlices[_selectedIndex] : null;
-    final selectedColor = selectedSlice == null
-        ? null
-        : AnalyticsHubColorResolver.resolve(
-            colors: colors,
-            role: selectedSlice.colorRole,
-            override: selectedSlice.color,
-          );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -213,7 +206,7 @@ class _CenterHud extends StatelessWidget {
       duration: AppMotion.duration(context, AppMotion.fast),
       child: selectedSlice != null
           ? KeyedSubtree(
-              key: ValueKey('hud_slice_${selectedSlice!.id}'),
+              key: ValueKey('hud_slice_${selectedSlice.id}'),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -230,13 +223,13 @@ class _CenterHud extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          selectedSlice!.icon,
+                          selectedSlice.icon,
                           size: 10.sp,
                           color: selectedColor!,
                         ),
                         SizedBox(width: 4.w),
                         Text(
-                          selectedSlice!.label,
+                          selectedSlice.label,
                           style: TextStyle(
                             fontSize: 9.5.sp,
                             fontWeight: FontWeight.bold,
@@ -248,7 +241,7 @@ class _CenterHud extends StatelessWidget {
                   ),
                   SizedBox(height: 3.h),
                   Text(
-                    '${AmountFormatter.formatValue(selectedSlice!.amount, decimalPlaces: 0)} ${config.unitLabel}',
+                    '${AmountFormatter.formatValue(selectedSlice.amount, decimalPlaces: 0)} ${config.unitLabel}',
                     style: TextStyle(
                       fontSize: 13.sp,
                       fontWeight: FontWeight.w900,
@@ -256,7 +249,7 @@ class _CenterHud extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    '${grandTotal > 0 ? ((selectedSlice!.amount / grandTotal) * 100).toStringAsFixed(1) : '0.0'}% من الهيكل',
+                    '${grandTotal > 0 ? ((selectedSlice.amount / grandTotal) * 100).toStringAsFixed(1) : '0.0'}% من الهيكل',
                     style: TextStyle(
                       fontSize: 9.sp,
                       fontWeight: FontWeight.w700,
