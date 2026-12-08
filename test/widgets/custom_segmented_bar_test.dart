@@ -4,10 +4,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/widgets/indicators/custom_segmented_bar.dart';
 
-Widget _harness({
-  required double width,
-  required bool scrollable,
-}) {
+Widget _harness({required double width, required bool scrollable}) {
   return ScreenUtilInit(
     designSize: const Size(375, 812),
     builder: (context, child) => MaterialApp(

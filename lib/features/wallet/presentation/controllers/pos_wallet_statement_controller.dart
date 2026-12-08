@@ -120,9 +120,7 @@ class PosWalletStatementController extends GetxController
       PosWalletRecordAction.deposit,
     if (PermissionService.to.can(AppPermissions.posWalletsWithdraw))
       PosWalletRecordAction.withdraw,
-    if (PermissionService.to.can(
-      AppPermissions.posWalletsTransferFromNetwork,
-    ))
+    if (PermissionService.to.can(AppPermissions.posWalletsTransferFromNetwork))
       PosWalletRecordAction.transferFromNetwork,
   ];
 
@@ -137,8 +135,7 @@ class PosWalletStatementController extends GetxController
 
   /// تغيير نوع الحركة دون إعادة إنشاء النموذج أو فقدان مدخلاته.
   void selectRecordAction(PosWalletRecordAction action) {
-    if (isSubmittingRecord.value ||
-        !availableRecordActions.contains(action)) {
+    if (isSubmittingRecord.value || !availableRecordActions.contains(action)) {
       return;
     }
     selectedRecordAction.value = action;

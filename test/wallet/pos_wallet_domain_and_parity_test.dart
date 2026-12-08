@@ -817,40 +817,45 @@ void main() {
       },
     );
 
-    test('filters actions by permission and preserves form input when switching', () {
-      _grantPosPermissions([
-        AppPermissions.posWalletsDeposit,
-        AppPermissions.posWalletsWithdraw,
-      ]);
-      controller.prepareRecordSheet();
+    test(
+      'filters actions by permission and preserves form input when switching',
+      () {
+        _grantPosPermissions([
+          AppPermissions.posWalletsDeposit,
+          AppPermissions.posWalletsWithdraw,
+        ]);
+        controller.prepareRecordSheet();
 
-      expect(controller.availableRecordActions, [
-        PosWalletRecordAction.deposit,
-        PosWalletRecordAction.withdraw,
-      ]);
-      expect(
-        controller.selectedRecordAction.value,
-        PosWalletRecordAction.deposit,
-      );
+        expect(controller.availableRecordActions, [
+          PosWalletRecordAction.deposit,
+          PosWalletRecordAction.withdraw,
+        ]);
+        expect(
+          controller.selectedRecordAction.value,
+          PosWalletRecordAction.deposit,
+        );
 
-      controller.recordAmountController.text = '275.50';
-      controller.recordStatementController.text = 'إيداع تجريبي';
+        controller.recordAmountController.text = '275.50';
+        controller.recordStatementController.text = 'إيداع تجريبي';
 
-      controller.selectRecordAction(PosWalletRecordAction.withdraw);
+        controller.selectRecordAction(PosWalletRecordAction.withdraw);
 
-      expect(
-        controller.selectedRecordAction.value,
-        PosWalletRecordAction.withdraw,
-      );
-      expect(controller.recordAmountController.text, '275.50');
-      expect(controller.recordStatementController.text, 'إيداع تجريبي');
-      expect(controller.selectedOperationType.value, isNull);
+        expect(
+          controller.selectedRecordAction.value,
+          PosWalletRecordAction.withdraw,
+        );
+        expect(controller.recordAmountController.text, '275.50');
+        expect(controller.recordStatementController.text, 'إيداع تجريبي');
+        expect(controller.selectedOperationType.value, isNull);
 
-      controller.selectRecordAction(PosWalletRecordAction.transferFromNetwork);
-      expect(
-        controller.selectedRecordAction.value,
-        PosWalletRecordAction.withdraw,
-      );
-    });
+        controller.selectRecordAction(
+          PosWalletRecordAction.transferFromNetwork,
+        );
+        expect(
+          controller.selectedRecordAction.value,
+          PosWalletRecordAction.withdraw,
+        );
+      },
+    );
   });
 }

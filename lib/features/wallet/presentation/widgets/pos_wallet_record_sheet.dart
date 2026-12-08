@@ -60,44 +60,41 @@ class PosWalletRecordSheet extends StatelessWidget {
         controller: controller,
         availableActions: availableActions,
       ),
-      stickyFooter: Obx(
-        () {
-          final isSubmitting = controller.isSubmittingRecord.value;
-          final hasSelectedAction =
-              controller.selectedRecordAction.value != null;
+      stickyFooter: Obx(() {
+        final isSubmitting = controller.isSubmittingRecord.value;
+        final hasSelectedAction = controller.selectedRecordAction.value != null;
 
-          return Padding(
-            padding: EdgeInsets.only(
-              left: AppSpacing.cardPadding,
-              right: AppSpacing.cardPadding,
-              bottom: AppSpacing.sm,
-            ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: CustomButton.outline(
-                    text: 'إلغاء',
-                    onPressed: isSubmitting ? null : () => Get.back<void>(),
-                  ),
+        return Padding(
+          padding: EdgeInsets.only(
+            left: AppSpacing.cardPadding,
+            right: AppSpacing.cardPadding,
+            bottom: AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: CustomButton.outline(
+                  text: 'إلغاء',
+                  onPressed: isSubmitting ? null : () => Get.back<void>(),
                 ),
-                SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: CustomButton.primary(
-                    text: 'تأكيد الحركة',
-                    prefix: Icons.check_rounded,
-                    loading: isSubmitting,
-                    enabled: !isSubmitting && hasSelectedAction,
-                    onPressed: () async {
-                      final success = await controller.submitRecord();
-                      if (success) Get.back<void>();
-                    },
-                  ),
+              ),
+              SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: CustomButton.primary(
+                  text: 'تأكيد الحركة',
+                  prefix: Icons.check_rounded,
+                  loading: isSubmitting,
+                  enabled: !isSubmitting && hasSelectedAction,
+                  onPressed: () async {
+                    final success = await controller.submitRecord();
+                    if (success) Get.back<void>();
+                  },
                 ),
-              ],
-            ),
-          );
-        },
-      ),
+              ),
+            ],
+          ),
+        );
+      }),
     );
   }
 
@@ -114,8 +111,7 @@ class PosWalletRecordSheet extends StatelessWidget {
           'سيضاف المبلغ إلى رصيد نقطة البيع ويُنشأ قيد إيداع.',
         PosWalletRecordAction.withdraw =>
           'سيخصم المبلغ من رصيد نقطة البيع وفق السقف الائتماني المعتمد.',
-        PosWalletRecordAction.transferFromNetwork =>
-          'سيخصم المبلغ من خزينة الشبكة ويضاف إلى نقطة البيع مع إنشاء القيدين المرتبطين.',
+        PosWalletRecordAction.transferFromNetwork => 'سيخصم المبلغ من خزينة الشبكة ويضاف إلى نقطة البيع مع إنشاء القيدين المرتبطين.',
       };
 
       return Padding(
