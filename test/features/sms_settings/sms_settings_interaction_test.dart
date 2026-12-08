@@ -249,6 +249,10 @@ void main() {
       expect(controller.isLoading.value, isFalse);
       expect(controller.overview.value, same(previousOverview));
       expect(controller.errorMessage.value, isNotNull);
+      expect(controller.canMutateOverview, isFalse);
+
+      await controller.toggleNetwork(7, false);
+      expect(repository.networkUpdates, isEmpty);
     });
 
     test('locks provider-wide switches until the mutation finishes', () async {
