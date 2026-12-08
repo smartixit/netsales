@@ -21,8 +21,8 @@ class PosInfoCard extends GetView<RegisterPosController> {
     nameHint: 'مثال: سوبرماركت الأمانة / مركز النور',
     nameIcon: Icons.store_outlined,
     locationFields: AdministrativeLocationFields(
-                  state: controller.locationState,
-                ),
+      state: controller.locationState,
+    ),
     addressController: controller.posAddressController,
     addressHint: 'مثال: الشارع العام، بجوار مسجد الفاروق',
     addressFieldName: 'عنوان نقطة البيع',
