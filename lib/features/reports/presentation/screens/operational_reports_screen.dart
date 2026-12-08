@@ -30,8 +30,14 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
     this.embedded = false,
     this.showHeroCard = true,
     this.initialReportType,
+    this.controllerTag,
     super.key,
   });
+
+  final String? controllerTag;
+
+  @override
+  String? get tag => controllerTag;
 
   final int? networkId;
   final int? posId;
