@@ -55,6 +55,7 @@ class PosWalletStatementController extends GetxController
   final RxBool isRefreshingWallet = false.obs;
   final RxBool isLoadingLogs = true.obs;
   final RxBool isLoadingMore = false.obs;
+  final RxBool isPreservingLogs = false.obs;
   final RxBool isSubmittingRecord = false.obs;
   final RxBool isBalanceHidden = false.obs;
   final RxnString errorMessage = RxnString();
@@ -179,7 +180,7 @@ class PosWalletStatementController extends GetxController
       );
       if (isClosed || revision != _walletRevision) return;
       wallet.value = result;
-      await loadLogs(refresh: true);
+      await loadLogs(refresh: true, preserveExisting: isRefresh);
     } catch (error) {
       if (isClosed || revision != _walletRevision) return;
       errorMessage.value = AppException.sanitizeMessage(error);
@@ -192,7 +193,10 @@ class PosWalletStatementController extends GetxController
   }
 
   /// جلب صفحة دفتر الأستاذ من الخادم باستخدام المرشحات الحالية ومؤشر الصفحة.
-  Future<void> loadLogs({bool refresh = true}) async {
+  Future<void> loadLogs({
+    bool refresh = true,
+    bool preserveExisting = false,
+  }) async {
     if (refresh) {
       _searchDebounceTimer?.cancel();
       _searchDebounceTimer = null;
@@ -200,7 +204,10 @@ class PosWalletStatementController extends GetxController
     final currentWallet = wallet.value;
     if (currentWallet == null) return;
     if (!refresh &&
-        (isLoadingLogs.value || isLoadingMore.value || !hasMore.value)) {
+        (isLoadingLogs.value ||
+            isLoadingMore.value ||
+            isPreservingLogs.value ||
+            !hasMore.value)) {
       return;
     }
 
@@ -211,14 +218,19 @@ class PosWalletStatementController extends GetxController
     final to = toDate.value;
     final search = searchQuery.value.trim();
     final cursor = refresh ? null : nextCursor.value;
+    final preserveCurrentPage =
+        refresh && preserveExisting && logs.isNotEmpty && !isLoadingLogs.value;
 
     if (refresh) {
-      isLoadingLogs.value = true;
+      isLoadingLogs.value = !preserveCurrentPage;
+      isPreservingLogs.value = preserveCurrentPage;
       isLoadingMore.value = false;
       logsError.value = null;
       loadMoreError.value = null;
-      nextCursor.value = null;
-      hasMore.value = false;
+      if (!preserveCurrentPage) {
+        nextCursor.value = null;
+        hasMore.value = false;
+      }
     } else {
       isLoadingMore.value = true;
       loadMoreError.value = null;
@@ -255,6 +267,7 @@ class PosWalletStatementController extends GetxController
       }
       nextCursor.value = page.nextCursor;
       hasMore.value = page.hasMore;
+      isPreservingLogs.value = false;
       logsError.value = null;
       loadMoreError.value = null;
     } catch (error) {
@@ -262,6 +275,7 @@ class PosWalletStatementController extends GetxController
       final message = AppException.sanitizeMessage(error);
       if (refresh) {
         logsError.value = message;
+        isPreservingLogs.value = preserveCurrentPage && logs.isNotEmpty;
       } else {
         loadMoreError.value = message;
       }
@@ -269,6 +283,7 @@ class PosWalletStatementController extends GetxController
       if (!isClosed && revision == _logsRevision) {
         isLoadingLogs.value = false;
         isLoadingMore.value = false;
+        if (logsError.value == null) isPreservingLogs.value = false;
       }
     }
   }
@@ -385,7 +400,6 @@ class PosWalletStatementController extends GetxController
         wallet.value = result.wallet;
         creditLimitController.text =
             result.wallet.creditLimit?.toStringAsFixed(2) ?? '';
-        await loadLogs(refresh: true);
       }
     } on AppException catch (error) {
       if (!submitted && !isClosed) {
@@ -484,9 +498,20 @@ class PosWalletStatementController extends GetxController
         recordAmountController.clear();
         recordStatementController.clear();
 
-        // A ledger refresh failure is handled by loadLogs and must not
-        // invalidate the completed financial operation.
-        await loadLogs(refresh: true);
+        final createdLog = result.log;
+        if (createdLog != null &&
+            createdLog.walletId == currentWallet.walletId &&
+            createdLog.logId > 0 &&
+            !hasActiveFilters) {
+          logs.removeWhere((entry) => entry.logId == createdLog.logId);
+          logs.insert(0, createdLog);
+          logsError.value = null;
+          isPreservingLogs.value = false;
+        } else {
+          // Re-read the server-filtered first page when local insertion would
+          // violate the active filters, without hiding the current ledger.
+          await loadLogs(refresh: true, preserveExisting: true);
+        }
       }
     } on AppException catch (error) {
       if (!submitted && !isClosed) {
