@@ -27,19 +27,13 @@ void main() {
     test('preserves the backend network deletion message', () async {
       final result = await repository.deleteNetwork(14);
 
-      expect(
-        result.message,
-        _DeleteMessageRemoteDataSource.networkMessage,
-      );
+      expect(result.message, _DeleteMessageRemoteDataSource.networkMessage);
     });
 
     test('preserves the backend POS deletion message', () async {
       final result = await repository.deletePos(29);
 
-      expect(
-        result.message,
-        _DeleteMessageRemoteDataSource.posMessage,
-      );
+      expect(result.message, _DeleteMessageRemoteDataSource.posMessage);
     });
   });
 }
