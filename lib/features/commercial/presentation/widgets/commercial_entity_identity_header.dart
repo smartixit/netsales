@@ -1,0 +1,112 @@
+import 'package:flutter/material.dart';
+import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/widgets/cards/custom_surface_card.dart';
+import 'package:netsales/widgets/images/custom_cached_image.dart';
+
+/// Shared visual identity for Network and POS detail pages.
+class CommercialEntityIdentityHeader extends StatelessWidget {
+  const CommercialEntityIdentityHeader({
+    super.key,
+    required this.name,
+    required this.reference,
+    required this.logoUrl,
+    required this.statusBadge,
+    required this.fallbackIcon,
+    required this.onCopyReference,
+  });
+
+  final String name;
+  final String reference;
+  final String? logoUrl;
+  final Widget statusBadge;
+  final IconData fallbackIcon;
+  final VoidCallback onCopyReference;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+
+    return CustomSurfaceCard(
+      icon: fallbackIcon,
+      iconColor: colors.primary.withValues(alpha: 0.05),
+      padding: EdgeInsets.all(AppSpacing.md),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          CustomCachedImage.logo(
+            url: logoUrl,
+            size: 68,
+            fallbackText: name,
+          ),
+          AppSpacing.hMd,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  name,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                AppSpacing.vXs,
+                Wrap(
+                  spacing: AppSpacing.xs,
+                  runSpacing: AppSpacing.xs,
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  children: [
+                    statusBadge,
+                    Semantics(
+                      button: true,
+                      label: 'نسخ المعرف التجاري $reference',
+                      child: Material(
+                        color: colors.surfaceContainerHighest,
+                        borderRadius: BorderRadius.circular(8),
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(8),
+                          onTap: onCopyReference,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xxs,
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.tag_rounded,
+                                  size: 13,
+                                  color: colors.onSurfaceVariant,
+                                ),
+                                const SizedBox(width: 4),
+                                Text(
+                                  reference,
+                                  style: Theme.of(context).textTheme.labelMedium
+                                      ?.copyWith(
+                                        color: colors.onSurfaceVariant,
+                                      ),
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.copy_rounded,
+                                  size: 12,
+                                  color: colors.onSurfaceVariant,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
