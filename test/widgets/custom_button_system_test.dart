@@ -397,6 +397,34 @@ void main() {
       expect(tester.widget<AnimatedScale>(scaleFinder).scale, 1);
     });
 
+    testWidgets('can disable press scaling without disabling the tap', (
+      tester,
+    ) async {
+      var calls = 0;
+      await tester.pumpWidget(
+        _harness(
+          child: CustomButton.primary(
+            text: 'No scale',
+            enableScaleAnimation: false,
+            enableFeedback: false,
+            onPressed: () => calls++,
+          ),
+        ),
+      );
+
+      final scaleFinder = find.ancestor(
+        of: find.byType(InkWell),
+        matching: find.byType(AnimatedScale),
+      ).first;
+      final gesture = await tester.press(find.byType(InkWell));
+      await tester.pump();
+      expect(tester.widget<AnimatedScale>(scaleFinder).scale, 1);
+
+      await gesture.up();
+      await tester.pump();
+      expect(calls, 1);
+    });
+
     testWidgets('activates from the keyboard after focus traversal', (
       tester,
     ) async {
