@@ -29,7 +29,7 @@ class MembershipSearchFilterBar extends StatelessWidget {
       () {
         final kpiCards = [
           CustomKpiCardData(
-            label: controller.hasServerSummary ? 'الكل' : 'الكل (المحمّل)',
+            label: controller.hasServerSummary ? 'الكل' : 'الكل',
             count: controller.totalMembersCount,
             icon: Icons.people_alt_rounded,
             accentColor: colors.primary,
