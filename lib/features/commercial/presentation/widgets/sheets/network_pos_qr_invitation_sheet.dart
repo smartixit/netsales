@@ -57,253 +57,250 @@ class NetworkPosQrInvitationSheet extends StatelessWidget {
     return Stack(
       clipBehavior: Clip.none,
       children: [
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: AppSpacing.md),
-          child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Container(
-            padding: EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(18.r),
-              border: Border.all(color: colors.outlineVariant),
-            ),
-            child: Row(
-              children: [
-                Icon(Icons.hub_rounded, color: colors.primary, size: 26.r),
-                SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'الجهة المرتبطة بالدعوة',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      SizedBox(height: 3.h),
-                      Text(
-                        'الشبكة',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      Text(
-                        networkName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.titleSmall.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      SizedBox(height: AppSpacing.xs),
-                      Text(
-                        'نقطة البيع المستهدفة',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      Text(
-                        posName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTypography.titleSmall.copyWith(
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(Icons.verified_rounded, color: colors.primary),
-              ],
-            ),
-          ),
-          SizedBox(height: AppSpacing.md),
-          Center(
-            child: Container(
-              padding: EdgeInsets.all(AppSpacing.md),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(22.r),
-                border: Border.all(
-                  color: colors.primary.withValues(alpha: .2),
-                  width: 1.5,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withValues(alpha: .06),
-                    blurRadius: 18,
-                    offset: const Offset(0, 7),
-                  ),
-                ],
-              ),
-              child: CustomQrCode(
-                data: challenge.payload,
-                size: 224.r,
-                errorCorrectLevel: QrCodeService.highErrorCorrectionLevel,
-                decoration: QrCodeService.brandDecoration,
-                semanticsLabel: 'رمز دعوة ربط تجارية',
-              ),
-            ),
-          ),
-          SizedBox(height: AppSpacing.md),
-          Obx(() {
-            final status = invitationStatus.value;
-            final presentation =
-                EnumPresentationRegistry.resolveLinkingChallengeStatus(status);
-            return Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                CustomStatusBadge(
-                  label: presentation.label,
-                  tone: presentation.tone,
-                  icon: presentation.icon,
-                ),
-                SizedBox(width: AppSpacing.sm),
-                Flexible(
-                  child: Text(
-                    invitationRemainingLabel(),
-                    style: AppTypography.labelSmall.copyWith(
-                      color: colors.onSurfaceVariant,
-                    ),
-                  ),
-                ),
-              ],
-            );
-          }),
-          SizedBox(height: AppSpacing.xs),
-          Obx(
-            () => Text(
-              'ينتهي في: ${invitationExpiresAtLabel()}',
-              textAlign: TextAlign.center,
-              style: AppTypography.labelSmall.copyWith(
-                color: colors.onSurfaceVariant,
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-          ),
-          Obx(() {
-            final error = invitationStatusRefreshError.value;
-            if (error == null) return const SizedBox.shrink();
-            return Padding(
-              padding: EdgeInsets.only(top: AppSpacing.xs),
-              child: Text(
-                error,
-                textAlign: TextAlign.center,
-                style: AppTypography.labelSmall.copyWith(
-                  color: colors.onSurfaceVariant,
-                ),
-              ),
-            );
-          }),
-          SizedBox(height: AppSpacing.sm),
-          Text(
-            'اطلب من نقطة البيع فتح ماسح QR داخل تطبيق NetSales ومسح الرمز لإتمام الربط.',
-            textAlign: TextAlign.center,
-            style: AppTypography.bodySmall.copyWith(
-              color: colors.onSurfaceVariant,
-              height: 1.45,
-            ),
-          ),
-          SizedBox(height: AppSpacing.md),
-          Obx(() {
-            final isActive = isInvitationActive();
-            final isExporting = isExportingInvitation.value;
-            final isRevoking = isRevokingInvitation.value;
-            return Row(
-              children: [
-                Expanded(
-                  child: CustomButton.primary(
-                    text: 'مشاركة البطاقة',
-                    icon: Icons.share_rounded,
-                    size: AppButtonSize.medium,
-                    loading: isExporting,
-                    onPressed: isActive && !isExporting && !isRevoking
-                        ? () => onShare(
-                            () => RepaintBoundaryCaptureService.capture(
-                              context: context,
-                              boundaryKey: _shareCardKey,
-                              preloadAsset: 'assets/images/brand_icon.png',
-                            ),
-                          )
-                        : null,
-                  ),
-                ),
-                SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: CustomButton.outline(
-                    text: 'حفظ الصورة',
-                    icon: Icons.download_rounded,
-                    size: AppButtonSize.medium,
-                    loading: isExporting,
-                    onPressed: isActive && !isExporting && !isRevoking
-                        ? () => onSave(
-                            () => RepaintBoundaryCaptureService.capture(
-                              context: context,
-                              boundaryKey: _shareCardKey,
-                              preloadAsset: 'assets/images/brand_icon.png',
-                            ),
-                          )
-                        : null,
-                  ),
-                ),
-              ],
-            );
-          }),
-          SizedBox(height: AppSpacing.sm),
-          Obx(() {
-            final status = invitationStatus.value;
-            if (status == LinkingChallengeStatus.pending) {
-              final revoking =
-                  isRevokingInvitation.value || isExportingInvitation.value;
-              return Column(
+        Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  CustomButton.outline(
-                    text: 'إلغاء الدعوة',
-                    icon: Icons.block_rounded,
-                    size: AppButtonSize.medium,
-                    loading: revoking,
-                    onPressed: revoking ? null : onRevoke,
-                  ),
-                  if (!isInvitationActive()) ...[
-                    SizedBox(height: AppSpacing.xs),
+        Container(
+          padding: EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(color: colors.outlineVariant),
+          ),
+          child: Row(
+            children: [
+              Icon(Icons.hub_rounded, color: colors.primary, size: 26.r),
+              SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     Text(
-                      'انتهى الوقت المعروض محلياً؛ جارٍ انتظار تأكيد الحالة من الخادم.',
-                      textAlign: TextAlign.center,
-                      style: AppTypography.bodySmall.copyWith(
+                      'الجهة المرتبطة بالدعوة',
+                      style: AppTypography.labelSmall.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
                     ),
+                    SizedBox(height: 3.h),
+                    Text(
+                      'الشبكة',
+                      style: AppTypography.labelSmall.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      networkName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.titleSmall.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    SizedBox(height: AppSpacing.xs),
+                    Text(
+                      'نقطة البيع المستهدفة',
+                      style: AppTypography.labelSmall.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    Text(
+                      posName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTypography.titleSmall.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                   ],
-                ],
-              );
-            }
-            final message = switch (status) {
-              LinkingChallengeStatus.consumed =>
-                'تم استخدام الدعوة وإتمام الارتباط.',
-              LinkingChallengeStatus.expired =>
-                'انتهت صلاحية الدعوة وفق تأكيد الخادم.',
-              LinkingChallengeStatus.revoked =>
-                'ألغى مالك الشبكة هذه الدعوة.',
-              LinkingChallengeStatus.pending =>
-                'انتهى الوقت المعروض محلياً؛ جارٍ انتظار تأكيد الحالة من الخادم.',
-              LinkingChallengeStatus.unknown =>
-                'تعذر التحقق من حالة الدعوة؛ لا يمكن مشاركتها.',
-            };
-            return Text(
-              message,
+                ),
+              ),
+              Icon(Icons.verified_rounded, color: colors.primary),
+            ],
+          ),
+        ),
+        SizedBox(height: AppSpacing.md),
+        Center(
+          child: Container(
+            padding: EdgeInsets.all(AppSpacing.md),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(22.r),
+              border: Border.all(
+                color: colors.primary.withValues(alpha: .2),
+                width: 1.5,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black.withValues(alpha: .06),
+                  blurRadius: 18,
+                  offset: const Offset(0, 7),
+                ),
+              ],
+            ),
+            child: CustomQrCode(
+              data: challenge.payload,
+              size: 224.r,
+              errorCorrectLevel: QrCodeService.highErrorCorrectionLevel,
+              decoration: QrCodeService.brandDecoration,
+              semanticsLabel: 'رمز دعوة ربط تجارية',
+            ),
+          ),
+        ),
+        SizedBox(height: AppSpacing.md),
+        Obx(() {
+          final status = invitationStatus.value;
+          final presentation =
+              EnumPresentationRegistry.resolveLinkingChallengeStatus(status);
+          return Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              CustomStatusBadge(
+                label: presentation.label,
+                tone: presentation.tone,
+                icon: presentation.icon,
+              ),
+              SizedBox(width: AppSpacing.sm),
+              Flexible(
+                child: Text(
+                  invitationRemainingLabel(),
+                  style: AppTypography.labelSmall.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          );
+        }),
+        SizedBox(height: AppSpacing.xs),
+        Obx(
+          () => Text(
+            'ينتهي في: ${invitationExpiresAtLabel()}',
+            textAlign: TextAlign.center,
+            style: AppTypography.labelSmall.copyWith(
+              color: colors.onSurfaceVariant,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ),
+        Obx(() {
+          final error = invitationStatusRefreshError.value;
+          if (error == null) return const SizedBox.shrink();
+          return Padding(
+            padding: EdgeInsets.only(top: AppSpacing.xs),
+            child: Text(
+              error,
               textAlign: TextAlign.center,
-              style: AppTypography.bodySmall.copyWith(
+              style: AppTypography.labelSmall.copyWith(
                 color: colors.onSurfaceVariant,
               ),
-            );
-          }),
-          SizedBox(height: AppSpacing.md),
-        ],
+            ),
+          );
+        }),
+        SizedBox(height: AppSpacing.sm),
+        Text(
+          'اطلب من نقطة البيع فتح ماسح QR داخل تطبيق NetSales ومسح الرمز لإتمام الربط.',
+          textAlign: TextAlign.center,
+          style: AppTypography.bodySmall.copyWith(
+            color: colors.onSurfaceVariant,
+            height: 1.45,
           ),
+        ),
+        SizedBox(height: AppSpacing.md),
+        Obx(() {
+          final isActive = isInvitationActive();
+          final isExporting = isExportingInvitation.value;
+          final isRevoking = isRevokingInvitation.value;
+          return Row(
+            children: [
+              Expanded(
+                child: CustomButton.primary(
+                  text: 'مشاركة البطاقة',
+                  icon: Icons.share_rounded,
+                  size: AppButtonSize.medium,
+                  loading: isExporting,
+                  onPressed: isActive && !isExporting && !isRevoking
+                      ? () => onShare(
+                          () => RepaintBoundaryCaptureService.capture(
+                            context: context,
+                            boundaryKey: _shareCardKey,
+                            preloadAsset: 'assets/images/brand_icon.png',
+                          ),
+                        )
+                      : null,
+                ),
+              ),
+              SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: CustomButton.outline(
+                  text: 'حفظ الصورة',
+                  icon: Icons.download_rounded,
+                  size: AppButtonSize.medium,
+                  loading: isExporting,
+                  onPressed: isActive && !isExporting && !isRevoking
+                      ? () => onSave(
+                          () => RepaintBoundaryCaptureService.capture(
+                            context: context,
+                            boundaryKey: _shareCardKey,
+                            preloadAsset: 'assets/images/brand_icon.png',
+                          ),
+                        )
+                      : null,
+                ),
+              ),
+            ],
+          );
+        }),
+        SizedBox(height: AppSpacing.sm),
+        Obx(() {
+          final status = invitationStatus.value;
+          if (status == LinkingChallengeStatus.pending) {
+            final revoking =
+                isRevokingInvitation.value || isExportingInvitation.value;
+            return Column(
+              children: [
+                CustomButton.outline(
+                  text: 'إلغاء الدعوة',
+                  icon: Icons.block_rounded,
+                  size: AppButtonSize.medium,
+                  loading: revoking,
+                  onPressed: revoking ? null : onRevoke,
+                ),
+                if (!isInvitationActive()) ...[
+                  SizedBox(height: AppSpacing.xs),
+                  Text(
+                    'انتهى الوقت المعروض محلياً؛ جارٍ انتظار تأكيد الحالة من الخادم.',
+                    textAlign: TextAlign.center,
+                    style: AppTypography.bodySmall.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
+              ],
+            );
+          }
+          final message = switch (status) {
+            LinkingChallengeStatus.consumed =>
+              'تم استخدام الدعوة وإتمام الارتباط.',
+            LinkingChallengeStatus.expired =>
+              'انتهت صلاحية الدعوة وفق تأكيد الخادم.',
+            LinkingChallengeStatus.revoked =>
+              'ألغى مالك الشبكة هذه الدعوة.',
+            LinkingChallengeStatus.pending =>
+              'انتهى الوقت المعروض محلياً؛ جارٍ انتظار تأكيد الحالة من الخادم.',
+            LinkingChallengeStatus.unknown =>
+              'تعذر التحقق من حالة الدعوة؛ لا يمكن مشاركتها.',
+          };
+          return Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppTypography.bodySmall.copyWith(
+              color: colors.onSurfaceVariant,
+            ),
+          );
+        }),
+        SizedBox(height: AppSpacing.md),
+                ],
         ),
         Obx(() {
           if (!isExportingInvitation.value) return const SizedBox.shrink();
