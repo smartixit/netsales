@@ -35,25 +35,11 @@ class CustomSegmentItem {
 // ─────────────────────────────────────────────────────────────────────────────
 /// شريط تبويب قطاعي قابل لإعادة الاستخدام بالكامل (Generic Segmented Tab Bar).
 ///
-/// ## مميزاته:
-/// - لا يحمل أي مرجع لـ Feature أو Controller محدد.
-/// - يقبل قائمة [CustomSegmentItem] ليُنشئ الأزرار تلقائياً.
-/// - يدعم شارات العداد الحية بألوان متكيفة (primary / warning / neutral).
-/// - يدعم أيقونة اختيارية لكل قطاع.
-/// - كافة الأبعاد تعتمد على [AppSpacing] و [AppRadius] و [flutter_screenutil].
-/// - الحركة الانتقالية عبر [AnimatedContainer] بدون أي [Duration] سحري.
+/// الوضع الافتراضي يحافظ على توزيع القطاعات بالتساوي. عند تفعيل [scrollable]
+/// تتحول القطاعات إلى عرض أفقي قابل للتمرير، بعرض طبيعي مضبوط بحد أدنى وأقصى؛
+/// ويظهر التمرير فقط عندما يتجاوز المحتوى المساحة المتاحة.
 ///
-/// ## مثال الاستخدام:
-/// ```dart
-/// CustomSegmentedBar(
-///   selectedIndex: controller.activeSegmentIndex.value,
-///   onSegmentChanged: controller.changeSegment,
-///   items: const [
-///     CustomSegmentItem(label: 'فواتير المبيعات', count: 12),
-///     CustomSegmentItem(label: 'طلبات الكروت', count: 3, highlightBadge: true),
-///   ],
-/// )
-/// ```
+/// لا يحمل المكون أي حالة داخلية أو مرجعاً إلى Feature أو Controller محدد.
 class CustomSegmentedBar extends StatelessWidget {
   /// الفهرس النشط حالياً.
   final int selectedIndex;
@@ -64,11 +50,20 @@ class CustomSegmentedBar extends StatelessWidget {
   /// قائمة القطاعات المطلوب عرضها.
   final List<CustomSegmentItem> items;
 
-  /// Padding خارجي إجباري للحاوية — القيمة الافتراضية تتبع [AppSpacing].
+  /// Padding خارجي للحاوية — القيمة الافتراضية تتبع [AppSpacing].
   final EdgeInsetsGeometry? padding;
 
   /// Uses tighter horizontal insets while preserving a 44 logical-pixel touch target.
   final bool compact;
+
+  /// Enables a single horizontal row that scrolls only when its contents overflow.
+  final bool scrollable;
+
+  /// Minimum width of each segment while [scrollable] is enabled.
+  final double minSegmentWidth;
+
+  /// Maximum width reserved for a segment label while [scrollable] is enabled.
+  final double maxSegmentWidth;
 
   const CustomSegmentedBar({
     super.key,
@@ -77,10 +72,15 @@ class CustomSegmentedBar extends StatelessWidget {
     required this.items,
     this.padding,
     this.compact = false,
+    this.scrollable = false,
+    this.minSegmentWidth = 112,
+    this.maxSegmentWidth = 184,
   }) : assert(
          items.length >= 2,
          'CustomSegmentedBar requires at least 2 items',
-       );
+       ),
+       assert(minSegmentWidth > 0),
+       assert(maxSegmentWidth > 0);
 
   @override
   Widget build(BuildContext context) {
@@ -93,21 +93,47 @@ class CustomSegmentedBar extends StatelessWidget {
         borderRadius: AppRadius.lgRadius,
         border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.3)),
       ),
-      child: Row(
-        children: [
-          for (int i = 0; i < items.length; i++) ...[
-            if (i > 0) AppSpacing.hXs,
-            Expanded(
-              child: _SegmentTab(
-                item: items[i],
-                isSelected: selectedIndex == i,
-                onTap: () => onSegmentChanged(i),
-                compact: compact,
+      child: scrollable
+          ? SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              physics: const BouncingScrollPhysics(),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  for (int i = 0; i < items.length; i++) ...[
+                    if (i > 0) AppSpacing.hXs,
+                    ConstrainedBox(
+                      constraints: BoxConstraints(minWidth: minSegmentWidth),
+                      child: _SegmentTab(
+                        item: items[i],
+                        isSelected: selectedIndex == i,
+                        onTap: () => onSegmentChanged(i),
+                        compact: compact,
+                        scrollable: true,
+                        maxSegmentWidth: maxSegmentWidth,
+                      ),
+                    ),
+                  ],
+                ],
               ),
+            )
+          : Row(
+              children: [
+                for (int i = 0; i < items.length; i++) ...[
+                  if (i > 0) AppSpacing.hXs,
+                  Expanded(
+                    child: _SegmentTab(
+                      item: items[i],
+                      isSelected: selectedIndex == i,
+                      onTap: () => onSegmentChanged(i),
+                      compact: compact,
+                      scrollable: false,
+                      maxSegmentWidth: maxSegmentWidth,
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
-        ],
-      ),
     );
   }
 }
@@ -120,17 +146,31 @@ class _SegmentTab extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
   final bool compact;
+  final bool scrollable;
+  final double maxSegmentWidth;
 
   const _SegmentTab({
     required this.item,
     required this.isSelected,
     required this.onTap,
     required this.compact,
+    required this.scrollable,
+    required this.maxSegmentWidth,
   });
 
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final label = Text(
+      item.label,
+      style: AppTypography.titleSmall.copyWith(
+        color: isSelected ? colors.primary : colors.onSurfaceVariant,
+        fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
+      ),
+      maxLines: 1,
+      softWrap: false,
+      overflow: TextOverflow.ellipsis,
+    );
 
     return CustomInteractiveBounce(
       onTap: onTap,
@@ -147,33 +187,24 @@ class _SegmentTab extends StatelessWidget {
           boxShadow: isSelected ? AppElevation.level1(context) : null,
         ),
         child: Row(
+          mainAxisSize: scrollable ? MainAxisSize.min : MainAxisSize.max,
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // أيقونة اختيارية
             if (item.icon != null) ...[
               Icon(
                 item.icon,
                 size: compact ? 14.r : 15.r,
                 color: isSelected ? colors.primary : colors.onSurfaceVariant,
               ),
-              SizedBox(width: compact ? AppSpacing.xxs : AppSpacing.xxs),
+              AppSpacing.hXxs,
             ],
-
-            // النص الرئيسي
-            Flexible(
-              child: Text(
-                item.label,
-                style: AppTypography.titleSmall.copyWith(
-                  color: isSelected ? colors.primary : colors.onSurfaceVariant,
-                  fontWeight: isSelected ? FontWeight.bold : FontWeight.w500,
-                ),
-                maxLines: 1,
-                softWrap: false,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-
-            // شارة العداد (تظهر فقط إن count > 0)
+            if (scrollable)
+              ConstrainedBox(
+                constraints: BoxConstraints(maxWidth: maxSegmentWidth),
+                child: label,
+              )
+            else
+              Flexible(child: label),
             if (item.count > 0) ...[
               AppSpacing.hXxs,
               AnimatedContainer(
