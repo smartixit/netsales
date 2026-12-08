@@ -129,7 +129,7 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
                 CustomDetailInfoTile(
                   icon: Icons.home_work_outlined,
                   label: 'العنوان',
-                  value: pos.displayAddress,
+                  value: pos.displayAdministrativeArea,
                 ),
                 const CustomDetailInfoDivider(),
                 CustomDetailInfoTile(

@@ -70,7 +70,7 @@ class NetworkPosLinkConfirmSheet extends StatelessWidget {
             name: preview.pos?.displayName ?? 'غير محددة في الدعوة',
             phoneNumber: preview.pos?.posPhoneNumber,
             logoUrl: preview.pos?.posProfileLogoUrl,
-            address: preview.pos?.displayLocation,
+            address: preview.pos?.displayAdministrativeArea,
             accentColor: context.colors.emeraldDeep,
           ),
         ),

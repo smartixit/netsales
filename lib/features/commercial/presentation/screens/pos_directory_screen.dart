@@ -188,7 +188,7 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                   logoUrl: pos.posProfileLogoUrl,
                   ownerName: pos.displayOwnerName,
                   phone: pos.displayPhone,
-                  location: pos.displayLocation,
+                  location: pos.displayAdministrativeArea,
                   watermarkIcon: Icons.storefront_rounded,
                   status: EnumPresentationRegistry.resolvePosStatus(
                     pos.typedStatus,

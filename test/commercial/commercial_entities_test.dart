@@ -38,15 +38,9 @@ void main() {
       expect(entityWithUuid.displayReference, equals('NET-2026-UUID-1234'));
       expect(entityWithUuid.displayName, equals('شبكة الأمل'));
       expect(entityWithUuid.displayPhone, equals('771234567'));
-      expect(
-        entityWithUuid.displayAdministrativeArea,
-        equals('صنعاء - حدة'),
-      );
+      expect(entityWithUuid.displayAdministrativeArea, equals('صنعاء - حدة'));
       expect(entityWithUuid.displayAddress, equals('شارع حدة'));
-      expect(
-        entityWithUuid.displayLocation,
-        equals('صنعاء - حدة (شارع حدة)'),
-      );
+      expect(entityWithUuid.displayLocation, equals('صنعاء - حدة (شارع حدة)'));
       expect(entityWithUuid.typedStatus, equals(NetworkStatus.active));
       expect(entityWithUuid.isActive, isTrue);
 
@@ -104,9 +98,9 @@ void main() {
       );
 
       expect(pos.displayAdministrativeArea, equals('عدن - المنصورة'));
-      expect(pos.displayAddress, equals('شارع المنصورة'));
+      expect(pos.displayAdministrativeArea, equals('شارع المنصورة'));
       expect(
-        pos.displayLocation,
+        pos.displayAdministrativeArea,
         equals('عدن - المنصورة (شارع المنصورة)'),
       );
 
@@ -122,8 +116,8 @@ void main() {
       );
 
       expect(unresolvedPos.displayAdministrativeArea, equals('غير محدد'));
-      expect(unresolvedPos.displayAddress, equals('غير محدد'));
-      expect(unresolvedPos.displayLocation, equals('غير محدد'));
+      expect(unresolvedPos.displayAdministrativeArea, equals('غير محدد'));
+      expect(unresolvedPos.displayAdministrativeArea, equals('غير محدد'));
     });
 
     test('NetworkPosLinkEntity resolves both partner names and getters', () {
@@ -261,8 +255,11 @@ void main() {
       expect(restored.governorate?.governorateName, 'عدن');
       expect(restored.directorate?.directorateName, 'المنصورة');
       expect(restored.displayAdministrativeArea, 'عدن - المنصورة');
-      expect(restored.displayAddress, 'شارع المنصورة');
-      expect(restored.displayLocation, 'عدن - المنصورة (شارع المنصورة)');
+      expect(restored.displayAdministrativeArea, 'شارع المنصورة');
+      expect(
+        restored.displayAdministrativeArea,
+        'عدن - المنصورة (شارع المنصورة)',
+      );
     });
 
     test('PaginatedList handles items and cursors accurately', () {
