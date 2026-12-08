@@ -91,8 +91,10 @@ class DashboardMetricContent extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: AlignmentDirectional.centerStart,
-                child: RollingNumber(
-                  value: metric.value,
+                child: Text(
+                  metric.value,
+                  maxLines: 1,
+                  softWrap: false,
                   style: textTheme.titleLarge?.copyWith(
                     fontWeight: FontWeight.w700,
                     fontSize: 18,
