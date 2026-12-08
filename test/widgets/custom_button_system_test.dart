@@ -17,7 +17,10 @@ Widget _harness({
       themeMode: isDark ? ThemeMode.dark : ThemeMode.light,
       home: Scaffold(
         body: Center(
-          child: SizedBox(width: 320, child: SingleChildScrollView(child: child)),
+          child: SizedBox(
+            width: 320,
+            child: SingleChildScrollView(child: child),
+          ),
         ),
       ),
     ),
@@ -112,7 +115,10 @@ void main() {
         (primary.gradient! as LinearGradient).colors,
         colors.primaryGradient,
       );
-      expect(_textForLabel(tester, 'Dark primary').style!.color, colors.onPrimary);
+      expect(
+        _textForLabel(tester, 'Dark primary').style!.color,
+        colors.onPrimary,
+      );
 
       final secondary = _decorationForLabel(tester, 'Dark secondary');
       expect(secondary.color, colors.secondaryContainer);
@@ -177,8 +183,9 @@ void main() {
             matching: find.byType(Container),
           )
           .first;
-      final floatingDecoration =
-          tester.widget<Container>(floatingSurface).decoration! as BoxDecoration;
+      final floatingDecoration = tester
+          .widget<Container>(floatingSurface)
+          .decoration! as BoxDecoration;
       expect(
         (floatingDecoration.gradient! as LinearGradient).colors,
         colors.primaryGradient,
