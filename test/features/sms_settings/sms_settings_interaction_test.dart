@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_effective_gateway_entity.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_gateway_test_result_entity.dart';
 import 'package:netsales/features/sms_settings/domain/entities/sms_gateway_settings_entity.dart';
@@ -19,6 +21,7 @@ import 'package:netsales/features/sms_settings/domain/usecases/test_sms_network_
 import 'package:netsales/features/sms_settings/domain/usecases/update_sms_network_settings_use_case.dart';
 import 'package:netsales/features/sms_settings/domain/usecases/update_sms_provider_global_use_case.dart';
 import 'package:netsales/features/sms_settings/presentation/controllers/sms_network_settings_controller.dart';
+import 'package:netsales/features/sms_settings/presentation/widgets/sms_gateway_advanced_settings_section.dart';
 import 'package:netsales/features/sms_settings/presentation/controllers/sms_settings_controller.dart';
 
 class _SmsSettingsRepository implements SmsSettingsRepository {
@@ -333,6 +336,47 @@ void main() {
         isFalse,
       );
     });
+
+    testWidgets(
+      'keeps the SIM selector ordered from left to right in RTL',
+      (tester) async {
+        await controller.loadSettings();
+
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(375, 812),
+            builder: (context, child) => MaterialApp(
+              theme: AppThemes.light,
+              home: Scaffold(
+                body: Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: SingleChildScrollView(
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: SmsGatewayAdvancedSettingsSection(
+                        controller: controller,
+                        enabled: true,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        final simOneCenter = tester.getCenter(find.text('SIM 1'));
+        final simThreeCenter = tester.getCenter(find.text('SIM 3'));
+        expect(simOneCenter.dx, lessThan(simThreeCenter.dx));
+
+        await tester.tap(find.text('SIM 3'));
+        await tester.pumpAndSettle();
+
+        expect(controller.simNumber.value, 3);
+        expect(controller.isGatewayDirty.value, isTrue);
+      },
+    );
 
     test(
       'blocks gateway testing while gateway form changes are unsaved',
