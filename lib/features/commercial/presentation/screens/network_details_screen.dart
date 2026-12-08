@@ -17,33 +17,34 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
     appBarTitle: 'ملف الشبكة',
     maxWidth: 760,
     applyDefaultContentPadding: true,
-    body: Obx(() {
-      final network = controller.network.value;
+    body: CustomRefreshablePage(
+      onRefresh: controller.load,
+      maxContentWidth: 760,
+      child: Obx(() {
+        final network = controller.network.value;
 
-      if (network == null) {
-        if (controller.isLoading.value) {
-          return const CustomStateView.loading();
-        }
+        if (network == null) {
+          if (controller.isLoading.value) {
+            return const CustomStateView.loading();
+          }
 
-        final errorMessage = controller.errorMessage.value;
-        if (errorMessage != null) {
-          return CustomErrorState(
-            title: 'تعذر تحميل ملف الشبكة',
-            subtitle: errorMessage,
-            onRetry: controller.load,
+          final errorMessage = controller.errorMessage.value;
+          if (errorMessage != null) {
+            return CustomErrorState.boxed(
+              title: 'تعذر تحميل ملف الشبكة',
+              subtitle: errorMessage,
+              onRetry: controller.load,
+            );
+          }
+
+          return const CustomStateView.notFound(
+            title: 'بيانات الشبكة غير متاحة',
+            subtitle: 'تعذر العثور على الشبكة المطلوبة.',
+            presentation: CustomStatePresentation.boxed,
           );
         }
 
-        return const CustomStateView.notFound(
-          title: 'بيانات الشبكة غير متاحة',
-          subtitle: 'تعذر العثور على الشبكة المطلوبة.',
-        );
-      }
-
-      return CustomRefreshablePage(
-        onRefresh: controller.load,
-        maxContentWidth: 760,
-        child: NetworkDetailsContent(
+        return NetworkDetailsContent(
           network: network,
           errorMessage: controller.errorMessage.value,
           canViewFinancials: controller.canViewFinancials,
@@ -78,8 +79,8 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
           ),
           onEdit: controller.editEntity,
           onDelete: controller.confirmDelete,
-        ),
-      );
-    }),
+        );
+      }),
+    ),
   );
 }
