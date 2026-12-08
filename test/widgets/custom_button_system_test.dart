@@ -328,6 +328,28 @@ void main() {
       expect(tester.widget<AnimatedScale>(scaleFinder).scale, 1);
     });
 
+    testWidgets('activates from the keyboard after focus traversal', (
+      tester,
+    ) async {
+      var calls = 0;
+      await tester.pumpWidget(
+        _harness(
+          child: CustomButton.primary(
+            text: 'Keyboard action',
+            onPressed: () => calls++,
+          ),
+        ),
+      );
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(FocusManager.instance.primaryFocus, isNotNull);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pump();
+
+      expect(calls, 1);
+    });
+
     testWidgets('disabled and loading buttons do not invoke callbacks', (
       tester,
     ) async {
