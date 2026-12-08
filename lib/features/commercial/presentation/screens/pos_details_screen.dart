@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:netsales/core/routing/app_routes.dart';
-import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/features/commercial/presentation/controllers/pos_details_controller.dart';
 import 'package:netsales/features/commercial/presentation/widgets/pos_details_content.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
@@ -53,27 +51,12 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
           canEdit: controller.canEdit,
           canDelete: controller.canDelete,
           onRetry: controller.load,
-          onCopyReference: () =>
-              UrlLauncherService.copyToClipboard(pos.displayReference),
-          onCopyPhone: pos.hasPhoneNumber
-              ? () => UrlLauncherService.copyToClipboard(pos.displayPhone)
-              : null,
-          onCopyEmail: pos.hasEmail
-              ? () => UrlLauncherService.copyToClipboard(pos.displayEmail)
-              : null,
+          onCopyReference: controller.copyReference,
+          onCopyPhone: pos.hasPhoneNumber ? controller.copyPhone : null,
+          onCopyEmail: pos.hasEmail ? controller.copyEmail : null,
           onOpenWallet: controller.openWalletStatement,
-          onOpenRelationships: () => Get.toNamed<void>(
-            AppRoutes.posEntityRelationships.replaceFirst(
-              ':id',
-              pos.posId.toString(),
-            ),
-          ),
-          onOpenMembers: () => Get.toNamed<void>(
-            AppRoutes.posEntityMembers.replaceFirst(
-              ':id',
-              pos.posId.toString(),
-            ),
-          ),
+          onOpenRelationships: controller.openRelationships,
+          onOpenMembers: controller.openMembers,
           onEdit: controller.editEntity,
           onDelete: controller.confirmDelete,
         );
