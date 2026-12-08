@@ -38,7 +38,6 @@ class SmsNetworkSettingsScreen extends GetView<SmsNetworkSettingsController> {
           return CustomButton.icon(
             icon: Icons.send_rounded,
             tooltip: 'اختبار بوابة الرسائل',
-            dimension: 40,
             foregroundColor: context.colors.primary,
             backgroundColor: context.colors.primary.withValues(alpha: .09),
             enabled: canTest,
