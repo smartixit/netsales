@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
@@ -72,9 +74,23 @@ class WalletReportSheet {
     required OperationalReportType reportType,
   }) async {
     final controllerTag = 'wallet-report-session-${++_sessionSequence}';
-    Get.put<OperationalReportsController>(
+    final controller = Get.put<OperationalReportsController>(
       OperationalReportsBinding.createController(lockedReportType: reportType),
       tag: controllerTag,
+    );
+
+    // Configure the immutable wallet scope before the sheet's first frame.
+    // configureScope publishes scopeNetworkId and catalog loading synchronously
+    // before its first await, preventing a false "select workspace" empty state.
+    unawaited(
+      controller.configureScope(
+        networkId: networkId,
+        posId: posId,
+        isNetworkWorkspace: isNetworkWorkspace,
+        organizationName: organizationName,
+        logoUrl: logoUrl,
+        preferredType: reportType,
+      ),
     );
 
     try {
