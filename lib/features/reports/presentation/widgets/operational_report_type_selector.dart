@@ -21,23 +21,25 @@ class OperationalReportTypeSelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      height: 50.h,
-      child: ListView.separated(
-        shrinkWrap: true,
-        scrollDirection: Axis.horizontal,
-        itemCount: types.length,
-        separatorBuilder: (_, _) => AppSpacing.hXs,
-        itemBuilder: (context, index) {
-          final type = types[index];
-          final selected = controller.selectedType.value == type;
-          return _ReportTypePill(
-            label: controller.reportLabel(type),
-            icon: _iconForType(type),
-            selected: selected,
-            onTap: () => controller.selectType(type),
-          );
-        },
+    return Obx(
+      () => SizedBox(
+        height: 50.h,
+        child: ListView.separated(
+          shrinkWrap: true,
+          scrollDirection: Axis.horizontal,
+          itemCount: types.length,
+          separatorBuilder: (_, _) => AppSpacing.hXs,
+          itemBuilder: (context, index) {
+            final type = types[index];
+            final selected = controller.selectedType.value == type;
+            return _ReportTypePill(
+              label: controller.reportLabel(type),
+              icon: _iconForType(type),
+              selected: selected,
+              onTap: () => controller.selectType(type),
+            );
+          },
+        ),
       ),
     );
   }
