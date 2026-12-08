@@ -58,12 +58,18 @@ void main() {
 
       final primary = _decorationForLabel(tester, 'Primary');
       expect(primary.gradient, isA<LinearGradient>());
-      expect((primary.gradient! as LinearGradient).colors, colors.primaryGradient);
+      expect(
+        (primary.gradient! as LinearGradient).colors,
+        colors.primaryGradient,
+      );
       expect(_textForLabel(tester, 'Primary').style!.color, colors.onPrimary);
 
       final secondary = _decorationForLabel(tester, 'Secondary');
       expect(secondary.color, colors.secondaryContainer);
-      expect(_textForLabel(tester, 'Secondary').style!.color, colors.onSecondaryContainer);
+      expect(
+        _textForLabel(tester, 'Secondary').style!.color,
+        colors.onSecondaryContainer,
+      );
 
       final outline = _decorationForLabel(tester, 'Outline');
       expect(outline.color, Colors.transparent);
@@ -76,7 +82,10 @@ void main() {
 
       final danger = _decorationForLabel(tester, 'Danger');
       expect(danger.color, colors.errorContainer);
-      expect(_textForLabel(tester, 'Danger').style!.color, colors.onErrorContainer);
+      expect(
+        _textForLabel(tester, 'Danger').style!.color,
+        colors.onErrorContainer,
+      );
       expect(tester.takeException(), isNull);
     });
 
@@ -99,7 +108,10 @@ void main() {
       );
 
       final primary = _decorationForLabel(tester, 'Dark primary');
-      expect((primary.gradient! as LinearGradient).colors, colors.primaryGradient);
+      expect(
+        (primary.gradient! as LinearGradient).colors,
+        colors.primaryGradient,
+      );
       expect(_textForLabel(tester, 'Dark primary').style!.color, colors.onPrimary);
 
       final secondary = _decorationForLabel(tester, 'Dark secondary');
@@ -111,7 +123,70 @@ void main() {
 
       final outline = _decorationForLabel(tester, 'Dark outline');
       expect(outline.border!.top.color, colors.secondary);
-      expect(_textForLabel(tester, 'Dark outline').style!.color, colors.secondary);
+      expect(
+        _textForLabel(tester, 'Dark outline').style!.color,
+        colors.secondary,
+      );
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('styles icon, floating, and glass variants', (tester) async {
+      final colors = AppColors.lightColors;
+      await tester.pumpWidget(
+        _harness(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              CustomButton.icon(
+                icon: Icons.more_horiz_rounded,
+                tooltip: 'More actions',
+                onPressed: () {},
+              ),
+              CustomButton.floating(
+                icon: Icons.add_rounded,
+                tooltip: 'Create',
+                onPressed: () {},
+              ),
+              CustomButton.glass(
+                text: 'Glass action',
+                prefix: Icons.photo_outlined,
+                onPressed: () {},
+              ),
+            ],
+          ),
+        ),
+      );
+
+      final iconSurface = find
+          .ancestor(
+            of: find.byIcon(Icons.more_horiz_rounded),
+            matching: find.byType(Container),
+          )
+          .first;
+      final iconDecoration =
+          tester.widget<Container>(iconSurface).decoration! as BoxDecoration;
+      expect(iconDecoration.color, colors.surfaceContainer);
+      expect(
+        tester.widget<Icon>(find.byIcon(Icons.more_horiz_rounded)).color,
+        colors.secondary,
+      );
+
+      final floatingSurface = find
+          .ancestor(
+            of: find.byIcon(Icons.add_rounded),
+            matching: find.byType(Container),
+          )
+          .first;
+      final floatingDecoration =
+          tester.widget<Container>(floatingSurface).decoration! as BoxDecoration;
+      expect(
+        (floatingDecoration.gradient! as LinearGradient).colors,
+        colors.primaryGradient,
+      );
+
+      final glassDecoration = _decorationForLabel(tester, 'Glass action');
+      expect(glassDecoration.color, Colors.white.withValues(alpha: 0.17));
+      expect(_textForLabel(tester, 'Glass action').style!.color, Colors.white);
       expect(tester.takeException(), isNull);
     });
 
@@ -185,8 +260,14 @@ void main() {
         ),
       );
 
-      expect(_textForLabel(tester, 'Text style color').style!.color, Colors.orange);
-      expect(_textForLabel(tester, 'Foreground priority').style!.color, Colors.purple);
+      expect(
+        _textForLabel(tester, 'Text style color').style!.color,
+        Colors.orange,
+      );
+      expect(
+        _textForLabel(tester, 'Foreground priority').style!.color,
+        Colors.purple,
+      );
     });
   });
 
