@@ -42,10 +42,13 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
         onRefresh: () => controller.loadWalletAndLogs(isRefresh: true),
         maxContentWidth: 760,
         slivers: [
+          // Wallet summary has its own reactive boundary. Ledger updates do
+          // not rebuild the hero card or the surrounding page.
           Obx(() {
             if (controller.isLoading.value) {
               return const SliverToBoxAdapter(
                 child: CustomStateView.loading(
+                  presentation: CustomStatePresentation.skeletonOnly,
                   skeleton: CustomStateSkeleton(
                     layout: CustomStateSkeletonLayout.list,
                     itemCount: 4,
@@ -75,8 +78,6 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                 ),
               );
             }
-
-            final isTableView = controller.isTableView.value;
 
             return SliverMainAxisGroup(
               slivers: [
@@ -122,7 +123,6 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                             : null,
                       ),
                       AppSpacing.vMd,
-
                       if (controller.canManageCreditLimit) ...[
                         PosWalletCreditLimitManagementTile(
                           controller: controller,
@@ -130,7 +130,6 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                         AppSpacing.vMd,
                       ],
                       PosWalletPurchasingPowerGauge(wallet: wallet),
-
                       AppSpacing.vLg,
                       Row(
                         children: [
@@ -155,7 +154,7 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                             ),
                           ),
                           LedgerViewModeToggle(
-                            isTableView: isTableView,
+                            isTableView: controller.isTableView.value,
                             onChanged: controller.setTableView,
                           ),
                         ],
@@ -169,84 +168,96 @@ class PosWalletStatementScreen extends GetView<PosWalletStatementController> {
                     ],
                   ),
                 ),
-                if (controller.isLoadingLogs.value)
+              ],
+            );
+          }),
+          // Ledger state is isolated from wallet-summary loading and refresh.
+          Obx(() {
+            if (controller.wallet.value == null) {
+              return const SliverToBoxAdapter(child: SizedBox.shrink());
+            }
+
+            if (controller.isLoadingLogs.value) {
+              return const SliverToBoxAdapter(
+                child: CustomStateView.loading(
+                  presentation: CustomStatePresentation.skeletonOnly,
+                  skeleton: CustomStateSkeleton(
+                    layout: CustomStateSkeletonLayout.list,
+                    itemCount: 3,
+                    cardHeight: 76,
+                  ),
+                ),
+              );
+            }
+
+            if (controller.logsError.value != null &&
+                !controller.isPreservingLogs.value) {
+              return SliverToBoxAdapter(
+                child: CustomStateView.error(
+                  title: 'تعذر تحميل سجلات المحفظة',
+                  subtitle: controller.logsError.value,
+                  actionLabel: 'إعادة المحاولة',
+                  onAction: () => controller.loadLogs(refresh: true),
+                ),
+              );
+            }
+
+            if (controller.logs.isEmpty) {
+              return const SliverToBoxAdapter(
+                child: CustomStateView.empty(
+                  title: 'لا توجد حركات مسجلة',
+                  subtitle: 'لم يتم العثور على أي حركات تطابق معايير التصفية الحالية.',
+                ),
+              );
+            }
+
+            return SliverMainAxisGroup(
+              slivers: [
+                if (controller.isRefreshingLogs.value)
                   const SliverToBoxAdapter(
                     child: CustomStateView.loading(
                       presentation: CustomStatePresentation.skeletonOnly,
                       skeleton: CustomStateSkeleton(
                         layout: CustomStateSkeletonLayout.list,
-                        itemCount: 3,
-                        cardHeight: 76,
+                        itemCount: 2,
+                        cardHeight: 68,
                       ),
                     ),
-                  )
-                else if (controller.logsError.value != null &&
-                    !controller.isPreservingLogs.value)
+                  ),
+                if (controller.logsError.value != null)
                   SliverToBoxAdapter(
                     child: CustomStateView.error(
-                      title: 'تعذر تحميل سجلات المحفظة',
-                      subtitle: controller.logsError.value,
+                      title: 'تعذر تحديث دفتر الأستاذ',
+                      subtitle:
+                          'نعرض آخر السجلات المحملة دون إخفائها. ${controller.logsError.value}',
                       actionLabel: 'إعادة المحاولة',
-                      onAction: () => controller.loadLogs(refresh: true),
+                      onAction: () => controller.loadLogs(
+                        refresh: true,
+                        preserveExisting: true,
+                      ),
                     ),
-                  )
-                else if (controller.logs.isEmpty)
-                  const SliverToBoxAdapter(
-                    child: CustomStateView.empty(
-                      title: 'لا توجد حركات مسجلة',
-                      subtitle: 'لم يتم العثور على أي حركات تطابق معايير التصفية الحالية.',
+                  ),
+                if (controller.isTableView.value)
+                  SliverToBoxAdapter(
+                    child: WalletLedgerTable(
+                      groupedLogs: controller.groupedLogs,
+                      onTapLog: (log) =>
+                          WalletLedgerDetailSheet.show(context, log),
                     ),
                   )
                 else
-                  SliverMainAxisGroup(
-                    slivers: [
-                      if (controller.isRefreshingLogs.value)
-                        const SliverToBoxAdapter(
-                          child: CustomStateView.loading(
-                            presentation: CustomStatePresentation.skeletonOnly,
-                            skeleton: CustomStateSkeleton(
-                              layout: CustomStateSkeletonLayout.list,
-                              itemCount: 2,
-                              cardHeight: 68,
-                            ),
-                          ),
-                        ),
-                      if (controller.logsError.value != null)
-                        SliverToBoxAdapter(
-                          child: CustomStateView.error(
-                            title: 'تعذر تحديث دفتر الأستاذ',
-                            subtitle:
-                                'نعرض آخر السجلات المحملة دون إخفائها. ${controller.logsError.value}',
-                            actionLabel: 'إعادة المحاولة',
-                            onAction: () => controller.loadLogs(
-                              refresh: true,
-                              preserveExisting: true,
-                            ),
-                          ),
-                        ),
-                      if (isTableView)
-                        SliverToBoxAdapter(
-                          child: WalletLedgerTable(
-                            groupedLogs: controller.groupedLogs,
-                            onTapLog: (log) =>
-                                WalletLedgerDetailSheet.show(context, log),
-                          ),
-                        )
-                      else
-                        SliverList.separated(
-                          itemCount: controller.logs.length,
-                          separatorBuilder: (_, _) => AppSpacing.vSm,
-                          itemBuilder: (context, index) {
-                            final log = controller.logs[index];
-                            return PosWalletLedgerTile(
-                              key: ValueKey(log.logId),
-                              log: log,
-                              onTap: () =>
-                                  WalletLedgerDetailSheet.show(context, log),
-                            );
-                          },
-                        ),
-                    ],
+                  SliverList.separated(
+                    itemCount: controller.logs.length,
+                    separatorBuilder: (_, _) => AppSpacing.vSm,
+                    itemBuilder: (context, index) {
+                      final log = controller.logs[index];
+                      return PosWalletLedgerTile(
+                        key: ValueKey(log.logId),
+                        log: log,
+                        onTap: () =>
+                            WalletLedgerDetailSheet.show(context, log),
+                      );
+                    },
                   ),
                 if (controller.logs.isNotEmpty)
                   SliverToBoxAdapter(
