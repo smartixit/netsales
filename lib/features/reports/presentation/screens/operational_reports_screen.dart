@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/reports/presentation/controllers/operational_reports_controller.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_catalog.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_actions_bar.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_active_filters_strip.dart';
@@ -122,50 +123,10 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
                     icon: Icons.pending_outlined,
                   );
                 }
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (!controller.isReportTypeLocked) ...[
-                      OperationalReportTypeSelector(
-                        controller: controller,
-                        types: types,
-                      ),
-                      AppSpacing.vSm,
-                    ],
-                    OperationalReportScopeSelector(controller: controller),
-                    OperationalReportExportStatusPanel(controller: controller),
-                    AppSpacing.vXs,
-                    CustomSegmentedBar(
-                      selectedIndex: controller.activeReportPane.value,
-                      onSegmentChanged: controller.selectReportPane,
-                      items: const [
-                        CustomSegmentItem(
-                          label: 'إعداد',
-                          icon: Icons.tune_rounded,
-                        ),
-                        CustomSegmentItem(
-                          label: 'ملخص',
-                          icon: Icons.insights_rounded,
-                        ),
-                        CustomSegmentItem(
-                          label: 'سجلات',
-                          icon: Icons.receipt_long_rounded,
-                        ),
-                      ],
-                      compact: true,
-                    ),
-                    AppSpacing.vMd,
-                    Expanded(
-                      child: switch (controller.activeReportPane.value) {
-                        0 => OperationalReportStudioWorkspace(
-                          controller: controller,
-                          entry: entry,
-                        ),
-                        1 => _ReportSummaryPane(controller: controller),
-                        _ => _ReportRecordsPane(controller: controller),
-                      },
-                    ),
-                  ],
+                return _OperationalReportWorkspace(
+                  controller: controller,
+                  types: types,
+                  entry: entry,
                 );
               }),
             ),
@@ -211,6 +172,65 @@ class _ReportRecordsPane extends StatelessWidget {
         OperationalReportActiveFiltersStrip(controller: controller),
         AppSpacing.vSm,
         Expanded(child: OperationalReportRecordsList(controller: controller)),
+      ],
+    );
+  }
+}
+
+class _OperationalReportWorkspace extends StatelessWidget {
+  const _OperationalReportWorkspace({
+    required this.controller,
+    required this.types,
+    required this.entry,
+  });
+
+  final OperationalReportsController controller;
+  final List<OperationalReportType> types;
+  final OperationalReportCatalogEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (!controller.isReportTypeLocked) ...[
+          OperationalReportTypeSelector(
+            controller: controller,
+            types: types,
+          ),
+          AppSpacing.vSm,
+        ],
+        OperationalReportScopeSelector(controller: controller),
+        OperationalReportExportStatusPanel(controller: controller),
+        AppSpacing.vXs,
+        Obx(
+          () => CustomSegmentedBar(
+            selectedIndex: controller.activeReportPane.value,
+            onSegmentChanged: controller.selectReportPane,
+            items: const [
+              CustomSegmentItem(label: 'إعداد', icon: Icons.tune_rounded),
+              CustomSegmentItem(label: 'ملخص', icon: Icons.insights_rounded),
+              CustomSegmentItem(
+                label: 'سجلات',
+                icon: Icons.receipt_long_rounded,
+              ),
+            ],
+            compact: true,
+          ),
+        ),
+        AppSpacing.vMd,
+        Expanded(
+          child: Obx(
+            () => switch (controller.activeReportPane.value) {
+              0 => OperationalReportStudioWorkspace(
+                controller: controller,
+                entry: entry,
+              ),
+              1 => _ReportSummaryPane(controller: controller),
+              _ => _ReportRecordsPane(controller: controller),
+            },
+          ),
+        ),
       ],
     );
   }
