@@ -22,7 +22,6 @@ on:
       - 'lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_sheet.dart'
       - 'lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_management_tile.dart'
       - 'lib/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart'
-      - 'lib/features/wallet/presentation/bindings/pos_wallet_statement_binding.dart'
       - 'lib/features/wallet/presentation/bindings/network_wallet_statement_binding.dart'
       - 'lib/features/wallet/presentation/widgets/wallet_report_sheet.dart'
       - 'lib/features/reports/presentation/bindings/operational_reports_binding.dart'
@@ -80,7 +79,6 @@ jobs:
           lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_sheet.dart
           lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_management_tile.dart
           lib/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart
-          lib/features/wallet/presentation/bindings/pos_wallet_statement_binding.dart
           lib/features/wallet/presentation/bindings/network_wallet_statement_binding.dart
           lib/features/wallet/presentation/widgets/wallet_report_sheet.dart
           lib/features/reports/presentation/bindings/operational_reports_binding.dart
@@ -114,11 +112,10 @@ jobs:
             git add lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_sheet.dart
             git add lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_management_tile.dart
             git add lib/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart
-            lib/features/wallet/presentation/bindings/pos_wallet_statement_binding.dart
-            lib/features/wallet/presentation/bindings/network_wallet_statement_binding.dart
-            lib/features/wallet/presentation/widgets/wallet_report_sheet.dart
-            lib/features/reports/presentation/bindings/operational_reports_binding.dart
-            lib/features/reports/presentation/screens/operational_reports_screen.dart
+            git add lib/features/wallet/presentation/bindings/network_wallet_statement_binding.dart
+            git add lib/features/wallet/presentation/widgets/wallet_report_sheet.dart
+            git add lib/features/reports/presentation/bindings/operational_reports_binding.dart
+            git add lib/features/reports/presentation/screens/operational_reports_screen.dart
             git add lib/widgets/indicators/custom_segmented_bar.dart
             git add test/widgets/custom_segmented_bar_test.dart
             git add test/wallet/pos_wallet_domain_and_parity_test.dart
