@@ -479,6 +479,7 @@ class PosWalletStatementController extends GetxController
     final statement = recordStatementController.text.trim();
     var submitted = false;
     var successMessage = '';
+    var refreshLedgerAfterMutation = false;
 
     try {
       isSubmittingRecord.value = true;
