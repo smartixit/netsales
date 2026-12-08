@@ -472,9 +472,7 @@ void main() {
       'shows the standard empty state after selecting a governorate with no '
       'directorates',
       (tester) async {
-        final auth = _FakeAuthRepository(
-          governorates: const [_governorate],
-        );
+        final auth = _FakeAuthRepository(governorates: const [_governorate]);
         final state = AdministrativeLocationState(
           getGovernorates: GetGovernoratesUseCase(auth),
           getDirectorates: GetDirectoratesUseCase(auth),
