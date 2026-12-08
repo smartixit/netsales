@@ -13,54 +13,26 @@ import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_card_info_bar.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
-import 'package:netsales/widgets/feedback/custom_state_view.dart';
-import 'package:netsales/widgets/feedback/skeletons/custom_state_skeleton_view.dart';
-import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
-import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 
 class LifecycleAgreementsTab extends StatelessWidget {
-  const LifecycleAgreementsTab({super.key, required this.controller});
+  const LifecycleAgreementsTab({
+    super.key,
+    required this.controller,
+    required this.coordinator,
+  });
 
   final NetworkPosLifecycleController controller;
+  final NetworkPosLifecyclePresentationCoordinator coordinator;
 
   @override
   Widget build(BuildContext context) {
-    final coordinator = NetworkPosLifecyclePresentationCoordinator(controller);
-
-    return Obx(() {
-      if (controller.isLoadingAgreements.value &&
-          controller.agreements.isEmpty) {
-        return const LifecycleTabScrollWrapper(
-          children: [
-            CustomStateSkeletonView(
-              recipe: CustomStateSkeleton(
-                layout: CustomStateSkeletonLayout.list,
-                itemCount: 3,
-                cardHeight: 132,
-              ),
-            ),
-          ],
-        );
-      }
-
-      if (controller.errorMessage.value != null &&
-          controller.agreements.isEmpty) {
-        return LifecycleTabScrollWrapper(
-          onRefresh: () => controller.loadAgreements(refresh: true),
-          children: [
-            CustomErrorState(
-              title: 'تعذر تحميل الاتفاقيات',
-              subtitle: controller.errorMessage.value,
-              onRetry: () => controller.loadAgreements(refresh: true),
-            ),
-          ],
-        );
-      }
-
-      return LifecycleTabScrollWrapper(
+    return Obx(
+      () => LifecycleTabScrollWrapper(
         onRefresh: () => controller.loadAgreements(refresh: true),
         children: [
-          if (controller.canManageAgreements) ...[
+          if (controller.canManageAgreements &&
+              !(controller.isLoadingAgreements.value &&
+                  controller.agreements.isEmpty)) ...[
             CustomButton.primary(
               text: 'إنشاء مسودة اتفاقية جديدة',
               prefix: Icons.add_rounded,
@@ -68,42 +40,38 @@ class LifecycleAgreementsTab extends StatelessWidget {
             ),
             AppSpacing.vMd,
           ],
-          if (controller.agreements.isEmpty)
-            const CustomEmptyState.compact(
-              title: 'لا توجد اتفاقيات تجارية',
-              subtitle: 'ابدأ بإنشاء مسودة اتفاقية جديدة لتنظيم بنود التعامل.',
-              icon: Icons.description_outlined,
-            )
-          else
-            ...controller.agreements.map(
-              (agreement) => Padding(
-                padding: EdgeInsets.only(bottom: AppSpacing.md),
-                child: _AgreementCard(
-                  controller: controller,
-                  coordinator: coordinator,
-                  agreement: agreement,
-                ),
-              ),
-            ),
-          if (controller.isLoadingMoreAgreements.value)
-            const CustomStateSkeletonView(
-              recipe: CustomStateSkeleton(
-                layout: CustomStateSkeletonLayout.list,
-                itemCount: 2,
-                cardHeight: 88,
-              ),
-            )
-          else if (controller.hasMoreAgreements)
-            Padding(
-              padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-              child: CustomButton.secondary(
-                text: 'تحميل المزيد من الاتفاقيات',
-                onPressed: controller.loadMoreAgreements,
-              ),
-            ),
+          LifecycleAsyncCollectionSection(
+            isLoading: controller.isLoadingAgreements.value,
+            isEmpty: controller.agreements.isEmpty,
+            errorMessage: controller.errorMessage.value,
+            errorTitle: 'تعذر تحميل الاتفاقيات',
+            onRetry: () => controller.loadAgreements(refresh: true),
+            emptyTitle: 'لا توجد اتفاقيات تجارية',
+            emptySubtitle:
+                'ابدأ بإنشاء مسودة اتفاقية جديدة لتنظيم بنود التعامل.',
+            emptyIcon: Icons.description_outlined,
+            skeletonCount: 3,
+            skeletonHeight: 132,
+            isLoadingMore: controller.isLoadingMoreAgreements.value,
+            hasMore: controller.hasMoreAgreements,
+            onLoadMore: controller.loadMoreAgreements,
+            loadMoreLabel: 'تحميل المزيد من الاتفاقيات',
+            itemWidgets: controller.agreements
+                .map(
+                  (agreement) => Padding(
+                    padding: EdgeInsets.only(bottom: AppSpacing.md),
+                    child: _AgreementCard(
+                      controller: controller,
+                      coordinator: coordinator,
+                      agreement: agreement,
+                    ),
+                  ),
+                )
+                .toList(growable: false),
+          ),
         ],
-      );
-    });
+      ),
+    );
   }
 }
 
@@ -129,6 +97,7 @@ class _AgreementCard extends StatelessWidget {
       borderRadius: BorderRadius.circular(AppRadius.lg),
       onTap: () => AgreementDetailSheet.show(
         controller: controller,
+        coordinator: coordinator,
         agreement: agreement,
       ),
       child: CustomSurfaceCard(
@@ -215,6 +184,7 @@ class _AgreementCard extends StatelessWidget {
                   icon: Icons.open_in_new_rounded,
                   onTap: () => AgreementDetailSheet.show(
                     controller: controller,
+                    coordinator: coordinator,
                     agreement: agreement,
                   ),
                 ),
@@ -238,30 +208,10 @@ class _AgreementCard extends StatelessWidget {
             if (controller.canManageAgreements &&
                 (agreement.isDraft || agreement.isActive)) ...[
               AppSpacing.vMd,
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  if (agreement.isDraft)
-                    CustomButton.secondary(
-                      text: 'تعديل المسودة',
-                      prefix: Icons.edit_outlined,
-                      onPressed: () =>
-                          coordinator.openDraftEditor(agreement: agreement),
-                    ),
-                  if (agreement.isDraft)
-                    CustomButton.primary(
-                      text: 'اعتماد',
-                      prefix: Icons.verified_outlined,
-                      onPressed: () => coordinator.activate(agreement),
-                    ),
-                  if (agreement.isActive)
-                    CustomButton.secondary(
-                      text: 'إنهاء',
-                      prefix: Icons.stop_circle_outlined,
-                      onPressed: () => coordinator.terminate(agreement),
-                    ),
-                ],
+              LifecycleAgreementActionsRow(
+                agreement: agreement,
+                canManage: controller.canManageAgreements,
+                coordinator: coordinator,
               ),
             ],
           ],

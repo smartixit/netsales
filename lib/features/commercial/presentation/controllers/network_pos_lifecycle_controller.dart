@@ -1,10 +1,12 @@
 import 'dart:async';
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/permission_service.dart';
+import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/features/catalog/domain/entities/package_entity.dart';
 import 'package:netsales/features/catalog/domain/entities/package_pos_discount_entity.dart';
@@ -535,6 +537,39 @@ class NetworkPosLifecycleController extends GetxController {
     }
   }
 
+  Future<void> refreshCatalog() async {
+    final requests = <Future<void>>[];
+    if (canViewPackageCatalog) requests.add(loadPackages());
+    if (canViewDiscounts) {
+      requests.add(loadPackageDiscounts(refresh: true));
+    }
+    if (requests.isEmpty) return;
+    await Future.wait(requests);
+  }
+
+  Future<void> refreshArchive() async {
+    final requests = <Future<void>>[loadArchivedLinks(refresh: true)];
+    if (canViewDiscounts) {
+      requests.add(loadTrashedPackageDiscounts(refresh: true));
+    }
+    await Future.wait(requests);
+  }
+
+  Future<void> copyRelationshipId() async {
+    await UrlLauncherService.copyToClipboard(
+      '$networkPosId',
+      confirmationMessage: 'تم نسخ رقم العلاقة #$networkPosId',
+    );
+  }
+
+  Future<void> openRelationshipWallet() async {
+    if (!canViewRelationshipWallet) return;
+    await Get.toNamed<void>(
+      AppRoutes.posWalletStatement,
+      arguments: {'network_id': networkId, 'pos_id': posId},
+    );
+  }
+
   String packageNameFor(int? packageId) {
     for (final package in packages) {
       if (package.packageId == packageId) return package.packageName;
@@ -618,28 +653,6 @@ class NetworkPosLifecycleController extends GetxController {
       return SemanticTone.warning;
     }
     return SemanticTone.primary;
-  }
-
-  IconData eventIcon(String type) {
-    if (type.startsWith('AGREEMENT')) {
-      return Icons.description_outlined;
-    }
-    if (type.startsWith('DISCOUNT')) {
-      return Icons.local_offer_outlined;
-    }
-    if (type.contains('ARCHIVED')) {
-      return Icons.archive_outlined;
-    }
-    if (type.contains('RESTORED')) {
-      return Icons.restore_rounded;
-    }
-    if (type.contains('ACTIVATED')) {
-      return Icons.verified_outlined;
-    }
-    if (type.contains('DEACTIVATED') || type.contains('TERMINATED')) {
-      return Icons.block_outlined;
-    }
-    return Icons.handshake_outlined;
   }
 
   String eventLabel(String type) => switch (type) {

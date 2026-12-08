@@ -1,28 +1,30 @@
 import 'package:flutter/material.dart';
-import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_agreement_entity.dart';
 import 'package:netsales/features/commercial/presentation/controllers/network_pos_lifecycle_controller.dart';
 import 'package:netsales/features/commercial/presentation/flows/network_pos_lifecycle_presentation_coordinator.dart';
+import 'package:netsales/features/commercial/presentation/widgets/lifecycle/lifecycle_shared_widgets.dart';
 import 'package:netsales/widgets/badges/custom_chip.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
-import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 
 class AgreementDetailSheet extends StatelessWidget {
   const AgreementDetailSheet({
     super.key,
     required this.controller,
+    required this.coordinator,
     required this.agreement,
   });
 
   final NetworkPosLifecycleController controller;
+  final NetworkPosLifecyclePresentationCoordinator coordinator;
   final NetworkPosAgreementEntity agreement;
 
   static Future<void> show({
     required NetworkPosLifecycleController controller,
+    required NetworkPosLifecyclePresentationCoordinator coordinator,
     required NetworkPosAgreementEntity agreement,
   }) {
     return CustomBottomSheet.show<void>(
@@ -33,6 +35,7 @@ class AgreementDetailSheet extends StatelessWidget {
       maxHeightFactor: 0.85,
       child: AgreementDetailSheet(
         controller: controller,
+        coordinator: coordinator,
         agreement: agreement,
       ),
     );
@@ -42,7 +45,6 @@ class AgreementDetailSheet extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
     final textTheme = Theme.of(context).textTheme;
-    final coordinator = NetworkPosLifecyclePresentationCoordinator(controller);
     final validityCode = agreement.validityState ?? agreement.status;
 
     return Column(
@@ -95,38 +97,11 @@ class AgreementDetailSheet extends StatelessWidget {
         if (controller.canManageAgreements &&
             (agreement.isDraft || agreement.isActive)) ...[
           AppSpacing.vLg,
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              if (agreement.isDraft)
-                CustomButton.secondary(
-                  text: 'تعديل المسودة',
-                  prefix: Icons.edit_outlined,
-                  onPressed: () {
-                    Get.back<void>();
-                    coordinator.openDraftEditor(agreement: agreement);
-                  },
-                ),
-              if (agreement.isDraft)
-                CustomButton.primary(
-                  text: 'اعتماد الاتفاقية',
-                  prefix: Icons.verified_outlined,
-                  onPressed: () {
-                    Get.back<void>();
-                    coordinator.activate(agreement);
-                  },
-                ),
-              if (agreement.isActive)
-                CustomButton.secondary(
-                  text: 'إنهاء الاتفاقية',
-                  prefix: Icons.stop_circle_outlined,
-                  onPressed: () {
-                    Get.back<void>();
-                    coordinator.terminate(agreement);
-                  },
-                ),
-            ],
+          LifecycleAgreementActionsRow(
+            agreement: agreement,
+            canManage: controller.canManageAgreements,
+            coordinator: coordinator,
+            closeSheetFirst: true,
           ),
         ],
       ],

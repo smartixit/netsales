@@ -6,16 +6,26 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/about_developer/domain/entities/developer_profile_entity.dart';
 import 'package:netsales/features/about_developer/presentation/controllers/about_developer_controller.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
+import 'package:netsales/widgets/indicators/custom_segmented_bar.dart';
 
 class DeveloperValueSection extends StatelessWidget {
   const DeveloperValueSection({super.key, required this.controller});
 
   final AboutDeveloperController controller;
 
-  static const _tabLabels = <String>[
-    'لماذا NetSales؟',
-    'منظومة الحلول',
-    'الدعم والجودة',
+  static const _segments = <CustomSegmentItem>[
+    CustomSegmentItem(
+      label: 'لماذا NetSales؟',
+      icon: Icons.verified_outlined,
+    ),
+    CustomSegmentItem(
+      label: 'منظومة الحلول',
+      icon: Icons.widgets_outlined,
+    ),
+    CustomSegmentItem(
+      label: 'الدعم والجودة',
+      icon: Icons.support_agent_rounded,
+    ),
   ];
 
   @override
@@ -54,62 +64,13 @@ class DeveloperValueSection extends StatelessWidget {
           ),
           AppSpacing.vMd,
           Obx(
-            () => Container(
-              padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest.withValues(alpha: 0.6),
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-              ),
-              child: Row(
-                children: List.generate(_tabLabels.length, (index) {
-                  final isSelected = controller.selectedTabIndex.value == index;
-                  return Expanded(
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(AppRadius.md),
-                      onTap: () => controller.selectTab(index),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: AppSpacing.xs,
-                          vertical: AppSpacing.sm,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? colors.surface
-                              : Colors.transparent,
-                          borderRadius: BorderRadius.circular(AppRadius.md),
-                          boxShadow: isSelected
-                              ? [
-                                  BoxShadow(
-                                    color: colors.shadow.withValues(
-                                      alpha: 0.08,
-                                    ),
-                                    blurRadius: 8,
-                                    offset: const Offset(0, 2),
-                                  ),
-                                ]
-                              : null,
-                        ),
-                        child: Text(
-                          _tabLabels[index],
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.labelSmall
-                              ?.copyWith(
-                                color: isSelected
-                                    ? colors.primary
-                                    : colors.onSurfaceVariant,
-                                fontWeight: isSelected
-                                    ? FontWeight.w800
-                                    : FontWeight.w600,
-                              ),
-                        ),
-                      ),
-                    ),
-                  );
-                }),
-              ),
+            () => CustomSegmentedBar(
+              selectedIndex: controller.selectedTabIndex.value,
+              onSegmentChanged: controller.selectTab,
+              scrollable: true,
+              compact: true,
+              padding: EdgeInsets.zero,
+              items: _segments,
             ),
           ),
           AppSpacing.vMd,

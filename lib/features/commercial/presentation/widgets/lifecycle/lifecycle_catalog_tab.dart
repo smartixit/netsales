@@ -15,32 +15,22 @@ import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_card_info_bar.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
-import 'package:netsales/widgets/feedback/custom_state_view.dart';
-import 'package:netsales/widgets/feedback/skeletons/custom_state_skeleton_view.dart';
-import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
-import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
 
 class LifecycleCatalogTab extends StatelessWidget {
-  const LifecycleCatalogTab({super.key, required this.controller});
+  const LifecycleCatalogTab({
+    super.key,
+    required this.controller,
+    required this.coordinator,
+  });
 
   final NetworkPosLifecycleController controller;
+  final NetworkPosLifecyclePresentationCoordinator coordinator;
 
   @override
   Widget build(BuildContext context) {
-    final coordinator = NetworkPosLifecyclePresentationCoordinator(controller);
-
     return Obx(
       () => LifecycleTabScrollWrapper(
-        onRefresh: () async {
-          final requests = <Future<void>>[];
-          if (controller.canViewPackageCatalog) {
-            requests.add(controller.loadPackages());
-          }
-          if (controller.canViewDiscounts) {
-            requests.add(controller.loadPackageDiscounts(refresh: true));
-          }
-          await Future.wait(requests);
-        },
+        onRefresh: controller.refreshCatalog,
         children: [
           if (controller.canViewPackageCatalog) ...[
             LifecycleSectionHeading(
@@ -49,51 +39,30 @@ class LifecycleCatalogTab extends StatelessWidget {
               count: controller.packages.length,
             ),
             AppSpacing.vSm,
-            if (controller.isLoadingPackages.value &&
-                controller.packages.isEmpty)
-              const CustomStateSkeletonView(
-                recipe: CustomStateSkeleton(
-                  layout: CustomStateSkeletonLayout.list,
-                  itemCount: 3,
-                  cardHeight: 112,
-                ),
-              )
-            else if (controller.packagesErrorMessage.value != null &&
-                controller.packages.isEmpty)
-              CustomErrorState(
-                title: 'تعذر تحميل كتالوج الشبكة',
-                subtitle: controller.packagesErrorMessage.value,
-                onRetry: controller.loadPackages,
-              )
-            else if (controller.packages.isEmpty)
-              const CustomEmptyState.compact(
-                title: 'لا توجد باقات متاحة',
-                subtitle: 'لا توجد باقات نشطة في كتالوج الشبكة حالياً.',
-                icon: Icons.inventory_2_outlined,
-              )
-            else
-              ...controller.packages.map(
-                (package) => Padding(
-                  padding: EdgeInsets.only(bottom: AppSpacing.sm),
-                  child: _CatalogPackageCard(package: package),
-                ),
-              ),
-            if (controller.isLoadingMorePackages.value)
-              const CustomStateSkeletonView(
-                recipe: CustomStateSkeleton(
-                  layout: CustomStateSkeletonLayout.list,
-                  itemCount: 2,
-                  cardHeight: 108,
-                ),
-              )
-            else if (controller.hasMorePackages)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: CustomButton.secondary(
-                  text: 'تحميل المزيد من الباقات',
-                  onPressed: controller.loadMorePackages,
-                ),
-              ),
+            LifecycleAsyncCollectionSection(
+              isLoading: controller.isLoadingPackages.value,
+              isEmpty: controller.packages.isEmpty,
+              errorMessage: controller.packagesErrorMessage.value,
+              errorTitle: 'تعذر تحميل كتالوج الشبكة',
+              onRetry: controller.loadPackages,
+              emptyTitle: 'لا توجد باقات متاحة',
+              emptySubtitle: 'لا توجد باقات نشطة في كتالوج الشبكة حالياً.',
+              emptyIcon: Icons.inventory_2_outlined,
+              skeletonCount: 3,
+              skeletonHeight: 112,
+              isLoadingMore: controller.isLoadingMorePackages.value,
+              hasMore: controller.hasMorePackages,
+              onLoadMore: controller.loadMorePackages,
+              loadMoreLabel: 'تحميل المزيد من الباقات',
+              itemWidgets: controller.packages
+                  .map(
+                    (package) => Padding(
+                      padding: EdgeInsets.only(bottom: AppSpacing.sm),
+                      child: _CatalogPackageCard(package: package),
+                    ),
+                  )
+                  .toList(growable: false),
+            ),
           ],
           if (controller.canViewDiscounts) ...[
             AppSpacing.vLg,
@@ -116,47 +85,34 @@ class LifecycleCatalogTab extends StatelessWidget {
               ),
               AppSpacing.vSm,
             ],
-            if (controller.discountsErrorMessage.value != null &&
-                controller.packageDiscounts.isEmpty)
-              CustomErrorState(
-                title: 'تعذر تحميل خصومات العلاقة',
-                subtitle: controller.discountsErrorMessage.value,
-                onRetry: () => controller.loadPackageDiscounts(refresh: true),
-              )
-            else if (controller.packageDiscounts.isEmpty)
-              const CustomEmptyState.compact(
-                title: 'لا توجد خصومات مخصصة',
-                subtitle:
-                    'يمكن إنشاء خصم خاص لهذه العلاقة دون تغيير أسعار الباقة العامة أو خصومات العلاقات الأخرى.',
-                icon: Icons.local_offer_outlined,
-              )
-            else
-              ...controller.packageDiscounts.map(
-                (discount) => Padding(
-                  padding: EdgeInsets.only(bottom: AppSpacing.md),
-                  child: _CustomDiscountCard(
-                    controller: controller,
-                    coordinator: coordinator,
-                    discount: discount,
-                  ),
-                ),
-              ),
-            if (controller.isLoadingMoreDiscounts.value)
-              const CustomStateSkeletonView(
-                recipe: CustomStateSkeleton(
-                  layout: CustomStateSkeletonLayout.list,
-                  itemCount: 2,
-                  cardHeight: 76,
-                ),
-              )
-            else if (controller.hasMorePackageDiscounts)
-              Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
-                child: CustomButton.secondary(
-                  text: 'تحميل المزيد',
-                  onPressed: controller.loadMorePackageDiscounts,
-                ),
-              ),
+            LifecycleAsyncCollectionSection(
+              isLoading: controller.isLoadingDiscounts.value,
+              isEmpty: controller.packageDiscounts.isEmpty,
+              errorMessage: controller.discountsErrorMessage.value,
+              errorTitle: 'تعذر تحميل خصومات العلاقة',
+              onRetry: () => controller.loadPackageDiscounts(refresh: true),
+              emptyTitle: 'لا توجد خصومات مخصصة',
+              emptySubtitle:
+                  'يمكن إنشاء خصم خاص لهذه العلاقة دون تغيير أسعار الباقة العامة أو خصومات العلاقات الأخرى.',
+              emptyIcon: Icons.local_offer_outlined,
+              skeletonCount: 2,
+              skeletonHeight: 96,
+              isLoadingMore: controller.isLoadingMoreDiscounts.value,
+              hasMore: controller.hasMorePackageDiscounts,
+              onLoadMore: controller.loadMorePackageDiscounts,
+              itemWidgets: controller.packageDiscounts
+                  .map(
+                    (discount) => Padding(
+                      padding: EdgeInsets.only(bottom: AppSpacing.md),
+                      child: _CustomDiscountCard(
+                        controller: controller,
+                        coordinator: coordinator,
+                        discount: discount,
+                      ),
+                    ),
+                  )
+                  .toList(growable: false),
+            ),
           ],
         ],
       ),
@@ -357,22 +313,14 @@ class _CustomDiscountCard extends StatelessWidget {
             ],
           ),
           AppSpacing.vSm,
-          Wrap(
-            spacing: AppSpacing.xs,
-            runSpacing: AppSpacing.xs,
-            children: [
+          LifecycleDiscountPercentageChips(
+            cashDiscount: discount.discountCash,
+            creditDiscount: discount.discountCredit,
+            leadingWidgets: [
               CustomStatusBadge(
                 label: controller.discountValidityLabel(validityCode),
                 tone: controller.discountValidityTone(validityCode),
                 isCompact: true,
-              ),
-              CustomChip(
-                label:
-                    'خصم نقدي: ${AmountFormatter.formatValue(discount.discountCash)}%',
-              ),
-              CustomChip(
-                label:
-                    'خصم آجل: ${AmountFormatter.formatValue(discount.discountCredit)}%',
               ),
             ],
           ),
@@ -418,8 +366,9 @@ class _CustomDiscountCard extends StatelessWidget {
                     prefix: Icons.edit_outlined,
                     onPressed: controller.isSavingDiscount.value
                         ? null
-                        : () =>
-                              coordinator.openDiscountEditor(discount: discount),
+                        : () => coordinator.openDiscountEditor(
+                            discount: discount,
+                          ),
                   ),
                 if (controller.canToggleDiscount)
                   CustomButton.secondary(
