@@ -75,14 +75,12 @@ class CustomFloatingBottomNavBar extends StatelessWidget {
                   height: 68.h,
                   padding: EdgeInsets.symmetric(horizontal: AppSpacing.xs),
                   decoration: BoxDecoration(
-                    color: isDark
-                        ? const Color(0xFF0F172A).withValues(alpha: 0.80)
-                        : colors.surface.withValues(alpha: 0.82),
+                    color: colors.surface.withValues(alpha: 0.82),
                     borderRadius: BorderRadius.circular(AppRadius.xl),
                     border: Border.all(
-                      color: isDark
-                          ? Colors.white.withValues(alpha: 0.12)
-                          : colors.outlineVariant.withValues(alpha: 0.8),
+                      color: colors.outlineVariant.withValues(
+                        alpha: isDark ? 0.55 : 0.8,
+                      ),
                       width: 1.w,
                     ),
                     boxShadow: [

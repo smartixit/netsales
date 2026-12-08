@@ -1,32 +1,41 @@
 import 'package:document_engine/document_engine.dart';
+import 'package:flutter/material.dart';
+import 'package:netsales/core/themes/app_colors.dart';
 
 /// NetSales-owned executive document design preset.
 ///
-/// The document engine owns only the renderer-neutral theme contract. This
-/// application layer owns the chosen brand palette and visual specification.
+/// PDF output intentionally uses the light semantic palette for print
+/// consistency. All brand, semantic, surface, and chart colors are projected
+/// from AppColors at this application boundary; document_engine remains
+/// renderer-neutral and independent from Flutter.
 abstract final class NetSalesDocumentThemes {
+  static final AppColors _printColors = AppColors.lightColors;
+
+  static String _hex(Color color) =>
+      AppColors.toArgbHex(color).substring(4);
+
   static final DocumentThemeDefinition executiveEditorial =
       DocumentThemeDefinition(
     id: 'netsales.document.executive-editorial',
     version: '1.0.0',
     colors: DocumentColorTokens(
-      primary: '0D7A5F',
-      primaryDeep: '084C3B',
-      secondary: '159B86',
-      accent: 'D6A64F',
-      canvas: 'F4F7F6',
-      surface: 'FFFFFF',
-      surfaceSubtle: 'F7FAF9',
-      textPrimary: '172B26',
-      textSecondary: '435750',
-      textMuted: '71817A',
-      border: 'DCE6E1',
-      borderSubtle: 'EAF0ED',
-      success: '16835D',
-      warning: 'B7791F',
-      danger: 'C44747',
-      info: '3975A8',
-      white: 'FFFFFF',
+      primary: _hex(_printColors.primary),
+      primaryDeep: _hex(_printColors.onPrimaryContainer),
+      secondary: _hex(_printColors.secondary),
+      accent: _hex(_printColors.executiveGoldAccent),
+      canvas: _hex(_printColors.background),
+      surface: _hex(_printColors.surface),
+      surfaceSubtle: _hex(_printColors.surfaceContainerLow),
+      textPrimary: _hex(_printColors.onSurface),
+      textSecondary: _hex(_printColors.onSurfaceVariant),
+      textMuted: _hex(_printColors.outline),
+      border: _hex(_printColors.outlineVariant),
+      borderSubtle: _hex(_printColors.surfaceContainerHigh),
+      success: _hex(_printColors.success),
+      warning: _hex(_printColors.warning),
+      danger: _hex(_printColors.error),
+      info: _hex(_printColors.info),
+      white: _hex(_printColors.surfaceBright),
     ),
     typography: DocumentTypographyTokens(
       fontFamily: 'IBM',
@@ -76,17 +85,17 @@ abstract final class NetSalesDocumentThemes {
       verticalPadding: 8,
     ),
     charts: DocumentChartTokens(
-      palette: const [
-        '0D7A5F',
-        '159B86',
-        'D6A64F',
-        '3975A8',
-        '8A6CB0',
-        'C66B55',
+      palette: [
+        _hex(_printColors.primary),
+        _hex(_printColors.secondary),
+        _hex(_printColors.executiveGoldAccent),
+        _hex(_printColors.info),
+        _hex(_printColors.purpleAccent),
+        _hex(_printColors.roseAccent),
       ],
-      background: 'FFFFFF',
-      grid: 'E6EEEA',
-      axisText: '71817A',
+      background: _hex(_printColors.surface),
+      grid: _hex(_printColors.outlineVariant),
+      axisText: _hex(_printColors.onSurfaceVariant),
       lineWidth: 2,
       pointRadius: 2.8,
       barRadius: 3,
@@ -95,11 +104,11 @@ abstract final class NetSalesDocumentThemes {
       height: 190,
     ),
     tables: DocumentTableTokens(
-      headerBackground: 'EAF2EE',
-      alternateRowBackground: 'F7FAF9',
-      headerText: '203A31',
-      cellText: '263B34',
-      border: 'DCE6E1',
+      headerBackground: _hex(_printColors.secondaryContainer),
+      alternateRowBackground: _hex(_printColors.surfaceContainerLow),
+      headerText: _hex(_printColors.onSecondaryContainer),
+      cellText: _hex(_printColors.onSurface),
+      border: _hex(_printColors.outlineVariant),
       horizontalPadding: 7,
       verticalPadding: 6,
       borderWidth: 0.55,

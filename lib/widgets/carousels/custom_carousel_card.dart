@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/core/themes/app_gradients.dart';
 import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/widgets/images/custom_avatar_badge.dart';
@@ -124,49 +126,30 @@ class CustomCarouselCard extends StatelessWidget {
     this.borderRadius,
   });
 
-  Gradient _resolveGradient() {
+  Gradient _resolveGradient(BuildContext context) {
     if (theme == CustomCarouselCardTheme.custom && customGradient != null) {
       return customGradient!;
     }
 
-    switch (theme) {
-      case CustomCarouselCardTheme.emerald:
-        return const LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [Color(0xFF064E3B), Color(0xFF03261D), Color(0xFF01140F)],
-        );
-      case CustomCarouselCardTheme.sapphire:
-        return const LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [Color(0xFF0F2B5C), Color(0xFF0A1938), Color(0xFF050B18)],
-        );
-      case CustomCarouselCardTheme.amethyst:
-        return const LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [Color(0xFF381254), Color(0xFF1F0833), Color(0xFF10031C)],
-        );
-      case CustomCarouselCardTheme.titanium:
-        return const LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [Color(0xFF242D3D), Color(0xFF131A26), Color(0xFF0A0E17)],
-        );
-      case CustomCarouselCardTheme.custom:
-        return const LinearGradient(
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
-          colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
-        );
-    }
+    return switch (theme) {
+      CustomCarouselCardTheme.emerald =>
+        AppGradients.carouselEmerald(context),
+      CustomCarouselCardTheme.sapphire =>
+        AppGradients.carouselSapphire(context),
+      CustomCarouselCardTheme.amethyst =>
+        AppGradients.carouselAmethyst(context),
+      CustomCarouselCardTheme.titanium =>
+        AppGradients.carouselTitanium(context),
+      CustomCarouselCardTheme.custom =>
+        AppGradients.carouselObsidianFallback(context),
+    };
   }
 
   @override
   Widget build(BuildContext context) {
     final effectiveRadius = borderRadius ?? AppRadius.xl;
-    final effectiveGradient = _resolveGradient();
+    final effectiveGradient = _resolveGradient(context);
+    final colors = AppColors.of(context);
     final effectiveLogo =
         logo ??
         ((avatarUrl != null && avatarUrl!.isNotEmpty) ||
@@ -196,14 +179,14 @@ class CustomCarouselCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(effectiveRadius),
           border: Border.all(
             color: isSelected
-                ? const Color(0xFF10B981).withValues(alpha: 0.6)
+                ? colors.success.withValues(alpha: 0.6)
                 : Colors.white.withValues(alpha: 0.12),
             width: isSelected ? 1.5.w : 1.w,
           ),
           boxShadow: [
             BoxShadow(
               color: isSelected
-                  ? const Color(0xFF10B981).withValues(alpha: 0.22)
+                  ? colors.success.withValues(alpha: 0.22)
                   : Colors.black.withValues(alpha: 0.35),
               blurRadius: isSelected ? 20 : 14,
               offset: const Offset(0, 8),
@@ -319,7 +302,7 @@ class CustomCarouselCard extends StatelessWidget {
                         height: 15.h,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [Color(0xFFFDE68A), Color(0xFFD97706)],
+                            colors: [colors.executiveGoldIcon, colors.amberAccent],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
@@ -347,8 +330,8 @@ class CustomCarouselCard extends StatelessWidget {
                           children: [
                             CustomPulsingIndicator(
                               color: isStatusActive
-                                  ? const Color(0xFF10B981)
-                                  : const Color(0xFFF59E0B),
+                                  ? colors.success
+                                  : colors.warning,
                               size: 4.5.r,
                               enablePing: isStatusActive,
                             ),

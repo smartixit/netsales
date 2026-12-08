@@ -79,6 +79,43 @@ class AppGradients {
     );
   }
 
+  /// بطاقات الكيانات العائمة — لوحات بصرية ثابتة مستقلة عن ثيم الأسطح.
+  /// تحفظ هوية البطاقات المميزة مع إبقاء تعريف التدرجات في مصدر مركزي واحد.
+  static LinearGradient carouselEmerald(BuildContext context) =>
+      const LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [Color(0xFF064E3B), Color(0xFF03261D), Color(0xFF01140F)],
+      );
+
+  static LinearGradient carouselSapphire(BuildContext context) =>
+      const LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [Color(0xFF0F2B5C), Color(0xFF0A1938), Color(0xFF050B18)],
+      );
+
+  static LinearGradient carouselAmethyst(BuildContext context) =>
+      const LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [Color(0xFF381254), Color(0xFF1F0833), Color(0xFF10031C)],
+      );
+
+  static LinearGradient carouselTitanium(BuildContext context) =>
+      const LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [Color(0xFF242D3D), Color(0xFF131A26), Color(0xFF0A0E17)],
+      );
+
+  static LinearGradient carouselObsidianFallback(BuildContext context) =>
+      const LinearGradient(
+        begin: Alignment.topRight,
+        end: Alignment.bottomLeft,
+        colors: [Color(0xFF1E293B), Color(0xFF0F172A)],
+      );
+
   /// اختيار تدرج البطاقة ديناميكياً وفق ترتيب الكيان
   static LinearGradient entityCardGradient(BuildContext context, int index) {
     final gradients = [

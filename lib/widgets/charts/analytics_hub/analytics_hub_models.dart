@@ -1,5 +1,17 @@
 import 'package:flutter/material.dart';
 
+/// Semantic role for analytics colors; concrete colors are resolved by the host theme.
+enum AnalyticsHubColorRole {
+  primary,
+  secondary,
+  tertiary,
+  success,
+  warning,
+  danger,
+  info,
+  accent,
+}
+
 /// نقطة بيانات زمنية واحدة في مخطط مسار التدفق [CustomAnalyticsSplineChart].
 class AnalyticsSeriesPoint {
   const AnalyticsSeriesPoint({
@@ -37,14 +49,17 @@ class AnalyticsDistributionSlice {
     required this.id,
     required this.label,
     required this.amount,
-    required this.color,
+    this.color,
+    this.colorRole = AnalyticsHubColorRole.primary,
     required this.icon,
   });
 
   final String id;
   final String label;
   final double amount;
-  final Color color;
+  /// Optional data-provided override; when absent, [colorRole] is theme-resolved.
+  final Color? color;
+  final AnalyticsHubColorRole colorRole;
   final IconData icon;
 }
 
@@ -55,7 +70,8 @@ class AnalyticsRibbonMetric {
     required this.valueText,
     required this.subValueText,
     required this.icon,
-    required this.accentColor,
+    this.accentColor,
+    this.colorRole = AnalyticsHubColorRole.primary,
     this.unit,
     this.badgeText,
   });
@@ -64,7 +80,9 @@ class AnalyticsRibbonMetric {
   final String valueText;
   final String subValueText;
   final IconData icon;
-  final Color accentColor;
+  /// Optional data-provided override; when absent, [colorRole] is theme-resolved.
+  final Color? accentColor;
+  final AnalyticsHubColorRole colorRole;
   final String? unit;
   final String? badgeText;
 }

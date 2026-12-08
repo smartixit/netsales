@@ -6,6 +6,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_motion.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
+import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_color_resolver.dart';
 import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_models.dart';
 import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
@@ -121,6 +122,13 @@ class _CustomAnalyticsDonutChartState extends State<CustomAnalyticsDonutChart> {
     final hasSelection =
         _selectedIndex >= 0 && _selectedIndex < validSlices.length;
     final selectedSlice = hasSelection ? validSlices[_selectedIndex] : null;
+    final selectedColor = selectedSlice == null
+        ? null
+        : AnalyticsHubColorResolver.resolve(
+            colors: colors,
+            role: selectedSlice.colorRole,
+            override: selectedSlice.color,
+          );
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -145,7 +153,11 @@ class _CustomAnalyticsDonutChartState extends State<CustomAnalyticsDonutChart> {
                 dataSource: validSlices,
                 xValueMapper: (d, _) => d.label,
                 yValueMapper: (d, _) => d.amount,
-                pointColorMapper: (d, _) => d.color,
+                pointColorMapper: (d, _) => AnalyticsHubColorResolver.resolve(
+                  colors: colors,
+                  role: d.colorRole,
+                  override: d.color,
+                ),
                 innerRadius: '68%',
                 radius: '90%',
                 explode: true,
@@ -189,10 +201,15 @@ class _CenterHud extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final selectedColor = selectedSlice == null
+        ? null
+        : AnalyticsHubColorResolver.resolve(
+            colors: colors,
+            role: selectedSlice!.colorRole,
+            override: selectedSlice!.color,
+          );
     final isPositive = centerMetricRatio >= 0;
-    final ratioColor = isPositive
-        ? const Color(0xFF10B981)
-        : const Color(0xFFEF4444);
+    final ratioColor = isPositive ? colors.success : colors.error;
 
     return AnimatedSwitcher(
       duration: AppMotion.duration(context, AppMotion.fast),
@@ -208,7 +225,7 @@ class _CenterHud extends StatelessWidget {
                       vertical: 2.h,
                     ),
                     decoration: BoxDecoration(
-                      color: selectedSlice!.color.withValues(alpha: 0.14),
+                      color: selectedColor!.withValues(alpha: 0.14),
                       borderRadius: BorderRadius.circular(10.r),
                     ),
                     child: Row(
@@ -217,7 +234,7 @@ class _CenterHud extends StatelessWidget {
                         Icon(
                           selectedSlice!.icon,
                           size: 10.sp,
-                          color: selectedSlice!.color,
+                          color: selectedColor!,
                         ),
                         SizedBox(width: 4.w),
                         Text(
@@ -225,7 +242,7 @@ class _CenterHud extends StatelessWidget {
                           style: TextStyle(
                             fontSize: 9.5.sp,
                             fontWeight: FontWeight.bold,
-                            color: selectedSlice!.color,
+                            color: selectedColor!,
                           ),
                         ),
                       ],
@@ -245,7 +262,7 @@ class _CenterHud extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 9.sp,
                       fontWeight: FontWeight.w700,
-                      color: selectedSlice!.color,
+                      color: selectedColor!,
                     ),
                   ),
                 ],
@@ -305,6 +322,15 @@ class _LegendGrid extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final resolvedColors = slices
+        .map(
+          (slice) => AnalyticsHubColorResolver.resolve(
+            colors: colors,
+            role: slice.colorRole,
+            override: slice.color,
+          ),
+        )
+        .toList(growable: false);
 
     return Wrap(
       spacing: 8.w,
@@ -319,12 +345,12 @@ class _LegendGrid extends StatelessWidget {
               padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
               decoration: BoxDecoration(
                 color: selectedIndex == i
-                    ? slices[i].color.withValues(alpha: 0.12)
+                    ? resolvedColors[i].withValues(alpha: 0.12)
                     : colors.surfaceContainerLow,
                 borderRadius: BorderRadius.circular(AppRadius.md),
                 border: Border.all(
                   color: selectedIndex == i
-                      ? slices[i].color
+                      ? resolvedColors[i]
                       : colors.outlineVariant.withValues(alpha: 0.4),
                 ),
               ),
@@ -335,7 +361,7 @@ class _LegendGrid extends StatelessWidget {
                     width: 8.w,
                     height: 8.w,
                     decoration: BoxDecoration(
-                      color: slices[i].color,
+                      color: resolvedColors[i],
                       shape: BoxShape.circle,
                     ),
                   ),
@@ -363,7 +389,7 @@ class _LegendGrid extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 9.5.sp,
                       fontWeight: FontWeight.w700,
-                      color: slices[i].color,
+                      color: resolvedColors[i],
                     ),
                   ),
                 ],

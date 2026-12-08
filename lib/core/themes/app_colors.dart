@@ -213,6 +213,10 @@ class AppColors {
     return isDark ? darkColors : lightColors;
   }
 
+  /// Serializes a color as an ARGB value for API and persisted domain fields.
+  static String toArgbHex(Color color) =>
+      '0x${color.toARGB32().toRadixString(16).padLeft(8, '0').toUpperCase()}';
+
   // ===========================================================================
   // لوحة ألوان الوضع الفاتح (Light Palette)
   // ===========================================================================

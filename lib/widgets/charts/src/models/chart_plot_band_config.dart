@@ -24,7 +24,7 @@ class ChartPlotBandConfig {
   const ChartPlotBandConfig.referenceLine({
     required Object value,
     Color color = Colors.transparent,
-    Color borderColor = const Color(0xFF0D7A5F),
+    Color? borderColor,
     double borderWidth = 1.5,
     List<double> dashArray = const <double>[4, 3],
     String? text,
@@ -53,7 +53,7 @@ class ChartPlotBandConfig {
   final Object? associatedAxisEnd;
   final Color color;
   final double opacity;
-  final Color borderColor;
+  final Color? borderColor;
   final double borderWidth;
   final List<double> dashArray;
   final String? text;

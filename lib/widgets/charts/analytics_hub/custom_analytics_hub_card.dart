@@ -83,7 +83,7 @@ class CustomAnalyticsHubCard extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
                   decoration: BoxDecoration(
-                    color: const Color(0xFF10B981).withValues(alpha: 0.12),
+                    color: colors.success.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20.r),
                   ),
                   child: Row(
@@ -93,7 +93,7 @@ class CustomAnalyticsHubCard extends StatelessWidget {
                         width: 6.w,
                         height: 6.w,
                         decoration: const BoxDecoration(
-                          color: Color(0xFF10B981),
+                          color: colors.success,
                           shape: BoxShape.circle,
                         ),
                       ),
@@ -103,7 +103,7 @@ class CustomAnalyticsHubCard extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 9.5.sp,
                           fontWeight: FontWeight.w700,
-                          color: const Color(0xFF10B981),
+                          color: colors.success,
                         ),
                       ),
                     ],

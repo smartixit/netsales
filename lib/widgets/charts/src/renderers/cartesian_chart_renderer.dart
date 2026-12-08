@@ -97,7 +97,7 @@ class CartesianChartRenderer extends StatelessWidget {
           associatedAxisEnd: band.associatedAxisEnd,
           color: band.color,
           opacity: band.opacity,
-          borderColor: band.borderColor,
+          borderColor: band.borderColor ?? theme.primary,
           borderWidth: band.borderWidth,
           dashArray: band.dashArray,
           text: band.text,

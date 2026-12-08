@@ -31,24 +31,40 @@ class _CustomAnalyticsSplineChartState
     extends State<CustomAnalyticsSplineChart> {
   final ValueNotifier<int> _selectedIndexNotifier = ValueNotifier<int>(-1);
 
-  late final TrackballBehavior _trackballBehavior = TrackballBehavior(
-    enable: true,
-    activationMode: ActivationMode.singleTap,
-    tooltipDisplayMode: TrackballDisplayMode.nearestPoint,
-    shouldAlwaysShow: false,
-    hideDelay: 3000,
-    builder: _buildTrackballTooltip,
-    lineType: TrackballLineType.vertical,
-    lineColor: const Color(0xFF38BDF8).withValues(alpha: 0.6),
-    lineWidth: 1.2,
-    lineDashArray: const <double>[4, 4],
-    markerSettings: const TrackballMarkerSettings(
-      markerVisibility: TrackballVisibilityMode.visible,
-      width: 7,
-      height: 7,
-      borderWidth: 1.5,
-    ),
-  );
+  TrackballBehavior? _trackballBehavior;
+  Color? _trackballColor;
+
+  TrackballBehavior _createTrackballBehavior(Color color) {
+    return TrackballBehavior(
+      enable: true,
+      activationMode: ActivationMode.singleTap,
+      tooltipDisplayMode: TrackballDisplayMode.nearestPoint,
+      shouldAlwaysShow: false,
+      hideDelay: 3000,
+      builder: _buildTrackballTooltip,
+      lineType: TrackballLineType.vertical,
+      lineColor: color.withValues(alpha: 0.6),
+      lineWidth: 1.2,
+      lineDashArray: const <double>[4, 4],
+      markerSettings: const TrackballMarkerSettings(
+        markerVisibility: TrackballVisibilityMode.visible,
+        width: 7,
+        height: 7,
+        borderWidth: 1.5,
+      ),
+    );
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final nextColor = context.colors.info;
+    if (_trackballBehavior == null || _trackballColor != nextColor) {
+      _trackballBehavior?.hide();
+      _trackballColor = nextColor;
+      _trackballBehavior = _createTrackballBehavior(nextColor);
+    }
+  }
 
   @override
   void didUpdateWidget(covariant CustomAnalyticsSplineChart oldWidget) {
@@ -61,7 +77,7 @@ class _CustomAnalyticsSplineChartState
   @override
   void dispose() {
     _selectedIndexNotifier.dispose();
-    _trackballBehavior.hide();
+    _trackballBehavior?.hide();
     super.dispose();
   }
 
@@ -110,6 +126,7 @@ class _CustomAnalyticsSplineChartState
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final trackballBehavior = _trackballBehavior!;
 
     if (widget.isLoading) {
       return Column(
@@ -195,7 +212,7 @@ class _CustomAnalyticsSplineChartState
           height: 250.h,
           child: SfCartesianChart(
             key: chartKey,
-            trackballBehavior: _trackballBehavior,
+            trackballBehavior: trackballBehavior,
             enableAxisAnimation: true,
             plotAreaBorderWidth: 0,
             margin: EdgeInsets.symmetric(horizontal: 4.w, vertical: 6.h),
@@ -256,11 +273,19 @@ class _CustomAnalyticsSplineChartState
             ),
             series: isSinglePoint
                 ? _buildSinglePointSeries(
-                    colors.primary,
+                    colors.info,
+                    colors.success,
+                    colors.warning,
                     hasSecondary,
                     hasTertiary,
                   )
-                : _buildSplineSeries(hasSecondary, hasTertiary),
+                : _buildSplineSeries(
+                    colors.info,
+                    colors.success,
+                    colors.warning,
+                    hasSecondary,
+                    hasTertiary,
+                  ),
           ),
         ),
         AppSpacing.vSm,
@@ -269,7 +294,7 @@ class _CustomAnalyticsSplineChartState
           selectedIndexNotifier: _selectedIndexNotifier,
           onSelect: (index) {
             _selectedIndexNotifier.value = index;
-            _trackballBehavior.showByIndex(index);
+            trackballBehavior.showByIndex(index);
           },
         ),
       ],
@@ -278,6 +303,8 @@ class _CustomAnalyticsSplineChartState
 
   List<CartesianSeries<AnalyticsSeriesPoint, String>> _buildSinglePointSeries(
     Color primaryColor,
+    Color secondaryColor,
+    Color tertiaryColor,
     bool hasSecondary,
     bool hasTertiary,
   ) {
@@ -300,7 +327,7 @@ class _CustomAnalyticsSplineChartState
           yValueMapper: (p, _) => p.secondaryValue,
           onPointTap: _handlePointTap,
           borderRadius: BorderRadius.vertical(top: Radius.circular(6.r)),
-          color: const Color(0xFF10B981),
+          color: secondaryColor,
           width: 0.28,
         ),
       if (hasTertiary)
@@ -311,13 +338,16 @@ class _CustomAnalyticsSplineChartState
           yValueMapper: (p, _) => p.tertiaryValue,
           onPointTap: _handlePointTap,
           borderRadius: BorderRadius.vertical(top: Radius.circular(6.r)),
-          color: const Color(0xFFF59E0B),
+          color: tertiaryColor,
           width: 0.28,
         ),
     ];
   }
 
   List<CartesianSeries<AnalyticsSeriesPoint, String>> _buildSplineSeries(
+    Color primaryColor,
+    Color secondaryColor,
+    Color tertiaryColor,
     bool hasSecondary,
     bool hasTertiary,
   ) {
@@ -328,22 +358,22 @@ class _CustomAnalyticsSplineChartState
         xValueMapper: (p, _) => p.label,
         yValueMapper: (p, _) => p.primaryValue,
         onPointTap: _handlePointTap,
-        borderColor: const Color(0xFF38BDF8),
+        borderColor: primaryColor,
         borderWidth: 2.6,
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [
-            const Color(0xFF38BDF8).withValues(alpha: 0.34),
-            const Color(0xFF38BDF8).withValues(alpha: 0.02),
+            primaryColor.withValues(alpha: 0.34),
+            primaryColor.withValues(alpha: 0.02),
           ],
         ),
-        markerSettings: const MarkerSettings(
+        markerSettings: MarkerSettings(
           isVisible: true,
           width: 6,
           height: 6,
           borderWidth: 1.5,
-          borderColor: Color(0xFF38BDF8),
+          borderColor: primaryColor,
         ),
       ),
       if (hasSecondary)
@@ -353,14 +383,14 @@ class _CustomAnalyticsSplineChartState
           xValueMapper: (p, _) => p.label,
           yValueMapper: (p, _) => p.secondaryValue,
           onPointTap: _handlePointTap,
-          borderColor: const Color(0xFF10B981),
+          borderColor: secondaryColor,
           borderWidth: 2.2,
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              const Color(0xFF10B981).withValues(alpha: 0.22),
-              const Color(0xFF10B981).withValues(alpha: 0.01),
+              secondaryColor.withValues(alpha: 0.22),
+              secondaryColor.withValues(alpha: 0.01),
             ],
           ),
         ),
@@ -371,7 +401,7 @@ class _CustomAnalyticsSplineChartState
           xValueMapper: (p, _) => p.label,
           yValueMapper: (p, _) => p.tertiaryValue,
           onPointTap: _handlePointTap,
-          color: const Color(0xFFF59E0B),
+          color: tertiaryColor,
           width: 2.0,
           dashArray: const <double>[5, 4],
         ),
@@ -387,24 +417,26 @@ class _TooltipCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
     final marginPct = point.primaryValue > 0
         ? ((point.netValue / point.primaryValue) * 100).toStringAsFixed(1)
         : '0.0';
     final isPositive = point.netValue >= 0;
+    final deltaColor = isPositive ? colors.success : colors.error;
 
     return Container(
       constraints: BoxConstraints(minWidth: 168.w, maxWidth: 225.w),
       padding: EdgeInsets.symmetric(horizontal: 10.w, vertical: 7.h),
       decoration: BoxDecoration(
-        color: const Color(0xFF0F172A).withValues(alpha: 0.94),
+        color: colors.inverseSurface.withValues(alpha: 0.97),
         borderRadius: BorderRadius.circular(12.r),
         border: Border.all(
-          color: const Color(0xFF334155).withValues(alpha: 0.8),
+          color: colors.outlineVariant.withValues(alpha: 0.8),
           width: 1.2,
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.35),
+            color: colors.shadow.withValues(alpha: 0.35),
             blurRadius: 18,
             offset: const Offset(0, 6),
           ),
@@ -423,13 +455,13 @@ class _TooltipCard extends StatelessWidget {
                   Container(
                     padding: EdgeInsets.all(3.w),
                     decoration: BoxDecoration(
-                      color: const Color(0xFF1E293B),
+                      color: colors.onInverseSurface.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(6.r),
                     ),
                     child: Icon(
                       Icons.calendar_month_rounded,
                       size: 11.sp,
-                      color: const Color(0xFF38BDF8),
+                      color: colors.info,
                     ),
                   ),
                   SizedBox(width: 5.w),
@@ -438,7 +470,7 @@ class _TooltipCard extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 11.sp,
                       fontWeight: FontWeight.w700,
-                      color: Colors.white,
+                      color: colors.onInverseSurface,
                     ),
                   ),
                 ],
@@ -446,11 +478,7 @@ class _TooltipCard extends StatelessWidget {
               Container(
                 padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.5.h),
                 decoration: BoxDecoration(
-                  color:
-                      (isPositive
-                              ? const Color(0xFF10B981)
-                              : const Color(0xFFEF4444))
-                          .withValues(alpha: 0.2),
+                  color: deltaColor.withValues(alpha: 0.2),
                   borderRadius: BorderRadius.circular(6.r),
                 ),
                 child: Text(
@@ -458,9 +486,7 @@ class _TooltipCard extends StatelessWidget {
                   style: TextStyle(
                     fontSize: 8.5.sp,
                     fontWeight: FontWeight.w800,
-                    color: isPositive
-                        ? const Color(0xFF34D399)
-                        : const Color(0xFFF87171),
+                    color: deltaColor,
                   ),
                 ),
               ),
@@ -471,36 +497,34 @@ class _TooltipCard extends StatelessWidget {
             child: Divider(
               height: 1,
               thickness: 0.8,
-              color: const Color(0xFF334155).withValues(alpha: 0.6),
+              color: colors.outlineVariant.withValues(alpha: 0.6),
             ),
           ),
           _TooltipRow(
             title: config.primarySeriesLabel,
             value: point.primaryValue,
             unit: config.unitLabel,
-            color: const Color(0xFF38BDF8),
+            color: colors.info,
           ),
           if (point.secondaryValue > 0)
             _TooltipRow(
               title: config.secondarySeriesLabel,
               value: point.secondaryValue,
               unit: config.unitLabel,
-              color: const Color(0xFF34D399),
+              color: colors.success,
             ),
           if (point.tertiaryValue > 0)
             _TooltipRow(
               title: config.tertiarySeriesLabel,
               value: point.tertiaryValue,
               unit: config.unitLabel,
-              color: const Color(0xFFFBBF24),
+              color: colors.warning,
             ),
           _TooltipRow(
             title: config.netSeriesLabel,
             value: point.netValue,
             unit: config.unitLabel,
-            color: isPositive
-                ? const Color(0xFF34D399)
-                : const Color(0xFFF87171),
+            color: deltaColor,
           ),
         ],
       ),
@@ -523,6 +547,8 @@ class _TooltipRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final colors = context.colors;
+
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 1.5.h),
       child: Row(
@@ -544,7 +570,7 @@ class _TooltipRow extends StatelessWidget {
                 title,
                 style: TextStyle(
                   fontSize: 10.sp,
-                  color: const Color(0xFF94A3B8),
+                  color: colors.onInverseSurface.withValues(alpha: 0.72),
                   fontWeight: FontWeight.w500,
                 ),
               ),
@@ -558,7 +584,7 @@ class _TooltipRow extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 11.sp,
                   fontWeight: FontWeight.w700,
-                  color: Colors.white,
+                  color: colors.onInverseSurface,
                 ),
               ),
               SizedBox(width: 3.w),
@@ -566,7 +592,7 @@ class _TooltipRow extends StatelessWidget {
                 unit,
                 style: TextStyle(
                   fontSize: 8.5.sp,
-                  color: const Color(0xFF64748B),
+                  color: colors.onInverseSurface.withValues(alpha: 0.62),
                 ),
               ),
             ],

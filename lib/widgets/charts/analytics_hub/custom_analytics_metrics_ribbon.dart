@@ -3,6 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_color_resolver.dart';
 import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_models.dart';
 import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
 
@@ -58,6 +59,11 @@ class _MetricTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
+    final accentColor = AnalyticsHubColorResolver.resolve(
+      colors: colors,
+      role: metric.colorRole,
+      override: metric.accentColor,
+    );
 
     if (isLoading) {
       return CustomSkeletonShimmer(
@@ -74,10 +80,10 @@ class _MetricTile extends StatelessWidget {
     return Container(
       padding: EdgeInsets.symmetric(horizontal: 9.w, vertical: 8.h),
       decoration: BoxDecoration(
-        color: metric.accentColor.withValues(alpha: 0.07),
+        color: accentColor.withValues(alpha: 0.07),
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(
-          color: metric.accentColor.withValues(alpha: 0.22),
+          color: accentColor.withValues(alpha: 0.22),
           width: 0.9,
         ),
       ),
@@ -87,7 +93,7 @@ class _MetricTile extends StatelessWidget {
         children: [
           Row(
             children: [
-              Icon(metric.icon, size: 13.sp, color: metric.accentColor),
+              Icon(metric.icon, size: 13.sp, color: accentColor),
               SizedBox(width: 4.w),
               Expanded(
                 child: Text(
@@ -105,7 +111,7 @@ class _MetricTile extends StatelessWidget {
                 Container(
                   padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
                   decoration: BoxDecoration(
-                    color: metric.accentColor.withValues(alpha: 0.16),
+                    color: accentColor.withValues(alpha: 0.16),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
@@ -113,7 +119,7 @@ class _MetricTile extends StatelessWidget {
                     style: TextStyle(
                       fontSize: 8.sp,
                       fontWeight: FontWeight.w800,
-                      color: metric.accentColor,
+                      color: accentColor,
                     ),
                   ),
                 ),
@@ -157,7 +163,7 @@ class _MetricTile extends StatelessWidget {
             style: TextStyle(
               fontSize: 8.5.sp,
               fontWeight: FontWeight.w600,
-              color: metric.accentColor,
+              color: accentColor,
             ),
           ),
         ],

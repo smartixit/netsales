@@ -443,7 +443,7 @@ void main() {
     test('new package preview starts with the canonical default color', () {
       expect(
         PackageFormController.defaultPackageColor,
-        '0xFF0D7A5F',
+        '0xFF047857',
       );
       expect(
         formController.livePreviewPackage.packageColor,
@@ -452,9 +452,9 @@ void main() {
     });
 
     test('live preview retains the selected package color', () {
-      formController.selectedColor.value = '0xFF0D7A5F';
+      formController.selectedColor.value = '0xFF047857';
 
-      expect(formController.livePreviewPackage.packageColor, '0xFF0D7A5F');
+      expect(formController.livePreviewPackage.packageColor, '0xFF047857');
     });
 
     test('live pricing preview follows server two-decimal rounding', () {
