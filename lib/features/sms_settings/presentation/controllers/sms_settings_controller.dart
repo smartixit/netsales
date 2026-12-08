@@ -31,6 +31,13 @@ class SmsSettingsController extends GetxController {
 
   int _loadRevision = 0;
 
+  /// Mutations must wait until the overview snapshot has been reconciled.
+  bool get canMutateOverview =>
+      !isClosed &&
+      !isLoading.value &&
+      !isMutating.value &&
+      errorMessage.value == null;
+
   @override
   void onInit() {
     super.onInit();
@@ -39,8 +46,11 @@ class SmsSettingsController extends GetxController {
 
   Future<void> loadOverview({bool showNetworkSkeleton = false}) async {
     final revision = ++_loadRevision;
+    final hadLoadedOverview = overview.value != null;
     isLoading.value = true;
-    isRefreshingNetworks.value = showNetworkSkeleton && overview.value != null;
+    // Keep the current overview visible during a navigation-return refresh.
+    // The network skeleton remains reserved for an explicit pull-to-refresh.
+    isRefreshingNetworks.value = showNetworkSkeleton && hadLoadedOverview;
     errorMessage.value = null;
 
     try {
@@ -49,10 +59,18 @@ class SmsSettingsController extends GetxController {
       overview.value = result;
     } catch (error) {
       if (isClosed || revision != _loadRevision) return;
-      errorMessage.value = AppException.sanitizeMessage(
+      final message = AppException.sanitizeMessage(
         error,
         fallback: 'تعذر تحميل إعدادات الرسائل النصية.',
       );
+      errorMessage.value = message;
+      if (hadLoadedOverview) {
+        CustomSnackbar.show(
+          title: 'تعذر تحديث حالات الرسائل',
+          message: message,
+          type: SnackType.error,
+        );
+      }
     } finally {
       if (!isClosed && revision == _loadRevision) {
         isLoading.value = false;
@@ -64,7 +82,9 @@ class SmsSettingsController extends GetxController {
   Future<void> toggleProviderGlobal(bool enabled) async {
     final currentOverview = overview.value;
     if (isClosed ||
+        isLoading.value ||
         isMutating.value ||
+        errorMessage.value != null ||
         currentOverview == null ||
         currentOverview.networks.isEmpty) {
       return;
@@ -113,7 +133,12 @@ class SmsSettingsController extends GetxController {
   }
 
   Future<void> toggleNetwork(int networkId, bool enabled) async {
-    if (isClosed || isMutating.value) return;
+    if (isClosed ||
+        isLoading.value ||
+        isMutating.value ||
+        errorMessage.value != null) {
+      return;
+    }
 
     var updated = false;
     var successMessage = '';
@@ -160,8 +185,15 @@ class SmsSettingsController extends GetxController {
     }
   }
 
-  void openNetwork(int networkId) {
-    if (isMutating.value) return;
-    Get.toNamed<void>(AppRoutes.smsSettingsNetwork(networkId));
+  Future<void> openNetwork(int networkId) async {
+    if (isClosed || isLoading.value || isMutating.value) return;
+
+    await Get.toNamed<void>(AppRoutes.smsSettingsNetwork(networkId));
+
+    // The detail route owns its own settings controller. Once it is popped,
+    // reload the overview from the API so both network and provider aggregates
+    // reflect the latest persisted state.
+    if (isClosed) return;
+    await loadOverview();
   }
 }

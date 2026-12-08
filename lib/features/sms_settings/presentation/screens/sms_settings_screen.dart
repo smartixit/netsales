@@ -67,7 +67,7 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                     icon: Icons.sms_outlined,
                     value: overview.providerEnabled,
                     enabled:
-                        !controller.isMutating.value &&
+                        controller.canMutateOverview &&
                         overview.networks.isNotEmpty,
                     onChanged: controller.toggleProviderGlobal,
                   ),
@@ -115,7 +115,7 @@ class SmsSettingsScreen extends GetView<SmsSettingsController> {
                         () => SmsNetworkTile(
                           network: network,
                           platformSmsEnabled: overview.platformSmsEnabled,
-                          isUpdating: controller.isMutating.value,
+                          isUpdating: !controller.canMutateOverview,
                           onTap: () =>
                               controller.openNetwork(network.networkId),
                           onChanged: (value) => controller.toggleNetwork(
