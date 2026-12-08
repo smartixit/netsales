@@ -102,7 +102,9 @@ void main() {
         const [Color(0xFF047857), Color(0xFF0F766E)],
       );
       final heroDecoration = tester
-          .widget<DecoratedBox>(find.byKey(const Key('executive-hero-gradient')))
+          .widget<DecoratedBox>(
+            find.byKey(const Key('executive-hero-gradient')),
+          )
           .decoration as BoxDecoration;
       expect(
         (heroDecoration.gradient! as LinearGradient).colors,
@@ -156,7 +158,10 @@ void main() {
           greaterThanOrEqualTo(4.5),
         );
       }
-      expect(_contrastRatio(colors.onSecondary, colors.secondary), greaterThanOrEqualTo(4.5));
+      expect(
+        _contrastRatio(colors.onSecondary, colors.secondary),
+        greaterThanOrEqualTo(4.5),
+      );
       for (final stop in colors.executiveHeroGradient.colors) {
         expect(
           _contrastRatio(colors.executiveHeroForeground, stop),
@@ -172,7 +177,9 @@ void main() {
         const [Color(0xFF10B981), Color(0xFF14B8A6)],
       );
       final heroDecoration = tester
-          .widget<DecoratedBox>(find.byKey(const Key('executive-hero-gradient')))
+          .widget<DecoratedBox>(
+            find.byKey(const Key('executive-hero-gradient')),
+          )
           .decoration as BoxDecoration;
       expect(
         (heroDecoration.gradient! as LinearGradient).colors,
