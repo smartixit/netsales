@@ -45,6 +45,14 @@ class PosWalletModel extends PosWalletEntity {
     final rawPurchasingPower = json['total_purchasing_power'];
     final rawDebitAmount = json['debit_amount'];
     final rawCreditAmount = json['credit_amount'];
+    final parsedWalletBalance = rawWalletBalance is num
+        ? rawWalletBalance.toDouble()
+        : double.tryParse(rawWalletBalance?.toString() ?? '');
+    if (parsedWalletBalance == null || !parsedWalletBalance.isFinite) {
+      throw const FormatException(
+        'The POS wallet response must contain a valid wallet_balance.',
+      );
+    }
 
     return PosWalletModel(
       walletId: rawWalletId is num
@@ -57,9 +65,7 @@ class PosWalletModel extends PosWalletEntity {
           ? rawPosId.toInt()
           : (int.tryParse(rawPosId?.toString() ?? '') ?? 0),
       walletUuid: json['wallet_uuid']?.toString() ?? '',
-      walletBalance: rawWalletBalance is num
-          ? rawWalletBalance.toDouble()
-          : (double.tryParse(rawWalletBalance?.toString() ?? '') ?? 0.0),
+      walletBalance: parsedWalletBalance,
       openingBalance: rawOpeningBalance is num
           ? rawOpeningBalance.toDouble()
           : (double.tryParse(rawOpeningBalance?.toString() ?? '') ?? 0.0),
