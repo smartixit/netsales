@@ -465,12 +465,14 @@ void main() {
         );
         await tester.pump();
 
-        final governorateDropdown = tester.widget<CustomDropdown<GovernorateEntity>>(
-          find.byType(CustomDropdown<GovernorateEntity>),
-        );
-        final directorateDropdown = tester.widget<CustomDropdown<DirectorateEntity>>(
-          find.byType(CustomDropdown<DirectorateEntity>),
-        );
+        final governorateDropdown = tester
+            .widget<CustomDropdown<GovernorateEntity>>(
+              find.byType(CustomDropdown<GovernorateEntity>),
+            );
+        final directorateDropdown = tester
+            .widget<CustomDropdown<DirectorateEntity>>(
+              find.byType(CustomDropdown<DirectorateEntity>),
+            );
 
         expect(governorateDropdown.hint, 'جاري جلب المحافظات...');
         expect(governorateDropdown.enabled, isTrue);

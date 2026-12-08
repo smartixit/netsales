@@ -27,8 +27,7 @@ class AdministrativeLocationFields extends StatelessWidget {
           hint: 'اختر المحافظة',
           loadingHint: 'جاري جلب المحافظات...',
           emptyTitle: 'لا توجد محافظات متاحة',
-          emptySubtitle:
-              'تعذر العثور على محافظات يمكن الاختيار منها حالياً.',
+          emptySubtitle: 'تعذر العثور على محافظات يمكن الاختيار منها حالياً.',
           errorTitle: 'تعذر تحميل المحافظات',
           prefixIcon: Icons.map_outlined,
           items: state.governorates,
@@ -46,8 +45,7 @@ class AdministrativeLocationFields extends StatelessWidget {
           hint: 'اختر المديرية',
           loadingHint: 'جاري جلب المديريات...',
           emptyTitle: 'لا توجد مديريات لهذه المحافظة',
-          emptySubtitle:
-              'لا توجد مديريات متاحة ضمن المحافظة المحددة حالياً.',
+          emptySubtitle: 'لا توجد مديريات متاحة ضمن المحافظة المحددة حالياً.',
           errorTitle: 'تعذر تحميل المديريات',
           prefixIcon: Icons.location_city_outlined,
           items: state.directorates,
@@ -122,8 +120,7 @@ class _AdministrativeLocationDropdownField<T> extends StatelessWidget {
       // Governorates keep their original enabled behavior. Directorates are
       // enabled only after a governorate is selected and while not loading.
       final dropdownEnabled =
-          parentGovernorate == null ||
-          (!waitingForParent && !isLoading.value);
+          parentGovernorate == null || (!waitingForParent && !isLoading.value);
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
