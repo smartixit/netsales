@@ -61,7 +61,7 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
                         color: colors.surfaceContainerHighest,
                         borderRadius: AppRadius.smRadius,
                         child: InkWell(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: AppRadius.smRadius,
                           onTap: onCopyReference,
                           child: Padding(
                             padding: EdgeInsets.symmetric(
@@ -76,7 +76,7 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
                                   size: 13,
                                   color: colors.onSurfaceVariant,
                                 ),
-                                const SizedBox(width: 4),
+                                SizedBox(width: AppSpacing.xxs),
                                 Text(
                                   reference,
                                   style: Theme.of(context).textTheme.labelMedium
