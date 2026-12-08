@@ -30,8 +30,14 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
     this.embedded = false,
     this.showHeroCard = true,
     this.initialReportType,
+    this.controllerTag,
     super.key,
   });
+
+  final String? controllerTag;
+
+  @override
+  String? get tag => controllerTag;
 
   final int? networkId;
   final int? posId;
@@ -121,11 +127,13 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      OperationalReportTypeSelector(
-                        controller: controller,
-                        types: types,
-                      ),
-                      AppSpacing.vSm,
+                      if (!controller.isReportTypeLocked) ...[
+                        OperationalReportTypeSelector(
+                          controller: controller,
+                          types: types,
+                        ),
+                        AppSpacing.vSm,
+                      ],
                       OperationalReportScopeSelector(controller: controller),
                       OperationalReportExportStatusPanel(
                         controller: controller,

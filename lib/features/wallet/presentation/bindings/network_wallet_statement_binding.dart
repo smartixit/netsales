@@ -1,4 +1,6 @@
 import 'package:get/get.dart';
+import 'package:netsales/features/commercial/presentation/bindings/commercial_binding.dart';
+import 'package:netsales/features/reports/presentation/bindings/operational_reports_binding.dart';
 import 'package:netsales/features/wallet/data/datasources/network_wallet_remote_data_source.dart';
 import 'package:netsales/features/wallet/data/datasources/network_wallet_remote_data_source_impl.dart';
 import 'package:netsales/features/wallet/data/repositories/network_wallet_repository_impl.dart';
@@ -11,6 +13,9 @@ import 'package:netsales/features/wallet/presentation/controllers/network_wallet
 class NetworkWalletStatementBinding extends Bindings {
   @override
   void dependencies() {
+    CommercialBinding().dependencies();
+    OperationalReportsBinding().dependencies();
+
     // 1. Data Source
     Get.lazyPut<NetworkWalletRemoteDataSource>(
       () => NetworkWalletRemoteDataSourceImpl(),

@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/accounting_status.dart';
 import 'package:netsales/core/enums/role_scope.dart';
@@ -10,6 +12,11 @@ import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales/core/services/permission_service.dart';
+import 'package:netsales/core/themes/app_themes.dart';
+import 'package:netsales/features/commercial/presentation/bindings/commercial_binding.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
+import 'package:netsales/features/reports/presentation/bindings/operational_reports_binding.dart';
+import 'package:netsales/features/reports/presentation/controllers/operational_reports_controller.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_log_model.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_model.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
@@ -23,6 +30,9 @@ import 'package:netsales/features/wallet/domain/usecases/transfer_network_to_pos
 import 'package:netsales/features/wallet/domain/usecases/update_pos_credit_limit_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/withdraw_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart';
+import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart';
+import 'package:netsales/widgets/indicators/custom_segmented_bar.dart';
+import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 
 class MockPosWalletRepository implements PosWalletRepository {
   PosWalletEntity? stubbedWallet;
@@ -480,7 +490,11 @@ void main() {
     testWidgets(
       'rejects duplicate concurrent record submissions while first request is pending',
       (tester) async {
-        _grantPosPermissions([AppPermissions.posWalletsDeposit]);
+        _grantPosPermissions([
+          AppPermissions.posWalletsDeposit,
+          AppPermissions.posWalletsWithdraw,
+        ]);
+        controller.prepareRecordSheet();
         final pending = Completer<PosWalletOperationResultEntity>();
         repository.pendingDeposit = pending;
         await tester.pumpWidget(
@@ -491,17 +505,19 @@ void main() {
         controller.recordAmountController.text = '100';
         controller.recordStatementController.text = 'إيداع اختباري';
 
-        final firstSubmission = controller.submitRecord(
-          PosWalletRecordAction.deposit,
-        );
+        final firstSubmission = controller.submitRecord();
         await tester.pump();
 
         expect(controller.isSubmittingRecord.value, isTrue);
         expect(repository.depositCalls, 1);
 
-        final secondSubmission = await controller.submitRecord(
+        controller.selectRecordAction(PosWalletRecordAction.withdraw);
+        expect(
+          controller.selectedRecordAction.value,
           PosWalletRecordAction.deposit,
         );
+
+        final secondSubmission = await controller.submitRecord();
         expect(secondSubmission, isFalse);
         expect(repository.depositCalls, 1);
 
@@ -514,6 +530,121 @@ void main() {
         expect(await firstSubmission, isTrue);
         expect(controller.isSubmittingRecord.value, isFalse);
         expect(repository.depositCalls, 1);
+      },
+    );
+
+    test(
+      'wallet report editor sessions use independent tagged controllers',
+      () async {
+        CommercialBinding().dependencies();
+        OperationalReportsBinding().dependencies();
+
+        final workspaceController = Get.find<OperationalReportsController>();
+        const firstTag = 'wallet-report-isolation-test-1';
+        const secondTag = 'wallet-report-isolation-test-2';
+        final firstController = Get.put<OperationalReportsController>(
+          OperationalReportsBinding.createController(
+            lockedReportType: OperationalReportType.posWallet,
+          ),
+          tag: firstTag,
+        );
+        final secondController = Get.put<OperationalReportsController>(
+          OperationalReportsBinding.createController(
+            lockedReportType: OperationalReportType.networkWallet,
+          ),
+          tag: secondTag,
+        );
+
+        try {
+          expect(firstController, isNot(same(secondController)));
+          expect(
+            Get.find<OperationalReportsController>(tag: firstTag),
+            same(firstController),
+          );
+          expect(
+            Get.find<OperationalReportsController>(tag: secondTag),
+            same(secondController),
+          );
+
+          expect(firstController.isReportTypeLocked, isTrue);
+          expect(secondController.isReportTypeLocked, isTrue);
+          expect(workspaceController.isReportTypeLocked, isFalse);
+
+          firstController.selectedType.value = OperationalReportType.posWallet;
+          await firstController.selectType(OperationalReportType.networkWallet);
+          firstController.activeReportPane.value = 2;
+
+          expect(
+            firstController.selectedType.value,
+            OperationalReportType.posWallet,
+          );
+          expect(secondController.selectedType.value, isNull);
+          expect(secondController.activeReportPane.value, 0);
+          expect(workspaceController.selectedType.value, isNull);
+          expect(workspaceController.activeReportPane.value, 0);
+        } finally {
+          await Get.delete<OperationalReportsController>(
+            tag: firstTag,
+            force: true,
+          );
+          await Get.delete<OperationalReportsController>(
+            tag: secondTag,
+            force: true,
+          );
+          await Get.delete<OperationalReportsController>(force: true);
+        }
+      },
+    );
+
+    testWidgets(
+      'record type selection stays inside the same sheet and preserves entered values',
+      (tester) async {
+        _grantPosPermissions([
+          AppPermissions.posWalletsDeposit,
+          AppPermissions.posWalletsWithdraw,
+          AppPermissions.posWalletsTransferFromNetwork,
+        ]);
+
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(375, 812),
+            builder: (context, child) => GetMaterialApp(
+              theme: AppThemes.light,
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () =>
+                        PosWalletRecordSheet.show(context, controller),
+                    child: const Text('فتح نموذج الحركة'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('فتح نموذج الحركة'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CustomBottomSheet), findsOneWidget);
+        expect(find.byType(CustomSegmentedBar), findsOneWidget);
+
+        controller.recordAmountController.text = '275.50';
+        controller.recordStatementController.text = 'تغذية اختبارية';
+        await tester.tap(find.text('سحب مباشر'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CustomBottomSheet), findsOneWidget);
+        expect(find.byType(CustomSegmentedBar), findsOneWidget);
+        expect(
+          controller.selectedRecordAction.value,
+          PosWalletRecordAction.withdraw,
+        );
+        expect(controller.recordAmountController.text, '275.50');
+        expect(controller.recordStatementController.text, 'تغذية اختبارية');
+
+        Get.back<void>();
+        await tester.pumpAndSettle();
       },
     );
 
@@ -608,6 +739,9 @@ void main() {
       'updates the authoritative wallet balance after a successful record',
       (tester) async {
         _grantPosPermissions([AppPermissions.posWalletsDeposit]);
+        controller.prepareRecordSheet();
+        controller.isLoadingLogs.value = false;
+        controller.isLoadingMore.value = false;
         repository.depositResult = PosWalletOperationResultEntity(
           wallet: _wallet(balance: 1250),
           log: _log(101),
@@ -621,9 +755,7 @@ void main() {
         controller.recordAmountController.text = '250';
         controller.recordStatementController.text = 'تغذية المحفظة';
 
-        final success = await controller.submitRecord(
-          PosWalletRecordAction.deposit,
-        );
+        final success = await controller.submitRecord();
 
         expect(success, isTrue);
         expect(controller.wallet.value?.walletBalance, 1250);
@@ -734,24 +866,64 @@ void main() {
     });
 
     test(
-      'does not call a wallet mutation when its permission is missing',
+      'does not expose or submit record actions without their permissions',
       () async {
         PermissionService.instance.clear();
+        controller.prepareRecordSheet();
 
-        final deposit = await controller.submitRecord(
-          PosWalletRecordAction.deposit,
-        );
-        final withdraw = await controller.submitRecord(
-          PosWalletRecordAction.withdraw,
-        );
-        final transfer = await controller.submitRecord(
-          PosWalletRecordAction.transferFromNetwork,
-        );
+        expect(controller.availableRecordActions, isEmpty);
+        expect(controller.selectedRecordAction.value, isNull);
 
-        expect([deposit, withdraw, transfer], everyElement(isFalse));
+        controller.selectRecordAction(PosWalletRecordAction.deposit);
+        expect(controller.selectedRecordAction.value, isNull);
+
+        final success = await controller.submitRecord();
+
+        expect(success, isFalse);
         expect(repository.depositCalls, 0);
         expect(repository.withdrawCalls, 0);
         expect(repository.transferCalls, 0);
+      },
+    );
+
+    test(
+      'filters actions by permission and preserves form input when switching',
+      () {
+        _grantPosPermissions([
+          AppPermissions.posWalletsDeposit,
+          AppPermissions.posWalletsWithdraw,
+        ]);
+        controller.prepareRecordSheet();
+
+        expect(controller.availableRecordActions, [
+          PosWalletRecordAction.deposit,
+          PosWalletRecordAction.withdraw,
+        ]);
+        expect(
+          controller.selectedRecordAction.value,
+          PosWalletRecordAction.deposit,
+        );
+
+        controller.recordAmountController.text = '275.50';
+        controller.recordStatementController.text = 'إيداع تجريبي';
+
+        controller.selectRecordAction(PosWalletRecordAction.withdraw);
+
+        expect(
+          controller.selectedRecordAction.value,
+          PosWalletRecordAction.withdraw,
+        );
+        expect(controller.recordAmountController.text, '275.50');
+        expect(controller.recordStatementController.text, 'إيداع تجريبي');
+        expect(controller.selectedOperationType.value, isNull);
+
+        controller.selectRecordAction(
+          PosWalletRecordAction.transferFromNetwork,
+        );
+        expect(
+          controller.selectedRecordAction.value,
+          PosWalletRecordAction.withdraw,
+        );
       },
     );
   });

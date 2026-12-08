@@ -49,7 +49,6 @@ class CustomBottomSheet extends StatelessWidget {
   final bool showDragHandle;
   final bool showCloseButton;
   final bool scrollable;
-  final EdgeInsetsGeometry? padding;
   final double? maxHeightFactor;
 
   /// Optional maximum surface width for centered desktop/tablet sheets.
@@ -66,7 +65,6 @@ class CustomBottomSheet extends StatelessWidget {
     this.showDragHandle = true,
     this.showCloseButton = true,
     this.scrollable = false,
-    this.padding,
     this.maxHeightFactor,
     this.maxWidth,
   }) : assert(maxWidth == null || (maxWidth > 0 && maxWidth < double.infinity));
@@ -89,7 +87,6 @@ class CustomBottomSheet extends StatelessWidget {
       leadingIcon: leadingIcon,
       showDragHandle: showDragHandle,
       showCloseButton: showCloseButton,
-      padding: padding,
       child: Builder(
         builder: (context) {
           final colors = context.colors;
@@ -277,7 +274,6 @@ class CustomBottomSheet extends StatelessWidget {
     bool showDragHandle = true,
     bool showCloseButton = true,
     bool scrollable = false,
-    EdgeInsetsGeometry? padding,
     double? maxHeightFactor,
     double? maxWidth,
     bool isScrollControlled = true,
@@ -295,7 +291,6 @@ class CustomBottomSheet extends StatelessWidget {
         showDragHandle: showDragHandle,
         showCloseButton: showCloseButton,
         scrollable: scrollable,
-        padding: padding,
         maxHeightFactor: maxHeightFactor,
         maxWidth: maxWidth,
         child: child,
@@ -492,7 +487,7 @@ class CustomBottomSheet extends StatelessWidget {
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding:
-                    padding ??
+                  
                     EdgeInsets.symmetric(
                       horizontal: AppSpacing.cardPadding,
                       vertical: AppSpacing.sm,

@@ -23,7 +23,6 @@ class WalletLedgerDetailSheet extends StatelessWidget {
         subtitle: 'رقم القيد #${log.logId}',
         leadingIcon: Icons.receipt_long_rounded,
         scrollable: true,
-        padding: EdgeInsets.zero,
         maxHeightFactor: 0.86,
         child: WalletLedgerDetailSheet(log: log),
       );
@@ -62,127 +61,119 @@ class WalletLedgerDetailSheet extends StatelessWidget {
       } catch (_) {}
     }
 
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        AppSpacing.cardPadding,
-        AppSpacing.md,
-        AppSpacing.cardPadding,
-        AppSpacing.xl,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Row(
+          children: [
+            CustomStatusBadge.fromPresentation(presentation, isCompact: true),
+          ],
+        ),
+        SizedBox(height: AppSpacing.md),
+        Text(
+          '$prefix$amountFormatted ${log.currencyCode}',
+          textDirection: TextDirection.ltr,
+          style: AppTypography.headlineMedium.copyWith(
+            color: amountColor,
+            fontWeight: FontWeight.w900,
+          ),
+        ),
+
+        SizedBox(height: AppSpacing.md),
+        Container(
+          padding: EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(18.r),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.42),
+            ),
+          ),
+          child: Row(
             children: [
-              CustomStatusBadge.fromPresentation(presentation, isCompact: true),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      'الرصيد قبل الحركة',
+                      style: AppTypography.labelSmall.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    SizedBox(height: 5.h),
+                    Text(
+                      '$beforeFormatted ${log.currencyCode}',
+                      textDirection: TextDirection.ltr,
+                      style: AppTypography.titleSmall.copyWith(
+                        color: colors.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Icon(
+                Icons.arrow_forward_rounded,
+                size: 18.r,
+                color: colors.primary,
+              ),
+              SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Text(
+                      'الرصيد بعد الحركة',
+                      style: AppTypography.labelSmall.copyWith(
+                        color: colors.onSurfaceVariant,
+                      ),
+                    ),
+                    SizedBox(height: 5.h),
+                    Text(
+                      '$afterFormatted ${log.currencyCode}',
+                      textDirection: TextDirection.ltr,
+                      style: AppTypography.titleSmall.copyWith(
+                        color: colors.primary,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
-          SizedBox(height: AppSpacing.md),
-          Text(
-            '$prefix$amountFormatted ${log.currencyCode}',
-            textDirection: TextDirection.ltr,
-            style: AppTypography.headlineMedium.copyWith(
-              color: amountColor,
-              fontWeight: FontWeight.w900,
+        ),
+        SizedBox(height: AppSpacing.md),
+        CustomDetailInfoSection(
+          title: 'تفاصيل القيد',
+          icon: Icons.receipt_long_outlined,
+          children: [
+            CustomDetailInfoTile(
+              icon: Icons.notes,
+              label: 'البيان',
+              value: log.statement.trim().isNotEmpty
+                  ? log.statement
+                  : presentation.label,
             ),
-          ),
-
-          SizedBox(height: AppSpacing.md),
-          Container(
-            padding: EdgeInsets.all(AppSpacing.md),
-            decoration: BoxDecoration(
-              color: colors.surfaceContainerLow,
-              borderRadius: BorderRadius.circular(18.r),
-              border: Border.all(
-                color: colors.outlineVariant.withValues(alpha: 0.42),
-              ),
+            const CustomDetailInfoDivider(),
+            CustomDetailInfoTile(
+              icon: Icons.schedule_rounded,
+              label: 'التاريخ والوقت',
+              value: dateFormatted,
             ),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'الرصيد قبل الحركة',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      SizedBox(height: 5.h),
-                      Text(
-                        '$beforeFormatted ${log.currencyCode}',
-                        textDirection: TextDirection.ltr,
-                        style: AppTypography.titleSmall.copyWith(
-                          color: colors.onSurface,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Icon(
-                  Icons.arrow_forward_rounded,
-                  size: 18.r,
-                  color: colors.primary,
-                ),
-                SizedBox(width: AppSpacing.sm),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Text(
-                        'الرصيد بعد الحركة',
-                        style: AppTypography.labelSmall.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
-                      ),
-                      SizedBox(height: 5.h),
-                      Text(
-                        '$afterFormatted ${log.currencyCode}',
-                        textDirection: TextDirection.ltr,
-                        style: AppTypography.titleSmall.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-          SizedBox(height: AppSpacing.md),
-          CustomDetailInfoSection(
-            title: 'تفاصيل القيد',
-            icon: Icons.receipt_long_outlined,
-            children: [
-              CustomDetailInfoTile(
-                icon: Icons.notes,
-                label: 'البيان',
-                value: log.statement.trim().isNotEmpty
-                    ? log.statement
-                    : presentation.label,
-              ),
+            if (log.createdByName?.trim().isNotEmpty == true) ...[
               const CustomDetailInfoDivider(),
               CustomDetailInfoTile(
-                icon: Icons.schedule_rounded,
-                label: 'التاريخ والوقت',
-                value: dateFormatted,
+                icon: Icons.person_outline_rounded,
+                label: 'المنفذ',
+                value: log.createdByName!,
               ),
-              if (log.createdByName?.trim().isNotEmpty == true) ...[
-                const CustomDetailInfoDivider(),
-                CustomDetailInfoTile(
-                  icon: Icons.person_outline_rounded,
-                  label: 'المنفذ',
-                  value: log.createdByName!,
-                ),
-              ],
             ],
-          ),
-        ],
-      ),
+          ],
+        ),
+      ],
     );
   }
 }

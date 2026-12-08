@@ -1,4 +1,4 @@
-name: POS Wallet Ledger Quality Gate
+name: POS Wallet Ledger and Record Sheet Quality Gate
 
 on:
   pull_request:
@@ -21,6 +21,13 @@ on:
       - 'lib/features/wallet/presentation/screens/pos_wallet_statement_screen.dart'
       - 'lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_sheet.dart'
       - 'lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_management_tile.dart'
+      - 'lib/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart'
+      - 'lib/features/wallet/presentation/bindings/network_wallet_statement_binding.dart'
+      - 'lib/features/wallet/presentation/widgets/wallet_report_sheet.dart'
+      - 'lib/features/reports/presentation/bindings/operational_reports_binding.dart'
+      - 'lib/features/reports/presentation/screens/operational_reports_screen.dart'
+      - 'lib/widgets/indicators/custom_segmented_bar.dart'
+      - 'test/widgets/custom_segmented_bar_test.dart'
       - 'test/wallet/pos_wallet_domain_and_parity_test.dart'
       - '.github/workflows/pos-wallet-credit-limit-quality.yml'
   workflow_dispatch:
@@ -34,7 +41,7 @@ concurrency:
 
 jobs:
   pos-wallet-credit-limit:
-    name: Format, analyze and test POS wallet ledger
+    name: Format, analyze and test wallet sheets and report sessions
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
@@ -65,16 +72,23 @@ jobs:
           lib/features/wallet/data/repositories/pos_wallet_repository_impl.dart
           lib/features/wallet/data/datasources/pos_wallet_remote_data_source_impl.dart
           lib/features/wallet/presentation/bindings/pos_wallet_statement_binding.dart
+          lib/features/wallet/presentation/bindings/network_wallet_statement_binding.dart
           lib/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart
           lib/features/wallet/presentation/controllers/network_wallet_statement_controller.dart
           lib/features/wallet/presentation/screens/pos_wallet_statement_screen.dart
           lib/features/wallet/presentation/screens/network_wallet_statement_screen.dart
           lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_sheet.dart
           lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_management_tile.dart
+          lib/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart
+          lib/features/wallet/presentation/widgets/wallet_report_sheet.dart
+          lib/features/reports/presentation/bindings/operational_reports_binding.dart
+          lib/features/reports/presentation/screens/operational_reports_screen.dart
+          lib/widgets/indicators/custom_segmented_bar.dart
+          test/widgets/custom_segmented_bar_test.dart
           test/wallet/pos_wallet_domain_and_parity_test.dart
           test/wallet/pos_wallet_repository_impl_test.dart
 
-      - name: Commit formatter corrections
+      - name: Commit formatter corrections safely
         if: github.event_name == 'pull_request'
         env:
           PR_BRANCH: ${{ github.event.pull_request.head.ref }}
@@ -91,15 +105,24 @@ jobs:
             git add lib/features/wallet/data/repositories/pos_wallet_repository_impl.dart
             git add lib/features/wallet/data/datasources/pos_wallet_remote_data_source_impl.dart
             git add lib/features/wallet/presentation/bindings/pos_wallet_statement_binding.dart
+            git add lib/features/wallet/presentation/bindings/network_wallet_statement_binding.dart
             git add lib/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart
             git add lib/features/wallet/presentation/controllers/network_wallet_statement_controller.dart
             git add lib/features/wallet/presentation/screens/pos_wallet_statement_screen.dart
             git add lib/features/wallet/presentation/screens/network_wallet_statement_screen.dart
             git add lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_sheet.dart
             git add lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_management_tile.dart
+            git add lib/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart
+            git add lib/features/wallet/presentation/widgets/wallet_report_sheet.dart
+            git add lib/features/reports/presentation/bindings/operational_reports_binding.dart
+            git add lib/features/reports/presentation/screens/operational_reports_screen.dart
+            git add lib/widgets/indicators/custom_segmented_bar.dart
+            git add test/widgets/custom_segmented_bar_test.dart
             git add test/wallet/pos_wallet_domain_and_parity_test.dart
             git add test/wallet/pos_wallet_repository_impl_test.dart
-            git commit -m "style(wallet): format credit limit management"
+            git commit -m "style(wallet): format wallet and report sheet sources"
+            git fetch origin "${PR_BRANCH}"
+            git rebase FETCH_HEAD
             git push origin "HEAD:${PR_BRANCH}"
           fi
 
@@ -121,6 +144,13 @@ jobs:
           lib/features/wallet/presentation/screens/network_wallet_statement_screen.dart
           lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_sheet.dart
           lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_management_tile.dart
+          lib/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart
+          lib/features/wallet/presentation/bindings/network_wallet_statement_binding.dart
+          lib/features/wallet/presentation/widgets/wallet_report_sheet.dart
+          lib/features/reports/presentation/bindings/operational_reports_binding.dart
+          lib/features/reports/presentation/screens/operational_reports_screen.dart
+          lib/widgets/indicators/custom_segmented_bar.dart
+          test/widgets/custom_segmented_bar_test.dart
           test/wallet/pos_wallet_domain_and_parity_test.dart
           test/wallet/pos_wallet_repository_impl_test.dart
 
@@ -142,10 +172,18 @@ jobs:
           lib/features/wallet/presentation/screens/network_wallet_statement_screen.dart
           lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_sheet.dart
           lib/features/wallet/presentation/widgets/pos_wallet_credit_limit_management_tile.dart
+          lib/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart
+          lib/features/wallet/presentation/bindings/network_wallet_statement_binding.dart
+          lib/features/wallet/presentation/widgets/wallet_report_sheet.dart
+          lib/features/reports/presentation/bindings/operational_reports_binding.dart
+          lib/features/reports/presentation/screens/operational_reports_screen.dart
+          lib/widgets/indicators/custom_segmented_bar.dart
+          test/widgets/custom_segmented_bar_test.dart
           test/wallet/pos_wallet_domain_and_parity_test.dart
           test/wallet/pos_wallet_repository_impl_test.dart
 
-      - name: Run POS wallet domain and controller regression tests
+      - name: Run POS wallet and shared segmented bar regression tests
         run: |
+          flutter test --no-pub test/widgets/custom_segmented_bar_test.dart
           flutter test --no-pub test/wallet/pos_wallet_domain_and_parity_test.dart
           flutter test --no-pub test/wallet/pos_wallet_repository_impl_test.dart

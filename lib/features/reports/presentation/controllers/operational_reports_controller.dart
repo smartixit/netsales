@@ -25,6 +25,7 @@ import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 
 class OperationalReportsController extends GetxController {
   OperationalReportsController({
+    this.lockedReportType,
     required this.getReportCatalogUseCase,
     required this.getReportUseCase,
     required this.getSummaryUseCase,
@@ -43,6 +44,8 @@ class OperationalReportsController extends GetxController {
     required this.updatePresetUseCase,
     required this.deletePresetUseCase,
   });
+
+  final OperationalReportType? lockedReportType;
 
   final GetOperationalReportCatalogUseCase getReportCatalogUseCase;
   final GetOperationalReportUseCase getReportUseCase;
@@ -177,8 +180,17 @@ class OperationalReportsController extends GetxController {
     return link?.pos?.posName ?? 'نقطة بيع #$posId';
   }
 
-  List<OperationalReportType> get availableTypes =>
-      catalog.value?.availableTypes ?? const <OperationalReportType>[];
+  bool get isReportTypeLocked => lockedReportType != null;
+
+  List<OperationalReportType> get availableTypes {
+    final catalogTypes =
+        catalog.value?.availableTypes ?? const <OperationalReportType>[];
+    final lockedType = lockedReportType;
+    if (lockedType == null) return catalogTypes;
+    return catalogTypes.where((type) => type == lockedType).toList(
+      growable: false,
+    );
+  }
 
   OperationalReportCatalogEntry? get selectedReportEntry {
     final type = selectedType.value;
@@ -595,6 +607,7 @@ class OperationalReportsController extends GetxController {
   }
 
   Future<void> selectType(OperationalReportType type) async {
+    if (lockedReportType != null && type != lockedReportType) return;
     if (!availableTypes.contains(type) || selectedType.value == type) return;
     activeReportPane.value = 0;
     selectedType.value = type;

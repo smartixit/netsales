@@ -58,6 +58,8 @@ class PosWalletStatementController extends GetxController
   final RxBool isLoadingMore = false.obs;
   final RxBool isPreservingLogs = false.obs;
   final RxBool isSubmittingRecord = false.obs;
+  final Rxn<PosWalletRecordAction> selectedRecordAction =
+      Rxn<PosWalletRecordAction>();
   final RxBool isBalanceHidden = false.obs;
   final RxnString errorMessage = RxnString();
   final RxnString logsError = RxnString();
@@ -111,6 +113,33 @@ class PosWalletStatementController extends GetxController
 
   bool get canManageCreditLimit =>
       PermissionService.to.can(AppPermissions.posWalletsManageCreditLimit);
+
+  /// الإجراءات التي تسمح بها صلاحيات مساحة العمل الحالية.
+  List<PosWalletRecordAction> get availableRecordActions => [
+    if (PermissionService.to.can(AppPermissions.posWalletsDeposit))
+      PosWalletRecordAction.deposit,
+    if (PermissionService.to.can(AppPermissions.posWalletsWithdraw))
+      PosWalletRecordAction.withdraw,
+    if (PermissionService.to.can(AppPermissions.posWalletsTransferFromNetwork))
+      PosWalletRecordAction.transferFromNetwork,
+  ];
+
+  /// تهيئة حالة نموذج الحركة عند فتح الورقة الموحدة.
+  void prepareRecordSheet() {
+    if (isSubmittingRecord.value) return;
+    recordAmountController.clear();
+    recordStatementController.clear();
+    final actions = availableRecordActions;
+    selectedRecordAction.value = actions.isEmpty ? null : actions.first;
+  }
+
+  /// تغيير نوع الحركة دون إعادة إنشاء النموذج أو فقدان مدخلاته.
+  void selectRecordAction(PosWalletRecordAction action) {
+    if (isSubmittingRecord.value || !availableRecordActions.contains(action)) {
+      return;
+    }
+    selectedRecordAction.value = action;
+  }
 
   bool get hasActiveFilters =>
       searchQuery.value.trim().isNotEmpty ||
@@ -449,7 +478,10 @@ class PosWalletStatementController extends GetxController
   }
 
   /// تنفيذ الإيداع أو السحب أو التغذية الذرية من خزينة الشبكة.
-  Future<bool> submitRecord(PosWalletRecordAction action) async {
+  Future<bool> submitRecord() async {
+    final action = selectedRecordAction.value;
+    if (action == null) return false;
+
     final requiredPermission = switch (action) {
       PosWalletRecordAction.deposit => AppPermissions.posWalletsDeposit,
       PosWalletRecordAction.withdraw => AppPermissions.posWalletsWithdraw,
