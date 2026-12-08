@@ -386,6 +386,30 @@ void main() {
     );
 
     test(
+      'governorate retry preserves a still-valid directorate selection',
+      () async {
+        final auth = _FakeAuthRepository(
+          governorates: const [_governorate],
+          directorates: const [_directorate],
+        );
+        final state = AdministrativeLocationState(
+          getGovernorates: GetGovernoratesUseCase(auth),
+          getDirectorates: GetDirectoratesUseCase(auth),
+        );
+
+        await state.loadGovernorates();
+        await state.onGovernorateChanged(_governorate);
+        state.onDirectorateChanged(_directorate);
+        await state.retryGovernorates();
+
+        expect(state.selectedGovernorate.value, _governorate);
+        expect(state.selectedDirectorate.value, _directorate);
+        expect(state.hasValidSelection, isTrue);
+        state.dispose();
+      },
+    );
+
+    test(
       'late directorate response from a previous governorate is ignored',
       () async {
         final firstRequest = Completer<List<DirectorateEntity>>();
