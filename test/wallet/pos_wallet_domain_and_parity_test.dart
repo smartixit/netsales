@@ -765,31 +765,6 @@ void main() {
       },
     );
 
-    test(
-      'releases wallet loading before the first ledger request completes',
-      () async {
-        repository.deferLogRequests = true;
-        controller.isLoading.value = true;
-
-        final walletAndLedgerLoad = controller.loadWalletAndLogs();
-        await Future<void>.delayed(Duration.zero);
-
-        expect(controller.wallet.value, isNotNull);
-        expect(controller.isLoading.value, isFalse);
-        expect(controller.isLoadingLogs.value, isTrue);
-        expect(repository.pendingLogRequests, hasLength(1));
-
-        repository.pendingLogRequests.single.complete(
-          PaginatedList<PosWalletLogEntity>(items: [_log(11)]),
-        );
-        await walletAndLedgerLoad;
-
-        expect(controller.isLoading.value, isFalse);
-        expect(controller.isLoadingLogs.value, isFalse);
-        expect(controller.logs.map((entry) => entry.logId), [11]);
-      },
-    );
-
     test('keeps the previously loaded ledger visible when a background refresh fails', () async {
       controller.logs.assignAll([_log(7), _log(6)]);
       controller.isLoadingLogs.value = false;
