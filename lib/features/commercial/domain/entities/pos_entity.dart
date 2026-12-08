@@ -3,6 +3,7 @@ import 'package:netsales/core/enums/pos_status.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
 import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
+import 'package:netsales/features/commercial/domain/value_objects/commercial_location.dart';
 
 /// كيان نقطة البيع التجارية (POS Entity)
 class PosEntity extends Equatable {
@@ -62,22 +63,18 @@ class PosEntity extends Equatable {
       ? ownerName!.trim()
       : 'غير محدد';
 
-  String get displayLocation {
-    final segments = <String>[
-      if (governorate != null && governorate!.governorateName.trim().isNotEmpty)
-        governorate!.governorateName.trim(),
-      if (directorate != null && directorate!.directorateName.trim().isNotEmpty)
-        directorate!.directorateName.trim(),
-    ];
-    final area = segments.join(' - ');
-    final addr = posAddress?.trim();
-    if (area.isNotEmpty && addr != null && addr.isNotEmpty) {
-      return '$area ($addr)';
-    }
-    if (area.isNotEmpty) return area;
-    if (addr != null && addr.isNotEmpty) return addr;
-    return 'غير محدد';
-  }
+  CommercialLocation get commercialLocation => CommercialLocation(
+    governorate: governorate,
+    directorate: directorate,
+    address: posAddress,
+  );
+
+  String get displayAdministrativeArea =>
+      commercialLocation.displayAdministrativeArea;
+
+  String get displayAddress => commercialLocation.displayAddress;
+
+  String get displayLocation => commercialLocation.displayLocation;
 
   DateTime? get parsedCreatedAt => DateTime.tryParse(createdAt ?? '');
 
