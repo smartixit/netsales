@@ -36,14 +36,14 @@ class CommercialDirectorySearchFilterHeader extends StatelessWidget {
                 statusKey: null,
               ),
               CustomKpiCardData(
-                label: 'نشط (المحمّل)',
+                label: 'نشط',
                 count: controller.activePartnersCount,
                 icon: active.icon ?? Icons.check_circle_rounded,
                 accentColor: active.tone.color(context),
                 statusKey: '1',
               ),
               CustomKpiCardData(
-                label: 'غير نشط (المحمّل)',
+                label: 'غير نشط',
                 count: controller.inactivePartnersCount,
                 icon: inactive.icon ?? Icons.pause_circle_rounded,
                 accentColor: inactive.tone.color(context),
