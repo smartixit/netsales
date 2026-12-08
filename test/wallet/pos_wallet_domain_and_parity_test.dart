@@ -34,6 +34,7 @@ class MockPosWalletRepository implements PosWalletRepository {
       [];
   final List<PaginatedList<PosWalletLogEntity>> queuedLogPages = [];
   bool deferLogRequests = false;
+  Object? logRequestError;
   Completer<PosWalletOperationResultEntity>? pendingDeposit;
   PosWalletOperationResultEntity? depositResult;
   int depositCalls = 0;
@@ -69,6 +70,7 @@ class MockPosWalletRepository implements PosWalletRepository {
     capturedOperationType = operationType;
     requestedSearches.add(search);
     requestedCursors.add(cursor);
+    if (logRequestError != null) throw logRequestError!;
     if (deferLogRequests) {
       final completer = Completer<PaginatedList<PosWalletLogEntity>>();
       pendingLogRequests.add(completer);
@@ -379,6 +381,13 @@ void main() {
       expect(serialized['id'], equals(1));
       expect(serialized['currency_code'], equals('YER'));
       expect(serialized['accounting_status'], equals('CREDIT'));
+
+      final incompleteJson = Map<String, dynamic>.from(json)
+        ..remove('wallet_balance');
+      expect(
+        () => PosWalletModel.fromJson(incompleteJson),
+        throwsFormatException,
+      );
     });
 
     test('PosWalletLogModel fromJson and toJson round-trip', () {
@@ -601,6 +610,7 @@ void main() {
         _grantPosPermissions([AppPermissions.posWalletsDeposit]);
         repository.depositResult = PosWalletOperationResultEntity(
           wallet: _wallet(balance: 1250),
+          log: _log(101),
           message: 'تم تحديث الرصيد من الخادم.',
         );
         await tester.pumpWidget(
@@ -617,10 +627,47 @@ void main() {
 
         expect(success, isTrue);
         expect(controller.wallet.value?.walletBalance, 1250);
+        expect(controller.logs.map((entry) => entry.logId), [101]);
         expect(repository.depositCalls, 1);
-        expect(repository.requestedCursors, [null]);
+        expect(repository.requestedCursors, isEmpty);
       },
     );
+
+    test('keeps the previously loaded ledger visible when a background refresh fails', () async {
+      controller.logs.assignAll([_log(7), _log(6)]);
+      controller.isLoadingLogs.value = false;
+      repository.logRequestError = StateError('temporary connection failure');
+
+      await controller.loadLogs(refresh: true, preserveExisting: true);
+
+      expect(controller.logs.map((entry) => entry.logId), [7, 6]);
+      expect(controller.isLoadingLogs.value, isFalse);
+      expect(controller.isPreservingLogs.value, isTrue);
+      expect(controller.logsError.value, isNotNull);
+    });
+
+    test('starts the ledger shimmer immediately while keeping current rows visible', () async {
+      repository.deferLogRequests = true;
+      controller.logs.assignAll([_log(7), _log(6)]);
+      controller.isLoadingLogs.value = false;
+
+      final refresh = controller.loadLogs(
+        refresh: true,
+        preserveExisting: true,
+      );
+
+      expect(controller.isRefreshingLogs.value, isTrue);
+      expect(controller.isLoadingLogs.value, isFalse);
+      expect(controller.logs.map((entry) => entry.logId), [7, 6]);
+
+      repository.pendingLogRequests.single.complete(
+        PaginatedList<PosWalletLogEntity>(items: [_log(8), _log(7)]),
+      );
+      await refresh;
+
+      expect(controller.isRefreshingLogs.value, isFalse);
+      expect(controller.logs.map((entry) => entry.logId), [8, 7]);
+    });
 
     testWidgets(
       'updates credit limit through the network-scoped permission and keeps backend message result',
