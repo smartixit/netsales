@@ -298,7 +298,7 @@ void main() {
         final source = file.readAsStringSync();
         expect(
           RegExp(
-            r'\\bclass\\s+_[A-Za-z0-9_]+\\s+extends\\s+(?:StatelessWidget|StatefulWidget)',
+            r'\bclass\s+_[A-Za-z0-9_]+\s+extends\s+(?:StatelessWidget|StatefulWidget)',
           ).hasMatch(source),
           isFalse,
           reason: '$path must compose extracted feature widgets only.',
@@ -309,7 +309,7 @@ void main() {
           reason: '$path must delegate submission flow outside the screen.',
         );
         expect(
-          source.split('\\n').length,
+          source.split('\n').length,
           lessThanOrEqualTo(160),
           reason: '$path should remain a page-composition file.',
         );
