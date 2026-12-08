@@ -140,4 +140,34 @@ void main() {
       findsOneWidget,
     );
   });
+
+  testWidgets('renders single digit KPI values in RTL cards', (tester) async {
+    final singleDigitMetric = DashboardMetricData(
+      id: 'requests',
+      title: 'طلبات التوريد',
+      value: '1',
+      unit: 'طلب',
+      icon: Icons.inbox_rounded,
+      tone: DashboardMetricTone.warning,
+      variant: DashboardMetricVariant.standard,
+      description: 'بانتظار الاعتماد 0',
+    );
+
+    await tester.pumpWidget(
+      harness(
+        DashboardMetricCard(metric: singleDigitMetric),
+        direction: TextDirection.rtl,
+      ),
+    );
+
+    expect(find.byType(RollingNumber), findsOneWidget);
+    expect(find.text('1'), findsOneWidget);
+    expect(find.text('طلب'), findsOneWidget);
+    final digit = find.byKey(const ValueKey<int>(0));
+    expect(digit, findsOneWidget);
+    final size = tester.getSize(digit);
+    expect(size.width, greaterThan(0));
+    expect(size.height, greaterThan(0));
+  });
+
 }
