@@ -1,7 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/accounting_status.dart';
 import 'package:netsales/core/enums/role_scope.dart';
@@ -10,6 +12,7 @@ import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales/core/services/permission_service.dart';
+import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_log_model.dart';
 import 'package:netsales/features/wallet/data/models/pos_wallet_model.dart';
 import 'package:netsales/features/wallet/domain/entities/pos_wallet_entity.dart';
@@ -23,6 +26,9 @@ import 'package:netsales/features/wallet/domain/usecases/transfer_network_to_pos
 import 'package:netsales/features/wallet/domain/usecases/update_pos_credit_limit_use_case.dart';
 import 'package:netsales/features/wallet/domain/usecases/withdraw_pos_wallet_use_case.dart';
 import 'package:netsales/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart';
+import 'package:netsales/features/wallet/presentation/widgets/pos_wallet_record_sheet.dart';
+import 'package:netsales/widgets/indicators/custom_segmented_bar.dart';
+import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 
 class MockPosWalletRepository implements PosWalletRepository {
   PosWalletEntity? stubbedWallet;
@@ -520,6 +526,58 @@ void main() {
         expect(await firstSubmission, isTrue);
         expect(controller.isSubmittingRecord.value, isFalse);
         expect(repository.depositCalls, 1);
+      },
+    );
+
+    testWidgets(
+      'record type selection stays inside the same sheet and preserves entered values',
+      (tester) async {
+        _grantPosPermissions([
+          AppPermissions.posWalletsDeposit,
+          AppPermissions.posWalletsWithdraw,
+          AppPermissions.posWalletsTransferFromNetwork,
+        ]);
+
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(375, 812),
+            builder: (context, child) => GetMaterialApp(
+              theme: AppThemes.light,
+              home: Scaffold(
+                body: Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () =>
+                        PosWalletRecordSheet.show(context, controller),
+                    child: const Text('فتح نموذج الحركة'),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        await tester.tap(find.text('فتح نموذج الحركة'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CustomBottomSheet), findsOneWidget);
+        expect(find.byType(CustomSegmentedBar), findsOneWidget);
+
+        controller.recordAmountController.text = '275.50';
+        controller.recordStatementController.text = 'تغذية اختبارية';
+        await tester.tap(find.text('سحب مباشر'));
+        await tester.pumpAndSettle();
+
+        expect(find.byType(CustomBottomSheet), findsOneWidget);
+        expect(find.byType(CustomSegmentedBar), findsOneWidget);
+        expect(
+          controller.selectedRecordAction.value,
+          PosWalletRecordAction.withdraw,
+        );
+        expect(controller.recordAmountController.text, '275.50');
+        expect(controller.recordStatementController.text, 'تغذية اختبارية');
+
+        Get.back<void>();
+        await tester.pumpAndSettle();
       },
     );
 
