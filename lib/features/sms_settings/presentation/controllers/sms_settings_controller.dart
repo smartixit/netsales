@@ -31,6 +31,13 @@ class SmsSettingsController extends GetxController {
 
   int _loadRevision = 0;
 
+  /// Mutations must wait until the overview snapshot has been reconciled.
+  bool get canMutateOverview =>
+      !isClosed &&
+      !isLoading.value &&
+      !isMutating.value &&
+      errorMessage.value == null;
+
   @override
   void onInit() {
     super.onInit();
@@ -77,6 +84,7 @@ class SmsSettingsController extends GetxController {
     if (isClosed ||
         isLoading.value ||
         isMutating.value ||
+        errorMessage.value != null ||
         currentOverview == null ||
         currentOverview.networks.isEmpty) {
       return;
@@ -125,7 +133,12 @@ class SmsSettingsController extends GetxController {
   }
 
   Future<void> toggleNetwork(int networkId, bool enabled) async {
-    if (isClosed || isLoading.value || isMutating.value) return;
+    if (isClosed ||
+        isLoading.value ||
+        isMutating.value ||
+        errorMessage.value != null) {
+      return;
+    }
 
     var updated = false;
     var successMessage = '';
