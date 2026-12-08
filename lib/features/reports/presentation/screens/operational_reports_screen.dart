@@ -253,7 +253,10 @@ class _OperationalReportWorkspace extends StatelessWidget {
                   onSegmentChanged: controller.selectReportPane,
                   items: const [
                     CustomSegmentItem(label: 'إعداد', icon: Icons.tune_rounded),
-                    CustomSegmentItem(label: 'ملخص', icon: Icons.insights_rounded),
+                    CustomSegmentItem(
+                      label: 'ملخص',
+                      icon: Icons.insights_rounded,
+                    ),
                     CustomSegmentItem(
                       label: 'سجلات',
                       icon: Icons.receipt_long_rounded,
