@@ -649,6 +649,32 @@ void main() {
       },
     );
 
+    test(
+      'starts the ledger shimmer immediately while keeping current rows visible',
+      () async {
+        repository.deferLogRequests = true;
+        controller.logs.assignAll([_log(7), _log(6)]);
+        controller.isLoadingLogs.value = false;
+
+        final refresh = controller.loadLogs(
+          refresh: true,
+          preserveExisting: true,
+        );
+
+        expect(controller.isRefreshingLogs.value, isTrue);
+        expect(controller.isLoadingLogs.value, isFalse);
+        expect(controller.logs.map((entry) => entry.logId), [7, 6]);
+
+        repository.pendingLogRequests.single.complete(
+          PaginatedList<PosWalletLogEntity>(items: [_log(8), _log(7)]),
+        );
+        await refresh;
+
+        expect(controller.isRefreshingLogs.value, isFalse);
+        expect(controller.logs.map((entry) => entry.logId), [8, 7]);
+      },
+    );
+
     testWidgets(
       'updates credit limit through the network-scoped permission and keeps backend message result',
       (tester) async {
