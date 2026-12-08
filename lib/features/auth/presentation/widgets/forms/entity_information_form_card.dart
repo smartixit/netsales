@@ -45,7 +45,7 @@ class EntityInformationFormCard extends StatelessWidget {
   final String title;
   final String subtitle;
   final IconData icon;
-  final ValueListenable<File?> logo;
+  final ValueNotifier<File?> logo;
   final String imageLabel;
   final String? existingLogoUrl;
   final TextEditingController nameController;
