@@ -337,46 +337,45 @@ void main() {
       );
     });
 
-    testWidgets(
-      'keeps the SIM selector ordered from left to right in RTL',
-      (tester) async {
-        await controller.loadSettings();
+    testWidgets('keeps the SIM selector ordered from left to right in RTL', (
+      tester,
+    ) async {
+      await controller.loadSettings();
 
-        await tester.pumpWidget(
-          ScreenUtilInit(
-            designSize: const Size(375, 812),
-            builder: (context, child) => MaterialApp(
-              theme: AppThemes.light,
-              home: Scaffold(
-                body: Directionality(
-                  textDirection: TextDirection.rtl,
-                  child: SingleChildScrollView(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: SmsGatewayAdvancedSettingsSection(
-                        controller: controller,
-                        enabled: true,
-                      ),
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (context, child) => MaterialApp(
+            theme: AppThemes.light,
+            home: Scaffold(
+              body: Directionality(
+                textDirection: TextDirection.rtl,
+                child: SingleChildScrollView(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: SmsGatewayAdvancedSettingsSection(
+                      controller: controller,
+                      enabled: true,
                     ),
                   ),
                 ),
               ),
             ),
           ),
-        );
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        final simOneCenter = tester.getCenter(find.text('SIM 1'));
-        final simThreeCenter = tester.getCenter(find.text('SIM 3'));
-        expect(simOneCenter.dx, lessThan(simThreeCenter.dx));
+      final simOneCenter = tester.getCenter(find.text('SIM 1'));
+      final simThreeCenter = tester.getCenter(find.text('SIM 3'));
+      expect(simOneCenter.dx, lessThan(simThreeCenter.dx));
 
-        await tester.tap(find.text('SIM 3'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('SIM 3'));
+      await tester.pumpAndSettle();
 
-        expect(controller.simNumber.value, 3);
-        expect(controller.isGatewayDirty.value, isTrue);
-      },
-    );
+      expect(controller.simNumber.value, 3);
+      expect(controller.isGatewayDirty.value, isTrue);
+    });
 
     test(
       'blocks gateway testing while gateway form changes are unsaved',
