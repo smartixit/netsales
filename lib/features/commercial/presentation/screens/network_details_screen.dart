@@ -40,11 +40,6 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
       }
       if (network == null) return const SizedBox.shrink();
 
-      final location = [
-        network.governorate,
-        network.directorate,
-      ].whereType<String>().where((v) => v.trim().isNotEmpty).join(' - ');
-
       final actionTiles = <_QuickActionItem>[
         if (controller.canViewFinancials)
           _QuickActionItem(
@@ -141,13 +136,13 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
                 CustomDetailInfoTile(
                   icon: Icons.map_outlined,
                   label: 'المحافظة والمديرية',
-                  value: location.isEmpty ? 'غير محدد' : location,
+                  value: network.displayAdministrativeArea,
                 ),
                 const CustomDetailInfoDivider(),
                 CustomDetailInfoTile(
                   icon: Icons.home_work_outlined,
                   label: 'العنوان',
-                  value: network.networkAddress ?? 'غير محدد',
+                  value: network.displayAddress,
                 ),
                 const CustomDetailInfoDivider(),
                 CustomDetailInfoTile(
