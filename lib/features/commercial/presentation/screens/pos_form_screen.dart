@@ -5,11 +5,9 @@ import 'package:netsales/features/commercial/presentation/controllers/pos_form_c
 import 'package:netsales/features/commercial/presentation/flows/commercial_entity_form_submit_flow.dart';
 import 'package:netsales/features/commercial/presentation/widgets/forms/commercial_entity_form_action_section.dart';
 import 'package:netsales/features/commercial/presentation/widgets/forms/commercial_entity_form_scroll_view.dart';
-import 'package:netsales/features/commercial/presentation/widgets/forms/commercial_entity_identity_form_section.dart';
-import 'package:netsales/features/commercial/presentation/widgets/forms/commercial_entity_location_form_section.dart';
-import 'package:netsales/features/commercial/presentation/widgets/forms/pos_contact_form_section.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
+import 'package:netsales/widgets/forms/entity_information_form_card.dart';
 import 'package:netsales/widgets/foundation/custom_app_scaffold.dart';
 
 class PosFormScreen extends GetView<PosFormController> {
@@ -50,33 +48,24 @@ class PosFormScreen extends GetView<PosFormController> {
                 icon: Icons.storefront_rounded,
               ),
               AppSpacing.vMd,
-              CommercialEntityIdentityFormSection(
-                entityLabel: 'نقطة البيع',
-                nameController: controller.nameController,
+              EntityInformationFormCard(
+                title: 'بيانات نقطة البيع والموقع',
+                subtitle: 'المعلومات التجارية وموقع المحل',
+                icon: Icons.storefront_rounded,
                 logo: controller.logo,
-                existingLogoUrl: controller.existingLogoUrl,
-              ),
-              AppSpacing.vMd,
-              PosContactFormSection(
-                emailController: controller.emailController,
-              ),
-              AppSpacing.vMd,
-              CommercialEntityLocationFormSection(
-                governorates: controller.governorates,
-                directorates: controller.directorates,
-                selectedGovernorate: controller.selectedGovernorate,
-                selectedDirectorate: controller.selectedDirectorate,
-                isLoadingGovernorates: controller.isLoadingGovernorates,
-                isLoadingDirectorates: controller.isLoadingDirectorates,
-                governoratesErrorMessage: controller.governoratesErrorMessage,
-                directoratesErrorMessage: controller.directoratesErrorMessage,
-                onGovernorateChanged: controller.onGovernorateChanged,
-                onDirectorateChanged: (value) {
-                  controller.selectedDirectorate.value = value;
-                },
-                onRetryGovernorates: controller.retryLoadGovernorates,
-                onRetryDirectorates: controller.retryLoadDirectorates,
+                imageLabel: 'شعار أو واجهة نقطة البيع',
+                nameController: controller.nameController,
+                nameLabel: 'اسم نقطة البيع / المحل',
+                nameHint: 'مثال: سوبرماركت الأمانة / مركز النور',
+                nameIcon: Icons.store_outlined,
+                locationState: controller.locationState,
                 addressController: controller.addressController,
+                addressHint: 'مثال: الشارع العام، بجوار مسجد الفاروق',
+                addressFieldName: 'عنوان نقطة البيع',
+                emailController: controller.emailController,
+                emailLabel: 'البريد الإلكتروني لنقطة البيع',
+                emailHint: 'pos@example.com',
+                emailFieldName: 'بريد نقطة البيع',
               ),
               AppSpacing.vLg,
               Obx(
