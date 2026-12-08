@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/reports/presentation/controllers/operational_reports_controller.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_catalog.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_actions_bar.dart';
 import 'package:netsales/features/reports/presentation/widgets/operational_report_active_filters_strip.dart';
@@ -31,10 +32,12 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
     this.showHeroCard = true,
     this.initialReportType,
     this.controllerTag,
+    this.reportSheetMode = false,
     super.key,
   });
 
   final String? controllerTag;
+  final bool reportSheetMode;
 
   @override
   String? get tag => controllerTag;
@@ -50,18 +53,20 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
 
   @override
   Widget build(BuildContext context) {
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      unawaited(
-        controller.configureScope(
-          networkId: networkId,
-          posId: posId,
-          isNetworkWorkspace: isNetworkWorkspace,
-          organizationName: organizationName,
-          logoUrl: logoUrl,
-          preferredType: initialReportType,
-        ),
-      );
-    });
+    if (!reportSheetMode) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        unawaited(
+          controller.configureScope(
+            networkId: networkId,
+            posId: posId,
+            isNetworkWorkspace: isNetworkWorkspace,
+            organizationName: organizationName,
+            logoUrl: logoUrl,
+            preferredType: initialReportType,
+          ),
+        );
+      });
+    }
 
     final content = Center(
       child: ConstrainedBox(
@@ -81,7 +86,7 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
             ],
             Expanded(
               child: Obx(() {
-                if (!controller.hasNetworkScope) {
+                if (!reportSheetMode && !controller.hasNetworkScope) {
                   return const CustomEmptyState.boxed(
                     title: 'حدد مساحة العمل أولاً',
                     subtitle: 'اختر شبكة أو نقطة بيع مصرحاً بها حتى يمكن تحميل تقاريرها.',
@@ -122,6 +127,12 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
                     icon: Icons.pending_outlined,
                   );
                 }
+                if (reportSheetMode) {
+                  return _OperationalReportWorkspace(
+                    controller: controller,
+                    entry: entry,
+                  );
+                }
                 return Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -133,9 +144,7 @@ class OperationalReportsScreen extends GetView<OperationalReportsController> {
                       AppSpacing.vSm,
                     ],
                     OperationalReportScopeSelector(controller: controller),
-                    OperationalReportExportStatusPanel(
-                      controller: controller,
-                    ),
+                    OperationalReportExportStatusPanel(controller: controller),
                     AppSpacing.vXs,
                     CustomSegmentedBar(
                       selectedIndex: controller.activeReportPane.value,
@@ -213,6 +222,63 @@ class _ReportRecordsPane extends StatelessWidget {
         OperationalReportActiveFiltersStrip(controller: controller),
         AppSpacing.vSm,
         Expanded(child: OperationalReportRecordsList(controller: controller)),
+      ],
+    );
+  }
+}
+
+class _OperationalReportWorkspace extends StatelessWidget {
+  const _OperationalReportWorkspace({
+    required this.controller,
+    required this.entry,
+  });
+
+  final OperationalReportsController controller;
+  final OperationalReportCatalogEntry entry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OperationalReportExportStatusPanel(controller: controller),
+        AppSpacing.vXs,
+        Expanded(
+          child: Obx(
+            () => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                CustomSegmentedBar(
+                  selectedIndex: controller.activeReportPane.value,
+                  onSegmentChanged: controller.selectReportPane,
+                  items: const [
+                    CustomSegmentItem(label: 'إعداد', icon: Icons.tune_rounded),
+                    CustomSegmentItem(
+                      label: 'ملخص',
+                      icon: Icons.insights_rounded,
+                    ),
+                    CustomSegmentItem(
+                      label: 'سجلات',
+                      icon: Icons.receipt_long_rounded,
+                    ),
+                  ],
+                  compact: true,
+                ),
+                AppSpacing.vMd,
+                Expanded(
+                  child: switch (controller.activeReportPane.value) {
+                    0 => OperationalReportStudioWorkspace(
+                      controller: controller,
+                      entry: entry,
+                    ),
+                    1 => _ReportSummaryPane(controller: controller),
+                    _ => _ReportRecordsPane(controller: controller),
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
       ],
     );
   }
