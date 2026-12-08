@@ -215,7 +215,7 @@ class AppColors {
   // لوحة ألوان الوضع الفاتح (Light Palette)
   // ===========================================================================
   static const lightColors = AppColors(
-    primary: Color(0xFF059669),
+    primary: Color(0xFF047857),
     onPrimary: Color(0xFFFFFFFF),
     primaryContainer: Color(0xFFD1FAE5),
     onPrimaryContainer: Color(0xFF064E3B),
@@ -224,10 +224,10 @@ class AppColors {
     onPrimaryFixed: Color(0xFF064E3B),
     onPrimaryFixedVariant: Color(0xFF047857),
 
-    secondary: Color(0xFF0D9488),
+    secondary: Color(0xFF0F766E),
     onSecondary: Color(0xFFFFFFFF),
-    secondaryContainer: Color(0xFFCCFBF1),
-    onSecondaryContainer: Color(0xFF115E59),
+    secondaryContainer: Color(0xFFDCEFEB),
+    onSecondaryContainer: Color(0xFF14534D),
     secondaryFixed: Color(0xFFCCFBF1),
     secondaryFixedDim: Color(0xFF99F6E4),
     onSecondaryFixed: Color(0xFF115E59),
@@ -270,7 +270,7 @@ class AppColors {
     onSurface: Color(0xFF0F172A),
     surfaceVariant: Color(0xFFF1F5F9),
     onSurfaceVariant: Color(0xFF475569),
-    surfaceTint: Color(0xFF059669),
+    surfaceTint: Color(0xFF047857),
     surfaceDim: Color(0xFFE2E8F0),
     surfaceBright: Color(0xFFFFFFFF),
     surfaceContainerLowest: Color(0xFFFFFFFF),
@@ -296,7 +296,7 @@ class AppColors {
 
     divider: Color(0xFFE2E8F0),
 
-    primaryGradient: [Color(0xFF059669), Color(0xFF10B981), Color(0xFF34D399)],
+    primaryGradient: [Color(0xFF047857), Color(0xFF0F766E)],
     successGradient: LinearGradient(
       colors: [Color(0xFF10B981), Color(0xFF059669)],
     ),
@@ -340,8 +340,8 @@ class AppColors {
 
     secondary: Color(0xFF14B8A6),
     onSecondary: Color(0xFF042F2E),
-    secondaryContainer: Color(0xFF115E59),
-    onSecondaryContainer: Color(0xFF99F6E4),
+    secondaryContainer: Color(0xFF16443F),
+    onSecondaryContainer: Color(0xFFB7F3E6),
     secondaryFixed: Color(0xFFCCFBF1),
     secondaryFixedDim: Color(0xFF99F6E4),
     onSecondaryFixed: Color(0xFF115E59),
@@ -410,7 +410,7 @@ class AppColors {
 
     divider: Color(0xFF1E293B),
 
-    primaryGradient: [Color(0xFF059669), Color(0xFF10B981), Color(0xFF34D399)],
+    primaryGradient: [Color(0xFF10B981), Color(0xFF14B8A6)],
     successGradient: LinearGradient(
       colors: [Color(0xFF10B981), Color(0xFF059669)],
     ),
