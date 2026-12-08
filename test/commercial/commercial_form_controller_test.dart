@@ -1,9 +1,15 @@
+import 'dart:async';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
 import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
 import 'package:netsales/features/auth/domain/repositories/auth_repository.dart';
+import 'package:netsales/features/auth/presentation/controllers/administrative_location_state.dart';
+import 'package:netsales/features/auth/presentation/widgets/forms/administrative_location_fields.dart';
 import 'package:netsales/features/auth/domain/usecases/get_directorates_use_case.dart';
 import 'package:netsales/features/auth/domain/usecases/get_governorates_use_case.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
@@ -17,12 +23,22 @@ import 'package:netsales/features/commercial/domain/usecases/update_network_use_
 import 'package:netsales/features/commercial/domain/usecases/update_pos_use_case.dart';
 import 'package:netsales/features/commercial/presentation/controllers/network_form_controller.dart';
 import 'package:netsales/features/commercial/presentation/controllers/pos_form_controller.dart';
+import 'package:netsales/widgets/feedback/custom_state_view.dart';
 
 const _governorate = GovernorateEntity(governorateId: 3, governorateName: 'إب');
 const _directorate = DirectorateEntity(
   directorateId: 9,
   governorateId: 3,
   directorateName: 'الظهار',
+);
+const _otherGovernorate = GovernorateEntity(
+  governorateId: 4,
+  governorateName: 'تعز',
+);
+const _otherDirectorate = DirectorateEntity(
+  directorateId: 10,
+  governorateId: 4,
+  directorateName: 'المظفر',
 );
 
 const _pos = PosEntity(
@@ -43,6 +59,7 @@ const _network = NetworkEntity(
   ownerId: 1,
   networkName: 'شبكة النور',
   networkPhoneNumber: '771111111',
+  networkEmail: 'network@example.com',
   networkAddress: 'شارع المستشفى',
   governorateId: 3,
   directorateId: 9,
@@ -56,12 +73,15 @@ class _FakeAuthRepository implements AuthRepository {
     this.directorates = const [],
     this.failGovernorates = false,
     this.failDirectorates = false,
+    this.directoratesLoader,
   });
 
   final List<GovernorateEntity> governorates;
   final List<DirectorateEntity> directorates;
-  final bool failGovernorates;
-  final bool failDirectorates;
+  bool failGovernorates;
+  bool failDirectorates;
+  final Future<List<DirectorateEntity>> Function(int governorateId)?
+  directoratesLoader;
 
   @override
   Future<List<GovernorateEntity>> getGovernorates() async {
@@ -73,6 +93,9 @@ class _FakeAuthRepository implements AuthRepository {
 
   @override
   Future<List<DirectorateEntity>> getDirectorates(int governorateId) async {
+    if (directoratesLoader != null) {
+      return directoratesLoader!(governorateId);
+    }
     if (failDirectorates) {
       throw const AppException('تعذر تحميل المديريات');
     }
@@ -292,6 +315,7 @@ void main() {
         expect(controller.selectedGovernorate.value, _governorate);
         expect(controller.selectedDirectorate.value, _directorate);
         expect(controller.nameController.text, 'شبكة النور');
+        expect(controller.emailController.text, 'network@example.com');
         expect(controller.addressController.text, 'شارع المستشفى');
       },
     );
@@ -314,6 +338,266 @@ void main() {
         expect(repo.createCalls, 0);
         expect(repo.updateCalls, 0);
         expect(controller.isSaving.value, isFalse);
+      },
+    );
+  });
+
+  group('AdministrativeLocationState shared lifecycle', () {
+    test('successful empty governorate and directorate responses remain empty, not errors', () async {
+      final auth = _FakeAuthRepository();
+      final state = AdministrativeLocationState(
+        getGovernorates: GetGovernoratesUseCase(auth),
+        getDirectorates: GetDirectoratesUseCase(auth),
+      );
+
+      await state.loadGovernorates();
+      expect(state.governorates, isEmpty);
+      expect(state.governoratesErrorMessage.value, isNull);
+      expect(state.isLoadingGovernorates.value, isFalse);
+
+      await state.onGovernorateChanged(_governorate);
+      expect(state.directorates, isEmpty);
+      expect(state.directoratesErrorMessage.value, isNull);
+      expect(state.isLoadingDirectorates.value, isFalse);
+      state.dispose();
+    });
+
+    test(
+      'reference failure is represented in shared state and retry recovers',
+      () async {
+        final auth = _FakeAuthRepository(failGovernorates: true);
+        final state = AdministrativeLocationState(
+          getGovernorates: GetGovernoratesUseCase(auth),
+          getDirectorates: GetDirectoratesUseCase(auth),
+        );
+
+        await state.loadGovernorates();
+        expect(state.governoratesErrorMessage.value, isNotNull);
+        expect(state.isLoadingGovernorates.value, isFalse);
+
+        auth.failGovernorates = false;
+        await state.retryGovernorates();
+        expect(state.governoratesErrorMessage.value, isNull);
+        expect(state.governorates, isEmpty);
+        state.dispose();
+      },
+    );
+
+    test(
+      'governorate retry preserves a still-valid directorate selection',
+      () async {
+        final auth = _FakeAuthRepository(
+          governorates: const [_governorate],
+          directorates: const [_directorate],
+        );
+        final state = AdministrativeLocationState(
+          getGovernorates: GetGovernoratesUseCase(auth),
+          getDirectorates: GetDirectoratesUseCase(auth),
+        );
+
+        await state.loadGovernorates();
+        await state.onGovernorateChanged(_governorate);
+        state.onDirectorateChanged(_directorate);
+        await state.retryGovernorates();
+
+        expect(state.selectedGovernorate.value, _governorate);
+        expect(state.selectedDirectorate.value, _directorate);
+        expect(state.hasValidSelection, isTrue);
+        state.dispose();
+      },
+    );
+
+    test(
+      'late directorate response from a previous governorate is ignored',
+      () async {
+        final firstRequest = Completer<List<DirectorateEntity>>();
+        final secondRequest = Completer<List<DirectorateEntity>>();
+        final auth = _FakeAuthRepository(
+          directoratesLoader: (id) => id == _governorate.governorateId
+              ? firstRequest.future
+              : secondRequest.future,
+        );
+        final state = AdministrativeLocationState(
+          getGovernorates: GetGovernoratesUseCase(auth),
+          getDirectorates: GetDirectoratesUseCase(auth),
+        );
+
+        final first = state.onGovernorateChanged(_governorate);
+        final second = state.onGovernorateChanged(_otherGovernorate);
+
+        secondRequest.complete(const [_otherDirectorate]);
+        await second;
+        firstRequest.complete(const [_directorate]);
+        await first;
+
+        expect(state.selectedGovernorate.value, _otherGovernorate);
+        expect(state.selectedDirectorate.value, isNull);
+        expect(state.directorates, const [_otherDirectorate]);
+        expect(state.isLoadingDirectorates.value, isFalse);
+        state.dispose();
+      },
+    );
+  });
+
+  group('AdministrativeLocationFields presentation', () {
+    testWidgets('shows a consistent empty state for both dependent lists', (
+      tester,
+    ) async {
+      final auth = _FakeAuthRepository();
+      final state = AdministrativeLocationState(
+        getGovernorates: GetGovernoratesUseCase(auth),
+        getDirectorates: GetDirectoratesUseCase(auth),
+      );
+      await state.loadGovernorates();
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (context, child) => MaterialApp(
+            home: Scaffold(
+              body: Form(child: AdministrativeLocationFields(state: state)),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('لا توجد محافظات متاحة'), findsOneWidget);
+      expect(find.text('اختر المحافظة أولاً'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      state.dispose();
+    });
+
+    testWidgets(
+      'shows the standard empty state after selecting a governorate with no '
+      'directorates',
+      (tester) async {
+        final auth = _FakeAuthRepository(governorates: const [_governorate]);
+        final state = AdministrativeLocationState(
+          getGovernorates: GetGovernoratesUseCase(auth),
+          getDirectorates: GetDirectoratesUseCase(auth),
+        );
+        await state.loadGovernorates();
+        await state.onGovernorateChanged(_governorate);
+
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(375, 812),
+            builder: (context, child) => MaterialApp(
+              home: Scaffold(
+                body: Form(child: AdministrativeLocationFields(state: state)),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.text('لا توجد مديريات لهذه المحافظة'), findsOneWidget);
+        expect(find.text('إعادة تحميل'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        state.dispose();
+      },
+    );
+
+    testWidgets(
+      'shows the same inline error and retry affordance for governorates',
+      (tester) async {
+        final auth = _FakeAuthRepository(failGovernorates: true);
+        final state = AdministrativeLocationState(
+          getGovernorates: GetGovernoratesUseCase(auth),
+          getDirectorates: GetDirectoratesUseCase(auth),
+        );
+        await state.loadGovernorates();
+
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(375, 812),
+            builder: (context, child) => MaterialApp(
+              home: Scaffold(
+                body: Form(child: AdministrativeLocationFields(state: state)),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomStateView &&
+                widget.kind == CustomStateKind.error,
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('إعادة المحاولة'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        auth.failGovernorates = false;
+        await tester.tap(find.text('إعادة المحاولة'));
+        await tester.pumpAndSettle();
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomStateView &&
+                widget.kind == CustomStateKind.error,
+          ),
+          findsNothing,
+        );
+        expect(find.text('لا توجد محافظات متاحة'), findsOneWidget);
+        state.dispose();
+      },
+    );
+
+    testWidgets(
+      'shows and retries the directorate error using the same state presentation',
+      (tester) async {
+        final auth = _FakeAuthRepository(
+          governorates: const [_governorate],
+          failDirectorates: true,
+        );
+        final state = AdministrativeLocationState(
+          getGovernorates: GetGovernoratesUseCase(auth),
+          getDirectorates: GetDirectoratesUseCase(auth),
+        );
+        await state.loadGovernorates();
+        await state.onGovernorateChanged(_governorate);
+
+        await tester.pumpWidget(
+          ScreenUtilInit(
+            designSize: const Size(375, 812),
+            builder: (context, child) => MaterialApp(
+              home: Scaffold(
+                body: Form(child: AdministrativeLocationFields(state: state)),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomStateView &&
+                widget.kind == CustomStateKind.error,
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('إعادة المحاولة'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+
+        auth.failDirectorates = false;
+        await tester.tap(find.text('إعادة المحاولة'));
+        await tester.pumpAndSettle();
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is CustomStateView &&
+                widget.kind == CustomStateKind.error,
+          ),
+          findsNothing,
+        );
+        expect(find.text('لا توجد مديريات لهذه المحافظة'), findsOneWidget);
+        state.dispose();
       },
     );
   });

@@ -7,6 +7,7 @@ import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
 import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
 import 'package:netsales/features/auth/domain/usecases/get_directorates_use_case.dart';
 import 'package:netsales/features/auth/domain/usecases/get_governorates_use_case.dart';
+import 'package:netsales/features/auth/presentation/controllers/administrative_location_state.dart';
 import 'package:netsales/features/commercial/domain/usecases/create_pos_use_case.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_pos_details_use_case.dart';
@@ -21,7 +22,10 @@ class PosFormController extends GetxController {
     required this.createPos,
     required this.updatePos,
     required this.getPosDetails,
-  });
+  }) : locationState = AdministrativeLocationState(
+         getGovernorates: getGovernorates,
+         getDirectorates: getDirectorates,
+       );
 
   final GetGovernoratesUseCase getGovernorates;
   final GetDirectoratesUseCase getDirectorates;
@@ -34,30 +38,32 @@ class PosFormController extends GetxController {
   final emailController = TextEditingController();
   final addressController = TextEditingController();
   final logo = ValueNotifier<File?>(null);
-  final governorates = <GovernorateEntity>[].obs;
-  final directorates = <DirectorateEntity>[].obs;
-  final selectedGovernorate = Rxn<GovernorateEntity>();
-  final selectedDirectorate = Rxn<DirectorateEntity>();
+  final AdministrativeLocationState locationState;
   final isLoading = false.obs;
-  final isLoadingGovernorates = false.obs;
-  final isLoadingDirectorates = false.obs;
   final isSaving = false.obs;
+
+  RxList<GovernorateEntity> get governorates => locationState.governorates;
+  RxList<DirectorateEntity> get directorates => locationState.directorates;
+  Rxn<GovernorateEntity> get selectedGovernorate =>
+      locationState.selectedGovernorate;
+  Rxn<DirectorateEntity> get selectedDirectorate =>
+      locationState.selectedDirectorate;
+  RxBool get isLoadingGovernorates => locationState.isLoadingGovernorates;
+  RxBool get isLoadingDirectorates => locationState.isLoadingDirectorates;
+  RxnString get governoratesErrorMessage =>
+      locationState.governoratesErrorMessage;
+  RxnString get directoratesErrorMessage =>
+      locationState.directoratesErrorMessage;
 
   /// خطأ قاتل يمنع عرض النموذج (معرّف غير صالح أو تعذر جلب بيانات الكيان).
   final errorMessage = RxnString();
 
-  /// خطأ تحميل قائمة المحافظات؛ يُعرض داخل قسم الموقع مع إجراء إعادة محاولة
-  /// دون إسقاط النموذج بالكامل.
-  final governoratesErrorMessage = RxnString();
-
-  /// خطأ تحميل قائمة المديريات؛ يُعرض داخل قسم الموقع مع إجراء إعادة محاولة.
-  final directoratesErrorMessage = RxnString();
-
   int? posId;
-  int _directorateRevision = 0;
   PosEntity? _editingEntity;
 
   bool get isEditing => posId != null;
+
+  String? get existingLogoUrl => _editingEntity?.posProfileLogoUrl;
 
   @override
   void onInit() {
@@ -81,7 +87,7 @@ class PosFormController extends GetxController {
   Future<void> _initialize() async {
     final id = posId;
     isLoading.value = id != null;
-    await _loadGovernorates();
+    await locationState.loadGovernorates();
     if (isClosed || id == null) return;
     try {
       final argument = Get.arguments;
@@ -99,125 +105,23 @@ class PosFormController extends GetxController {
     }
   }
 
-  /// تثبيت موقع الكيان في القوائم المنسدلة مع دمج المرجع الناقص.
-  ///
-  /// قد تفشل قائمة المحافظات أو المديريات الأصلية، أو تكون قائمة مرجعية مقسّمة
-  /// لا تحتوي مرجع الكيان. في هذه الحالة نضيف مرجع الكيان نفسه حتى لا يظهر
-  /// الحقل فارغاً ويوحي بأن الموقع غير محدد.
-  Future<void> _applyEntityLocation(PosEntity entity) async {
-    final governorate = _resolveGovernorate(entity);
-    selectedGovernorate.value = governorate;
-    if (governorate == null) return;
+  Future<void> _applyEntityLocation(PosEntity entity) =>
+      locationState.setInitialLocation(
+        governorateId: entity.governorateId,
+        directorateId: entity.directorateId,
+        governorateFallback: entity.governorate,
+        directorateFallback: entity.directorate,
+      );
 
-    await _loadDirectorates(governorate.governorateId);
-    if (isClosed) return;
-    selectedDirectorate.value = _resolveDirectorate(entity);
-  }
+  Future<void> retryLoadGovernorates() => locationState.retryGovernorates();
 
-  GovernorateEntity? _resolveGovernorate(PosEntity entity) {
-    final match = governorates.firstWhereOrNull(
-      (item) => item.governorateId == entity.governorateId,
-    );
-    if (match != null) return match;
+  Future<void> retryLoadDirectorates() => locationState.retryDirectorates();
 
-    final fallback = entity.governorate;
-    if (fallback == null) return null;
-    if (!governorates.any(
-      (item) => item.governorateId == fallback.governorateId,
-    )) {
-      governorates.add(fallback);
-    }
-    return fallback;
-  }
+  Future<void> onGovernorateChanged(GovernorateEntity? value) =>
+      locationState.onGovernorateChanged(value);
 
-  DirectorateEntity? _resolveDirectorate(PosEntity entity) {
-    final match = directorates.firstWhereOrNull(
-      (item) => item.directorateId == entity.directorateId,
-    );
-    if (match != null) return match;
-
-    final fallback = entity.directorate;
-    if (fallback == null) return null;
-    if (!directorates.any(
-      (item) => item.directorateId == fallback.directorateId,
-    )) {
-      directorates.add(fallback);
-    }
-    return fallback;
-  }
-
-  Future<void> _loadGovernorates() async {
-    isLoadingGovernorates.value = true;
-    governoratesErrorMessage.value = null;
-    try {
-      final result = await getGovernorates.execute();
-      if (isClosed) return;
-      governorates.assignAll(result);
-    } catch (error) {
-      if (!isClosed) {
-        governoratesErrorMessage.value = AppException.sanitizeMessage(error);
-      }
-    } finally {
-      if (!isClosed) isLoadingGovernorates.value = false;
-    }
-  }
-
-  /// إعادة محاولة تحميل المحافظات من داخل قسم الموقع.
-  Future<void> retryLoadGovernorates() async {
-    await _loadGovernorates();
-    if (isClosed || governoratesErrorMessage.value != null) return;
-
-    final entity = _editingEntity;
-    if (entity == null) return;
-
-    final governorate = _resolveGovernorate(entity);
-    selectedGovernorate.value = governorate;
-    if (governorate != null && directorates.isEmpty) {
-      await _loadDirectorates(governorate.governorateId);
-      if (!isClosed) selectedDirectorate.value = _resolveDirectorate(entity);
-    }
-  }
-
-  /// إعادة محاولة تحميل مديريات المحافظة المحددة.
-  Future<void> retryLoadDirectorates() async {
-    final governorate = selectedGovernorate.value;
-    if (governorate == null) return;
-
-    await _loadDirectorates(governorate.governorateId);
-    if (isClosed || directoratesErrorMessage.value != null) return;
-
-    final entity = _editingEntity;
-    if (entity != null && selectedDirectorate.value == null) {
-      selectedDirectorate.value = _resolveDirectorate(entity);
-    }
-  }
-
-  Future<void> onGovernorateChanged(GovernorateEntity? value) async {
-    selectedGovernorate.value = value;
-    selectedDirectorate.value = null;
-    directorates.clear();
-    directoratesErrorMessage.value = null;
-    if (value != null) await _loadDirectorates(value.governorateId);
-  }
-
-  Future<void> _loadDirectorates(int governorateId) async {
-    final revision = ++_directorateRevision;
-    isLoadingDirectorates.value = true;
-    directoratesErrorMessage.value = null;
-    try {
-      final result = await getDirectorates.execute(governorateId);
-      if (isClosed || revision != _directorateRevision) return;
-      directorates.assignAll(result);
-    } catch (error) {
-      if (!isClosed && revision == _directorateRevision) {
-        directoratesErrorMessage.value = AppException.sanitizeMessage(error);
-      }
-    } finally {
-      if (!isClosed && revision == _directorateRevision) {
-        isLoadingDirectorates.value = false;
-      }
-    }
-  }
+  void onDirectorateChanged(DirectorateEntity? value) =>
+      locationState.onDirectorateChanged(value);
 
   /// يحفظ الكيان ويعيد `true` فقط عند نجاح الحفظ وملاحقة الخروج.
   Future<bool> save() async {
@@ -234,7 +138,9 @@ class PosFormController extends GetxController {
 
     final governorate = selectedGovernorate.value;
     final directorate = selectedDirectorate.value;
-    if (governorate == null || directorate == null) {
+    if (!locationState.hasValidSelection ||
+        governorate == null ||
+        directorate == null) {
       CustomSnackbar.show(
         type: SnackType.warning,
         title: 'الموقع الجغرافي مطلوب',
@@ -298,6 +204,7 @@ class PosFormController extends GetxController {
 
   @override
   void onClose() {
+    locationState.dispose();
     nameController.dispose();
     emailController.dispose();
     addressController.dispose();
