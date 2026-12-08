@@ -10,7 +10,6 @@ import 'package:netsales/features/workspace/domain/entities/network_sales_metric
 import 'package:netsales/features/workspace/domain/entities/network_wallet_metrics_entity.dart';
 import 'package:netsales/features/workspace/domain/entities/network_workspace_overview_entity.dart';
 import 'package:netsales/features/workspace/presentation/models/network_workspace_dashboard_view_model.dart';
-import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_models.dart';
 import 'package:netsales/widgets/charts/charting.dart';
 import 'package:netsales/widgets/dashboard_metrics/dashboard_metrics.dart';
 
