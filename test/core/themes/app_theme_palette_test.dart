@@ -15,7 +15,7 @@ Widget _themeHarness(ThemeData Function() buildTheme) {
       home: Builder(
         builder: (context) => Scaffold(
           body: DecoratedBox(
-            key: const Key('primary-brand-gradient'),
+            key: const Key('executive-hero-gradient'),
             decoration: BoxDecoration(
               gradient: AppGradients.executiveHero(context),
             ),
@@ -100,7 +100,7 @@ void main() {
         const [Color(0xFF047857), Color(0xFF0F766E)],
       );
       final heroDecoration = tester
-          .widget<DecoratedBox>(find.byKey(const Key('primary-brand-gradient')))
+          .widget<DecoratedBox>(find.byKey(const Key('executive-hero-gradient')))
           .decoration as BoxDecoration;
       expect(
         (heroDecoration.gradient! as LinearGradient).colors,
@@ -171,7 +171,7 @@ void main() {
         const [Color(0xFF10B981), Color(0xFF14B8A6)],
       );
       final heroDecoration = tester
-          .widget<DecoratedBox>(find.byKey(const Key('primary-brand-gradient')))
+          .widget<DecoratedBox>(find.byKey(const Key('executive-hero-gradient')))
           .decoration as BoxDecoration;
       expect(
         (heroDecoration.gradient! as LinearGradient).colors,
