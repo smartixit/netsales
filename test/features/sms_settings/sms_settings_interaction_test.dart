@@ -647,27 +647,30 @@ void main() {
       'reloads authoritative network and provider states after returning from details',
       (tester) async {
         await tester.pumpWidget(
-          GetMaterialApp(
-            initialRoute: AppRoutes.smsSettings,
-            getPages: [
-              GetPage(
-                name: AppRoutes.smsSettings,
-                page: () =>
-                    _SmsOverviewNavigationHarness(controller: controller),
-              ),
-              GetPage(
-                name: AppRoutes.smsSettingsNetworkRoute,
-                page: () => _SmsNetworkDetailsReturnHarness(
-                  onSaveAndReturn: () {
-                    repository.overview = _overview(
-                      networkEnabled: false,
-                      providerEnabled: false,
-                    );
-                    Get.back<void>();
-                  },
+          ScreenUtilInit(
+            designSize: const Size(375, 812),
+            builder: (context, child) => GetMaterialApp(
+              initialRoute: AppRoutes.smsSettings,
+              getPages: [
+                GetPage(
+                  name: AppRoutes.smsSettings,
+                  page: () =>
+                      _SmsOverviewNavigationHarness(controller: controller),
                 ),
-              ),
-            ],
+                GetPage(
+                  name: AppRoutes.smsSettingsNetworkRoute,
+                  page: () => _SmsNetworkDetailsReturnHarness(
+                    onSaveAndReturn: () {
+                      repository.overview = _overview(
+                        networkEnabled: false,
+                        providerEnabled: false,
+                      );
+                      Get.back<void>();
+                    },
+                  ),
+                ),
+              ],
+            ),
           ),
         );
         await tester.pumpAndSettle();
