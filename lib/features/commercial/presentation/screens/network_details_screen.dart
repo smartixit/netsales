@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:netsales/core/routing/app_routes.dart';
-import 'package:netsales/core/services/url_launcher_service.dart';
 import 'package:netsales/features/commercial/presentation/controllers/network_details_controller.dart';
 import 'package:netsales/features/commercial/presentation/widgets/network_details_content.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
@@ -53,30 +51,12 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
           canEdit: controller.canEdit,
           canDelete: controller.canDelete,
           onRetry: controller.load,
-          onCopyReference: () =>
-              UrlLauncherService.copyToClipboard(network.displayReference),
-          onCopyPhone: network.hasPhoneNumber
-              ? () => UrlLauncherService.copyToClipboard(network.displayPhone)
-              : null,
-          onCopyEmail: network.hasEmail
-              ? () => UrlLauncherService.copyToClipboard(network.displayEmail)
-              : null,
-          onOpenWallet: () => Get.toNamed<void>(
-            AppRoutes.networkWalletStatement,
-            arguments: {'network_id': network.networkId},
-          ),
-          onOpenRelationships: () => Get.toNamed<void>(
-            AppRoutes.networkEntityRelationships.replaceFirst(
-              ':id',
-              network.networkId.toString(),
-            ),
-          ),
-          onOpenMembers: () => Get.toNamed<void>(
-            AppRoutes.networkEntityMembers.replaceFirst(
-              ':id',
-              network.networkId.toString(),
-            ),
-          ),
+          onCopyReference: controller.copyReference,
+          onCopyPhone: network.hasPhoneNumber ? controller.copyPhone : null,
+          onCopyEmail: network.hasEmail ? controller.copyEmail : null,
+          onOpenWallet: controller.openWalletStatement,
+          onOpenRelationships: controller.openRelationships,
+          onOpenMembers: controller.openMembers,
           onEdit: controller.editEntity,
           onDelete: controller.confirmDelete,
         );
