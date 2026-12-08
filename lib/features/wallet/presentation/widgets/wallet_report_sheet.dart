@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/services/permission_service.dart';
-import 'package:netsales/features/commercial/presentation/bindings/commercial_binding.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/features/reports/presentation/bindings/operational_reports_binding.dart';
 import 'package:netsales/features/reports/presentation/controllers/operational_reports_controller.dart';
@@ -72,11 +71,6 @@ class WalletReportSheet {
     required bool isNetworkWorkspace,
     required OperationalReportType reportType,
   }) async {
-    // Reports require the commercial POS lookup use case as well as their own
-    // shared repository/use cases. Register these once through their bindings.
-    CommercialBinding().dependencies();
-    OperationalReportsBinding().dependencies();
-
     final controllerTag = 'wallet-report-session-${++_sessionSequence}';
     Get.put<OperationalReportsController>(
       OperationalReportsBinding.createController(),
