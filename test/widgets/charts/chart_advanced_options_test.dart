@@ -55,9 +55,7 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: ThemeData(
-          colorScheme: const ColorScheme.light(
-            primary: Color(0xFF047857),
-          ),
+          colorScheme: const ColorScheme.light(primary: Color(0xFF047857)),
         ),
         home: SizedBox(
           width: 520,
@@ -85,10 +83,7 @@ void main() {
     expect(yAxis.plotBands.single.start, 25);
     expect(yAxis.plotBands.single.end, 25);
     expect(yAxis.plotBands.single.text, 'الحد المستهدف');
-    expect(
-      yAxis.plotBands.single.borderColor,
-      AppColors.lightColors.primary,
-    );
+    expect(yAxis.plotBands.single.borderColor, AppColors.lightColors.primary);
     expect(tester.takeException(), isNull);
   });
 
@@ -151,9 +146,7 @@ void main() {
     final definition = ChartDefinition(
       family: ChartFamily.cartesian,
       type: ChartType.line,
-      series: [
-        ChartSeries(id: 'live', name: 'Live', liveDataSource: source),
-      ],
+      series: [ChartSeries(id: 'live', name: 'Live', liveDataSource: source)],
     );
     expect(definition.hasData, isFalse);
     expect(definition.hasLiveSources, isTrue);

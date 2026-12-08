@@ -6,20 +6,13 @@ import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_color_resolv
 import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_models.dart';
 import 'package:netsales/widgets/pickers/custom_color_picker.dart';
 
-String _documentHex(Color color) =>
-    AppColors.toArgbHex(color).substring(4);
+String _documentHex(Color color) => AppColors.toArgbHex(color).substring(4);
 
 void main() {
   group('Application-wide theme adoption', () {
     test('ARGB serialization preserves the complete color value', () {
-      expect(
-        AppColors.toArgbHex(AppColors.lightColors.primary),
-        '0xFF047857',
-      );
-      expect(
-        AppColors.toArgbHex(AppColors.darkColors.primary),
-        '0xFF10B981',
-      );
+      expect(AppColors.toArgbHex(AppColors.lightColors.primary), '0xFF047857');
+      expect(AppColors.toArgbHex(AppColors.darkColors.primary), '0xFF10B981');
     });
 
     test('package color picker defaults follow the approved brand token', () {
@@ -32,46 +25,49 @@ void main() {
       expect(CustomColorPicker.toHex(primary), expectedHex);
     });
 
-    test('analytics semantic roles resolve against light and dark palettes', () {
-      final roles = <AnalyticsHubColorRole, Color>{
-        AnalyticsHubColorRole.primary: AppColors.lightColors.primary,
-        AnalyticsHubColorRole.secondary: AppColors.lightColors.secondary,
-        AnalyticsHubColorRole.tertiary: AppColors.lightColors.tertiary,
-        AnalyticsHubColorRole.success: AppColors.lightColors.success,
-        AnalyticsHubColorRole.warning: AppColors.lightColors.warning,
-        AnalyticsHubColorRole.danger: AppColors.lightColors.error,
-        AnalyticsHubColorRole.info: AppColors.lightColors.info,
-        AnalyticsHubColorRole.accent: AppColors.lightColors.purpleAccent,
-      };
+    test(
+      'analytics semantic roles resolve against light and dark palettes',
+      () {
+        final roles = <AnalyticsHubColorRole, Color>{
+          AnalyticsHubColorRole.primary: AppColors.lightColors.primary,
+          AnalyticsHubColorRole.secondary: AppColors.lightColors.secondary,
+          AnalyticsHubColorRole.tertiary: AppColors.lightColors.tertiary,
+          AnalyticsHubColorRole.success: AppColors.lightColors.success,
+          AnalyticsHubColorRole.warning: AppColors.lightColors.warning,
+          AnalyticsHubColorRole.danger: AppColors.lightColors.error,
+          AnalyticsHubColorRole.info: AppColors.lightColors.info,
+          AnalyticsHubColorRole.accent: AppColors.lightColors.purpleAccent,
+        };
 
-      for (final entry in roles.entries) {
+        for (final entry in roles.entries) {
+          expect(
+            AnalyticsHubColorResolver.resolve(
+              colors: AppColors.lightColors,
+              role: entry.key,
+            ),
+            entry.value,
+          );
+        }
+
         expect(
           AnalyticsHubColorResolver.resolve(
-            colors: AppColors.lightColors,
-            role: entry.key,
+            colors: AppColors.darkColors,
+            role: AnalyticsHubColorRole.success,
           ),
-          entry.value,
+          AppColors.darkColors.success,
         );
-      }
 
-      expect(
-        AnalyticsHubColorResolver.resolve(
-          colors: AppColors.darkColors,
-          role: AnalyticsHubColorRole.success,
-        ),
-        AppColors.darkColors.success,
-      );
-
-      const override = Color(0xFF123456);
-      expect(
-        AnalyticsHubColorResolver.resolve(
-          colors: AppColors.darkColors,
-          role: AnalyticsHubColorRole.primary,
-          override: override,
-        ),
-        override,
-      );
-    });
+        const override = Color(0xFF123456);
+        expect(
+          AnalyticsHubColorResolver.resolve(
+            colors: AppColors.darkColors,
+            role: AnalyticsHubColorRole.primary,
+            override: override,
+          ),
+          override,
+        );
+      },
+    );
 
     test('PDF document theme derives semantic tokens from AppColors', () {
       final colors = AppColors.lightColors;
@@ -100,17 +96,14 @@ void main() {
       expect(document.colors.danger, _documentHex(colors.error));
       expect(document.colors.info, _documentHex(colors.info));
 
-      expect(
-        document.charts.palette,
-        [
-          _documentHex(colors.primary),
-          _documentHex(colors.secondary),
-          _documentHex(colors.executiveGoldAccent),
-          _documentHex(colors.info),
-          _documentHex(colors.purpleAccent),
-          _documentHex(colors.roseAccent),
-        ],
-      );
+      expect(document.charts.palette, [
+        _documentHex(colors.primary),
+        _documentHex(colors.secondary),
+        _documentHex(colors.executiveGoldAccent),
+        _documentHex(colors.info),
+        _documentHex(colors.purpleAccent),
+        _documentHex(colors.roseAccent),
+      ]);
       expect(
         document.tables.headerBackground,
         _documentHex(colors.secondaryContainer),
@@ -119,10 +112,7 @@ void main() {
         document.tables.headerText,
         _documentHex(colors.onSecondaryContainer),
       );
-      expect(
-        document.tables.border,
-        _documentHex(colors.outlineVariant),
-      );
+      expect(document.tables.border, _documentHex(colors.outlineVariant));
     });
   });
 }

@@ -96,27 +96,21 @@ void main() {
       );
       expect(result.salesChartDefinition.state.name, 'data');
       expect(result.distributionSlices, hasLength(3));
-      expect(
-        result.distributionSlices.map((slice) => slice.colorRole),
-        [
-          AnalyticsHubColorRole.success,
-          AnalyticsHubColorRole.accent,
-          AnalyticsHubColorRole.warning,
-        ],
-      );
+      expect(result.distributionSlices.map((slice) => slice.colorRole), [
+        AnalyticsHubColorRole.success,
+        AnalyticsHubColorRole.accent,
+        AnalyticsHubColorRole.warning,
+      ]);
       expect(
         result.distributionSlices.every((slice) => slice.color == null),
         isTrue,
       );
       expect(result.ribbonMetrics, hasLength(3));
-      expect(
-        result.ribbonMetrics.map((metric) => metric.colorRole),
-        [
-          AnalyticsHubColorRole.info,
-          AnalyticsHubColorRole.danger,
-          AnalyticsHubColorRole.success,
-        ],
-      );
+      expect(result.ribbonMetrics.map((metric) => metric.colorRole), [
+        AnalyticsHubColorRole.info,
+        AnalyticsHubColorRole.danger,
+        AnalyticsHubColorRole.success,
+      ]);
       expect(
         result.ribbonMetrics.every((metric) => metric.accentColor == null),
         isTrue,

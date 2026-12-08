@@ -57,6 +57,7 @@ class AnalyticsDistributionSlice {
   final String id;
   final String label;
   final double amount;
+
   /// Optional data-provided override; when absent, [colorRole] is theme-resolved.
   final Color? color;
   final AnalyticsHubColorRole colorRole;
@@ -80,6 +81,7 @@ class AnalyticsRibbonMetric {
   final String valueText;
   final String subValueText;
   final IconData icon;
+
   /// Optional data-provided override; when absent, [colorRole] is theme-resolved.
   final Color? accentColor;
   final AnalyticsHubColorRole colorRole;

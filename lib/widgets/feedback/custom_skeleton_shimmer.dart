@@ -50,8 +50,11 @@ class CustomSkeletonShimmer extends StatelessWidget {
 
     // Use the surface hierarchy so skeletons track the active light/dark theme.
     final resolvedBaseColor = baseColor ?? colors.surfaceContainerLow;
-    final resolvedHighlightColor = highlightColor ??
-        (isDark ? colors.surfaceContainerHighest : colors.surfaceContainerLowest);
+    final resolvedHighlightColor =
+        highlightColor ??
+        (isDark
+            ? colors.surfaceContainerHighest
+            : colors.surfaceContainerLowest);
 
     final resolvedPeriod = period ?? const Duration(milliseconds: 1300);
     final resolvedDirection =

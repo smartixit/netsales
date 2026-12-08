@@ -53,9 +53,7 @@ class NotificationBadgeButton extends StatelessWidget {
                 ? BoxDecoration(
                     color: colors.surfaceContainerLow,
                     borderRadius: BorderRadius.circular(AppRadius.md),
-                    border: Border.all(
-                      color: colors.outlineVariant,
-                    ),
+                    border: Border.all(color: colors.outlineVariant),
                   )
                 : null,
             alignment: Alignment.center,

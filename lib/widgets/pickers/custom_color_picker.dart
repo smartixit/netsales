@@ -34,7 +34,9 @@ class CustomColorPicker extends StatelessWidget {
 
   /// قائمة الألوان المؤسسية المتوافقة مع النظام البصري
   static final List<String> defaultPalette = List<String>.unmodifiable([
-    AppColors.toArgbHex(AppColors.lightColors.primary), // هوية NetSales الأساسية
+    AppColors.toArgbHex(
+      AppColors.lightColors.primary,
+    ), // هوية NetSales الأساسية
     '0xFF1976D2', // الأزرق الكلاسيكي
     '0xFF7B1FA2', // البنفسجي الملكي
     '0xFFE65100', // الكهرماني البرتقالي
@@ -56,10 +58,7 @@ class CustomColorPicker extends StatelessWidget {
   });
 
   /// دالة مساعدة عامة لتحويل أي صيغة Hex إلى كائن [Color] بأمان تام
-  static Color parseHex(
-    String? hexString, {
-    Color? fallback,
-  }) {
+  static Color parseHex(String? hexString, {Color? fallback}) {
     final fallbackColor = fallback ?? AppColors.lightColors.primary;
     if (hexString == null || hexString.trim().isEmpty) return fallbackColor;
     try {

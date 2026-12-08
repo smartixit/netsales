@@ -91,10 +91,7 @@ class _CustomAnalyticsSplineChartState
     if (index == null || index < 0 || index >= widget.points.length) {
       return const SizedBox.shrink();
     }
-    return _TooltipCard(
-      point: widget.points[index],
-      config: widget.config,
-    );
+    return _TooltipCard(point: widget.points[index], config: widget.config);
   }
 
   ChartAxisLabel _formatCompactAxisLabel(AxisLabelRenderDetails details) {
@@ -560,10 +557,7 @@ class _TooltipRow extends StatelessWidget {
               Container(
                 width: 6.w,
                 height: 6.w,
-                decoration: BoxDecoration(
-                  color: color,
-                  shape: BoxShape.circle,
-                ),
+                decoration: BoxDecoration(color: color, shape: BoxShape.circle),
               ),
               SizedBox(width: 6.w),
               Text(
@@ -654,7 +648,9 @@ class _PeriodSelectorStrip extends StatelessWidget {
                     points[index].label,
                     style: TextStyle(
                       fontSize: 10.sp,
-                      fontWeight: isSelected ? FontWeight.w700 : FontWeight.w600,
+                      fontWeight: isSelected
+                          ? FontWeight.w700
+                          : FontWeight.w600,
                       color: isSelected
                           ? colors.primary
                           : colors.onSurfaceVariant,

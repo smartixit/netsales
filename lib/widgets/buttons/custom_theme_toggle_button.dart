@@ -59,9 +59,7 @@ class CustomThemeToggleButton extends StatelessWidget {
             decoration: BoxDecoration(
               color: colors.surfaceContainerLow,
               borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(
-                color: colors.outlineVariant,
-              ),
+              border: Border.all(color: colors.outlineVariant),
             ),
             alignment: Alignment.center,
             child: AnimatedSwitcher(

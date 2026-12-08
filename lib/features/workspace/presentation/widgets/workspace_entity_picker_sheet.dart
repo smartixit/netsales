@@ -217,9 +217,7 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
           // زر التبديل المباشر بين مساحتي العمل إذا كان مصرحاً له
           if (controller.canSwitchWorkspace) ...[
             SizedBox(height: AppSpacing.sm),
-            Divider(
-              color: colors.outlineVariant.withValues(alpha: 0.6),
-            ),
+            Divider(color: colors.outlineVariant.withValues(alpha: 0.6)),
             SizedBox(height: AppSpacing.xs),
             CustomInteractiveBounce(
               onTap: () {

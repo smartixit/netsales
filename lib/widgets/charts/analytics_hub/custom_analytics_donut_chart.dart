@@ -89,8 +89,9 @@ class _CustomAnalyticsDonutChartState extends State<CustomAnalyticsDonutChart> {
       );
     }
 
-    final validSlices =
-        widget.slices.where((s) => s.amount > 0).toList(growable: false);
+    final validSlices = widget.slices
+        .where((s) => s.amount > 0)
+        .toList(growable: false);
 
     if (validSlices.isEmpty) {
       return Container(
@@ -108,10 +109,7 @@ class _CustomAnalyticsDonutChartState extends State<CustomAnalyticsDonutChart> {
             AppSpacing.vSm,
             Text(
               widget.config.donutEmptyMessage,
-              style: TextStyle(
-                fontSize: 12.sp,
-                color: colors.onSurfaceVariant,
-              ),
+              style: TextStyle(fontSize: 12.sp, color: colors.onSurfaceVariant),
             ),
           ],
         ),
@@ -292,10 +290,7 @@ class _CenterHud extends StatelessWidget {
                   ),
                   Text(
                     'انقر شريحة للتفصيل',
-                    style: TextStyle(
-                      fontSize: 8.5.sp,
-                      color: colors.outline,
-                    ),
+                    style: TextStyle(fontSize: 8.5.sp, color: colors.outline),
                   ),
                 ],
               ),

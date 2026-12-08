@@ -51,8 +51,9 @@ class PackageFormController extends GetxController {
   final isEditing = false.obs;
   final packageId = Rxn<int>();
   final selectedNetworkId = Rxn<int>();
-  static final String defaultPackageColor =
-      AppColors.toArgbHex(AppColors.lightColors.primary);
+  static final String defaultPackageColor = AppColors.toArgbHex(
+    AppColors.lightColors.primary,
+  );
   final selectedColor = defaultPackageColor.obs;
   final status = true.obs;
 
@@ -369,8 +370,7 @@ class PackageFormController extends GetxController {
         )) {
       CustomSnackbar.show(
         title: 'تعذر إنشاء الباقة',
-        message:
-            'الشبكة المحددة ليست شبكة نشطة ضمن الشبكات المصرح لك بإدارة باقاتها. حدّث القائمة واختر شبكة مفعّلة.',
+        message: 'الشبكة المحددة ليست شبكة نشطة ضمن الشبكات المصرح لك بإدارة باقاتها. حدّث القائمة واختر شبكة مفعّلة.',
         type: SnackType.warning,
       );
       return;

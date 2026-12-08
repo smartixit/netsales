@@ -64,11 +64,7 @@ class CustomAnalyticsHubCard extends StatelessWidget {
           padding: EdgeInsets.symmetric(horizontal: 2.w),
           child: Row(
             children: [
-              Icon(
-                Icons.insights_rounded,
-                size: 19.sp,
-                color: colors.primary,
-              ),
+              Icon(Icons.insights_rounded, size: 19.sp, color: colors.primary),
               AppSpacing.hSm,
               Expanded(
                 child: Text(
@@ -304,7 +300,9 @@ class _ModeOption extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
                       fontSize: 11.sp,
-                      fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
+                      fontWeight: isSelected
+                          ? FontWeight.w800
+                          : FontWeight.w600,
                       color: isSelected
                           ? colors.onSurface
                           : colors.onSurfaceVariant,

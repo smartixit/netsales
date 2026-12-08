@@ -132,16 +132,19 @@ class CustomCarouselCard extends StatelessWidget {
     }
 
     return switch (theme) {
-      CustomCarouselCardTheme.emerald =>
-        AppGradients.carouselEmerald(context),
-      CustomCarouselCardTheme.sapphire =>
-        AppGradients.carouselSapphire(context),
-      CustomCarouselCardTheme.amethyst =>
-        AppGradients.carouselAmethyst(context),
-      CustomCarouselCardTheme.titanium =>
-        AppGradients.carouselTitanium(context),
-      CustomCarouselCardTheme.custom =>
-        AppGradients.carouselObsidianFallback(context),
+      CustomCarouselCardTheme.emerald => AppGradients.carouselEmerald(context),
+      CustomCarouselCardTheme.sapphire => AppGradients.carouselSapphire(
+        context,
+      ),
+      CustomCarouselCardTheme.amethyst => AppGradients.carouselAmethyst(
+        context,
+      ),
+      CustomCarouselCardTheme.titanium => AppGradients.carouselTitanium(
+        context,
+      ),
+      CustomCarouselCardTheme.custom => AppGradients.carouselObsidianFallback(
+        context,
+      ),
     };
   }
 
@@ -302,7 +305,10 @@ class CustomCarouselCard extends StatelessWidget {
                         height: 15.h,
                         decoration: BoxDecoration(
                           gradient: const LinearGradient(
-                            colors: [colors.executiveGoldIcon, colors.amberAccent],
+                            colors: [
+                              colors.executiveGoldIcon,
+                              colors.amberAccent,
+                            ],
                             begin: Alignment.topLeft,
                             end: Alignment.bottomRight,
                           ),
