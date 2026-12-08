@@ -26,6 +26,7 @@ class EntityInformationFormCard extends StatelessWidget {
     this.existingLogoUrl,
     required this.nameController,
     required this.nameLabel,
+    required this.nameFieldName,
     required this.nameHint,
     required this.nameIcon,
     required this.locationFields,
@@ -47,6 +48,7 @@ class EntityInformationFormCard extends StatelessWidget {
   final String? existingLogoUrl;
   final TextEditingController nameController;
   final String nameLabel;
+  final String nameFieldName;
   final String nameHint;
   final IconData nameIcon;
   final Widget locationFields;
@@ -146,7 +148,7 @@ class EntityInformationFormCard extends StatelessWidget {
                 textInputAction: TextInputAction.next,
                 prefixIcon: Icon(nameIcon, size: 20.r),
                 validator: FormValidators.nameValidator(
-                  fieldName: nameLabel,
+                  fieldName: nameFieldName,
                   minWordsCount: 2,
                   maxWordsCount: 6,
                 ),
