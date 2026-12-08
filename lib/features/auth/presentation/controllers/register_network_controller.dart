@@ -13,6 +13,7 @@ import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
 import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
 import 'package:netsales/features/auth/domain/usecases/get_directorates_use_case.dart';
 import 'package:netsales/features/auth/domain/usecases/get_governorates_use_case.dart';
+import 'package:netsales/features/auth/presentation/controllers/administrative_location_state.dart';
 import 'package:netsales/features/auth/domain/usecases/register_network_use_case.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/dialogs/custom_dialog.dart';
@@ -24,11 +25,15 @@ class RegisterNetworkController extends GetxController {
     required this.getGovernoratesUseCase,
     required this.getDirectoratesUseCase,
     required this.registerNetworkUseCase,
-  });
+  }) : locationState = AdministrativeLocationState(
+         getGovernorates: getGovernoratesUseCase,
+         getDirectorates: getDirectoratesUseCase,
+       );
 
   final GetGovernoratesUseCase getGovernoratesUseCase;
   final GetDirectoratesUseCase getDirectoratesUseCase;
   final RegisterNetworkUseCase registerNetworkUseCase;
+  final AdministrativeLocationState locationState;
 
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
 
@@ -50,16 +55,20 @@ class RegisterNetworkController extends GetxController {
   final ValueNotifier<File?> networkLogo = ValueNotifier<File?>(null);
   final ValueNotifier<File?> ownerAvatar = ValueNotifier<File?>(null);
 
-  // قنوات القيمة التفاعلية للقوائم المنسدلة (CustomDropdown)
-  final selectedGovernorate = Rxn<GovernorateEntity>();
-  final selectedDirectorate = Rxn<DirectorateEntity>();
-
-  // الحالات التفاعلية
-  final RxList<GovernorateEntity> governorates = <GovernorateEntity>[].obs;
-  final RxList<DirectorateEntity> directorates = <DirectorateEntity>[].obs;
-  final RxBool isLoadingGovernorates = false.obs;
-  final RxBool isLoadingDirectorates = false.obs;
   final RxBool isLoading = false.obs;
+
+  Rxn<GovernorateEntity> get selectedGovernorate =>
+      locationState.selectedGovernorate;
+  Rxn<DirectorateEntity> get selectedDirectorate =>
+      locationState.selectedDirectorate;
+  RxList<GovernorateEntity> get governorates => locationState.governorates;
+  RxList<DirectorateEntity> get directorates => locationState.directorates;
+  RxBool get isLoadingGovernorates => locationState.isLoadingGovernorates;
+  RxBool get isLoadingDirectorates => locationState.isLoadingDirectorates;
+  RxnString get governoratesErrorMessage =>
+      locationState.governoratesErrorMessage;
+  RxnString get directoratesErrorMessage =>
+      locationState.directoratesErrorMessage;
 
   @override
   void onInit() {
@@ -67,62 +76,32 @@ class RegisterNetworkController extends GetxController {
     fetchGovernorates();
   }
 
-  /// جلب قائمة المحافظات المرجعية
-  Future<void> fetchGovernorates() async {
-    try {
-      isLoadingGovernorates.value = true;
-      final result = await getGovernoratesUseCase.execute();
-      if (isClosed) return;
-      governorates.assignAll(result);
-    } catch (e) {
-      final message = AppException.sanitizeMessage(e);
-      if (isClosed) return;
-      CustomSnackbar.show(
-        type: SnackType.error,
-        title: 'تعذر جلب المحافظات',
-        message: message,
-      );
-    } finally {
-      isLoadingGovernorates.value = false;
-    }
-  }
+  /// تحميل المحافظات والمديريات وإدارة حالاتها من المصدر المشترك.
+  Future<void> fetchGovernorates() => locationState.loadGovernorates();
 
-  /// معالج تغيير المحافظة المحددة لتحديث المديريات التابعة لها متتالياً
-  Future<void> onGovernorateChanged(GovernorateEntity? gov) async {
-    selectedGovernorate.value = gov;
-    selectedDirectorate.value = null;
-    directorates.clear();
+  Future<void> retryLoadGovernorates() => locationState.retryGovernorates();
 
-    if (gov == null) return;
+  Future<void> retryLoadDirectorates() => locationState.retryDirectorates();
 
-    try {
-      isLoadingDirectorates.value = true;
-      final result = await getDirectoratesUseCase.execute(gov.governorateId);
-      if (isClosed) return;
-      directorates.assignAll(result);
-    } catch (e) {
-      final message = AppException.sanitizeMessage(e);
-      if (isClosed) return;
-      CustomSnackbar.show(
-        type: SnackType.error,
-        title: 'تعذر جلب المديريات',
-        message: message,
-      );
-    } finally {
-      isLoadingDirectorates.value = false;
-    }
-  }
+  Future<void> onGovernorateChanged(GovernorateEntity? governorate) =>
+      locationState.onGovernorateChanged(governorate);
 
-  /// معالج اختيار المديرية
-  void onDirectorateChanged(DirectorateEntity? dir) {
-    selectedDirectorate.value = dir;
-  }
+  void onDirectorateChanged(DirectorateEntity? directorate) =>
+      locationState.onDirectorateChanged(directorate);
 
   /// إرسال طلب تسجيل الشبكة
   Future<void> submitRegistration() async {
     if (isLoading.value || isClosed) return;
     final form = formKey.currentState;
     if (form == null || !form.validate()) return;
+    if (!locationState.hasValidSelection) {
+      CustomSnackbar.show(
+        type: SnackType.warning,
+        title: 'الموقع الجغرافي مطلوب',
+        message: 'يرجى اختيار المحافظة والمديرية قبل إرسال الطلب.',
+      );
+      return;
+    }
 
     String? confirmationMessage;
     var submitted = false;
@@ -243,6 +222,7 @@ class RegisterNetworkController extends GetxController {
 
   @override
   void onClose() {
+    locationState.dispose();
     networkNameController.dispose();
     networkEmailController.dispose();
     networkAddressController.dispose();
