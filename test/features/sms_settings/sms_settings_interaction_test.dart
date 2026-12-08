@@ -648,9 +648,8 @@ void main() {
             getPages: [
               GetPage(
                 name: AppRoutes.smsSettings,
-                page: () => _SmsOverviewNavigationHarness(
-                  controller: controller,
-                ),
+                page: () =>
+                    _SmsOverviewNavigationHarness(controller: controller),
               ),
               GetPage(
                 name: AppRoutes.smsSettingsNetworkRoute,
@@ -671,7 +670,9 @@ void main() {
 
         expect(repository.overviewCalls, 1);
         expect(find.byType(CustomSwitch), findsNWidgets(2));
-        var renderedSwitches = tester.widgetList<CustomSwitch>(find.byType(CustomSwitch)).toList();
+        var renderedSwitches = tester
+            .widgetList<CustomSwitch>(find.byType(CustomSwitch))
+            .toList();
         expect(renderedSwitches[0].value, isTrue);
         expect(renderedSwitches[1].value, isTrue);
 
@@ -691,7 +692,9 @@ void main() {
         // Keep the previously rendered state until the authoritative response
         // arrives; do not replace the whole overview with a loading skeleton.
         expect(controller.overview.value?.networks.single.isEnabled, isTrue);
-        renderedSwitches = tester.widgetList<CustomSwitch>(find.byType(CustomSwitch)).toList();
+        renderedSwitches = tester
+            .widgetList<CustomSwitch>(find.byType(CustomSwitch))
+            .toList();
         expect(renderedSwitches[0].value, isTrue);
         expect(renderedSwitches[1].value, isTrue);
         expect(renderedSwitches.every((element) => !element.enabled), isTrue);
@@ -702,7 +705,9 @@ void main() {
         expect(controller.isLoading.value, isFalse);
         expect(controller.overview.value?.networks.single.isEnabled, isFalse);
         expect(controller.overview.value?.providerEnabled, isFalse);
-        renderedSwitches = tester.widgetList<CustomSwitch>(find.byType(CustomSwitch)).toList();
+        renderedSwitches = tester
+            .widgetList<CustomSwitch>(find.byType(CustomSwitch))
+            .toList();
         expect(renderedSwitches[0].value, isFalse);
         expect(renderedSwitches[1].value, isFalse);
         expect(renderedSwitches.every((element) => element.enabled), isTrue);
@@ -739,8 +744,7 @@ class _SmsOverviewNavigationHarness extends StatelessWidget {
                   network: overview.networks.single,
                   platformSmsEnabled: overview.platformSmsEnabled,
                   isUpdating:
-                      controller.isLoading.value ||
-                      controller.isMutating.value,
+                      controller.isLoading.value || controller.isMutating.value,
                   onTap: () => controller.openNetwork(7),
                   onChanged: (value) => controller.toggleNetwork(7, value),
                 ),
@@ -758,9 +762,7 @@ class _SmsOverviewNavigationHarness extends StatelessWidget {
 }
 
 class _SmsNetworkDetailsReturnHarness extends StatelessWidget {
-  const _SmsNetworkDetailsReturnHarness({
-    required this.onSaveAndReturn,
-  });
+  const _SmsNetworkDetailsReturnHarness({required this.onSaveAndReturn});
 
   final VoidCallback onSaveAndReturn;
 
