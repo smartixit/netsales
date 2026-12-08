@@ -89,7 +89,7 @@ void main() {
       expect(source, isNot(contains('CustomDialog')));
       expect(
         RegExp(
-          r'\\bclass\\s+_[A-Za-z0-9_]+\\s+extends\\s+(?:StatelessWidget|StatefulWidget)',
+          r'\bclass\s+_[A-Za-z0-9_]+\\s+extends\\s+(?:StatelessWidget|StatefulWidget)',
         ).hasMatch(source),
         isFalse,
         reason: '$path must not declare private embedded widgets.',
