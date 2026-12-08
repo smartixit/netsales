@@ -1,6 +1,9 @@
 name: Application Theme Quality Gate
 
 on:
+  push:
+    branches:
+      - refactor/application-wide-theme-adoption
   pull_request:
     branches:
       - main
