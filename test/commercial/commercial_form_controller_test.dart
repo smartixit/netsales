@@ -462,6 +462,48 @@ void main() {
       expect(find.text('تعذر تحميل المحافظات'), findsOneWidget);
       expect(find.text('إعادة المحاولة'), findsOneWidget);
       expect(tester.takeException(), isNull);
+
+      auth.failGovernorates = false;
+      await tester.tap(find.text('إعادة المحاولة'));
+      await tester.pumpAndSettle();
+      expect(find.text('تعذر تحميل المحافظات'), findsNothing);
+      expect(find.text('لا توجد محافظات متاحة'), findsOneWidget);
+      state.dispose();
+    });
+
+    testWidgets('shows and retries the directorate error using the same state presentation', (tester) async {
+      final auth = _FakeAuthRepository(
+        governorates: const [_governorate],
+        failDirectorates: true,
+      );
+      final state = AdministrativeLocationState(
+        getGovernorates: GetGovernoratesUseCase(auth),
+        getDirectorates: GetDirectoratesUseCase(auth),
+      );
+      await state.loadGovernorates();
+      await state.onGovernorateChanged(_governorate);
+
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          builder: (context, child) => MaterialApp(
+            home: Scaffold(
+              body: Form(child: AdministrativeLocationFields(state: state)),
+            ),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      expect(find.text('تعذر تحميل المديريات'), findsOneWidget);
+      expect(find.text('إعادة المحاولة'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      auth.failDirectorates = false;
+      await tester.tap(find.text('إعادة المحاولة'));
+      await tester.pumpAndSettle();
+      expect(find.text('تعذر تحميل المديريات'), findsNothing);
+      expect(find.text('لا توجد مديريات لهذه المحافظة'), findsOneWidget);
       state.dispose();
     });
   });
