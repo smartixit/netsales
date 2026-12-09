@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
@@ -46,6 +47,8 @@ class _DirectoryRepository implements CommercialRepository {
   Completer<PaginatedList<PosEntity>>? pendingPosRefresh;
   Completer<PaginatedList<NetworkEntity>>? pendingNetworkPage;
   Completer<PaginatedList<PosEntity>>? pendingPosPage;
+  Object? nextNetworkRefreshError;
+  Object? nextPosRefreshError;
 
   @override
   Future<PaginatedList<NetworkEntity>> getNetworksPage({
@@ -64,6 +67,9 @@ class _DirectoryRepository implements CommercialRepository {
     final pending = pendingNetworkRefresh;
     pendingNetworkRefresh = null;
     if (pending != null) return pending.future;
+    final error = nextNetworkRefreshError;
+    nextNetworkRefreshError = null;
+    if (error != null) throw error;
     return const PaginatedList(items: [_network], nextCursor: 'network-next');
   }
 
@@ -94,6 +100,9 @@ class _DirectoryRepository implements CommercialRepository {
     final pending = pendingPosRefresh;
     pendingPosRefresh = null;
     if (pending != null) return pending.future;
+    final error = nextPosRefreshError;
+    nextPosRefreshError = null;
+    if (error != null) throw error;
     return const PaginatedList(items: [_pos], nextCursor: 'pos-next');
   }
 
@@ -163,6 +172,17 @@ void main() {
       expect(controller.isLoadingMore.value, isFalse);
       expect(controller.networks, const [_network, _nextNetwork]);
     });
+
+    test('clears stale rows and exposes the error after a failed refresh', () async {
+      await controller.refreshDirectory();
+      repository.nextNetworkRefreshError = const AppException('تعذر تحديث الشبكات');
+
+      await controller.refreshDirectory();
+
+      expect(controller.networks, isEmpty);
+      expect(controller.errorMessage.value, isNotNull);
+      expect(controller.isLoading.value, isFalse);
+    });
   });
 
   group('PosDirectoryController refresh lifecycle', () {
@@ -213,6 +233,17 @@ void main() {
 
       expect(controller.isLoadingMore.value, isFalse);
       expect(controller.points, const [_pos, _nextPos]);
+    });
+
+    test('clears stale rows and exposes the error after a failed refresh', () async {
+      await controller.refreshDirectory();
+      repository.nextPosRefreshError = const AppException('تعذر تحديث نقاط البيع');
+
+      await controller.refreshDirectory();
+
+      expect(controller.points, isEmpty);
+      expect(controller.errorMessage.value, isNotNull);
+      expect(controller.isLoading.value, isFalse);
     });
   });
 }
