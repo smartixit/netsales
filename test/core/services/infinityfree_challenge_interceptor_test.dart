@@ -703,6 +703,74 @@ void main() {
         dio.close(force: true);
       },
     );
+    test(
+      'safe health-check preflight completes hosting challenge before one-shot multipart upload',
+      () async {
+        final baseUri = Uri.parse('https://multipart-preflight.example');
+        final healthUri = baseUri.resolve('/api/v1/auth/health-check');
+        final uploadUri = baseUri.resolve('/api/v1/networks/1');
+        var healthRequestCount = 0;
+        final adapter = _ScriptedAdapter((request, body) async {
+          if (request.method == 'GET' &&
+              request.uri.path == healthUri.path &&
+              request.uri.queryParameters.isEmpty) {
+            healthRequestCount++;
+            return healthRequestCount == 1
+                ? _html(_challenge(healthUri))
+                : _json('{"isAlive":true}', 200);
+          }
+
+          if (request.method == 'GET' &&
+              request.uri.path == healthUri.path &&
+              request.uri.queryParameters['i'] == '1') {
+            return _text('verification accepted', 200);
+          }
+
+          if (request.method == 'POST' && request.uri == uploadUri) {
+            expect(body, isNotNull);
+            expect(
+              request.header('Cookie') ?? '',
+              contains('__test=e84330a69c6df373fc2fd2a2827a5f0d'),
+            );
+            return _json('{"success":true}', 200);
+          }
+
+          return _text('unexpected request', 400);
+        });
+        final dio = _dio(baseUri, adapter);
+
+        await dio.get<String>(
+          '/api/v1/auth/health-check',
+          options: Options(responseType: ResponseType.plain),
+        );
+
+        final formData = FormData.fromMap({
+          '_method': 'PUT',
+          'network_profile_logo': MultipartFile.fromBytes(
+            [1, 2, 3],
+            filename: 'network-logo.png',
+          ),
+        });
+        final response = await dio.post<String>(
+          '/api/v1/networks/1',
+          data: formData,
+          options: Options(responseType: ResponseType.plain),
+        );
+
+        expect(response.statusCode, 200);
+        expect(adapter.requests, hasLength(4));
+        expect(adapter.requests.map((request) => request.method), [
+          'GET',
+          'GET',
+          'GET',
+          'POST',
+        ]);
+        expect(adapter.requests.last.uri, uploadUri);
+        expect(adapter.requests.last.body, isNotEmpty);
+        dio.close(force: true);
+      },
+    );
+
   });
 }
 
