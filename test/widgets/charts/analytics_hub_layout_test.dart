@@ -124,9 +124,7 @@ void main() {
               onRefresh: () async {},
               child: CustomAnalyticsHubCard(
                 seriesPoints: isLoading ? const [] : seriesPoints,
-                distributionSlices: isLoading
-                    ? const []
-                    : distributionSlices,
+                distributionSlices: isLoading ? const [] : distributionSlices,
                 ribbonMetrics: isLoading ? const [] : ribbonMetrics,
                 datePresets: datePresets,
                 selectedPresetId: 'month',
@@ -186,51 +184,43 @@ void main() {
     },
   );
 
-  testWidgets(
-    'flow chart lays out on the mobile viewport',
-    (tester) async {
-      await expectHubLaidOut(
-        tester,
-        isLoading: false,
-        selectedMode: 0,
-        viewport: const Size(375, 812),
-      );
-    },
-  );
+  testWidgets('flow chart lays out on the mobile viewport', (tester) async {
+    await expectHubLaidOut(
+      tester,
+      isLoading: false,
+      selectedMode: 0,
+      viewport: const Size(375, 812),
+    );
+  });
 
-  testWidgets(
-    'flow chart lays out on the wide workspace viewport',
-    (tester) async {
-      await expectHubLaidOut(
-        tester,
-        isLoading: false,
-        selectedMode: 0,
-        viewport: const Size(1100, 900),
-      );
-    },
-  );
+  testWidgets('flow chart lays out on the wide workspace viewport', (
+    tester,
+  ) async {
+    await expectHubLaidOut(
+      tester,
+      isLoading: false,
+      selectedMode: 0,
+      viewport: const Size(1100, 900),
+    );
+  });
 
-  testWidgets(
-    'distribution chart lays out with data',
-    (tester) async {
-      await expectHubLaidOut(
-        tester,
-        isLoading: false,
-        selectedMode: 1,
-        viewport: const Size(375, 812),
-      );
-    },
-  );
+  testWidgets('distribution chart lays out with data', (tester) async {
+    await expectHubLaidOut(
+      tester,
+      isLoading: false,
+      selectedMode: 1,
+      viewport: const Size(375, 812),
+    );
+  });
 
-  testWidgets(
-    'distribution chart lays out during refresh on a wide viewport',
-    (tester) async {
-      await expectHubLaidOut(
-        tester,
-        isLoading: true,
-        selectedMode: 1,
-        viewport: const Size(1100, 900),
-      );
-    },
-  );
+  testWidgets('distribution chart lays out during refresh on a wide viewport', (
+    tester,
+  ) async {
+    await expectHubLaidOut(
+      tester,
+      isLoading: true,
+      selectedMode: 1,
+      viewport: const Size(1100, 900),
+    );
+  });
 }
