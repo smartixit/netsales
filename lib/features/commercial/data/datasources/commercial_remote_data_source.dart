@@ -132,15 +132,18 @@ abstract class CommercialRemoteDataSource {
 
   Future<NetworkModel> createNetwork(Map<String, dynamic> payload);
 
-  Future<NetworkModel> updateNetwork(int networkId, Map<String, dynamic> payload);
+  Future<NetworkModel> updateNetwork(
+    int networkId,
+    Map<String, dynamic> payload,
+  );
 
   Future<PosModel> createPos(Map<String, dynamic> payload);
 
   Future<PosModel> updatePos(int posId, Map<String, dynamic> payload);
 
-  Future<void> deleteNetwork(int networkId);
+  Future<String> deleteNetwork(int networkId);
 
-  Future<void> deletePos(int posId);
+  Future<String> deletePos(int posId);
 
   Future<PaginatedList<NetworkModel>> getTrashedNetworks({
     String? search,
@@ -157,7 +160,6 @@ abstract class CommercialRemoteDataSource {
   });
 
   Future<void> restorePos(int posId);
-
 
   Future<NetworkModel> getNetworkDetails(int networkId);
 

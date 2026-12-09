@@ -25,6 +25,7 @@ class CustomDetailInfoSection extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colors = context.colors;
+    final hasTitle = title?.isNotEmpty ?? false;
 
     return Container(
       decoration: BoxDecoration(
@@ -47,7 +48,7 @@ class CustomDetailInfoSection extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          title!.isNotEmpty
+          hasTitle
               ? Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: AppSpacing.lg,
@@ -68,7 +69,7 @@ class CustomDetailInfoSection extends StatelessWidget {
                       ],
                       Expanded(
                         child: Text(
-                          title!,
+                          title ?? '',
                           style: theme.textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                             color: colors.onSurface,
@@ -80,7 +81,7 @@ class CustomDetailInfoSection extends StatelessWidget {
                   ),
                 )
               : SizedBox.shrink(),
-          title!.isNotEmpty
+          hasTitle
               ? Divider(
                   height: 1,
                   color: colors.outlineVariant.withValues(alpha: 0.4),

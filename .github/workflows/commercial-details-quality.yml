@@ -1,0 +1,117 @@
+name: Commercial Details Quality Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'lib/features/commercial/domain/entities/commercial_entity_operation_result.dart'
+      - 'lib/features/commercial/domain/entities/network_entity.dart'
+      - 'lib/features/commercial/domain/entities/pos_entity.dart'
+      - 'lib/features/commercial/domain/repositories/commercial_repository.dart'
+      - 'lib/features/commercial/domain/usecases/delete_network_use_case.dart'
+      - 'lib/features/commercial/domain/usecases/delete_pos_use_case.dart'
+      - 'lib/features/commercial/data/datasources/commercial_remote_data_source.dart'
+      - 'lib/features/commercial/data/datasources/commercial_remote_data_source_impl.dart'
+      - 'lib/features/commercial/data/repositories/commercial_repository_impl.dart'
+      - 'lib/features/commercial/presentation/controllers/network_details_controller.dart'
+      - 'lib/features/commercial/presentation/controllers/pos_details_controller.dart'
+      - 'lib/features/commercial/presentation/screens/network_details_screen.dart'
+      - 'lib/features/commercial/presentation/screens/pos_details_screen.dart'
+      - 'lib/features/commercial/presentation/widgets/commercial_entity_*.dart'
+      - 'lib/features/commercial/presentation/widgets/network_details_content.dart'
+      - 'lib/features/commercial/presentation/widgets/pos_details_content.dart'
+      - 'lib/widgets/cards/custom_detail_info_section.dart'
+      - 'test/commercial/**'
+      - 'test/architecture/architecture_compliance_test.dart'
+      - '.github/workflows/commercial-details-quality.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: commercial-details-quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  commercial-details-quality:
+    name: Format, analyze and test commercial details
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout pull request source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Format changed Dart sources
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          mapfile -t dart_files < <(
+            git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
+          )
+          if (( ${#dart_files[@]} > 0 )); then
+            dart format "${dart_files[@]}"
+          fi
+
+      - name: Commit formatter corrections to the pull request branch
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          mapfile -t dart_files < <(
+            git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
+          )
+          if (( ${#dart_files[@]} > 0 )) && [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -u -- "${dart_files[@]}"
+            git commit -m "style(commercial): format detail implementation"
+            git push origin "HEAD:${PR_BRANCH}"
+          fi
+
+      - name: Verify Dart formatting
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          mapfile -t dart_files < <(
+            git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
+          )
+          if (( ${#dart_files[@]} > 0 )); then
+            dart format --output=none --set-exit-if-changed "${dart_files[@]}"
+          fi
+
+      - name: Analyze changed Dart sources
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          mapfile -t dart_files < <(
+            git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
+          )
+          if (( ${#dart_files[@]} > 0 )); then
+            flutter analyze --no-pub "${dart_files[@]}"
+          fi
+
+      - name: Test commercial features
+        run: flutter test --no-pub test/commercial
+
+      - name: Verify commercial detail architecture guardrails
+        run: flutter test --no-pub test/commercial/commercial_architecture_guardrails_test.dart

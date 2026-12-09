@@ -55,8 +55,14 @@ class PosEntity extends Equatable {
   String get displayName =>
       posName.trim().isNotEmpty ? posName.trim() : 'نقطة بيع #$posId';
 
+  bool get hasPhoneNumber => posPhoneNumber.trim().isNotEmpty;
+
   String get displayPhone =>
-      posPhoneNumber.trim().isNotEmpty ? posPhoneNumber.trim() : 'غير متوفر';
+      hasPhoneNumber ? posPhoneNumber.trim() : 'غير متوفر';
+
+  bool get hasEmail => posEmail?.trim().isNotEmpty ?? false;
+
+  String get displayEmail => hasEmail ? posEmail!.trim() : 'غير محدد';
 
   String get displayOwnerName =>
       ownerName != null && ownerName!.trim().isNotEmpty
@@ -80,7 +86,16 @@ class PosEntity extends Equatable {
 
   String get formattedCreatedAt => parsedCreatedAt != null
       ? DateFormatter.date(parsedCreatedAt!)
-      : (createdAt ?? 'غير متوفر');
+      : (createdAt?.trim().isNotEmpty ?? false
+            ? createdAt!.trim()
+            : 'غير متوفر');
+
+  String? get formattedUpdatedAt {
+    final rawValue = updatedAt?.trim() ?? '';
+    if (rawValue.isEmpty) return null;
+    final parsedValue = DateTime.tryParse(rawValue);
+    return parsedValue != null ? DateFormatter.date(parsedValue) : rawValue;
+  }
 
   PosStatus get typedStatus => PosStatus.fromWire(status);
   bool get isActive => typedStatus == PosStatus.active;

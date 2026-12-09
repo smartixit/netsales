@@ -3,22 +3,23 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
-import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
-import 'package:netsales/core/routing/app_routes.dart';
-import 'package:netsales/core/enums/linking_challenge_status.dart';
+import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
+import 'package:netsales/core/enums/linking_challenge_status.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/services/permission_service.dart';
+import 'package:netsales/features/commercial/domain/entities/commercial_entity_operation_result.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_challenge_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_challenge_status_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_agreement_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_event_entity.dart';
+import 'package:netsales/features/commercial/domain/entities/network_linkable_pos_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_preview_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
-import 'package:netsales/features/commercial/domain/entities/network_linkable_pos_entity.dart';
 import 'package:netsales/features/commercial/domain/repositories/commercial_repository.dart';
 import 'package:netsales/features/commercial/domain/usecases/confirm_network_pos_link_challenge_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/create_network_pos_link_challenge_use_case.dart';
@@ -72,14 +73,17 @@ class _FakeCommercialRepository implements CommercialRepository {
     String? cursor,
     int perPage = 15,
   }) async {
-    final candidates = [
-      const NetworkLinkablePosEntity(
-        posId: 30,
-        posUuid: 'POS-2611-00030-A1B2',
-        posName: 'نقطة الاختبار',
-      ),
-    ].where((item) =>
-        item.posName.contains(search) || item.posUuid.contains(search));
+    final candidates =
+        [
+          const NetworkLinkablePosEntity(
+            posId: 30,
+            posUuid: 'POS-2611-00030-A1B2',
+            posName: 'نقطة الاختبار',
+          ),
+        ].where(
+          (item) =>
+              item.posName.contains(search) || item.posUuid.contains(search),
+        );
 
     return PaginatedList<NetworkLinkablePosEntity>(
       items: candidates.toList(),
@@ -312,20 +316,17 @@ class _FakeCommercialRepository implements CommercialRepository {
   }
 
   @override
-  Future<PosEntity> updatePos(
-    int posId,
-    Map<String, dynamic> payload,
-  ) async {
+  Future<PosEntity> updatePos(int posId, Map<String, dynamic> payload) async {
     throw UnimplementedError();
   }
 
   @override
-  Future<void> deleteNetwork(int networkId) async {
+  Future<CommercialEntityOperationResult> deleteNetwork(int networkId) async {
     throw UnimplementedError();
   }
 
   @override
-  Future<void> deletePos(int posId) async {
+  Future<CommercialEntityOperationResult> deletePos(int posId) async {
     throw UnimplementedError();
   }
 
@@ -413,8 +414,7 @@ void main() {
         getMyNetworksUseCase: GetMyNetworksUseCase(repo),
         getNetworkPosLinkChallengeStatusUseCase:
             GetNetworkPosLinkChallengeStatusUseCase(repo),
-        searchNetworkLinkablePosUseCase:
-            SearchNetworkLinkablePosUseCase(repo),
+        searchNetworkLinkablePosUseCase: SearchNetworkLinkablePosUseCase(repo),
       );
     });
 
@@ -483,21 +483,18 @@ void main() {
       expect(controller.isLoading.value, isFalse);
     });
 
-    test(
-      'Default network workspace is not an active filter and reset preserves it',
-      () async {
-        await controller.loadInitialData();
+    test('Default network workspace is not an active filter and reset preserves it', () async {
+      await controller.loadInitialData();
 
-        expect(controller.hasActiveScopeFilter, isFalse);
-        controller.statusFilter.value = '1';
-        controller.searchQuery.value = 'نقطة';
-        controller.resetFilters();
+      expect(controller.hasActiveScopeFilter, isFalse);
+      controller.statusFilter.value = '1';
+      controller.searchQuery.value = 'نقطة';
+      controller.resetFilters();
 
-        expect(controller.selectedNetworkId.value, 1);
-        expect(controller.resolvedNetworkId, 1);
-        expect(controller.hasActiveScopeFilter, isFalse);
-      },
-    );
+      expect(controller.selectedNetworkId.value, 1);
+      expect(controller.resolvedNetworkId, 1);
+      expect(controller.hasActiveScopeFilter, isFalse);
+    });
 
     test('Filters links by status correctly', () async {
       await controller.loadInitialData();
@@ -535,9 +532,9 @@ void main() {
       await controller.togglePartnerLink(link);
 
       expect(
-        controller.links.firstWhere(
-          (item) => item.networkPosId == link.networkPosId,
-        ).isActive,
+        controller.links
+            .firstWhere((item) => item.networkPosId == link.networkPosId)
+            .isActive,
         isFalse,
       );
     });
@@ -561,48 +558,55 @@ void main() {
       expect(controller.links.length, equals(1));
     });
 
-    test('ignores stale directory responses after a newer search completes', () async {
-      await controller.loadInitialData();
-      final staleResponse =
-          Completer<PaginatedList<NetworkPosLinkEntity>>();
-      repo.networkListCompleter = staleResponse;
+    test(
+      'ignores stale directory responses after a newer search completes',
+      () async {
+        await controller.loadInitialData();
+        final staleResponse = Completer<PaginatedList<NetworkPosLinkEntity>>();
+        repo.networkListCompleter = staleResponse;
 
-      final staleRequest = controller.loadLinks(
-        isRefresh: true,
-        clearOnStart: true,
-      );
-      controller.searchQuery.value = 'لا توجد نقطة بهذا الاسم';
-      await controller.loadLinks(isRefresh: true, clearOnStart: true);
+        final staleRequest = controller.loadLinks(
+          isRefresh: true,
+          clearOnStart: true,
+        );
+        controller.searchQuery.value = 'لا توجد نقطة بهذا الاسم';
+        await controller.loadLinks(isRefresh: true, clearOnStart: true);
 
-      expect(controller.links, isEmpty);
+        expect(controller.links, isEmpty);
 
-      staleResponse.complete(
-        PaginatedList<NetworkPosLinkEntity>(items: repo.links),
-      );
-      await staleRequest;
+        staleResponse.complete(
+          PaginatedList<NetworkPosLinkEntity>(items: repo.links),
+        );
+        await staleRequest;
 
-      expect(controller.links, isEmpty);
-    });
+        expect(controller.links, isEmpty);
+      },
+    );
 
-    test('removes a toggled link when it no longer matches the active filter', () async {
-      await controller.loadInitialData();
-      controller.statusFilter.value = '1';
-      await controller.loadLinks();
-      expect(controller.links, hasLength(1));
+    test(
+      'removes a toggled link when it no longer matches the active filter',
+      () async {
+        await controller.loadInitialData();
+        controller.statusFilter.value = '1';
+        await controller.loadLinks();
+        expect(controller.links, hasLength(1));
 
-      PermissionService.instance.setWorkspaceContext(
-        scope: RoleScope.network,
-        tenantId: 1,
-        roleKey: 'NETWORK_OWNER',
-        permissions: const [AppPermissions.networkTogglePosLink],
-      );
-      await controller.togglePartnerLink(controller.links.first);
+        PermissionService.instance.setWorkspaceContext(
+          scope: RoleScope.network,
+          tenantId: 1,
+          roleKey: 'NETWORK_OWNER',
+          permissions: const [AppPermissions.networkTogglePosLink],
+        );
+        await controller.togglePartnerLink(controller.links.first);
 
-      expect(controller.statusFilter.value, '1');
-      expect(controller.links, isEmpty);
-    });
+        expect(controller.statusFilter.value, '1');
+        expect(controller.links, isEmpty);
+      },
+    );
 
-    testWidgets('wallet access opens the POS wallet statement route', (tester) async {
+    testWidgets('wallet access opens the POS wallet statement route', (
+      tester,
+    ) async {
       PermissionService.instance.setWorkspaceContext(
         scope: RoleScope.network,
         tenantId: 1,
