@@ -1,7 +1,7 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 
 /// مؤشرات المحفظة المالية المعتمدة لمزود الشبكة
-class NetworkWalletMetricsEntity extends Equatable {
+class NetworkWalletMetricsEntity extends ValueObject {
   const NetworkWalletMetricsEntity({
     required this.walletId,
     required this.balance,
@@ -15,10 +15,5 @@ class NetworkWalletMetricsEntity extends Equatable {
   final String todayCashCollected;
 
   @override
-  List<Object?> get props => [
-    walletId,
-    balance,
-    isActive,
-    todayCashCollected,
-  ];
+  List<Object?> get props => [walletId, balance, isActive, todayCashCollected];
 }

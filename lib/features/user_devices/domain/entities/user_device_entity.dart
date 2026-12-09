@@ -1,10 +1,10 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/enums/device_type.dart';
 import 'package:netsales/core/enums/user_device_status.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 
 /// كيان جهاز المستخدم المقترن (User Device Entity).
-class UserDeviceEntity extends Equatable {
+class UserDeviceEntity extends ValueObject {
   const UserDeviceEntity({
     required this.deviceId,
     required this.userId,
@@ -41,8 +41,9 @@ class UserDeviceEntity extends Equatable {
 
   bool get isBanned => typedStatus == UserDeviceStatus.banned;
 
-  String get displayName =>
-      (deviceName?.trim().isNotEmpty == true) ? deviceName!.trim() : 'جهاز مقترن';
+  String get displayName => (deviceName?.trim().isNotEmpty == true)
+      ? deviceName!.trim()
+      : 'جهاز مقترن';
 
   String get formattedLastUsed {
     if (lastUsedAt == null || lastUsedAt!.trim().isEmpty) return 'غير معروف';

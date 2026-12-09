@@ -1,14 +1,10 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
 import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
 
 /// Value object responsible for presenting administrative and street location.
-class CommercialLocation extends Equatable {
-  const CommercialLocation({
-    this.governorate,
-    this.directorate,
-    this.address,
-  });
+class CommercialLocation extends ValueObject {
+  const CommercialLocation({this.governorate, this.directorate, this.address});
 
   final GovernorateEntity? governorate;
   final DirectorateEntity? directorate;

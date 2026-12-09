@@ -73,35 +73,77 @@ void main() {
       );
     });
 
-    test('Dependency Rule: Domain layers across all features must be pure and independent', () {
-      final violations = <String>[];
+    test('Dependency Rule: Domain dependency graphs must stay pure Dart', () {
+      final domainFiles = <File>[];
 
       for (final featureDir in featureSubDirs) {
         final domainDir = Directory('${featureDir.path}/domain');
         if (!domainDir.existsSync()) continue;
 
-        final dartFiles = domainDir
-            .listSync(recursive: true)
-            .whereType<File>()
-            .where((f) => f.path.endsWith('.dart'));
-
-        for (final file in dartFiles) {
-          final content = file.readAsStringSync();
-          if (content.contains('/data/') ||
-              content.contains('/presentation/') ||
-              content.contains('package:get/get.dart') ||
-              content.contains('package:flutter/material.dart')) {
-            violations.add(file.path);
-          }
-        }
+        domainFiles.addAll(
+          domainDir
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((file) => file.path.endsWith('.dart')),
+        );
       }
+
+      final violations = _scanDomainDependencyGraph(domainFiles);
 
       expect(
         violations,
         isEmpty,
         reason:
-            'Domain layer must be completely pure and independent of Data, Presentation, Flutter UI, and GetX. '
-            'Violations found in: $violations',
+            'Every direct and transitive dependency reachable from a feature Domain file must remain pure Dart. '
+            'Third-party packages, Flutter UI, and data/presentation layers are prohibited: $violations',
+      );
+    });
+
+    test('Domain import parser detects conditional imports and exports', () {
+      const source = '''
+import 'package:netsales/core/domain/value_object.dart'
+    if (dart.library.io) 'package:flutter/widgets.dart';
+
+export 'package:netsales/core/domain/contracts.dart'
+    if (dart.library.html) 'package:equatable/equatable.dart';
+''';
+
+      expect(
+        _extractImportExportUris(source),
+        containsAll([
+          'package:netsales/core/domain/value_object.dart',
+          'package:flutter/widgets.dart',
+          'package:netsales/core/domain/contracts.dart',
+          'package:equatable/equatable.dart',
+        ]),
+      );
+    });
+
+    test('Domain rejects platform-specific Dart SDK libraries', () {
+      expect(_isDisallowedDartSdkLibrary('dart:io'), isTrue);
+      expect(_isDisallowedDartSdkLibrary('dart:ui'), isTrue);
+      expect(_isDisallowedDartSdkLibrary('dart:html'), isTrue);
+      expect(_isDisallowedDartSdkLibrary('dart:typed_data'), isFalse);
+      expect(_isDisallowedDartSdkLibrary('dart:convert'), isFalse);
+    });
+
+    test('Document engine domain contracts expose only pure Dart dependencies', () {
+      final entryPoint = File(
+        'packages/document_engine/lib/document_engine_domain.dart',
+      );
+      expect(
+        entryPoint.existsSync(),
+        isTrue,
+        reason: 'The dedicated pure-Dart document contract entry point is required.',
+      );
+
+      final violations = _scanDomainDependencyGraph([entryPoint]);
+
+      expect(
+        violations,
+        isEmpty,
+        reason:
+            'The complete document_engine domain contract graph must not reach Flutter, PDF, platform, or third-party packages: $violations',
       );
     });
 
@@ -346,4 +388,143 @@ void main() {
       }
     });
   });
+}
+
+/// Reads every URI literal in an import/export directive, including the
+/// alternative URIs in conditional imports and exports.
+Set<String> _extractImportExportUris(String source) {
+  final directivePattern = RegExp(
+    r"""^\s*(?:import|export)\b(.*?);""",
+    multiLine: true,
+    dotAll: true,
+  );
+  final uriPattern = RegExp(r"""(?:r)?(['"])(.*?)\1""", dotAll: true);
+  final uris = <String>{};
+
+  for (final directive in directivePattern.allMatches(source)) {
+    final body = directive.group(1)!;
+    for (final uri in uriPattern.allMatches(body)) {
+      uris.add(uri.group(2)!);
+    }
+  }
+
+  return uris;
+}
+
+bool _isDisallowedDartSdkLibrary(String uri) => const {
+  'dart:ui',
+  'dart:io',
+  'dart:html',
+  'dart:js',
+  'dart:js_util',
+  'dart:js_interop',
+  'dart:js_interop_unsafe',
+  'dart:ffi',
+  'dart:mirrors',
+  'dart:developer',
+  'dart:cli',
+  'dart:wasm',
+}.contains(uri);
+
+/// Traverses first-party imports and exports instead of checking only the
+/// first file in a dependency chain. A clean barrel cannot hide a forbidden
+/// dependency exported by one of its own implementation files.
+List<String> _scanDomainDependencyGraph(Iterable<File> entryFiles) {
+  const approvedDocumentEngineDomainUri =
+      'package:document_engine/document_engine_domain.dart';
+
+  final repositoryRoot = Directory.current.absolute.path;
+  final netsalesLibRoot = Directory('lib').absolute.path;
+  final documentEngineLibRoot = Directory('packages/document_engine/lib')
+      .absolute
+      .path;
+
+  final pending = List<File>.of(entryFiles);
+  final visited = <String>{};
+  final violations = <String>[];
+
+  bool isInside(String path, String root) =>
+      path == root || path.startsWith(root + Platform.pathSeparator);
+
+  bool hasForbiddenLayerSegment(String path) {
+    final segments = path.split(Platform.pathSeparator);
+    return segments.contains('data') || segments.contains('presentation');
+  }
+
+  while (pending.isNotEmpty) {
+    final file = pending.removeLast();
+    final absolutePath = file.absolute.path;
+
+    if (!isInside(absolutePath, repositoryRoot)) {
+      violations.add(file.path + ' -> outside repository');
+      continue;
+    }
+    if (!visited.add(absolutePath)) continue;
+
+    final isDocumentEngineSource = isInside(
+      absolutePath,
+      documentEngineLibRoot,
+    );
+
+    for (final uri in _extractImportExportUris(file.readAsStringSync())) {
+      if (uri.startsWith('dart:')) {
+        if (_isDisallowedDartSdkLibrary(uri)) {
+          violations.add(file.path + ' -> forbidden Dart SDK library ' + uri);
+        }
+        continue;
+      }
+
+      late final File target;
+
+      if (uri.startsWith('package:')) {
+        if (!isDocumentEngineSource && uri == approvedDocumentEngineDomainUri) {
+          target = File(
+            documentEngineLibRoot +
+                Platform.pathSeparator +
+                'document_engine_domain.dart',
+          );
+        } else if (uri.startsWith('package:netsales/') &&
+            !isDocumentEngineSource) {
+          final relativePath = uri.substring('package:netsales/'.length);
+          target = File(
+            netsalesLibRoot +
+                Platform.pathSeparator +
+                relativePath.replaceAll('/', Platform.pathSeparator),
+          );
+        } else if (uri.startsWith('package:document_engine/') &&
+            isDocumentEngineSource) {
+          final relativePath = uri.substring('package:document_engine/'.length);
+          target = File(
+            documentEngineLibRoot +
+                Platform.pathSeparator +
+                relativePath.replaceAll('/', Platform.pathSeparator),
+          );
+        } else {
+          violations.add(file.path + ' -> forbidden package URI ' + uri);
+          continue;
+        }
+      } else {
+        final resolved = Uri.file(absolutePath).resolve(uri);
+        target = File(resolved.toFilePath());
+      }
+
+      final targetPath = target.absolute.path;
+      if (hasForbiddenLayerSegment(targetPath)) {
+        violations.add(file.path + ' -> forbidden layer dependency ' + uri);
+        continue;
+      }
+      if (!isInside(targetPath, repositoryRoot)) {
+        violations.add(file.path + ' -> dependency outside repository ' + uri);
+        continue;
+      }
+      if (!target.existsSync()) {
+        violations.add(file.path + ' -> unresolved dependency ' + uri);
+        continue;
+      }
+
+      pending.add(target);
+    }
+  }
+
+  return violations.toSet().toList(growable: false)..sort();
 }

@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/enums/network_status.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
@@ -6,7 +6,7 @@ import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
 import 'package:netsales/features/commercial/domain/value_objects/commercial_location.dart';
 
 /// كيان مزود الشبكة التجاري (Network Entity)
-class NetworkEntity extends Equatable {
+class NetworkEntity extends ValueObject {
   const NetworkEntity({
     required this.networkId,
     required this.ownerId,

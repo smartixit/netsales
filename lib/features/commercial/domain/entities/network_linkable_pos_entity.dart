@@ -1,8 +1,8 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 
 /// Minimal POS identity returned only after the API resolves an exact
 /// commercial business code for a specific Network invitation.
-class NetworkLinkablePosEntity extends Equatable {
+class NetworkLinkablePosEntity extends ValueObject {
   const NetworkLinkablePosEntity({
     required this.posId,
     required this.posUuid,

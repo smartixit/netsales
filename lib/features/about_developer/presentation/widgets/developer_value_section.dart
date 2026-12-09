@@ -5,6 +5,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/about_developer/domain/entities/developer_profile_entity.dart';
 import 'package:netsales/features/about_developer/presentation/controllers/about_developer_controller.dart';
+import 'package:netsales/features/about_developer/presentation/mappers/developer_profile_icon_mapper.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/indicators/custom_segmented_bar.dart';
 
@@ -14,14 +15,8 @@ class DeveloperValueSection extends StatelessWidget {
   final AboutDeveloperController controller;
 
   static const _segments = <CustomSegmentItem>[
-    CustomSegmentItem(
-      label: 'لماذا NetSales؟',
-      icon: Icons.verified_outlined,
-    ),
-    CustomSegmentItem(
-      label: 'منظومة الحلول',
-      icon: Icons.widgets_outlined,
-    ),
+    CustomSegmentItem(label: 'لماذا NetSales؟', icon: Icons.verified_outlined),
+    CustomSegmentItem(label: 'منظومة الحلول', icon: Icons.widgets_outlined),
     CustomSegmentItem(
       label: 'الدعم والجودة',
       icon: Icons.support_agent_rounded,
@@ -55,9 +50,8 @@ class DeveloperValueSection extends StatelessWidget {
               Expanded(
                 child: Text(
                   'مزايا المنظومة والخدمات',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
             ],
@@ -123,7 +117,11 @@ class _ValuePillarTile extends StatelessWidget {
               color: colors.primary.withValues(alpha: 0.12),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
-            child: Icon(pillar.icon, size: 18, color: colors.primary),
+            child: Icon(
+              DeveloperProfileIconMapper.toIconData(pillar.icon),
+              size: 18,
+              color: colors.primary,
+            ),
           ),
           AppSpacing.hSm,
           Expanded(
@@ -132,17 +130,14 @@ class _ValuePillarTile extends StatelessWidget {
               children: [
                 Text(
                   pillar.title,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 AppSpacing.vXxs,
                 Text(
                   pillar.description,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    height: 1.5,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.onSurfaceVariant, height: 1.5),
                 ),
               ],
             ),

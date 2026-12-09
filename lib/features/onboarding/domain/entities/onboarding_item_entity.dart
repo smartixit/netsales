@@ -1,11 +1,11 @@
-import 'package:flutter/widgets.dart';
+enum OnboardingIcon { network, storefront, analytics }
 
 /// كيان بيانات شريحة التعريف في جولة البداية
 class OnboardingItemEntity {
   final String title;
   final String description;
   final String badge;
-  final IconData icon;
+  final OnboardingIcon icon;
   final String? animationAsset;
   final String? imageAsset;
 

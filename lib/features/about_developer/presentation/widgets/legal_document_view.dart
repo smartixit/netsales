@@ -3,6 +3,7 @@ import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/about_developer/domain/entities/developer_profile_entity.dart';
+import 'package:netsales/features/about_developer/presentation/mappers/developer_profile_icon_mapper.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 
 class LegalDocumentView extends StatelessWidget {
@@ -126,7 +127,9 @@ class LegalDocumentView extends StatelessWidget {
                                 ),
                               ),
                               child: Icon(
-                                section.icon,
+                                DeveloperProfileIconMapper.toIconData(
+                                  section.icon,
+                                ),
                                 size: 17,
                                 color: colors.primary,
                               ),
@@ -155,10 +158,7 @@ class LegalDocumentView extends StatelessWidget {
                   ),
                 ),
               ),
-              if (footerWidget != null) ...[
-                AppSpacing.vSm,
-                footerWidget!,
-              ],
+              if (footerWidget != null) ...[AppSpacing.vSm, footerWidget!],
             ],
           ),
         ),

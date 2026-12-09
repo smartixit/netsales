@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:netsales/core/models/user_model.dart';
 import 'package:netsales/features/profile/data/models/update_profile_request_model.dart';
 
@@ -18,7 +20,11 @@ abstract interface class ProfileRemoteDataSource {
   ///
   /// يُرسَل إلى: POST /api/v1/users/{userId}/profile-picture
   /// يُعيد: مسار الصورة الجديدة.
-  Future<String> updateAvatar({required int userId, required String filePath});
+  Future<String> updateAvatar({
+    required int userId,
+    required Uint8List avatarBytes,
+    required String fileName,
+  });
 
   /// حذف الصورة الشخصية للمستخدم.
   ///

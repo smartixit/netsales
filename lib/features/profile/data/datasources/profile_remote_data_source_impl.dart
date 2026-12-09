@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 import 'package:netsales/core/constants/api_constants.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
@@ -6,7 +8,6 @@ import 'package:netsales/core/services/api_service.dart';
 import 'package:netsales/features/auth/data/datasources/auth_remote_data_source.dart';
 import 'package:netsales/features/profile/data/datasources/profile_remote_data_source.dart';
 import 'package:netsales/features/profile/data/models/update_profile_request_model.dart';
-import 'package:path/path.dart' as p;
 
 /// تنفيذ مصدر البيانات البعيد لوحدة الملف الشخصي.
 class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
@@ -63,8 +64,9 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     required int userId,
     required UpdateProfileRequestModel body,
   }) async {
-    final dynamic data =
-        body.hasAvatar ? await body.toFormData() : body.toJson();
+    final dynamic data = body.hasAvatar
+        ? await body.toFormData()
+        : body.toJson();
 
     final response = await ApiService.instance.put<Map<String, dynamic>>(
       ApiConstants.updateOwnProfile,
@@ -90,12 +92,13 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
   @override
   Future<String> updateAvatar({
     required int userId,
-    required String filePath,
+    required Uint8List avatarBytes,
+    required String fileName,
   }) async {
     final formData = FormData.fromMap({
-      'profile_picture': await MultipartFile.fromFile(
-        filePath,
-        filename: p.basename(filePath),
+      'profile_picture': MultipartFile.fromBytes(
+        avatarBytes,
+        filename: fileName,
       ),
     });
 

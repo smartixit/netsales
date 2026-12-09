@@ -1,10 +1,10 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/enums/user_session_status.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/core/utils/text_formatter.dart';
 
 /// كيان جلسة تسجيل الدخول للمستخدم المصادَق (User Session Entity).
-class UserSessionEntity extends Equatable {
+class UserSessionEntity extends ValueObject {
   const UserSessionEntity({
     required this.sessionId,
     required this.userId,

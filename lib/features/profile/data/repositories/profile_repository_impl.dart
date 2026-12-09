@@ -39,7 +39,8 @@ class ProfileRepositoryImpl implements ProfileRepository {
   Future<String> updateAvatar(UpdateAvatarParams params) {
     return _remoteDataSource.updateAvatar(
       userId: params.userId,
-      filePath: params.avatar.path,
+      avatarBytes: params.avatarBytes,
+      fileName: params.fileName,
     );
   }
 

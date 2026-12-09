@@ -1,9 +1,9 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 
 /// الكيان النقي لمحفظة مزود الشبكة (Network Wallet Entity)
 ///
 /// يمثل رصيد الخزينة التشغيلية لمزود الشبكة المعتمد من netsales_api.
-class NetworkWalletEntity extends Equatable {
+class NetworkWalletEntity extends ValueObject {
   final int walletId;
   final int networkId;
   final String walletUuid;

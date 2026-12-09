@@ -1,17 +1,17 @@
-import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
-import 'package:netsales/features/reports/domain/entities/operational_report_operation_result.dart';
-import 'package:netsales/features/reports/domain/entities/operational_report_file_save_result.dart';
-
 import 'dart:typed_data';
 
+import 'package:document_engine/document_engine_domain.dart';
 import 'package:netsales/core/models/paginated_list.dart';
-import 'package:document_engine/document_engine.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_catalog.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_document_artifact.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_document_preview.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_export.dart';
-import 'package:netsales/features/reports/domain/entities/operational_report_catalog.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_file_save_result.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_operation_result.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_record.dart';
-import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_summary.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/features/reports/domain/repositories/operational_report_repository.dart';
 
 class GetOperationalReportCatalogUseCase {
@@ -115,7 +115,7 @@ class SaveOperationalReportSummaryPdfUseCase {
   final OperationalReportRepository repository;
 
   Future<bool> call({
-    required DocumentArtifact artifact,
+    required OperationalReportDocumentArtifact artifact,
     required String fileName,
   }) => repository.saveSummaryPdf(artifact: artifact, fileName: fileName);
 }
@@ -154,7 +154,7 @@ class ShareOperationalReportSummaryPdfUseCase {
   final OperationalReportRepository repository;
 
   Future<bool> call({
-    required DocumentArtifact artifact,
+    required OperationalReportDocumentArtifact artifact,
     required String fileName,
   }) => repository.shareSummaryPdf(artifact: artifact, fileName: fileName);
 }
@@ -164,7 +164,7 @@ class PrintOperationalReportSummaryPdfUseCase {
   final OperationalReportRepository repository;
 
   Future<bool> call({
-    required DocumentArtifact artifact,
+    required OperationalReportDocumentArtifact artifact,
     required String fileName,
   }) => repository.printSummaryPdf(artifact: artifact, fileName: fileName);
 }

@@ -1,10 +1,10 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 
 /// كيان معاينة دعوة الربط المشفرة بعد مسح رمز QR
-class NetworkPosLinkPreviewEntity extends Equatable {
+class NetworkPosLinkPreviewEntity extends ValueObject {
   const NetworkPosLinkPreviewEntity({
     required this.challengeUuid,
     required this.network,

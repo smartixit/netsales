@@ -1,11 +1,12 @@
 import 'package:document_engine/document_engine.dart';
 import 'package:netsales/core/services/document_engine_pdf_service.dart';
 import 'package:netsales/features/reports/data/factories/operational_report_document_snapshot_factory.dart';
+import 'package:netsales/features/reports/data/services/operational_report_document_template_registry.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_document_artifact.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_document_preview.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_summary.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
-import 'package:netsales/features/reports/data/services/operational_report_document_template_registry.dart';
 
 /// Builds a branded executive PDF from server-calculated report aggregates.
 /// Detailed row exports remain available through the server CSV export job.
@@ -101,7 +102,17 @@ class OperationalReportDocumentService {
       snapshot: snapshot,
       template: template,
       branding: branding,
-      artifact: artifact,
+      artifact: OperationalReportDocumentArtifact(
+        documentId: artifact.documentId,
+        templateId: artifact.templateId,
+        templateVersion: artifact.templateVersion,
+        schemaVersion: artifact.schemaVersion,
+        rendererId: artifact.rendererId,
+        rendererVersion: artifact.rendererVersion,
+        generatedAt: artifact.generatedAt,
+        bytes: artifact.bytes,
+        pageCount: artifact.pageCount,
+      ),
     );
   }
 }
