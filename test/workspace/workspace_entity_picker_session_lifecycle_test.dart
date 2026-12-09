@@ -20,6 +20,7 @@ import 'package:netsales/features/commercial/domain/usecases/get_my_networks_use
 import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
 import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
 import 'package:netsales/features/workspace/presentation/controllers/workspace_entity_picker_controller.dart';
+import 'package:netsales/features/workspace/presentation/flows/workspace_entity_picker_coordinator.dart';
 import 'package:netsales/features/workspace/presentation/widgets/workspace_entity_picker_sheet.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -115,7 +116,7 @@ void main() {
   });
 
   testWidgets(
-    'POS picker never exposes Network management actions from a stale Network permission context',
+    'POS workspace opens the shared picker with POS scope and no Network management actions',
     (tester) async {
       await _prepareServices(AppWorkspace.pos);
       final networkCompleter = Completer<List<NetworkEntity>>();
@@ -128,26 +129,38 @@ void main() {
       );
       Get.put<WorkspaceEntityPickerController>(picker);
 
-      // Simulate the old Network membership still being bound as the POS
-      // workspace and its tenant data are being initialized.
+      // Simulate the previous Network membership still being bound while the
+      // POS shell opens the shared entity picker.
       WorkspaceService.to.bindActiveMembership(RoleScope.network, 10);
-      picker.prepareForWorkspace(AppWorkspace.pos);
 
       await tester.pumpWidget(
         ScreenUtilInit(
           designSize: const Size(375, 812),
-          builder: (context, child) => MaterialApp(
+          builder: (context, child) => GetMaterialApp(
             theme: AppThemes.light,
             home: Scaffold(
-              body: WorkspaceEntityPickerSheet(
-                currentWorkspace: AppWorkspace.pos,
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => const WorkspaceEntityPickerCoordinator()
+                      .open(context, AppWorkspace.pos),
+                  child: const Text('فتح منتقي الكيانات'),
+                ),
               ),
             ),
           ),
         ),
       );
-      await tester.pump();
 
+      await tester.tap(find.text('فتح منتقي الكيانات'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
+
+      final sheetFinder = find.byType(WorkspaceEntityPickerSheet);
+      expect(sheetFinder, findsOneWidget);
+      expect(
+        tester.widget<WorkspaceEntityPickerSheet>(sheetFinder).currentWorkspace,
+        AppWorkspace.pos,
+      );
       expect(find.text('إدارة شبكاتي'), findsNothing);
       expect(find.text('إضافة شبكة أخرى'), findsNothing);
 
@@ -156,7 +169,7 @@ void main() {
       networkCompleter.complete(const [_network]);
       posCompleter.complete(const [_pos]);
       await tester.pump();
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 250));
       WorkspaceService.to.bindActiveMembership(RoleScope.pos, 20);
       await tester.pump();
 
@@ -165,9 +178,8 @@ void main() {
       expect(find.text('إدارة نقاط بيعي'), findsOneWidget);
       expect(find.text('إضافة نقطة بيع أخرى'), findsOneWidget);
 
-      // Even when the POS user browses the Network tab in the shared picker,
-      // Network-only management actions belong to the Network workspace and
-      // must stay hidden until that workspace is actually entered.
+      // Browsing the Network tab must not grant Network management actions
+      // until the user has actually entered the Network workspace.
       await tester.tap(find.text('شبكاتك'));
       await tester.pump();
       expect(find.text('شبكة الاختبار'), findsOneWidget);
