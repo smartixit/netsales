@@ -85,10 +85,7 @@ class _ExecutiveTransactionCardSkeletonItem extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 12.r,
-                vertical: 10.r,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 12.r, vertical: 10.r),
               child: Row(
                 children: [
                   for (var index = 0; index < 3; index++) ...[
@@ -130,10 +127,7 @@ class _ExecutiveTransactionCardSkeletonItem extends StatelessWidget {
               ),
             ),
             child: Padding(
-              padding: EdgeInsets.symmetric(
-                horizontal: 10.r,
-                vertical: 10.r,
-              ),
+              padding: EdgeInsets.symmetric(horizontal: 10.r, vertical: 10.r),
               child: Row(
                 children: [
                   for (var index = 0; index < 3; index++) ...[

@@ -91,9 +91,8 @@ class ProcurementOrdersScreen extends GetView<BaseProcurementOrdersController> {
             return const SliverToBoxAdapter(
               child: CustomStateView.loading(
                 presentation: CustomStatePresentation.skeletonOnly,
-                skeletonBuilder: (_) => const CustomExecutiveTransactionCardSkeleton(
-                  itemCount: 4,
-                ),
+                skeletonBuilder: (_) =>
+                    const CustomExecutiveTransactionCardSkeleton(itemCount: 4),
               ),
             );
           }
