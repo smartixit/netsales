@@ -106,10 +106,8 @@ class WorkspaceEntityPickerController extends GetxController {
   Future<void> openPosCreation() async {
     if (!canCreatePos || isClosed) return;
     Get.back<void>();
-    final created = await AppNavigation.toNamedResult<bool>(
-      AppRoutes.posEntityCreate,
-    );
-    if (created == true && !isClosed) {
+    await Get.toNamed<dynamic>(AppRoutes.posEntityCreate);
+    if (!isClosed) {
       await loadEntities(forceSkeleton: true);
     }
   }
