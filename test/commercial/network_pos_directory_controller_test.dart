@@ -483,6 +483,41 @@ void main() {
       expect(controller.isLoading.value, isFalse);
     });
 
+    testWidgets('Scoped network options establish an Obx dependency', (
+      tester,
+    ) async {
+      final scopedController = NetworkCommercialDirectoryController(
+        getNetworkPosListUseCase: GetNetworkPosListUseCase(repo),
+        toggleNetworkPosLinkStatusUseCase: ToggleNetworkPosLinkStatusUseCase(
+          repo,
+        ),
+        deleteNetworkPosLinkUseCase: DeleteNetworkPosLinkUseCase(repo),
+        createNetworkPosLinkChallengeUseCase:
+            CreateNetworkPosLinkChallengeUseCase(repo),
+        revokeNetworkPosLinkChallengeUseCase:
+            RevokeNetworkPosLinkChallengeUseCase(repo),
+        getMyNetworksUseCase: GetMyNetworksUseCase(repo),
+        getNetworkPosLinkChallengeStatusUseCase:
+            GetNetworkPosLinkChallengeStatusUseCase(repo),
+        searchNetworkLinkablePosUseCase: SearchNetworkLinkablePosUseCase(repo),
+        initialNetworkId: 1,
+      );
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          home: Obx(
+            () => Text(scopedController.scopeFilterOptions.length.toString()),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('0'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      scopedController.onClose();
+    });
+
     test('Default network workspace is not an active filter and reset preserves it', () async {
       await controller.loadInitialData();
 
@@ -703,6 +738,34 @@ void main() {
       expect(controller.selectedPosId.value, equals(10));
       expect(controller.links.length, equals(1));
       expect(controller.isLoading.value, isFalse);
+    });
+
+    testWidgets('Scoped POS options establish an Obx dependency', (
+      tester,
+    ) async {
+      final scopedController = PosCommercialDirectoryController(
+        getPosNetworksListUseCase: GetPosNetworksListUseCase(repo),
+        previewNetworkPosLinkChallengeUseCase:
+            PreviewNetworkPosLinkChallengeUseCase(repo),
+        confirmNetworkPosLinkChallengeUseCase:
+            ConfirmNetworkPosLinkChallengeUseCase(repo),
+        getMyPosUseCase: GetMyPosUseCase(repo),
+        initialPosId: 10,
+      );
+
+      await tester.pumpWidget(
+        GetMaterialApp(
+          home: Obx(
+            () => Text(scopedController.scopeFilterOptions.length.toString()),
+          ),
+        ),
+      );
+
+      expect(tester.takeException(), isNull);
+      expect(find.text('0'), findsOneWidget);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      scopedController.onClose();
     });
 
     test(

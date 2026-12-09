@@ -334,18 +334,24 @@ class PosCommercialDirectoryController
   String get scopeFilterLabel => 'تصفية بحسب نقطة البيع';
 
   @override
-  List<CustomSearchFilterOption<int?>> get scopeFilterOptions =>
-      initialPosId != null || authorizedPosList.length <= 1
-      ? const []
-      : authorizedPosList
-            .map(
-              (pos) => CustomSearchFilterOption<int?>(
-                label: pos.posName,
-                value: pos.posId,
-                icon: Icons.storefront_rounded,
-              ),
-            )
-            .toList(growable: false);
+  List<CustomSearchFilterOption<int?>> get scopeFilterOptions {
+    // Read the RxList before the fixed-scope guard so callers inside Obx
+    // always establish a reactive dependency, including scoped routes.
+    final authorizedPosCount = authorizedPosList.length;
+    if (initialPosId != null || authorizedPosCount <= 1) {
+      return const [];
+    }
+
+    return authorizedPosList
+        .map(
+          (pos) => CustomSearchFilterOption<int?>(
+            label: pos.posName,
+            value: pos.posId,
+            icon: Icons.storefront_rounded,
+          ),
+        )
+        .toList(growable: false);
+  }
 
   @override
   void onScopeFilterChanged(int? id) => onPosFilterChanged(id);
