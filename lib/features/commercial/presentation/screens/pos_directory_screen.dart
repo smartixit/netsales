@@ -197,7 +197,7 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                   onTap: controller.showArchived.value
                       ? null
                       : () async {
-                          await AppNavigation.toNamedResult<bool>(
+                          await Get.toNamed<dynamic>(
                             AppRoutes.posEntityDetails.replaceFirst(
                               ':id',
                               pos.posId.toString(),
