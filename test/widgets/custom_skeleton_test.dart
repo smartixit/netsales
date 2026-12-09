@@ -28,10 +28,7 @@ void main() {
 
   DecoratedBox decorationOf(WidgetTester tester, Finder owner) {
     return tester.widget<DecoratedBox>(
-      find.descendant(
-        of: owner,
-        matching: find.byType(DecoratedBox),
-      ).first,
+      find.descendant(of: owner, matching: find.byType(DecoratedBox)).first,
     );
   }
 
@@ -46,10 +43,7 @@ void main() {
           : AppColors.lightColors;
 
       await tester.pumpWidget(
-        buildTestable(
-          const CustomSkeleton.line(width: 80),
-          brightness,
-        ),
+        buildTestable(const CustomSkeleton.line(width: 80), brightness),
       );
 
       final shimmer = tester.widget<Shimmer>(find.byType(Shimmer));
@@ -74,10 +68,7 @@ void main() {
       buildTestable(
         const Row(
           children: [
-            CustomSkeleton.avatar(
-              key: ValueKey('avatar'),
-              diameter: 44,
-            ),
+            CustomSkeleton.avatar(key: ValueKey('avatar'), diameter: 44),
             SizedBox(width: 8),
             CustomSkeleton.logo(key: ValueKey('logo'), size: 44),
             SizedBox(width: 8),
@@ -118,10 +109,7 @@ void main() {
       buildTestable(
         const Column(
           children: [
-            SizedBox(
-              height: 140,
-              child: CustomSkeleton.chart(height: 140),
-            ),
+            SizedBox(height: 140, child: CustomSkeleton.chart(height: 140)),
             SizedBox(
               width: 120,
               height: 120,
@@ -178,18 +166,12 @@ void main() {
 
     await tester.pumpWidget(
       buildTestable(
-        const SizedBox(
-          width: 240,
-          child: CustomSkeleton.line(height: 16),
-        ),
+        const SizedBox(width: 240, child: CustomSkeleton.line(height: 16)),
         Brightness.light,
       ),
     );
 
-    final placeholder = decorationOf(
-      tester,
-      find.byType(CustomSkeleton),
-    );
+    final placeholder = decorationOf(tester, find.byType(CustomSkeleton));
     expect(tester.getSize(find.byWidget(placeholder)).width, 240);
   });
 

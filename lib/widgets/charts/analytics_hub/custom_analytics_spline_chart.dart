@@ -138,7 +138,8 @@ class _CustomAnalyticsSplineChartState
               physics: const NeverScrollableScrollPhysics(),
               itemCount: 6,
               separatorBuilder: (_, _) => SizedBox(width: 6.w),
-              itemBuilder: (_, _) => CustomSkeleton.pill(width: 58.w, height: 34.h),
+              itemBuilder: (_, _) =>
+                  CustomSkeleton.pill(width: 58.w, height: 34.h),
             ),
           ),
         ],

@@ -397,12 +397,7 @@ class CustomSkeleton extends StatelessWidget {
 
   Widget _buildLogo(BuildContext context, AppColors colors) => _animate(
     context,
-    _shape(
-      colors,
-      width: width,
-      height: height,
-      radius: AppRadius.lg,
-    ),
+    _shape(colors, width: width, height: height, radius: AppRadius.lg),
     colors,
   );
 
@@ -426,12 +421,7 @@ class CustomSkeleton extends StatelessWidget {
 
   Widget _buildPill(BuildContext context, AppColors colors) => _animate(
     context,
-    _bar(
-      colors,
-      width: width,
-      height: height ?? 18,
-      radius: AppRadius.full,
-    ),
+    _bar(colors, width: width, height: height ?? 18, radius: AppRadius.full),
     colors,
   );
 
@@ -697,9 +687,7 @@ class CustomSkeleton extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: .24),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: .24)),
       ),
       child: child,
     );
