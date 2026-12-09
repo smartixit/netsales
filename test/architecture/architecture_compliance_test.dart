@@ -456,7 +456,7 @@ List<String> _scanDomainDependencyGraph(Iterable<File> entryFiles) {
     final absolutePath = file.absolute.path;
 
     if (!isInside(absolutePath, repositoryRoot)) {
-      violations.add(file.path + ' -> outside repository');
+      violations.add('${file.path} -> outside repository');
       continue;
     }
     if (!visited.add(absolutePath)) continue;
@@ -469,7 +469,7 @@ List<String> _scanDomainDependencyGraph(Iterable<File> entryFiles) {
     for (final uri in _extractImportExportUris(file.readAsStringSync())) {
       if (uri.startsWith('dart:')) {
         if (_isDisallowedDartSdkLibrary(uri)) {
-          violations.add(file.path + ' -> forbidden Dart SDK library ' + uri);
+          violations.add('${file.path} -> forbidden Dart SDK library $uri');
         }
         continue;
       }
@@ -479,9 +479,7 @@ List<String> _scanDomainDependencyGraph(Iterable<File> entryFiles) {
       if (uri.startsWith('package:')) {
         if (!isDocumentEngineSource && uri == approvedDocumentEngineDomainUri) {
           target = File(
-            documentEngineLibRoot +
-                Platform.pathSeparator +
-                'document_engine_domain.dart',
+            '$documentEngineLibRoot${Platform.pathSeparator}document_engine_domain.dart',
           );
         } else if (uri.startsWith('package:netsales/') &&
             !isDocumentEngineSource) {
@@ -500,7 +498,7 @@ List<String> _scanDomainDependencyGraph(Iterable<File> entryFiles) {
                 relativePath.replaceAll('/', Platform.pathSeparator),
           );
         } else {
-          violations.add(file.path + ' -> forbidden package URI ' + uri);
+          violations.add('${file.path} -> forbidden package URI $uri');
           continue;
         }
       } else {
@@ -510,15 +508,15 @@ List<String> _scanDomainDependencyGraph(Iterable<File> entryFiles) {
 
       final targetPath = target.absolute.path;
       if (hasForbiddenLayerSegment(targetPath)) {
-        violations.add(file.path + ' -> forbidden layer dependency ' + uri);
+        violations.add('${file.path} -> forbidden layer dependency $uri');
         continue;
       }
       if (!isInside(targetPath, repositoryRoot)) {
-        violations.add(file.path + ' -> dependency outside repository ' + uri);
+        violations.add('${file.path} -> dependency outside repository $uri');
         continue;
       }
       if (!target.existsSync()) {
-        violations.add(file.path + ' -> unresolved dependency ' + uri);
+        violations.add('${file.path} -> unresolved dependency $uri');
         continue;
       }
 

@@ -8,6 +8,7 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_motion.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/onboarding/domain/entities/onboarding_item_entity.dart';
+import 'package:netsales/features/onboarding/presentation/mappers/onboarding_icon_mapper.dart';
 
 /// بطاقة عرض محتوى شريحة التعريف الواحدة
 class OnboardingPageCard extends StatelessWidget {
@@ -151,8 +152,9 @@ class _OnboardingVisual extends StatelessWidget {
           Lottie.asset(
             item.animationAsset!,
             fit: BoxFit.contain,
-            errorBuilder: (context, obj, e) =>
-                _OnboardingFallbackIcon(icon: item.icon),
+            errorBuilder: (context, obj, e) => _OnboardingFallbackIcon(
+              icon: OnboardingIconMapper.toIconData(item.icon),
+            ),
           ),
         ],
       );
@@ -161,11 +163,14 @@ class _OnboardingVisual extends StatelessWidget {
       return Image.asset(
         item.imageAsset!,
         fit: BoxFit.contain,
-        errorBuilder: (context, obj, e) =>
-            _OnboardingFallbackIcon(icon: item.icon),
+        errorBuilder: (context, obj, e) => _OnboardingFallbackIcon(
+          icon: OnboardingIconMapper.toIconData(item.icon),
+        ),
       );
     }
-    return _OnboardingFallbackIcon(icon: item.icon);
+    return _OnboardingFallbackIcon(
+      icon: OnboardingIconMapper.toIconData(item.icon),
+    );
   }
 }
 
