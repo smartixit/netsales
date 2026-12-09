@@ -43,15 +43,12 @@ class ProcurementRequestDetailsScreen
         return CustomAppScaffold(
           applyDefaultContentPadding: true,
           appBarTitle: 'تفاصيل طلب التوريد',
-          body: Padding(
-            padding: EdgeInsets.all(AppSpacing.cardPadding),
-            child: const CustomStateView.loading(
-              presentation: CustomStatePresentation.skeletonOnly,
-              skeleton: CustomStateSkeleton(
-                layout: CustomStateSkeletonLayout.list,
-                itemCount: 4,
-                cardHeight: 140,
-              ),
+          body: const CustomStateView.loading(
+            presentation: CustomStatePresentation.skeletonOnly,
+            skeleton: CustomStateSkeleton(
+              layout: CustomStateSkeletonLayout.list,
+              itemCount: 4,
+              cardHeight: 140,
             ),
           ),
         );

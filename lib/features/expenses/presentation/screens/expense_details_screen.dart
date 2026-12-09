@@ -43,15 +43,12 @@ class ExpenseDetailsScreen extends GetView<ExpenseDetailsController> {
       if (controller.isLoading.value && controller.expense.value == null) {
         return CustomAppScaffold(
           appBarTitle: 'تفاصيل المصروف',
-          body: Padding(
-            padding: EdgeInsets.all(AppSpacing.cardPadding),
-            child: const CustomStateView.loading(
-              presentation: CustomStatePresentation.skeletonOnly,
-              skeleton: CustomStateSkeleton(
-                layout: CustomStateSkeletonLayout.list,
-                itemCount: 4,
-                cardHeight: 140,
-              ),
+          body: const CustomStateView.loading(
+            presentation: CustomStatePresentation.skeletonOnly,
+            skeleton: CustomStateSkeleton(
+              layout: CustomStateSkeletonLayout.list,
+              itemCount: 4,
+              cardHeight: 140,
             ),
           ),
         );
