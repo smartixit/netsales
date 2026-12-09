@@ -80,8 +80,16 @@ abstract class BaseInvoicesController extends GetxController {
   /// الانتقال لشاشة تفاصيل الفاتورة
   void openInvoiceDetails(InvoiceEntity invoice);
 
-  /// الانتقال إلى طلب التوريد المرتبط بالفاتورة
-  void openLinkedRequest(InvoiceEntity invoice);
+  /// الانتقال إلى طلب التوريد المرتبط بالفاتورة من مساحة العمل الحالية.
+  void openLinkedRequest(InvoiceEntity invoice) {
+    final requestId = invoice.requestId;
+    if (requestId == null || requestId <= 0) return;
+
+    Get.toNamed<void>(
+      AppRoutes.voucherRequestDetails,
+      arguments: requestId,
+    );
+  }
 
   /// طباعة الفاتورة مباشرة
   Future<void> printInvoice(InvoiceEntity invoice);
