@@ -51,17 +51,13 @@ class CustomStateSkeletonView extends StatelessWidget {
           padding: EdgeInsets.only(
             bottom: index == recipe.itemCount - 1 ? 0 : recipe.spacing.h,
           ),
-          child: switch (recipe.itemVariant) {
-            CustomStateSkeletonItemVariant.executiveTransaction =>
-              const CustomSkeleton.transactionCard(),
-            CustomStateSkeletonItemVariant.listItem => CustomSkeleton.listItem(
-              height: recipe.cardHeight.h,
-              lines: recipe.lineCount,
-              hasAvatar: recipe.hasLeading,
-              hasTrailing: recipe.hasTrailing,
-              showSurface: recipe.showCardSurface,
-            ),
-          },
+          child: CustomSkeleton.listItem(
+            height: recipe.cardHeight.h,
+            lines: recipe.lineCount,
+            hasAvatar: recipe.hasLeading,
+            hasTrailing: recipe.hasTrailing,
+            showSurface: recipe.showCardSurface,
+          ),
         ),
       ),
     );

@@ -4,6 +4,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/requests/presentation/controllers/base_procurement_orders_controller.dart';
 import 'package:netsales/features/requests/presentation/widgets/procurement_order_card.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
+import 'package:netsales/widgets/cards/custom_executive_transaction_card_skeleton.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
@@ -90,14 +91,8 @@ class ProcurementOrdersScreen extends GetView<BaseProcurementOrdersController> {
             return const SliverToBoxAdapter(
               child: CustomStateView.loading(
                 presentation: CustomStatePresentation.skeletonOnly,
-                skeleton: CustomStateSkeleton(
-                  layout: CustomStateSkeletonLayout.list,
+                skeletonBuilder: (_) => const CustomExecutiveTransactionCardSkeleton(
                   itemCount: 4,
-                  cardHeight: 156,
-                  maxColumns: 1,
-                  hasLeading: true,
-                  itemVariant:
-                      CustomStateSkeletonItemVariant.executiveTransaction,
                 ),
               ),
             );

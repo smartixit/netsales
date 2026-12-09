@@ -5,6 +5,8 @@ import 'package:shimmer/shimmer.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_themes.dart';
+import 'package:netsales/widgets/cards/custom_executive_card.dart';
+import 'package:netsales/widgets/cards/custom_executive_transaction_card_skeleton.dart';
 import 'package:netsales/widgets/feedback/custom_skeleton.dart';
 import 'package:netsales/widgets/feedback/skeletons/custom_state_skeleton.dart';
 import 'package:netsales/widgets/feedback/skeletons/custom_state_skeleton_view.dart';
@@ -129,38 +131,30 @@ void main() {
   });
 
   testWidgets(
-    'transaction card keeps its real surface outside the shimmer sweep',
+    'transaction list mirrors the shared executive card in one shimmer scope',
     (tester) async {
       configureViewport(tester);
 
       await tester.pumpWidget(
         buildTestable(
-          const SizedBox(width: 220, child: CustomSkeleton.transactionCard()),
+          SizedBox(
+            width: 340,
+            child: CustomStateSkeletonView(
+              recipe: const CustomStateSkeleton(
+                layout: CustomStateSkeletonLayout.list,
+                itemCount: 3,
+              ),
+              builder: (_) =>
+                  const CustomExecutiveTransactionCardSkeleton(itemCount: 3),
+            ),
+          ),
           Brightness.light,
         ),
       );
 
-      final cardSurface = find.byWidgetPredicate(
-        (widget) =>
-            widget is DecoratedBox &&
-            widget.decoration is BoxDecoration &&
-            (widget.decoration as BoxDecoration).color ==
-                AppColors.lightColors.surfaceContainerLow,
-      );
-
-      expect(cardSurface, findsOneWidget);
-      expect(
-        tester.widget<CustomSkeleton>(find.byType(CustomSkeleton)).variant,
-        CustomSkeletonVariant.transactionCard,
-      );
-      expect(
-        find.descendant(of: cardSurface, matching: find.byType(Shimmer)),
-        findsOneWidget,
-      );
-      expect(
-        find.ancestor(of: cardSurface, matching: find.byType(Shimmer)),
-        findsNothing,
-      );
+      expect(find.byType(CustomExecutiveCard), findsNWidgets(3));
+      expect(find.byType(Shimmer), findsOneWidget);
+      expect(tester.takeException(), isNull);
     },
   );
 
@@ -230,7 +224,7 @@ void main() {
         const CustomStateSkeletonView(
           recipe: CustomStateSkeleton(
             layout: CustomStateSkeletonLayout.list,
-            itemCount: 1,
+            itemCount: 4,
           ),
         ),
         Brightness.light,
