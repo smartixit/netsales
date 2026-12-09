@@ -55,14 +55,15 @@ class WorkspaceEntityPickerController extends GetxController {
   ) {
     if (WorkspaceService.to.activeWorkspace != workspace) return false;
 
-    final tenantId = switch (scope) {
-      RoleScope.network => WorkspaceService.to.savedActiveNetworkId,
-      RoleScope.pos => WorkspaceService.to.savedActivePosId,
-      RoleScope.platform || RoleScope.unknown => null,
-    };
-    if (tenantId == null || tenantId <= 0) return false;
+    final permissionService = PermissionService.to;
+    final tenantId = permissionService.workspaceTenantId;
+    if (tenantId == null ||
+        tenantId <= 0 ||
+        permissionService.workspaceScope != scope) {
+      return false;
+    }
 
-    return PermissionService.to.canForTenant(scope, tenantId, permission) &&
+    return permissionService.canForTenant(scope, tenantId, permission) &&
         WorkspaceService.to.hasPermissionForTenant(scope, tenantId, permission);
   }
 
