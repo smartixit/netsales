@@ -17,7 +17,10 @@ class CommercialEntityEditFlow {
   const CommercialEntityEditFlow._();
 
   /// يفتح نموذج الشبكة ويعيد `true` فقط عند حفظ التعديلات فعلياً.
-  static Future<bool> openNetwork(NetworkEntity network) async {
+  static Future<bool> openNetwork(
+    NetworkEntity network, {
+    required Future<void> Function() onSaved,
+  }) async {
     final saved = await Get.toNamed<dynamic>(
       AppRoutes.networkEntityEdit.replaceFirst(
         ':id',
@@ -26,6 +29,10 @@ class CommercialEntityEditFlow {
       arguments: network,
     );
     if (saved != true) return false;
+
+    // Start the detail reload as soon as the edit route returns. Do not make
+    // the details screen wait for unrelated workspace and directory refreshes.
+    await onSaved();
 
     if (Get.isRegistered<NetworkWorkspaceController>()) {
       await Get.find<NetworkWorkspaceController>().refreshNetworkSnapshot(
@@ -37,12 +44,19 @@ class CommercialEntityEditFlow {
   }
 
   /// يفتح نموذج نقطة البيع ويعيد `true` فقط عند حفظ التعديلات فعلياً.
-  static Future<bool> openPos(PosEntity pos) async {
+  static Future<bool> openPos(
+    PosEntity pos, {
+    required Future<void> Function() onSaved,
+  }) async {
     final saved = await Get.toNamed<dynamic>(
       AppRoutes.posEntityEdit.replaceFirst(':id', pos.posId.toString()),
       arguments: pos,
     );
     if (saved != true) return false;
+
+    // Start the detail reload as soon as the edit route returns. Do not make
+    // the details screen wait for unrelated workspace and directory refreshes.
+    await onSaved();
 
     if (Get.isRegistered<PosWorkspaceController>()) {
       await Get.find<PosWorkspaceController>().refreshPosSnapshot(pos.posId);
