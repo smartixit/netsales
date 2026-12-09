@@ -79,14 +79,14 @@ void main() {
             SizedBox(width: 8),
             Expanded(
               child: Column(
-                key: const ValueKey('paragraph'),
+                key: ValueKey('paragraph'),
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CustomSkeleton.title(),
-                  const SizedBox(height: 8),
-                  const CustomSkeleton.value(),
-                  const SizedBox(height: 8),
-                  const CustomSkeleton.title(),
+                  CustomSkeleton.title(),
+                  SizedBox(height: 8),
+                  CustomSkeleton.value(),
+                  SizedBox(height: 8),
+                  CustomSkeleton.title(),
                 ],
               ),
             ),
@@ -214,9 +214,9 @@ void main() {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const CustomSkeleton.title(),
-                    const SizedBox(height: 8),
-                    const CustomSkeleton.value(),
+                    CustomSkeleton.title(),
+                    SizedBox(height: 8),
+                    CustomSkeleton.value(),
                   ],
                 ),
               ),
