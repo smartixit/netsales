@@ -21,7 +21,6 @@ import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case
 import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
 import 'package:netsales/features/workspace/presentation/controllers/workspace_entity_picker_controller.dart';
 import 'package:netsales/features/workspace/presentation/widgets/workspace_entity_picker_sheet.dart';
-import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _network = NetworkEntity(
