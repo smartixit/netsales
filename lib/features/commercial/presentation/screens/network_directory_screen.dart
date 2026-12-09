@@ -73,8 +73,6 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                             await Get.toNamed<dynamic>(
                               AppRoutes.networkEntityCreate,
                             );
-
-                            await controller.refreshDirectory();
                           },
                         ),
                     ],
@@ -186,7 +184,6 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                               network.networkId.toString(),
                             ),
                           );
-                          await controller.refreshDirectory();
                         },
                   onRestore: controller.canRestore
                       ? () => controller.restoreNetwork(network)

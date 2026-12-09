@@ -73,7 +73,6 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                             await Get.toNamed<dynamic>(
                               AppRoutes.posEntityCreate,
                             );
-                            await controller.refreshDirectory();
                           },
                         ),
                     ],
@@ -205,7 +204,6 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                               pos.posId.toString(),
                             ),
                           );
-                          await controller.refreshDirectory();
                         },
                   onRestore: controller.canRestore
                       ? () => controller.restorePos(pos)

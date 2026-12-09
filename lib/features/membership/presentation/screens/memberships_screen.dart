@@ -85,7 +85,8 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
 
         Obx(() {
           final message = controller.refreshErrorMessage.value;
-          if (message == null) return const SliverToBoxAdapter(child: SizedBox.shrink());
+          if (message == null)
+            return const SliverToBoxAdapter(child: SizedBox.shrink());
           return SliverToBoxAdapter(
             child: CustomErrorState(
               title: 'تعذر تحديث قائمة الأعضاء',
@@ -187,12 +188,10 @@ class MembershipsScreen extends GetView<BaseMembershipsController> {
 
     if (embedded) return content;
 
-    return Obx(
-      () => CustomAppScaffold(
-        appBarTitle: controller.pageTitle,
-        applyDefaultContentPadding: true,
-        body: content,
-      ),
+    return CustomAppScaffold(
+      appBarTitle: controller.pageTitle,
+      applyDefaultContentPadding: true,
+      body: content,
     );
   }
 }
