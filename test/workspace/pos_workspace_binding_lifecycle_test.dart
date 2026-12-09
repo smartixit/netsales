@@ -9,7 +9,7 @@ void main() {
   setUp(Get.reset);
   tearDown(Get.reset);
 
-  test('POS wallet use case can be recreated after its route-scoped instance is disposed', () {
+  test('POS wallet use case can be recreated after its route-scoped instance is disposed', () async {
     PosWorkspaceBinding().dependencies();
 
     final first = Get.find<GetPosWalletByNetworkAndPosUseCase>();
