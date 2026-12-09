@@ -71,8 +71,8 @@ class CommercialDirectorySearchFilterHeader extends StatelessWidget {
           );
         }),
         Obx(() {
-          final options = controller.scopeFilterOptions;
-          if (options.isEmpty) return const SizedBox.shrink();
+          if (controller.scopeFilterOptions.isEmpty)
+            return const SizedBox.shrink();
 
           return Padding(
             padding: EdgeInsets.only(top: AppSpacing.sm),
@@ -80,7 +80,7 @@ class CommercialDirectorySearchFilterHeader extends StatelessWidget {
               label: controller.scopeFilterLabel,
               searchEnabled: false,
               rxValue: controller.selectedScopeId,
-              items: options
+              items: controller.scopeFilterOptions
                   .map(
                     (option) => DropdownItem<int>(
                       value: option.value!,
