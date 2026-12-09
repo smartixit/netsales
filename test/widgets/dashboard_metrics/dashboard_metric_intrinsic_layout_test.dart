@@ -59,6 +59,10 @@ void main() {
 
       expect(tester.takeException(), isNull);
       expect(find.byType(DashboardMetricCard), findsNWidgets(2));
+      expect(
+        tester.getSize(find.byType(DashboardMetricCard).first).height,
+        tester.getSize(find.byType(DashboardMetricCard).last).height,
+      );
     },
   );
 

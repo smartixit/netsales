@@ -28,7 +28,7 @@ class CustomAnalyticsMetricsRibbon extends StatelessWidget {
     // same label/value/subvalue structure. Natural layout is sufficient here;
     // IntrinsicHeight would query LayoutBuilder inside CustomSkeleton.
     return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         for (int i = 0; i < count; i++) ...[
           if (i > 0) AppSpacing.hSm,

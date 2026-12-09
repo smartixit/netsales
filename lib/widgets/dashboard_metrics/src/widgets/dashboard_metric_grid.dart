@@ -73,7 +73,9 @@ class DashboardMetricGrid extends StatelessWidget {
     double gap,
   ) {
     final row = Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: state == DashboardMetricState.loading
+          ? CrossAxisAlignment.start
+          : CrossAxisAlignment.stretch,
       children: [
         for (var column = 0; column < columns; column++) ...[
           if (column > 0) SizedBox(width: gap),
