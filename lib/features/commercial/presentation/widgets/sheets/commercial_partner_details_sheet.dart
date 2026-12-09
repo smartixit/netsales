@@ -150,7 +150,7 @@ class CommercialPartnerDetailsSheet extends StatelessWidget {
               CustomDetailInfoTile(
                 icon: Icons.update_rounded,
                 label: 'آخر تحديث للعلاقة',
-                value: link.updatedAt ?? 'غير متوفر',
+                value: link.formattedUpdatedLinkedDate,
               ),
             ],
           ),

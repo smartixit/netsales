@@ -50,10 +50,15 @@ class NetworkPosLinkEntity extends ValueObject {
       network?.displayAdministrativeArea ?? 'غير محدد';
 
   DateTime? get parsedLinkedDate => DateTime.tryParse(createdAt ?? '');
+  DateTime? get parsUpdateddLinkedDate => DateTime.tryParse(updatedAt ?? '');
 
   String get formattedLinkedDate => parsedLinkedDate != null
-      ? DateFormatter.apiDateTime(parsedLinkedDate!)
+      ? DateFormatter.dateTime(parsedLinkedDate!)
       : (createdAt ?? 'غير متوفر');
+
+  String get formattedUpdatedLinkedDate => parsUpdateddLinkedDate != null
+      ? DateFormatter.dateTime(parsUpdateddLinkedDate!)
+      : (updatedAt ?? 'غير متوفر');
 
   NetworkPosLinkEntity copyWith({
     int? networkPosId,
