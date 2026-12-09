@@ -39,12 +39,10 @@ const _pos = PosEntity(
 
 class _PickerRepository implements CommercialRepository {
   @override
-  Future<List<NetworkEntity>> getMyNetworks() =>
-      Future.value(const [_network]);
+  Future<List<NetworkEntity>> getMyNetworks() => Future.value(const [_network]);
 
   @override
-  Future<List<PosEntity>> getMyPos() =>
-      Future.value(const [_pos]);
+  Future<List<PosEntity>> getMyPos() => Future.value(const [_pos]);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
