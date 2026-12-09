@@ -18,6 +18,7 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
     required this.fallbackIcon,
     required this.onCopyReference,
     this.onEdit,
+    this.onDelete,
   });
 
   final String name;
@@ -27,6 +28,7 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
   final IconData fallbackIcon;
   final VoidCallback onCopyReference;
   final VoidCallback? onEdit;
+  final VoidCallback? onDelete;
 
   @override
   Widget build(BuildContext context) {
@@ -119,18 +121,38 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
             ],
           );
 
-          if (onEdit == null) return identity;
+          final actionButtons = <Widget>[
+            if (onEdit != null)
+              CustomButton.icon(
+                icon: Icons.edit_outlined,
+                onPressed: onEdit,
+                tooltip: 'تحديث البيانات',
+                size: AppButtonSize.small,
+                dimension: 40,
+                iconSize: 18,
+                // Use the same semantic colors as CustomButton.secondary.
+                backgroundColor: colors.secondaryContainer,
+                foregroundColor: colors.onSecondaryContainer,
+              ),
+            if (onDelete != null)
+              CustomButton.icon(
+                icon: Icons.delete_outline_rounded,
+                onPressed: onDelete,
+                tooltip: 'نقل إلى المحذوفات',
+                size: AppButtonSize.small,
+                dimension: 40,
+                iconSize: 18,
+                backgroundColor: colors.errorContainer,
+                foregroundColor: colors.onErrorContainer,
+              ),
+          ];
 
-          final editAction = CustomButton.icon(
-            icon: Icons.edit_outlined,
-            onPressed: onEdit,
-            tooltip: 'تحديث البيانات',
-            size: AppButtonSize.small,
-            dimension: 40,
-            iconSize: 18,
-            // Match the semantic color pair used by CustomButton.secondary.
-            backgroundColor: colors.secondaryContainer,
-            foregroundColor: colors.onSecondaryContainer,
+          if (actionButtons.isEmpty) return identity;
+
+          final actionGroup = Wrap(
+            spacing: AppSpacing.sm,
+            alignment: WrapAlignment.end,
+            children: actionButtons,
           );
 
           if (isCompact) {
@@ -139,10 +161,14 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 identity,
-                AppSpacing.vSm,
+                Divider(
+                  height: AppSpacing.lg,
+                  thickness: 0.8,
+                  color: colors.outlineVariant.withValues(alpha: 0.55),
+                ),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
-                  child: editAction,
+                  child: actionGroup,
                 ),
               ],
             );
@@ -152,8 +178,8 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Expanded(child: identity),
-              AppSpacing.hSm,
-              editAction,
+              AppSpacing.hMd,
+              actionGroup,
             ],
           );
         },
