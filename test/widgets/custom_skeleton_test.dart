@@ -14,7 +14,11 @@ void main() {
     return ScreenUtilInit(
       designSize: const Size(375, 812),
       builder: (context, _) => MaterialApp(
-        theme: brightness == Brightness.dark ? AppThemes.dark : AppThemes.light,
+        theme: AppThemes.light,
+        darkTheme: AppThemes.dark,
+        themeMode: brightness == Brightness.dark
+            ? ThemeMode.dark
+            : ThemeMode.light,
         home: Scaffold(body: Center(child: child)),
       ),
     );

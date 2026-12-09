@@ -405,8 +405,8 @@ class AppColors {
     surfaceContainer: Color(0xFF111C2D),
     surfaceContainerHigh: Color(0xFF162236),
     surfaceContainerHighest: Color(0xFF1E2D44),
-    skeletonBase: Color(0xFF202D3E),
-    skeletonHighlight: Color(0xFF2D4057),
+    skeletonBase: Color(0xFF29384B),
+    skeletonHighlight: Color(0xFF3A4D64),
 
     background: Color(0xFF0B0F17),
     onBackground: Color(0xFFF8FAFC),

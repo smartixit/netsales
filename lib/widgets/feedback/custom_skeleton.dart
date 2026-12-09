@@ -612,18 +612,14 @@ class CustomSkeleton extends StatelessWidget {
               Expanded(
                 child: Column(
                   children: [
-                    _bar(
-                      colors,
-                      width: index == 1 ? 34 : 42,
-                      height: 7,
-                      radius: 4,
+                    FractionallySizedBox(
+                      widthFactor: .68,
+                      child: _bar(colors, height: 7, radius: 4),
                     ),
                     const SizedBox(height: 7),
-                    _bar(
-                      colors,
-                      width: index == 2 ? 56 : 44,
-                      height: 12,
-                      radius: 5,
+                    FractionallySizedBox(
+                      widthFactor: .84,
+                      child: _bar(colors, height: 12, radius: 5),
                     ),
                   ],
                 ),
