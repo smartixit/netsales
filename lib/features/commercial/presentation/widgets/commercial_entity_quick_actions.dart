@@ -108,7 +108,7 @@ class _QuickActionTile extends StatelessWidget {
             ),
           ),
           Icon(
-            Icons.chevron_left_rounded,
+            Icons.chevron_right_rounded,
             size: 18,
             color: colors.onSurfaceVariant,
           ),

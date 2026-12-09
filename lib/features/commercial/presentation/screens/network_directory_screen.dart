@@ -67,14 +67,12 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                           icon: Icons.add_rounded,
                           tooltip: 'إنشاء شبكة',
                           size: AppButtonSize.small,
-                          backgroundColor: colors.executiveGoldAccent,
+                          backgroundColor: colors.primary,
                           foregroundColor: colors.onPrimary,
                           onPressed: () async {
                             await Get.toNamed<dynamic>(
                               AppRoutes.networkEntityCreate,
                             );
-
-                            await controller.refreshDirectory();
                           },
                         ),
                     ],
@@ -186,7 +184,6 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                               network.networkId.toString(),
                             ),
                           );
-                          await controller.refreshDirectory();
                         },
                   onRestore: controller.canRestore
                       ? () => controller.restoreNetwork(network)

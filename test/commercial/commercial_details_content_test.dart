@@ -9,11 +9,9 @@ import 'package:netsales/features/commercial/presentation/widgets/commercial_ent
 import 'package:netsales/features/commercial/presentation/widgets/network_details_content.dart';
 import 'package:netsales/features/commercial/presentation/widgets/pos_details_content.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
+import 'package:netsales/widgets/images/custom_avatar_badge.dart';
 
-Widget buildTestable(
-  Widget child, {
-  ThemeMode themeMode = ThemeMode.light,
-}) {
+Widget buildTestable(Widget child, {ThemeMode themeMode = ThemeMode.light}) {
   return ScreenUtilInit(
     designSize: const Size(375, 812),
     minTextAdapt: true,
@@ -78,6 +76,8 @@ void main() {
           await tester.pumpWidget(buildTestable(hero, themeMode: themeMode));
           await tester.pumpAndSettle();
 
+          expect(find.byType(CustomAvatarBadge), findsOneWidget);
+
           expect(
             tester.takeException(),
             isNull,
@@ -86,16 +86,19 @@ void main() {
           expect(find.byTooltip('تحديث البيانات'), findsOneWidget);
           expect(find.byTooltip('نقل إلى المحذوفات'), findsOneWidget);
 
-          final buttons = tester.widgetList<CustomButton>(
-            find.byType(CustomButton),
-          ).toList();
+          final buttons = tester
+              .widgetList<CustomButton>(find.byType(CustomButton))
+              .toList();
           final expectedColors = themeMode == ThemeMode.dark
               ? AppColors.darkColors
               : AppColors.lightColors;
 
           expect(buttons, hasLength(2));
           expect(buttons[0].backgroundColor, expectedColors.secondaryContainer);
-          expect(buttons[0].foregroundColor, expectedColors.onSecondaryContainer);
+          expect(
+            buttons[0].foregroundColor,
+            expectedColors.onSecondaryContainer,
+          );
           expect(buttons[1].backgroundColor, expectedColors.errorContainer);
           expect(buttons[1].foregroundColor, expectedColors.onErrorContainer);
         }

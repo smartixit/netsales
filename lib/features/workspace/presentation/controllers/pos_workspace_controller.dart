@@ -100,6 +100,7 @@ class PosWorkspaceController extends GetxController {
   Worker? _userProfileWorker;
 
   int _posGeneration = 0;
+  int _posSnapshotRevision = 0;
   int _networkGeneration = 0;
   int _scopedDataGeneration = 0;
   int _pendingRequestSummaryRevision = 0;
@@ -237,6 +238,45 @@ class PosWorkspaceController extends GetxController {
         loadNetworks(posId),
         refreshPendingRequestCount(posId: posId),
       ]);
+    }
+  }
+
+  /// Refreshes the active POS object without clearing its selected
+  /// Network relationship, recent transactions, or workspace context.
+  Future<void> refreshPosSnapshot(int posId) async {
+    if (activePos.value?.posId != posId) return;
+
+    final revision = ++_posSnapshotRevision;
+    try {
+      final refreshedPositions = await getMyPosUseCase();
+      if (isClosed ||
+          revision != _posSnapshotRevision ||
+          activePos.value?.posId != posId) {
+        return;
+      }
+
+      final refreshedPos = refreshedPositions.firstWhereOrNull(
+        (position) => position.posId == posId,
+      );
+      if (refreshedPos == null) return;
+
+      final existingIndex = availablePos.indexWhere(
+        (position) => position.posId == posId,
+      );
+      if (existingIndex < 0) {
+        availablePos.add(refreshedPos);
+      } else {
+        availablePos[existingIndex] = refreshedPos;
+      }
+      activePos.value = refreshedPos;
+    } catch (error) {
+      if (!isClosed &&
+          revision == _posSnapshotRevision &&
+          activePos.value?.posId == posId) {
+        log(
+          '⚠️ [PosWorkspaceController] Could not refresh active POS snapshot: $error',
+        );
+      }
     }
   }
 
@@ -576,6 +616,7 @@ class PosWorkspaceController extends GetxController {
     _networkSearchWorker?.dispose();
     _userProfileWorker?.dispose();
     _posGeneration++;
+    _posSnapshotRevision++;
     _networkGeneration++;
     _scopedDataGeneration++;
     _pendingRequestSummaryRevision++;

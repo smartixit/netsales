@@ -21,11 +21,11 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
       child: Obx(() {
         final pos = controller.pos.value;
 
-        if (pos == null) {
-          if (controller.isLoading.value) {
-            return const CustomStateView.loading();
-          }
+        if (controller.isLoading.value) {
+          return const CustomStateView.loading();
+        }
 
+        if (pos == null) {
           final errorMessage = controller.errorMessage.value;
           if (errorMessage != null) {
             return CustomErrorState.boxed(

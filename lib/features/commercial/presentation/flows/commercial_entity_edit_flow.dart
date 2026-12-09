@@ -6,6 +6,9 @@ import 'package:netsales/features/commercial/presentation/controllers/network_co
 import 'package:netsales/features/commercial/presentation/controllers/network_directory_controller.dart';
 import 'package:netsales/features/commercial/presentation/controllers/pos_commercial_directory_controller.dart';
 import 'package:netsales/features/commercial/presentation/controllers/pos_directory_controller.dart';
+import 'package:netsales/features/workspace/presentation/controllers/network_workspace_controller.dart';
+import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
+import 'package:netsales/features/workspace/presentation/controllers/workspace_entity_picker_controller.dart';
 
 /// مسار تعديل الكيان التجاري (شبكة / نقطة بيع).
 ///
@@ -15,7 +18,10 @@ class CommercialEntityEditFlow {
   const CommercialEntityEditFlow._();
 
   /// يفتح نموذج الشبكة ويعيد `true` فقط عند حفظ التعديلات فعلياً.
-  static Future<bool> openNetwork(NetworkEntity network) async {
+  static Future<bool> openNetwork(
+    NetworkEntity network, {
+    required Future<void> Function() onSaved,
+  }) async {
     final saved = await Get.toNamed<dynamic>(
       AppRoutes.networkEntityEdit.replaceFirst(
         ':id',
@@ -25,20 +31,48 @@ class CommercialEntityEditFlow {
     );
     if (saved != true) return false;
 
+    // Start the detail reload as soon as the edit route returns. Do not make
+    // the details screen wait for unrelated workspace and directory refreshes.
+    await onSaved();
+
+    if (Get.isRegistered<NetworkWorkspaceController>()) {
+      await Get.find<NetworkWorkspaceController>().refreshNetworkSnapshot(
+        network.networkId,
+      );
+    }
+    await _refreshWorkspaceEntityPicker();
     await _refreshNetworkDirectories();
     return true;
   }
 
   /// يفتح نموذج نقطة البيع ويعيد `true` فقط عند حفظ التعديلات فعلياً.
-  static Future<bool> openPos(PosEntity pos) async {
+  static Future<bool> openPos(
+    PosEntity pos, {
+    required Future<void> Function() onSaved,
+  }) async {
     final saved = await Get.toNamed<dynamic>(
       AppRoutes.posEntityEdit.replaceFirst(':id', pos.posId.toString()),
       arguments: pos,
     );
     if (saved != true) return false;
 
+    // Start the detail reload as soon as the edit route returns. Do not make
+    // the details screen wait for unrelated workspace and directory refreshes.
+    await onSaved();
+
+    if (Get.isRegistered<PosWorkspaceController>()) {
+      await Get.find<PosWorkspaceController>().refreshPosSnapshot(pos.posId);
+    }
+    await _refreshWorkspaceEntityPicker();
     await _refreshPosDirectories();
     return true;
+  }
+
+  static Future<void> _refreshWorkspaceEntityPicker() async {
+    if (!Get.isRegistered<WorkspaceEntityPickerController>()) return;
+    await Get.find<WorkspaceEntityPickerController>().loadEntities(
+      forceSkeleton: true,
+    );
   }
 
   static Future<void> _refreshNetworkDirectories() async {

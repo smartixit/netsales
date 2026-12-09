@@ -85,7 +85,7 @@ class NetworkEntity extends ValueObject {
   DateTime? get parsedCreatedAt => DateTime.tryParse(createdAt ?? '');
 
   String get formattedCreatedAt => parsedCreatedAt != null
-      ? DateFormatter.date(parsedCreatedAt!)
+      ? DateFormatter.dateTime(parsedCreatedAt!)
       : (createdAt?.trim().isNotEmpty ?? false
             ? createdAt!.trim()
             : 'غير متوفر');
@@ -94,7 +94,7 @@ class NetworkEntity extends ValueObject {
     final rawValue = updatedAt?.trim() ?? '';
     if (rawValue.isEmpty) return null;
     final parsedValue = DateTime.tryParse(rawValue);
-    return parsedValue != null ? DateFormatter.date(parsedValue) : rawValue;
+    return parsedValue != null ? DateFormatter.dateTime(parsedValue) : rawValue;
   }
 
   NetworkStatus get typedStatus => NetworkStatus.fromWire(status);

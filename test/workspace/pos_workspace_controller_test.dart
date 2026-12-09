@@ -23,6 +23,10 @@ class _FakeCommercialRepository implements CommercialRepository {
 
   final Completer<NetworkPosLinkEntity>? confirmation;
   int confirmCalls = 0;
+  List<PosEntity> positions = const [];
+
+  @override
+  Future<List<PosEntity>> getMyPos() async => positions;
 
   @override
   Future<NetworkPosLinkEntity> confirmNetworkPosLinkChallenge({
@@ -80,80 +84,127 @@ NetworkPosLinkEntity _link({required int posId}) => NetworkPosLinkEntity(
 );
 
 void main() {
-  test('routes POS shortcuts correctly with and without the optional Team tab', () {
-    final controller = _buildController(_FakeCommercialRepository());
+  test(
+    'routes POS shortcuts correctly with and without the optional Team tab',
+    () {
+      final controller = _buildController(_FakeCommercialRepository());
 
-    PermissionService.to.setWorkspaceContext(
-      scope: RoleScope.pos,
-      tenantId: 10,
-      roleKey: 'POS_AGENT',
-      permissions: const [AppPermissions.posMembersView],
-    );
+      PermissionService.to.setWorkspaceContext(
+        scope: RoleScope.pos,
+        tenantId: 10,
+        roleKey: 'POS_AGENT',
+        permissions: const [AppPermissions.posMembersView],
+      );
 
-    controller.openTeamManagement();
-    expect(controller.selectedNavIndex.value, 4);
+      controller.openTeamManagement();
+      expect(controller.selectedNavIndex.value, 4);
 
-    controller.openOperationalReports();
-    expect(controller.selectedNavIndex.value, 5);
+      controller.openOperationalReports();
+      expect(controller.selectedNavIndex.value, 5);
 
-    controller.openLinkedNetworks();
-    expect(controller.selectedNavIndex.value, 7);
+      controller.openLinkedNetworks();
+      expect(controller.selectedNavIndex.value, 7);
 
-    controller.openPurchaseInvoices();
-    expect(controller.selectedNavIndex.value, 2);
+      controller.openPurchaseInvoices();
+      expect(controller.selectedNavIndex.value, 2);
 
-    PermissionService.to.setWorkspaceContext(
-      scope: RoleScope.pos,
-      tenantId: 10,
-      roleKey: 'POS_AGENT',
-      permissions: const [],
-    );
-    controller.selectedNavIndex.value = 0;
-    controller.openTeamManagement();
-    expect(controller.selectedNavIndex.value, 0);
+      PermissionService.to.setWorkspaceContext(
+        scope: RoleScope.pos,
+        tenantId: 10,
+        roleKey: 'POS_AGENT',
+        permissions: const [],
+      );
+      controller.selectedNavIndex.value = 0;
+      controller.openTeamManagement();
+      expect(controller.selectedNavIndex.value, 0);
 
-    controller.openOperationalReports();
-    expect(controller.selectedNavIndex.value, 4);
+      controller.openOperationalReports();
+      expect(controller.selectedNavIndex.value, 4);
 
-    controller.openLinkedNetworks();
-    expect(controller.selectedNavIndex.value, 6);
-  });
+      controller.openLinkedNetworks();
+      expect(controller.selectedNavIndex.value, 6);
+    },
+  );
+
+  test(
+    'refreshes the active POS logo without clearing selected network context',
+    () async {
+      final repository = _FakeCommercialRepository();
+      final controller = _buildController(repository);
+      final originalPos = _pos(10);
+      final selectedLink = _link(posId: 10);
+      controller.availablePos.add(originalPos);
+      controller.activePos.value = originalPos;
+      controller.networkLinks.add(selectedLink);
+      controller.selectedNetworkLink.value = selectedLink;
+
+      repository.positions = [
+        PosEntity(
+          posId: 10,
+          ownerId: 1,
+          posUuid: 'pos-10',
+          posName: 'نقطة البيع 10',
+          posPhoneNumber: '770000000',
+          posProfileLogoUrl: 'https://cdn.example/pos-new.png',
+        ),
+      ];
+
+      await controller.refreshPosSnapshot(10);
+
+      expect(
+        controller.activePos.value?.posProfileLogoUrl,
+        'https://cdn.example/pos-new.png',
+      );
+      expect(
+        controller.availablePos.single.posProfileLogoUrl,
+        'https://cdn.example/pos-new.png',
+      );
+      expect(controller.selectedNetworkLink.value, same(selectedLink));
+      expect(controller.networkLinks, contains(selectedLink));
+    },
+  );
 
   group('POS workspace relationship context safety', () {
-    test('does not select a network relationship owned by another POS', () async {
-      final controller = _buildController(_FakeCommercialRepository());
-      controller.activePos.value = _pos(20);
-      final foreignLink = _link(posId: 10);
-      controller.networkLinks.add(foreignLink);
+    test(
+      'does not select a network relationship owned by another POS',
+      () async {
+        final controller = _buildController(_FakeCommercialRepository());
+        controller.activePos.value = _pos(20);
+        final foreignLink = _link(posId: 10);
+        controller.networkLinks.add(foreignLink);
 
-      await controller.selectNetwork(foreignLink);
+        await controller.selectNetwork(foreignLink);
 
-      expect(controller.selectedNetworkLink.value, isNull);
-      expect(controller.recentInvoices, isEmpty);
-      expect(controller.recentRequests, isEmpty);
-    });
+        expect(controller.selectedNetworkLink.value, isNull);
+        expect(controller.recentInvoices, isEmpty);
+        expect(controller.recentRequests, isEmpty);
+      },
+    );
 
-    test('does not apply a successful challenge response after the POS changed', () async {
-      final confirmation = Completer<NetworkPosLinkEntity>();
-      final repository = _FakeCommercialRepository(
-        confirmation: confirmation,
-      );
-      final controller = _buildController(repository);
-      controller.activePos.value = _pos(10);
+    test(
+      'does not apply a successful challenge response after the POS changed',
+      () async {
+        final confirmation = Completer<NetworkPosLinkEntity>();
+        final repository = _FakeCommercialRepository(
+          confirmation: confirmation,
+        );
+        final controller = _buildController(repository);
+        controller.activePos.value = _pos(10);
 
-      final pendingConfirmation = controller.confirmNetworkLinkChallenge(
-        challengeUuid: 'challenge-uuid',
-        posId: 10,
-        posUuid: 'pos-10',
-      );
+        final pendingConfirmation = controller.confirmNetworkLinkChallenge(
+          challengeUuid: 'challenge-uuid',
+          posId: 10,
+          posUuid: 'pos-10',
+        );
 
-      controller.activePos.value = _pos(20);
-      confirmation.complete(_link(posId: 10));
+        controller.activePos.value = _pos(20);
+        confirmation.complete(_link(posId: 10));
 
-      expect(await pendingConfirmation, isTrue);
-      expect(controller.networkLinks, isEmpty);
-      expect(controller.selectedNetworkLink.value, isNull);
-    });
+        expect(await pendingConfirmation, isTrue);
+        expect(controller.networkLinks, isEmpty);
+        expect(controller.selectedNetworkLink.value, isNull);
+      },
+    );
 
     test('rejects challenge confirmation when its captured POS is no longer active', () async {
       final repository = _FakeCommercialRepository(
@@ -176,9 +227,7 @@ void main() {
 
     test('rejects a server relationship that belongs to another POS', () async {
       final confirmation = Completer<NetworkPosLinkEntity>();
-      final repository = _FakeCommercialRepository(
-        confirmation: confirmation,
-      );
+      final repository = _FakeCommercialRepository(confirmation: confirmation);
       final controller = _buildController(repository);
       controller.activePos.value = _pos(10);
 

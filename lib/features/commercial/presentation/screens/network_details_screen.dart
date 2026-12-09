@@ -21,11 +21,11 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
       child: Obx(() {
         final network = controller.network.value;
 
-        if (network == null) {
-          if (controller.isLoading.value) {
-            return const CustomStateView.loading();
-          }
+        if (controller.isLoading.value) {
+          return const CustomStateView.loading();
+        }
 
+        if (network == null) {
           final errorMessage = controller.errorMessage.value;
           if (errorMessage != null) {
             return CustomErrorState.boxed(

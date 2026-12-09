@@ -113,6 +113,7 @@ class PosInvoicesController extends BaseInvoicesController {
   @override
   Future<void> loadInvoices({bool isRefresh = false}) async {
     final revision = ++_invoiceRevision;
+    invoices.clear();
     final workspaceId = activePosId;
     final search = searchQuery.value.trim();
     final paymentStatus = paymentStatusFilter.value;
@@ -148,7 +149,10 @@ class PosInvoicesController extends BaseInvoicesController {
   @override
   Future<void> loadMoreInvoices() async {
     final cursor = _nextCursor;
-    if (isLoading.value || isLoadingMore.value || cursor == null || cursor.isEmpty) {
+    if (isLoading.value ||
+        isLoadingMore.value ||
+        cursor == null ||
+        cursor.isEmpty) {
       return;
     }
 
