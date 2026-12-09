@@ -366,15 +366,17 @@ void main() {
           ),
         );
 
-        final controller = InvoiceDetailsController(
-          getInvoiceDetailsUseCase: getInvoiceDetailsUseCase,
-          invoiceDocumentUseCase: invoiceDocumentUseCase,
-        )..invoice.value = const InvoiceEntity(
-            invoiceId: 91,
-            networkId: 1,
-            posId: 2,
-            invoiceTotalAmount: 1000,
-          );
+        final controller =
+            InvoiceDetailsController(
+                getInvoiceDetailsUseCase: getInvoiceDetailsUseCase,
+                invoiceDocumentUseCase: invoiceDocumentUseCase,
+              )
+              ..invoice.value = const InvoiceEntity(
+                invoiceId: 91,
+                networkId: 1,
+                posId: 2,
+                invoiceTotalAmount: 1000,
+              );
 
         controller.openLinkedRequest();
         await tester.pumpAndSettle();
