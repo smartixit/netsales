@@ -165,24 +165,36 @@ void main() {
     },
   );
 
-  testWidgets('metric card handles unbounded horizontal constraints', (
-    tester,
-  ) async {
-    configureViewport(tester);
+  testWidgets(
+    'metric card skeleton adapts to compact and standard heights without overflow',
+    (tester) async {
+      configureViewport(tester);
 
-    await tester.pumpWidget(
-      buildTestable(
-        const Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [CustomSkeleton.metricCard(height: 104)],
-        ),
-        Brightness.light,
-      ),
-    );
+      for (final cardHeight in [76.0, 88.0, 104.0]) {
+        await tester.pumpWidget(
+          buildTestable(
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [CustomSkeleton.metricCard(height: cardHeight)],
+            ),
+            Brightness.light,
+          ),
+        );
+        await tester.pump();
 
-    expect(tester.takeException(), isNull);
-    expect(find.byType(Shimmer), findsOneWidget);
-  });
+        expect(
+          tester.takeException(),
+          isNull,
+          reason: 'Metric skeleton must fit a $cardHeight logical-pixel card.',
+        );
+        expect(
+          tester.getSize(find.byType(CustomSkeleton)).height,
+          cardHeight,
+        );
+        expect(find.byType(Shimmer), findsOneWidget);
+      }
+    },
+  );
 
   testWidgets('fills the available width when no width is supplied', (
     tester,
