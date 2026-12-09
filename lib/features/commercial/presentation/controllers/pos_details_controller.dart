@@ -1,5 +1,7 @@
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
+import 'package:netsales/core/enums/app_workspace.dart';
+import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/permission_service.dart';
@@ -37,7 +39,10 @@ class PosDetailsController extends GetxController {
       PermissionService.to.can(AppPermissions.posWalletsView);
 
   int? get _activeWalletNetworkId {
-    if (!Get.isRegistered<PosWorkspaceController>()) return null;
+    if (WorkspaceService.to.activeWorkspace != AppWorkspace.pos ||
+        !Get.isRegistered<PosWorkspaceController>()) {
+      return null;
+    }
 
     final workspace = Get.find<PosWorkspaceController>();
     final currentPosId = pos.value?.posId;
