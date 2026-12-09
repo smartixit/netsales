@@ -17,7 +17,9 @@ class AboutDeveloperScreen extends GetView<AboutDeveloperController> {
   @override
   Widget build(BuildContext context) {
     return CustomAppScaffold(
-      useSurfaceMesh: false,
+      extendBodyBehindAppBar: false,
+      safeArea: false,
+      showBackButton: false,
       body: Column(
         children: [
           DeveloperHeroBanner(controller: controller),
@@ -26,9 +28,9 @@ class AboutDeveloperScreen extends GetView<AboutDeveloperController> {
             child: SingleChildScrollView(
               padding: EdgeInsets.fromLTRB(
                 AppSpacing.md,
-                AppSpacing.lg,
+                AppSpacing.xs,
                 AppSpacing.md,
-                AppSpacing.xxl,
+                AppSpacing.section,
               ),
               child: Column(
                 children: [

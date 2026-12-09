@@ -33,9 +33,9 @@ class DeveloperHeroBanner extends StatelessWidget {
               Padding(
                 padding: EdgeInsets.fromLTRB(
                   AppSpacing.md,
-                  AppSpacing.lg,
+                  AppSpacing.section,
                   AppSpacing.md,
-                  56.h,
+                  AppSpacing.section,
                 ),
                 child: Center(
                   child: ConstrainedBox(
@@ -131,10 +131,7 @@ class DeveloperHeroBanner extends StatelessWidget {
 }
 
 class _AnimatedCompanyLogo extends StatelessWidget {
-  const _AnimatedCompanyLogo({
-    required this.assetPath,
-    required this.onTap,
-  });
+  const _AnimatedCompanyLogo({required this.assetPath, required this.onTap});
 
   final String assetPath;
   final VoidCallback onTap;
@@ -221,9 +218,7 @@ class _OverlappingExecutiveStrip extends StatelessWidget {
       decoration: BoxDecoration(
         color: colors.surface,
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(
-          color: colors.outlineVariant.withValues(alpha: 0.7),
-        ),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: 0.7)),
         boxShadow: [
           BoxShadow(
             color: colors.shadow.withValues(alpha: 0.10),

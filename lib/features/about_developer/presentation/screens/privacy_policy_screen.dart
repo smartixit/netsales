@@ -12,8 +12,7 @@ class PrivacyPolicyScreen extends GetView<AboutDeveloperController> {
   Widget build(BuildContext context) {
     return CustomAppScaffold(
       appBarTitle: 'سياسة الخصوصية',
-      useSurfaceMesh: false,
-      showBackButton: true,
+      applyDefaultContentPadding: true,
       body: LegalDocumentView(
         document: controller.profile.privacyPolicy,
         headerIcon: Icons.privacy_tip_outlined,
