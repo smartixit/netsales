@@ -55,9 +55,7 @@ void main() {
         designSize: const Size(375, 812),
         builder: (context, child) => MaterialApp(
           theme: AppThemes.light,
-          home: Scaffold(
-            body: CustomImagePicker.logo(label: 'شعار الشبكة'),
-          ),
+          home: Scaffold(body: CustomImagePicker.logo(label: 'شعار الشبكة')),
         ),
       ),
     );
