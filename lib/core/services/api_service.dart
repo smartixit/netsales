@@ -341,10 +341,7 @@ class ApiService {
   /// Completes the host's JavaScript challenge before a one-shot multipart body is created.
   /// InfinityFree's challenge interceptor cannot safely replay FormData streams.
   Future<void> _prepareMultipartUpload({CancelToken? cancelToken}) async {
-    await _dio.get<dynamic>(
-      ApiConstants.healthCheck,
-      cancelToken: cancelToken,
-    );
+    await _dio.get<dynamic>(ApiConstants.healthCheck, cancelToken: cancelToken);
   }
 
   /// رفع ملف منفرد بصيغة MultipartFormData مع دعم مفتاح عدم التكرار

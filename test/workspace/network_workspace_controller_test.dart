@@ -108,41 +108,44 @@ void main() {
     expect(controller.isLoadingOverview.value, isFalse);
   });
 
-  test('refreshes the selected network logo without resetting workspace state', () async {
-    await WorkspaceService.instance.saveActiveNetworkId(10);
-    final repository = _MultipleNetworksRepository();
-    final controller = NetworkWorkspaceController(
-      getMyNetworksUseCase: GetMyNetworksUseCase(repository),
-      getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
-        _NetworkOverviewRepository(),
-      ),
-    );
+  test(
+    'refreshes the selected network logo without resetting workspace state',
+    () async {
+      await WorkspaceService.instance.saveActiveNetworkId(10);
+      final repository = _MultipleNetworksRepository();
+      final controller = NetworkWorkspaceController(
+        getMyNetworksUseCase: GetMyNetworksUseCase(repository),
+        getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
+          _NetworkOverviewRepository(),
+        ),
+      );
 
-    await controller.loadWorkspace();
-    final loadedOverview = controller.overview.value;
+      await controller.loadWorkspace();
+      final loadedOverview = controller.overview.value;
 
-    repository.networks = [
-      const NetworkEntity(
-        networkId: 10,
-        ownerId: 1,
-        networkName: 'الشبكة الأولى',
-        networkPhoneNumber: '700000010',
-        networkProfileLogoUrl: 'https://cdn.example/network-new.png',
-      ),
-      const NetworkEntity(
-        networkId: 20,
-        ownerId: 1,
-        networkName: 'الشبكة الثانية',
-        networkPhoneNumber: '700000020',
-      ),
-    ];
+      repository.networks = [
+        const NetworkEntity(
+          networkId: 10,
+          ownerId: 1,
+          networkName: 'الشبكة الأولى',
+          networkPhoneNumber: '700000010',
+          networkProfileLogoUrl: 'https://cdn.example/network-new.png',
+        ),
+        const NetworkEntity(
+          networkId: 20,
+          ownerId: 1,
+          networkName: 'الشبكة الثانية',
+          networkPhoneNumber: '700000020',
+        ),
+      ];
 
-    await controller.refreshNetworkSnapshot(10);
+      await controller.refreshNetworkSnapshot(10);
 
-    expect(controller.selectedNetworkId.value, 10);
-    expect(controller.entityLogo, 'https://cdn.example/network-new.png');
-    expect(controller.overview.value, same(loadedOverview));
-  });
+      expect(controller.selectedNetworkId.value, 10);
+      expect(controller.entityLogo, 'https://cdn.example/network-new.png');
+      expect(controller.overview.value, same(loadedOverview));
+    },
+  );
 
   test(
     'routes dashboard shortcuts to their matching Network destinations',
