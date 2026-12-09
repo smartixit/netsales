@@ -57,149 +57,127 @@ class CustomAnalyticsHubCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        // The hub contains stretch/flexible rows. Those children require a
-        // finite horizontal constraint, even when the hub is embedded in an
-        // unconstrained parent such as a horizontal viewport.
-        final availableWidth = constraints.maxWidth.isFinite
-            ? constraints.maxWidth
-            : MediaQuery.sizeOf(context).width;
-
-        return SizedBox(
-          width: availableWidth,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 2.w),
+          child: Row(
             children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 2.w),
-                child: Row(
-                  children: [
-                    Icon(
-                      Icons.insights_rounded,
-                      size: 19.sp,
-                      color: colors.primary,
-                    ),
-                    AppSpacing.hSm,
-                    Expanded(
-                      child: Text(
-                        config.sectionTitle,
-                        style: Theme.of(context).textTheme.titleMedium
-                            ?.copyWith(
-                              color: colors.onSurface,
-                              fontWeight: FontWeight.w800,
-                            ),
-                      ),
-                    ),
-                    if (config.showLiveBadge)
-                      Container(
-                        padding: EdgeInsets.symmetric(
-                          horizontal: 8.w,
-                          vertical: 3.h,
-                        ),
-                        decoration: BoxDecoration(
-                          color: colors.success.withValues(alpha: 0.12),
-                          borderRadius: BorderRadius.circular(20.r),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Container(
-                              width: 6.w,
-                              height: 6.w,
-                              decoration: BoxDecoration(
-                                color: colors.success,
-                                shape: BoxShape.circle,
-                              ),
-                            ),
-                            SizedBox(width: 4.w),
-                            Text(
-                              'مباشر',
-                              style: TextStyle(
-                                fontSize: 9.5.sp,
-                                fontWeight: FontWeight.w700,
-                                color: colors.success,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                  ],
+              Icon(Icons.insights_rounded, size: 19.sp, color: colors.primary),
+              AppSpacing.hSm,
+              Expanded(
+                child: Text(
+                  config.sectionTitle,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                    color: colors.onSurface,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
-              AppSpacing.vSm,
-              Container(
-                decoration: BoxDecoration(
-                  color: colors.surface,
-                  borderRadius: BorderRadius.circular(22.r),
-                  border: Border.all(
-                    color: colors.outlineVariant.withValues(alpha: 0.35),
+              if (config.showLiveBadge)
+                Container(
+                  padding: EdgeInsets.symmetric(horizontal: 8.w, vertical: 3.h),
+                  decoration: BoxDecoration(
+                    color: colors.success.withValues(alpha: 0.12),
+                    borderRadius: BorderRadius.circular(20.r),
                   ),
-                  boxShadow: [
-                    BoxShadow(
-                      color: colors.shadow.withValues(alpha: 0.04),
-                      blurRadius: 18,
-                      offset: const Offset(0, 6),
-                    ),
-                  ],
-                ),
-                padding: EdgeInsets.all(AppSpacing.md),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    _ChartModeSelector(
-                      currentMode: selectedMode,
-                      flowTitle: config.flowTabTitle,
-                      flowSubtitle: config.flowTabSubtitle,
-                      donutTitle: config.donutTabTitle,
-                      donutSubtitle: config.donutTabSubtitle,
-                      onModeChanged: onModeChanged,
-                    ),
-                    AppSpacing.vSm,
-                    CustomAnalyticsDateFilterBar(
-                      presets: datePresets,
-                      selectedPresetId: selectedPresetId,
-                      onPresetSelected: onPresetSelected,
-                      onCustomRangeSelected: onCustomRangeSelected,
-                      activeFilterLabel: activeFilterLabel,
-                      isCustomFilterActive: isCustomFilterActive,
-                      isLoading: isLoading,
-                      onResetFilter: onResetFilter,
-                      customRangeInitialFrom: customRangeInitialFrom,
-                      customRangeInitialTo: customRangeInitialTo,
-                      customRangePickerTitle: config.customRangePickerTitle,
-                    ),
-                    AppSpacing.vMd,
-                    if (ribbonMetrics.isNotEmpty || isLoading) ...[
-                      CustomAnalyticsMetricsRibbon(
-                        metrics: ribbonMetrics,
-                        isLoading: isLoading,
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 6.w,
+                        height: 6.w,
+                        decoration: BoxDecoration(
+                          color: colors.success,
+                          shape: BoxShape.circle,
+                        ),
                       ),
-                      AppSpacing.vSm,
+                      SizedBox(width: 4.w),
+                      Text(
+                        'مباشر',
+                        style: TextStyle(
+                          fontSize: 9.5.sp,
+                          fontWeight: FontWeight.w700,
+                          color: colors.success,
+                        ),
+                      ),
                     ],
-                    IndexedStack(
-                      index: selectedMode.clamp(0, 1),
-                      children: [
-                        CustomAnalyticsSplineChart(
-                          points: seriesPoints,
-                          config: config,
-                          isLoading: isLoading,
-                        ),
-                        CustomAnalyticsDonutChart(
-                          slices: distributionSlices,
-                          centerMetricRatio: centerMetricRatio,
-                          config: config,
-                          isLoading: isLoading,
-                        ),
-                      ],
-                    ),
-                  ],
+                  ),
                 ),
+            ],
+          ),
+        ),
+        AppSpacing.vSm,
+        Container(
+          decoration: BoxDecoration(
+            color: colors.surface,
+            borderRadius: BorderRadius.circular(22.r),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: 0.35),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: colors.shadow.withValues(alpha: 0.04),
+                blurRadius: 18,
+                offset: const Offset(0, 6),
               ),
             ],
           ),
-        );
-      },
+          padding: EdgeInsets.all(AppSpacing.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _ChartModeSelector(
+                currentMode: selectedMode,
+                flowTitle: config.flowTabTitle,
+                flowSubtitle: config.flowTabSubtitle,
+                donutTitle: config.donutTabTitle,
+                donutSubtitle: config.donutTabSubtitle,
+                onModeChanged: onModeChanged,
+              ),
+              AppSpacing.vSm,
+              CustomAnalyticsDateFilterBar(
+                presets: datePresets,
+                selectedPresetId: selectedPresetId,
+                onPresetSelected: onPresetSelected,
+                onCustomRangeSelected: onCustomRangeSelected,
+                activeFilterLabel: activeFilterLabel,
+                isCustomFilterActive: isCustomFilterActive,
+                isLoading: isLoading,
+                onResetFilter: onResetFilter,
+                customRangeInitialFrom: customRangeInitialFrom,
+                customRangeInitialTo: customRangeInitialTo,
+                customRangePickerTitle: config.customRangePickerTitle,
+              ),
+              AppSpacing.vMd,
+              if (ribbonMetrics.isNotEmpty || isLoading) ...[
+                CustomAnalyticsMetricsRibbon(
+                  metrics: ribbonMetrics,
+                  isLoading: isLoading,
+                ),
+                AppSpacing.vSm,
+              ],
+              IndexedStack(
+                index: selectedMode.clamp(0, 1),
+                children: [
+                  CustomAnalyticsSplineChart(
+                    points: seriesPoints,
+                    config: config,
+                    isLoading: isLoading,
+                  ),
+                  CustomAnalyticsDonutChart(
+                    slices: distributionSlices,
+                    centerMetricRatio: centerMetricRatio,
+                    config: config,
+                    isLoading: isLoading,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
     );
   }
 }
