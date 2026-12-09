@@ -346,8 +346,7 @@ abstract final class AppPages {
     // ========================================================================
     // 6. مسارات الكيانات والعلاقات التجارية (Commercial Entities & Relationships)
     // ========================================================================
-    GetPage<dynamic>(
-      name: AppRoutes.networkEntityCreate,
+    GetPage<bool?>(\n      name: AppRoutes.networkEntityCreate,
       page: () => const NetworkFormScreen(),
       binding: BindingsBuilder<void>(() {
         CommercialBinding().dependencies();
@@ -361,8 +360,7 @@ abstract final class AppPages {
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
-    GetPage<dynamic>(
-      name: AppRoutes.networkEntityEdit,
+    GetPage<bool?>(\n      name: AppRoutes.networkEntityEdit,
       page: () => const NetworkFormScreen(),
       binding: BindingsBuilder<void>(() {
         CommercialBinding().dependencies();
@@ -376,8 +374,7 @@ abstract final class AppPages {
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
-    GetPage<dynamic>(
-      name: AppRoutes.networkEntityDetails,
+    GetPage<bool?>(\n      name: AppRoutes.networkEntityDetails,
       page: () => const NetworkDetailsScreen(),
       binding: BindingsBuilder<void>(() {
         CommercialBinding().dependencies();
@@ -391,8 +388,7 @@ abstract final class AppPages {
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
-    GetPage<dynamic>(
-      name: AppRoutes.posEntityCreate,
+    GetPage<bool?>(\n      name: AppRoutes.posEntityCreate,
       page: () => const PosFormScreen(),
       binding: BindingsBuilder<void>(() {
         CommercialBinding().dependencies();
@@ -404,8 +400,7 @@ abstract final class AppPages {
         WorkspaceGuard(targetWorkspace: AppWorkspace.pos),
       ],
     ),
-    GetPage<dynamic>(
-      name: AppRoutes.posEntityEdit,
+    GetPage<bool?>(\n      name: AppRoutes.posEntityEdit,
       page: () => const PosFormScreen(),
       binding: BindingsBuilder<void>(() {
         CommercialBinding().dependencies();
@@ -417,8 +412,7 @@ abstract final class AppPages {
         WorkspaceGuard(targetWorkspace: AppWorkspace.pos),
       ],
     ),
-    GetPage<dynamic>(
-      name: AppRoutes.posEntityDetails,
+    GetPage<bool?>(\n      name: AppRoutes.posEntityDetails,
       page: () => const PosDetailsScreen(),
       binding: BindingsBuilder<void>(() {
         CommercialBinding().dependencies();
