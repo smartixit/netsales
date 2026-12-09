@@ -153,6 +153,8 @@ void main() {
     await _prepareServices(AppWorkspace.network);
     WorkspaceService.to.bindActiveMembership(RoleScope.pos, 20);
     expect(PermissionService.to.can(AppPermissions.posView), isTrue);
+    expect(PermissionService.to.workspaceScope, RoleScope.pos);
+    expect(PermissionService.to.workspaceTenantId, 20);
 
     final repository = _PendingCommercialRepository()
       ..networkResult = Completer<List<NetworkEntity>>();
@@ -173,6 +175,8 @@ void main() {
 
     expect(picker.canViewNetworks, isFalse);
     expect(PermissionService.to.hasWorkspaceContext, isFalse);
+    expect(PermissionService.to.workspaceScope, RoleScope.unknown);
+    expect(PermissionService.to.workspaceTenantId, isNull);
     expect(PermissionService.to.can(AppPermissions.posView), isFalse);
     expect(PermissionService.to.can(AppPermissions.networksView), isFalse);
 
@@ -180,6 +184,8 @@ void main() {
     await loading;
 
     expect(controller.selectedNetworkId.value, 10);
+    expect(PermissionService.to.workspaceScope, RoleScope.network);
+    expect(PermissionService.to.workspaceTenantId, 10);
     expect(picker.canViewNetworks, isTrue);
     expect(PermissionService.to.can(AppPermissions.networksView), isTrue);
     expect(PermissionService.to.can(AppPermissions.networksCreate), isTrue);
@@ -192,6 +198,8 @@ void main() {
     WorkspaceService.to.bindActiveMembership(RoleScope.network, 10);
     expect(PermissionService.to.can(AppPermissions.networksView), isTrue);
     expect(PermissionService.to.can(AppPermissions.networksCreate), isTrue);
+    expect(PermissionService.to.workspaceScope, RoleScope.network);
+    expect(PermissionService.to.workspaceTenantId, 10);
 
     final repository = _PendingCommercialRepository()
       ..posResult = Completer<List<PosEntity>>();
@@ -218,6 +226,8 @@ void main() {
     expect(picker.canViewNetworks, isFalse);
     expect(picker.canViewPos, isFalse);
     expect(PermissionService.to.hasWorkspaceContext, isFalse);
+    expect(PermissionService.to.workspaceScope, RoleScope.unknown);
+    expect(PermissionService.to.workspaceTenantId, isNull);
     expect(PermissionService.to.can(AppPermissions.networksView), isFalse);
     expect(PermissionService.to.can(AppPermissions.posView), isFalse);
 
@@ -225,6 +235,8 @@ void main() {
     await loading;
 
     expect(controller.activePos.value?.posId, 20);
+    expect(PermissionService.to.workspaceScope, RoleScope.pos);
+    expect(PermissionService.to.workspaceTenantId, 20);
     expect(picker.canViewPos, isTrue);
     expect(picker.canViewNetworks, isFalse);
     expect(PermissionService.to.can(AppPermissions.posView), isTrue);
