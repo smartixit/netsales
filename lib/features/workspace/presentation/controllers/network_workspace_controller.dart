@@ -107,6 +107,7 @@ class NetworkWorkspaceController extends GetxController {
   }
 
   int _revision = 0;
+  int _entitySnapshotRevision = 0;
   StreamSubscription<void>? _requestStatusSubscription;
 
   NetworkEntity? get selectedNetwork => networks.firstWhereOrNull(
@@ -212,6 +213,7 @@ class NetworkWorkspaceController extends GetxController {
   @override
   void onClose() {
     _revision++;
+    _entitySnapshotRevision++;
     unawaited(_requestStatusSubscription?.cancel());
     super.onClose();
   }
@@ -263,6 +265,44 @@ class NetworkWorkspaceController extends GetxController {
   }
 
   void openOperationalReports() => onNavItemSelected(canViewMembers ? 8 : 7);
+
+  /// Refreshes only the active Network object after an edit.
+  /// The selected tenant and its already-loaded overview remain untouched.
+  Future<void> refreshNetworkSnapshot(int networkId) async {
+    if (selectedNetworkId.value != networkId) return;
+
+    final revision = ++_entitySnapshotRevision;
+    try {
+      final refreshedNetworks = await getMyNetworksUseCase();
+      if (isClosed ||
+          revision != _entitySnapshotRevision ||
+          selectedNetworkId.value != networkId) {
+        return;
+      }
+
+      final refreshedNetwork = refreshedNetworks.firstWhereOrNull(
+        (network) => network.networkId == networkId,
+      );
+      if (refreshedNetwork == null) return;
+
+      final existingIndex = networks.indexWhere(
+        (network) => network.networkId == networkId,
+      );
+      if (existingIndex < 0) {
+        networks.add(refreshedNetwork);
+      } else {
+        networks[existingIndex] = refreshedNetwork;
+      }
+    } catch (error) {
+      if (!isClosed &&
+          revision == _entitySnapshotRevision &&
+          selectedNetworkId.value == networkId) {
+        log(
+          '⚠️ [NetworkWorkspaceController] Could not refresh active Network snapshot: $error',
+        );
+      }
+    }
+  }
 
   Future<void> loadWorkspace() async {
     final revision = ++_revision;
