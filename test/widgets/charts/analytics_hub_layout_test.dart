@@ -108,7 +108,6 @@ void main() {
     ),
   ];
 
-
   const dashboardMetrics = [
     DashboardMetricData(
       id: 'sales',
@@ -140,11 +139,7 @@ void main() {
     ),
   ];
 
-
-  Widget buildHubCard({
-    required bool isLoading,
-    required int selectedMode,
-  }) {
+  Widget buildHubCard({required bool isLoading, required int selectedMode}) {
     return CustomAnalyticsHubCard(
       seriesPoints: isLoading ? const [] : seriesPoints,
       distributionSlices: isLoading ? const [] : distributionSlices,
@@ -225,7 +220,6 @@ void main() {
     expect(size.height, greaterThan(0));
     expect(size.height.isFinite, isTrue);
   }
-
 
   testWidgets(
     'analytics hub safely resolves width inside an unconstrained horizontal parent',
