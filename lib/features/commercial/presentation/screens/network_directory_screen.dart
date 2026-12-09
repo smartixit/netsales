@@ -70,7 +70,9 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                           backgroundColor: colors.executiveGoldAccent,
                           foregroundColor: colors.onPrimary,
                           onPressed: () async {
-                            await Get.toNamed<dynamic>(AppRoutes.networkEntityCreate);
+                            await Get.toNamed<dynamic>(
+                              AppRoutes.networkEntityCreate,
+                            );
 
                             await controller.refreshDirectory();
                           },
