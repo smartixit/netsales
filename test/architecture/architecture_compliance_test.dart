@@ -390,10 +390,7 @@ Set<String> _extractImportExportUris(String source) {
     multiLine: true,
     dotAll: true,
   );
-  final uriPattern = RegExp(
-    r"""(?:r)?(['"])(.*?)\1""",
-    dotAll: true,
-  );
+  final uriPattern = RegExp(r"""(?:r)?(['"])(.*?)\1""", dotAll: true);
   final uris = <String>{};
 
   for (final directive in directivePattern.allMatches(source)) {
@@ -415,8 +412,9 @@ List<String> _scanDomainDependencyGraph(Iterable<File> entryFiles) {
 
   final repositoryRoot = Directory.current.absolute.path;
   final netsalesLibRoot = Directory('lib').absolute.path;
-  final documentEngineLibRoot =
-      Directory('packages/document_engine/lib').absolute.path;
+  final documentEngineLibRoot = Directory('packages/document_engine/lib')
+      .absolute
+      .path;
 
   final pending = List<File>.of(entryFiles);
   final visited = <String>{};
@@ -456,8 +454,7 @@ List<String> _scanDomainDependencyGraph(Iterable<File> entryFiles) {
       late final File target;
 
       if (uri.startsWith('package:')) {
-        if (!isDocumentEngineSource &&
-            uri == approvedDocumentEngineDomainUri) {
+        if (!isDocumentEngineSource && uri == approvedDocumentEngineDomainUri) {
           target = File(
             documentEngineLibRoot +
                 Platform.pathSeparator +
@@ -473,9 +470,7 @@ List<String> _scanDomainDependencyGraph(Iterable<File> entryFiles) {
           );
         } else if (uri.startsWith('package:document_engine/') &&
             isDocumentEngineSource) {
-          final relativePath = uri.substring(
-            'package:document_engine/'.length,
-          );
+          final relativePath = uri.substring('package:document_engine/'.length);
           target = File(
             documentEngineLibRoot +
                 Platform.pathSeparator +
@@ -510,4 +505,3 @@ List<String> _scanDomainDependencyGraph(Iterable<File> entryFiles) {
 
   return violations.toSet().toList(growable: false)..sort();
 }
-

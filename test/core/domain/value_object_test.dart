@@ -39,26 +39,18 @@ void main() {
     });
 
     test('compares maps independent of insertion order', () {
-      final first = _SampleValue(
-        7,
-        [
-          {
-            'north': [1, 2],
-            'south': {'enabled': true},
-          },
-        ],
-        {},
-      );
-      final second = _SampleValue(
-        7,
-        [
-          {
-            'south': {'enabled': true},
-            'north': [1, 2],
-          },
-        ],
-        {},
-      );
+      final first = _SampleValue(7, [
+        {
+          'north': [1, 2],
+          'south': {'enabled': true},
+        },
+      ], {});
+      final second = _SampleValue(7, [
+        {
+          'south': {'enabled': true},
+          'north': [1, 2],
+        },
+      ], {});
 
       expect(first, equals(second));
       expect(first.hashCode, second.hashCode);
@@ -69,22 +61,30 @@ void main() {
         7,
         [
           {
-            ['key']: {'nested': [1, 2]},
+            ['key']: {
+              'nested': [1, 2],
+            },
           },
         ],
         {
-          {'nested': [true, 9]},
+          {
+            'nested': [true, 9],
+          },
         },
       );
       final second = _SampleValue(
         7,
         [
           {
-            ['key']: {'nested': [1, 2]},
+            ['key']: {
+              'nested': [1, 2],
+            },
           },
         ],
         {
-          {'nested': [true, 9]},
+          {
+            'nested': [true, 9],
+          },
         },
       );
 
