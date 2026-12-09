@@ -99,6 +99,7 @@ class PosDetailsContent extends StatelessWidget {
             ),
           ),
           onCopyReference: onCopyReference,
+          onEdit: canEdit ? onEdit : null,
         ),
         if (actions.isNotEmpty) ...[
           AppSpacing.vMd,
@@ -119,13 +120,11 @@ class PosDetailsContent extends StatelessWidget {
           createdAt: pos.formattedCreatedAt,
           updatedAt: pos.formattedUpdatedAt,
         ),
-        if (canEdit || canDelete) ...[
+        if (canDelete) ...[
           AppSpacing.vMd,
           CommercialEntityManagementSection(
             entityLabel: 'نقطة البيع',
-            canEdit: canEdit,
             canDelete: canDelete,
-            onEdit: onEdit,
             onDelete: onDelete,
           ),
         ],
