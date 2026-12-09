@@ -22,13 +22,7 @@ class PosDetailsScreen extends GetView<PosDetailsController> {
         final pos = controller.pos.value;
 
         if (controller.isLoading.value) {
-          return const CustomStateView.loading(
-            presentation: CustomStatePresentation.skeletonOnly,
-            skeleton: CustomStateSkeleton(
-              layout: CustomStateSkeletonLayout.detail,
-              itemCount: 3,
-            ),
-          );
+          return const CustomStateView.loading();
         }
 
         if (pos == null) {
