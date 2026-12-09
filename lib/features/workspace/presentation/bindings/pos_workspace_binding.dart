@@ -56,6 +56,7 @@ class PosWorkspaceBinding extends Bindings {
     );
     registerLazyIfAbsent<GetPosWalletByNetworkAndPosUseCase>(
       () => GetPosWalletByNetworkAndPosUseCase(Get.find<PosWalletRepository>()),
+      fenix: true,
     );
 
     registerLazyIfAbsent<PosWorkspaceController>(
