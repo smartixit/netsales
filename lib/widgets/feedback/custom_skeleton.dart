@@ -1,0 +1,668 @@
+import 'dart:math' as math;
+
+import 'package:flutter/material.dart';
+import 'package:netsales/core/constants/app_radius.dart';
+import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
+
+/// Semantic skeleton layouts shared by every feature.
+enum CustomSkeletonVariant {
+  block,
+  line,
+  title,
+  value,
+  avatar,
+  logo,
+  image,
+  pill,
+  metricCard,
+  chart,
+  donut,
+  summary,
+}
+
+/// Standard shape vocabulary for simple placeholders.
+enum CustomSkeletonShape { rounded, square, circle, pill }
+
+/// The only public rendering and animation entry point for loading skeletons.
+///
+/// Call sites select a semantic preset. This component owns all geometry,
+/// surface treatment, colors, animation, RTL direction and reduced-motion
+/// behavior so feature widgets never implement shimmer or placeholder styling.
+class CustomSkeleton extends StatelessWidget {
+  const CustomSkeleton({
+    super.key,
+    this.width,
+    this.height,
+    this.shape = CustomSkeletonShape.rounded,
+    this.variant = CustomSkeletonVariant.block,
+    this.lineCount = 3,
+    this.itemCount = 2,
+    this.hasLeading = true,
+    this.hasTrailing = false,
+    this.showSurface = true,
+    this.compact = false,
+    this.enabled = true,
+    this.child,
+  });
+
+  const CustomSkeleton.line({
+    Key? key,
+    double? width,
+    double height = 10,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         width: width,
+         height: height,
+         variant: CustomSkeletonVariant.line,
+         enabled: enabled,
+       );
+
+  const CustomSkeleton.title({
+    Key? key,
+    double? width,
+    double height = 16,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         width: width,
+         height: height,
+         variant: CustomSkeletonVariant.title,
+         enabled: enabled,
+       );
+
+  const CustomSkeleton.value({
+    Key? key,
+    double? width,
+    double height = 22,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         width: width,
+         height: height,
+         variant: CustomSkeletonVariant.value,
+         enabled: enabled,
+       );
+
+  const CustomSkeleton.avatar({
+    Key? key,
+    required double diameter,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         width: diameter,
+         height: diameter,
+         variant: CustomSkeletonVariant.avatar,
+         shape: CustomSkeletonShape.circle,
+         enabled: enabled,
+       );
+
+  const CustomSkeleton.logo({
+    Key? key,
+    required double size,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         width: size,
+         height: size,
+         variant: CustomSkeletonVariant.logo,
+         enabled: enabled,
+       );
+
+  const CustomSkeleton.image({
+    Key? key,
+    double? width,
+    required double height,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         width: width,
+         height: height,
+         variant: CustomSkeletonVariant.image,
+         enabled: enabled,
+       );
+
+  const CustomSkeleton.pill({
+    Key? key,
+    double? width,
+    double height = 18,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         width: width,
+         height: height,
+         variant: CustomSkeletonVariant.pill,
+         shape: CustomSkeletonShape.pill,
+         enabled: enabled,
+       );
+
+  const CustomSkeleton.metricCard({
+    Key? key,
+    double? width,
+    double height = 88,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         width: width,
+         height: height,
+         variant: CustomSkeletonVariant.metricCard,
+         enabled: enabled,
+       );
+
+  const CustomSkeleton.chart({
+    Key? key,
+    double? width,
+    double height = 220,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         width: width,
+         height: height,
+         variant: CustomSkeletonVariant.chart,
+         enabled: enabled,
+       );
+
+  const CustomSkeleton.donut({
+    Key? key,
+    required double diameter,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         width: diameter,
+         height: diameter,
+         variant: CustomSkeletonVariant.donut,
+         enabled: enabled,
+       );
+
+  const CustomSkeleton.summary({
+    Key? key,
+    double? width,
+    double height = 44,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         width: width,
+         height: height,
+         variant: CustomSkeletonVariant.summary,
+         enabled: enabled,
+       );
+
+  /// One shimmer sweep for a composition built from shared skeleton presets.
+  /// Reserved for the shared skeleton renderer, not ordinary feature screens.
+  const CustomSkeleton.group({
+    Key? key,
+    required Widget child,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         variant: CustomSkeletonVariant.block,
+         enabled: enabled,
+         child: child,
+       );
+
+  final double? width;
+  final double? height;
+  final CustomSkeletonShape shape;
+  final CustomSkeletonVariant variant;
+  final int lineCount;
+  final int itemCount;
+  final bool hasLeading;
+  final bool hasTrailing;
+  final bool showSurface;
+  final bool compact;
+  final bool enabled;
+  final Widget? child;
+
+  static bool isInScope(BuildContext context) =>
+      CustomSkeletonShimmer.isInScope(context);
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = AppColors.of(context);
+
+    if (child != null) {
+      return _animate(context, child!, colors);
+    }
+
+    return switch (variant) {
+      CustomSkeletonVariant.block => _buildBlock(context, colors),
+      CustomSkeletonVariant.line => _buildLine(context, colors),
+      CustomSkeletonVariant.title => _buildTitle(context, colors),
+      CustomSkeletonVariant.value => _buildValue(context, colors),
+      CustomSkeletonVariant.avatar => _buildAvatar(context, colors),
+      CustomSkeletonVariant.logo => _buildLogo(context, colors),
+      CustomSkeletonVariant.image => _buildImage(context, colors),
+      CustomSkeletonVariant.pill => _buildPill(context, colors),
+      CustomSkeletonVariant.metricCard => _buildMetricCard(context, colors),
+      CustomSkeletonVariant.chart => _buildChart(context, colors),
+      CustomSkeletonVariant.donut => _buildDonut(context, colors),
+      CustomSkeletonVariant.summary => _buildSummary(context, colors),
+    };
+  }
+
+  Widget _animate(BuildContext context, Widget content, AppColors colors) =>
+      CustomSkeletonShimmer(
+        baseColor: colors.skeletonBase,
+        highlightColor: colors.skeletonHighlight,
+        enabled: enabled,
+        child: content,
+      );
+
+  Widget _buildBlock(BuildContext context, AppColors colors) => _animate(
+    context,
+    _shape(colors, width: width, height: height, shape: shape),
+    colors,
+  );
+
+  Widget _buildLine(BuildContext context, AppColors colors) => _animate(
+    context,
+    _bar(colors, width: width, height: height ?? 10, radius: AppRadius.full),
+    colors,
+  );
+
+  Widget _buildTitle(BuildContext context, AppColors colors) => _animate(
+    context,
+    width == null
+        ? _relativeBar(
+            colors,
+            widthFactor: .64,
+            height: height ?? 16,
+            fallbackWidth: 160,
+          )
+        : _bar(colors, width: width, height: height ?? 16),
+    colors,
+  );
+
+  Widget _buildValue(BuildContext context, AppColors colors) => _animate(
+    context,
+    width == null
+        ? _relativeBar(
+            colors,
+            widthFactor: .48,
+            height: height ?? 22,
+            radius: 6,
+            fallbackWidth: 160,
+          )
+        : _bar(colors, width: width, height: height ?? 22, radius: 6),
+    colors,
+  );
+
+  Widget _buildAvatar(BuildContext context, AppColors colors) => _animate(
+    context,
+    _shape(
+      colors,
+      width: width,
+      height: height,
+      shape: CustomSkeletonShape.circle,
+    ),
+    colors,
+  );
+
+  Widget _buildLogo(BuildContext context, AppColors colors) => _animate(
+    context,
+    _shape(colors, width: width, height: height, radius: AppRadius.lg),
+    colors,
+  );
+
+  Widget _buildImage(BuildContext context, AppColors colors) => _animate(
+    context,
+    SizedBox(
+      width: width,
+      height: height,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.skeletonBase,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+        ),
+        child: CustomPaint(
+          painter: _ImageSkeletonPainter(colors.skeletonHighlight),
+        ),
+      ),
+    ),
+    colors,
+  );
+
+  Widget _buildPill(BuildContext context, AppColors colors) => _animate(
+    context,
+    _bar(colors, width: width, height: height ?? 18, radius: AppRadius.full),
+    colors,
+  );
+
+  Widget _buildMetricCard(BuildContext context, AppColors colors) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardWidth =
+            width ??
+            (constraints.maxWidth.isFinite ? constraints.maxWidth : 184);
+
+        final contentWidth = cardWidth > 24 ? cardWidth - 24 : 0.0;
+        final content = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _bar(colors, width: contentWidth * .40, height: 9, radius: 4),
+                _shape(
+                  colors,
+                  width: 22,
+                  height: 22,
+                  shape: CustomSkeletonShape.circle,
+                ),
+              ],
+            ),
+            const SizedBox(height: 13),
+            _bar(colors, width: contentWidth * .62, height: 20, radius: 5),
+            const SizedBox(height: 8),
+            _bar(colors, width: contentWidth * .36, height: 8, radius: 4),
+          ],
+        );
+
+        return SizedBox(
+          width: cardWidth,
+          height: height ?? 88,
+          child: _surface(
+            colors,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: _animate(context, content, colors),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildChart(BuildContext context, AppColors colors) {
+    return SizedBox(
+      width: width,
+      height: height ?? 220,
+      child: _animate(
+        context,
+        CustomPaint(
+          painter: _ChartSkeletonPainter(colors.skeletonBase),
+          child: const SizedBox.expand(),
+        ),
+        colors,
+      ),
+    );
+  }
+
+  Widget _buildDonut(BuildContext context, AppColors colors) => _animate(
+    context,
+    SizedBox(
+      width: width,
+      height: height,
+      child: CustomPaint(painter: _DonutSkeletonPainter(colors.skeletonBase)),
+    ),
+    colors,
+  );
+
+  Widget _buildSummary(BuildContext context, AppColors colors) {
+    final content = Row(
+      children: [
+        _shape(
+          colors,
+          width: 28,
+          height: 28,
+          shape: CustomSkeletonShape.circle,
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _relativeBar(colors, widthFactor: .58, height: 10, radius: 4),
+              const SizedBox(height: 7),
+              _relativeBar(colors, widthFactor: .34, height: 8, radius: 4),
+            ],
+          ),
+        ),
+        const SizedBox(width: 12),
+        _bar(colors, width: 52, height: 16, radius: AppRadius.full),
+      ],
+    );
+
+    return SizedBox(
+      width: width,
+      height: height ?? 44,
+      child: _animate(context, content, colors),
+    );
+  }
+
+  Widget _relativeBar(
+    AppColors colors, {
+    required double widthFactor,
+    required double height,
+    double radius = 6,
+    double fallbackWidth = 160,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : fallbackWidth;
+        final resolvedWidth = math.min(
+          availableWidth,
+          math.max(1.0, availableWidth * widthFactor),
+        );
+
+        return Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _bar(
+            colors,
+            width: resolvedWidth,
+            height: height,
+            radius: radius,
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _surface(AppColors colors, {required Widget child}) {
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: colors.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: colors.outlineVariant.withValues(alpha: .24)),
+      ),
+      child: child,
+    );
+  }
+
+  Widget _bar(
+    AppColors colors, {
+    double? width,
+    required double height,
+    double radius = 6,
+  }) {
+    return SizedBox(
+      width: width,
+      height: height,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.skeletonBase,
+          borderRadius: BorderRadius.circular(radius),
+        ),
+      ),
+    );
+  }
+
+  Widget _shape(
+    AppColors colors, {
+    double? width,
+    double? height,
+    CustomSkeletonShape shape = CustomSkeletonShape.rounded,
+    double? radius,
+  }) {
+    final borderRadius = switch (shape) {
+      CustomSkeletonShape.rounded => BorderRadius.circular(
+        radius ?? AppRadius.md,
+      ),
+      CustomSkeletonShape.square => BorderRadius.zero,
+      CustomSkeletonShape.circle ||
+      CustomSkeletonShape.pill => BorderRadius.circular(AppRadius.full),
+    };
+
+    return SizedBox(
+      width: width == double.infinity ? null : width,
+      height: height,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: colors.skeletonBase,
+          borderRadius: borderRadius,
+        ),
+      ),
+    );
+  }
+}
+
+class _ImageSkeletonPainter extends CustomPainter {
+  const _ImageSkeletonPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final stroke = Paint()
+      ..color = color.withValues(alpha: .72)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.2
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final fill = Paint()..color = color.withValues(alpha: .48);
+    final center = Offset(size.width / 2, size.height / 2);
+    final iconWidth = math.min(size.width, size.height) * .34;
+    final iconHeight = iconWidth * .72;
+    final left = center.dx - iconWidth / 2;
+    final top = center.dy - iconHeight / 2;
+
+    final frame = RRect.fromRectAndRadius(
+      Rect.fromLTWH(left, top, iconWidth, iconHeight),
+      const Radius.circular(4),
+    );
+    canvas.drawRRect(frame, stroke);
+    final mountain = Path()
+      ..moveTo(left + iconWidth * .12, top + iconHeight * .82)
+      ..lineTo(left + iconWidth * .40, top + iconHeight * .48)
+      ..lineTo(left + iconWidth * .57, top + iconHeight * .65)
+      ..lineTo(left + iconWidth * .72, top + iconHeight * .34)
+      ..lineTo(left + iconWidth * .90, top + iconHeight * .82)
+      ..close();
+    canvas.drawPath(mountain, fill);
+  }
+
+  @override
+  bool shouldRepaint(_ImageSkeletonPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+class _ChartSkeletonPainter extends CustomPainter {
+  const _ChartSkeletonPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final gridPaint = Paint()
+      ..color = color.withValues(alpha: .32)
+      ..strokeWidth = 1;
+    for (var index = 1; index <= 4; index++) {
+      final y = size.height * index / 5;
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
+    }
+
+    final path = Path()
+      ..moveTo(0, size.height * .78)
+      ..cubicTo(
+        size.width * .16,
+        size.height * .68,
+        size.width * .22,
+        size.height * .42,
+        size.width * .36,
+        size.height * .54,
+      )
+      ..cubicTo(
+        size.width * .51,
+        size.height * .68,
+        size.width * .62,
+        size.height * .22,
+        size.width * .76,
+        size.height * .36,
+      )
+      ..cubicTo(
+        size.width * .84,
+        size.height * .43,
+        size.width * .91,
+        size.height * .20,
+        size.width,
+        size.height * .16,
+      );
+    final linePaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    canvas.drawPath(path, linePaint);
+
+    final nodes = [
+      Offset(size.width * .36, size.height * .54),
+      Offset(size.width * .76, size.height * .36),
+      Offset(size.width, size.height * .16),
+    ];
+    final nodePaint = Paint()..color = color;
+    for (final point in nodes) {
+      canvas.drawCircle(point, 3.5, nodePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_ChartSkeletonPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
+
+class _DonutSkeletonPainter extends CustomPainter {
+  const _DonutSkeletonPainter(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final side = math.min(size.width, size.height);
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = side * .39;
+    final ringPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = side * .14
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      -math.pi / 2,
+      math.pi * 1.72,
+      false,
+      ringPaint,
+    );
+    final secondaryPaint = Paint()
+      ..color = color.withValues(alpha: .58)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = side * .14
+      ..strokeCap = StrokeCap.round;
+    canvas.drawArc(
+      Rect.fromCircle(center: center, radius: radius),
+      math.pi * .30,
+      math.pi * .35,
+      false,
+      secondaryPaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_DonutSkeletonPainter oldDelegate) =>
+      oldDelegate.color != color;
+}

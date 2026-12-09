@@ -4,6 +4,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/expenses/presentation/controllers/network_expenses_controller.dart';
 import 'package:netsales/features/expenses/presentation/widgets/expense_card.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
+import 'package:netsales/widgets/cards/custom_executive_transaction_card_skeleton.dart';
 import 'package:netsales/widgets/feedback/custom_state_view.dart';
 import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
@@ -73,16 +74,11 @@ class ExpensesScreen extends GetView<NetworkExpensesController> {
           final hasFilter = controller.searchQuery.value.trim().isNotEmpty;
 
           if (isLoading && isEmpty) {
-            return const SliverToBoxAdapter(
+            return SliverToBoxAdapter(
               child: CustomStateView.loading(
                 presentation: CustomStatePresentation.skeletonOnly,
-                skeleton: CustomStateSkeleton(
-                  layout: CustomStateSkeletonLayout.list,
-                  itemCount: 4,
-                  cardHeight: 156,
-                  maxColumns: 1,
-                  hasLeading: true,
-                ),
+                skeletonBuilder: (_) =>
+                    const CustomExecutiveTransactionCardSkeleton(itemCount: 4),
               ),
             );
           }

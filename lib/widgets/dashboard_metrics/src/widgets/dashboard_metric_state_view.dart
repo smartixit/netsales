@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton.dart';
 
 import '../enums/dashboard_metric_state.dart';
 
@@ -95,48 +96,6 @@ class _MetricSkeleton extends StatelessWidget {
   const _MetricSkeleton();
 
   @override
-  Widget build(BuildContext context) {
-    final color = Theme.of(context).colorScheme.surfaceContainerHighest;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            _SkeletonBlock(width: 75, height: 12, color: color),
-            _SkeletonBlock(width: 24, height: 24, color: color, radius: 8),
-          ],
-        ),
-        const SizedBox(height: 10),
-        _SkeletonBlock(width: 100, height: 20, color: color),
-        const SizedBox(height: 8),
-        _SkeletonBlock(width: 60, height: 10, color: color),
-      ],
-    );
-  }
-}
-
-class _SkeletonBlock extends StatelessWidget {
-  const _SkeletonBlock({
-    required this.width,
-    required this.height,
-    required this.color,
-    this.radius = 6,
-  });
-
-  final double width;
-  final double height;
-  final Color color;
-  final double radius;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: width,
-    height: height,
-    decoration: BoxDecoration(
-      color: color,
-      borderRadius: BorderRadius.circular(radius),
-    ),
-  );
+  Widget build(BuildContext context) =>
+      const CustomSkeleton.metricCard(height: 104);
 }

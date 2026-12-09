@@ -6,7 +6,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_models.dart';
-import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 
 /// مخطط مسار التدفق الانسيابي متعدد الطبقات بأسلوب قيد المعتمد.
@@ -129,15 +129,7 @@ class _CustomAnalyticsSplineChartState
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CustomSkeletonShimmer(
-            child: Container(
-              height: 250.h,
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(AppRadius.xl),
-              ),
-            ),
-          ),
+          CustomSkeleton.chart(height: 250.h),
           AppSpacing.vSm,
           SizedBox(
             height: 34.h,
@@ -146,16 +138,8 @@ class _CustomAnalyticsSplineChartState
               physics: const NeverScrollableScrollPhysics(),
               itemCount: 6,
               separatorBuilder: (_, _) => SizedBox(width: 6.w),
-              itemBuilder: (_, _) => CustomSkeletonShimmer(
-                child: Container(
-                  width: 58.w,
-                  height: 34.h,
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
-                  ),
-                ),
-              ),
+              itemBuilder: (_, _) =>
+                  CustomSkeleton.pill(width: 58.w, height: 34.h),
             ),
           ),
         ],

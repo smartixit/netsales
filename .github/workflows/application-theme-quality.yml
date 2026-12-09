@@ -17,7 +17,16 @@ on:
       - 'lib/widgets/charts/analytics_hub/**'
       - 'lib/widgets/charts/src/models/chart_plot_band_config.dart'
       - 'lib/widgets/charts/src/renderers/cartesian_chart_renderer.dart'
-      - 'lib/widgets/feedback/custom_skeleton_shimmer.dart'
+      - 'lib/widgets/feedback/custom_skeleton.dart'
+      - 'lib/widgets/feedback/skeletons/**'
+      - 'lib/widgets/dashboard_metrics/**'
+      - 'lib/widgets/cards/custom_kpi_summary_card.dart'
+      - 'lib/features/workspace/presentation/widgets/executive_metrics_grid.dart'
+      - 'lib/features/workspace/presentation/widgets/workspace_app_bar.dart'
+      - 'lib/features/workspace/presentation/widgets/executive_sales_trend_chart.dart'
+      - 'lib/widgets/pickers/custom_image_picker.dart'
+      - 'test/feedback/**'
+      - 'test/widgets/custom_skeleton_test.dart'
       - 'lib/widgets/navigations/custom_floating_bottom_nav_bar.dart'
       - 'lib/widgets/pickers/custom_color_picker.dart'
       - 'test/catalog/package_catalog_controller_test.dart'
@@ -55,6 +64,13 @@ jobs:
 
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
+
+      - name: Enforce centralized shimmer ownership
+        run: |
+          if grep -R -n --include='*.dart' -E "import 'package:shimmer/shimmer.dart'|Shimmer\\.fromColors" lib --exclude='custom_skeleton_shimmer.dart'; then
+            echo "Shimmer implementation must stay inside CustomSkeleton."
+            exit 1
+          fi
 
       - name: Format changed Dart sources
         env:

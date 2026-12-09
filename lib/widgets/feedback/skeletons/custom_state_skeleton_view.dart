@@ -3,10 +3,14 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton.dart';
 import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
 import 'package:netsales/widgets/feedback/skeletons/custom_state_skeleton.dart';
 
-/// Renders a skeleton recipe without owning the shimmer animation lifecycle.
+/// Arranges primitive placeholders into generic list, card, grid and detail states.
+///
+/// Feature-specific composites are supplied through [builder] rather than
+/// encoded as additional variants in the shared shape component.
 class CustomStateSkeletonView extends StatelessWidget {
   const CustomStateSkeletonView({
     super.key,
@@ -19,23 +23,31 @@ class CustomStateSkeletonView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final skeletonContent =
+    final content =
         builder?.call(context) ??
         switch (recipe.layout) {
           CustomStateSkeletonLayout.list => _buildList(context),
           CustomStateSkeletonLayout.cards => _buildResponsiveCollection(
             context,
+            (width) => _buildContentCard(context, width),
           ),
-          CustomStateSkeletonLayout.grid => _buildResponsiveCollection(context),
+          CustomStateSkeletonLayout.grid => _buildResponsiveCollection(
+            context,
+            (width) => CustomSkeleton.metricCard(
+              width: width,
+              height: recipe.cardHeight.h,
+            ),
+          ),
           CustomStateSkeletonLayout.detail => _buildDetail(context),
-          CustomStateSkeletonLayout.text => _buildText(context),
+          CustomStateSkeletonLayout.text => _buildText(),
         };
 
-    return CustomSkeletonShimmer(child: skeletonContent);
+    return CustomSkeletonShimmer(child: content);
   }
 
   Widget _buildList(BuildContext context) {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: List.generate(
         recipe.itemCount,
@@ -43,13 +55,72 @@ class CustomStateSkeletonView extends StatelessWidget {
           padding: EdgeInsets.only(
             bottom: index == recipe.itemCount - 1 ? 0 : recipe.spacing.h,
           ),
-          child: _buildItem(context, width: double.infinity),
+          child: _buildListItem(context),
         ),
       ),
     );
   }
 
-  Widget _buildResponsiveCollection(BuildContext context) {
+  Widget _buildListItem(BuildContext context) {
+    final colors = AppColors.of(context);
+    final content = Row(
+      children: [
+        if (recipe.hasLeading) ...[
+          CustomSkeleton.avatar(diameter: 42.r),
+          AppSpacing.hSm,
+        ],
+        Expanded(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(recipe.lineCount, (index) {
+              return Padding(
+                padding: EdgeInsets.only(
+                  bottom: index == recipe.lineCount - 1 ? 0 : 8.h,
+                ),
+                child: index == 0
+                    ? const CustomSkeleton.title(height: 12)
+                    : const CustomSkeleton.value(height: 9),
+              );
+            }),
+          ),
+        ),
+        if (recipe.hasTrailing) ...[
+          AppSpacing.hSm,
+          CustomSkeleton.pill(width: 46.w, height: 18.h),
+        ],
+      ],
+    );
+
+    return SizedBox(
+      width: double.infinity,
+      height: recipe.cardHeight.h,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: recipe.showCardSurface
+              ? colors.surfaceContainerLow
+              : Colors.transparent,
+          borderRadius: BorderRadius.circular(AppRadius.card.r),
+          border: recipe.showCardSurface
+              ? Border.all(color: colors.outlineVariant.withValues(alpha: .30))
+              : null,
+        ),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: recipe.hasLeading ? AppSpacing.md : AppSpacing.sm,
+            vertical: AppSpacing.sm,
+          ),
+          child: content,
+        ),
+      ),
+    );
+  }
+
+  Widget _buildResponsiveCollection(
+    BuildContext context,
+    Widget Function(double width) itemBuilder,
+  ) {
     return LayoutBuilder(
       builder: (context, constraints) {
         final availableWidth = constraints.maxWidth.isFinite
@@ -68,147 +139,142 @@ class CustomStateSkeletonView extends StatelessWidget {
           runSpacing: spacing,
           children: List.generate(
             recipe.itemCount,
-            (_) => _buildItem(context, width: itemWidth),
+            (_) => itemBuilder(itemWidth),
           ),
         );
       },
     );
   }
 
-  Widget _buildText(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: List.generate(recipe.lineCount, (index) {
-        final widthFactor = index == recipe.lineCount - 1 ? .46 : .82;
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: index == recipe.lineCount - 1 ? 0 : recipe.spacing.h,
-          ),
-          child: FractionallySizedBox(
-            widthFactor: widthFactor,
-            alignment: AlignmentDirectional.centerStart,
-            child: _placeholder(context, height: index == 0 ? 12 : 9),
-          ),
-        );
-      }),
-    );
-  }
-
-  Widget _buildDetail(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _placeholder(context, height: 24, widthFactor: .48),
-        AppSpacing.vMd,
-        _buildItem(context, width: double.infinity),
-        AppSpacing.vSm,
-        ...List.generate(
-          recipe.itemCount,
-          (index) => Padding(
-            padding: EdgeInsets.only(
-              bottom: index == recipe.itemCount - 1 ? 0 : recipe.spacing.h,
-            ),
-            child: _buildItem(context, width: double.infinity, compact: true),
-          ),
-        ),
-      ],
-    );
-  }
-
-  Widget _buildItem(
-    BuildContext context, {
-    required double width,
-    bool compact = false,
-  }) {
-    final colors = context.colors;
-    final content = Row(
-      children: [
-        if (recipe.hasLeading) ...[
-          _placeholder(
-            context,
-            height: compact ? 34 : 44,
-            width: compact ? 34 : 44,
-            circular: true,
-          ),
-          AppSpacing.hSm,
-        ],
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: List.generate(recipe.lineCount, (index) {
-              final factor = index == recipe.lineCount - 1 ? .52 : .88;
-              return Padding(
-                padding: EdgeInsets.only(
-                  bottom: index == recipe.lineCount - 1 ? 0 : 8.h,
-                ),
-                child: FractionallySizedBox(
-                  widthFactor: factor,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: _placeholder(context, height: index == 0 ? 11 : 8),
-                ),
-              );
-            }),
-          ),
-        ),
-        if (recipe.hasTrailing) ...[
-          AppSpacing.hSm,
-          _placeholder(context, height: 28, width: 52),
-        ],
-      ],
-    );
+  Widget _buildContentCard(BuildContext context, double width) {
+    final colors = AppColors.of(context);
 
     return SizedBox(
       width: width,
       height: recipe.cardHeight.h,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: recipe.showCardSurface
-              ? colors.surfaceContainerLow
-              : Colors.transparent,
+          color: colors.surfaceContainerLow,
           borderRadius: BorderRadius.circular(AppRadius.card.r),
-          border: recipe.showCardSurface
-              ? Border.all(color: colors.outlineVariant.withValues(alpha: .30))
-              : null,
+          border: Border.all(
+            color: colors.outlineVariant.withValues(alpha: .24),
+          ),
         ),
         child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: compact ? AppSpacing.sm : AppSpacing.md,
-            vertical: AppSpacing.sm,
+          padding: EdgeInsets.all(AppSpacing.sm),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Expanded(
+                child: CustomSkeleton(
+                  width: double.infinity,
+                  shape: CustomSkeletonShape.rounded,
+                ),
+              ),
+              SizedBox(height: 10.h),
+              CustomSkeleton.title(width: width * .72, height: 11.h),
+              SizedBox(height: 7.h),
+              CustomSkeleton.line(width: width * .46, height: 8.h),
+            ],
           ),
-          child: content,
         ),
       ),
     );
   }
 
-  Widget _placeholder(
-    BuildContext context, {
-    double height = 10,
-    double? width,
-    double? widthFactor,
-    bool circular = false,
-  }) {
-    final colors = context.colors;
-    final shape = BoxDecoration(
-      color: colors.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(
-        circular ? AppRadius.full : AppRadius.xs,
+  Widget _buildDetail(BuildContext context) {
+    final colors = AppColors.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const CustomSkeleton.title(height: 20),
+        SizedBox(height: AppSpacing.md),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow,
+            borderRadius: BorderRadius.circular(AppRadius.card.r),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: .24),
+            ),
+          ),
+          child: Padding(
+            padding: EdgeInsets.all(AppSpacing.md),
+            child: Row(
+              children: [
+                CustomSkeleton.logo(size: 42.r),
+                AppSpacing.hSm,
+                const Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      CustomSkeleton.title(height: 13),
+                      SizedBox(height: 8),
+                      CustomSkeleton.value(height: 10),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        SizedBox(height: AppSpacing.sm),
+        ...List.generate(
+          recipe.itemCount,
+          (index) => Padding(
+            padding: EdgeInsets.only(
+              bottom: index == recipe.itemCount - 1 ? 0 : recipe.spacing.h,
+            ),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                color: colors.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(AppRadius.card.r),
+                border: Border.all(
+                  color: colors.outlineVariant.withValues(alpha: .24),
+                ),
+              ),
+              child: Padding(
+                padding: EdgeInsets.all(AppSpacing.md),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const CustomSkeleton.title(height: 12),
+                          SizedBox(height: 7.h),
+                          const CustomSkeleton.value(height: 9),
+                        ],
+                      ),
+                    ),
+                    CustomSkeleton.value(width: 64.w, height: 16.h),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildText() {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: List.generate(
+        recipe.lineCount,
+        (index) => Padding(
+          padding: EdgeInsets.only(
+            bottom: index == recipe.lineCount - 1 ? 0 : recipe.spacing.h,
+          ),
+          child: index == 0
+              ? const CustomSkeleton.title(height: 12)
+              : const CustomSkeleton.value(height: 9),
+        ),
       ),
     );
-    final child = Container(
-      height: height.h,
-      width: width?.w,
-      decoration: shape,
-    );
-    if (widthFactor != null) {
-      return FractionallySizedBox(
-        widthFactor: widthFactor,
-        alignment: AlignmentDirectional.centerStart,
-        child: child,
-      );
-    }
-    return child;
   }
 }

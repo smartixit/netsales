@@ -4,7 +4,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/widgets/cards/custom_kpi_card_data.dart';
-import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton.dart';
 import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
 
 /// بطاقة مؤشر الأداء والحالات التفاعلية الموحدة (CustomKpiSummaryCard)
@@ -83,16 +83,9 @@ class CustomKpiSummaryCard extends StatelessWidget {
             ),
             AppSpacing.vXs,
             if (isLoading)
-              CustomSkeletonShimmer(
-                child: Container(
-                  width: 36.w,
-                  height: 20.h,
-                  margin: EdgeInsets.symmetric(vertical: 2.h),
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerHighest,
-                    borderRadius: BorderRadius.circular(6.r),
-                  ),
-                ),
+              Padding(
+                padding: EdgeInsets.symmetric(vertical: 2.h),
+                child: CustomSkeleton.value(width: 36.w, height: 20.h),
               )
             else
               FittedBox(

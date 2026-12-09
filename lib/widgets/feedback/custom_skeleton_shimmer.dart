@@ -3,11 +3,7 @@ import 'package:shimmer/shimmer.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_motion.dart';
 
-/// ============================================================================
-/// CustomSkeletonShimmer — Base reusable skeleton shimmer (project-agnostic)
-/// ============================================================================
-/// يوفر وميضاً ضوئياً احترافياً فائق النعومة متوافقاً مع هوية التطبيق واتجاه RTL،
-/// ويمنع التداخل أو التكرار العشوائي للـ Shimmer المتداخل عبر نطاق Inherited Scope.
+/// Owns the single shimmer animation used by all loading compositions.
 class CustomSkeletonShimmer extends StatelessWidget {
   const CustomSkeletonShimmer({
     super.key,
@@ -26,53 +22,31 @@ class CustomSkeletonShimmer extends StatelessWidget {
   final ShimmerDirection? direction;
   final bool enabled;
 
-  /// فحص ما إذا كان الودجت الحالي يقع ضمن نطاق شيمر أبوي مسبق لمنع التكرار
-  static bool isInScope(BuildContext context) {
-    return context.dependOnInheritedWidgetOfExactType<_ShimmerScope>() != null;
-  }
+  static bool isInScope(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<_ShimmerScope>() != null;
 
   @override
   Widget build(BuildContext context) {
-    final disable = AppMotion.disabled(context) || !enabled;
-
-    if (disable) {
-      return child;
-    }
-
-    // إذا كان العنصر موجوداً بالفعل ضمن شيمر أعلى في الشجرة، نكتفي برسم عناصره بدون شيمر مكرر
-    if (isInScope(context)) {
+    if (!enabled || AppMotion.disabled(context) || isInScope(context)) {
       return child;
     }
 
     final colors = AppColors.of(context);
-    final isDark = Theme.of(context).brightness == Brightness.dark;
     final isRtl = Directionality.of(context) == TextDirection.rtl;
-
-    // Use the surface hierarchy so skeletons track the active light/dark theme.
-    final resolvedBaseColor = baseColor ?? colors.surfaceContainerLow;
-    final resolvedHighlightColor =
-        highlightColor ??
-        (isDark
-            ? colors.surfaceContainerHighest
-            : colors.surfaceContainerLowest);
-
-    final resolvedPeriod = period ?? const Duration(milliseconds: 1300);
-    final resolvedDirection =
-        direction ?? (isRtl ? ShimmerDirection.rtl : ShimmerDirection.ltr);
 
     return _ShimmerScope(
       child: Shimmer.fromColors(
-        baseColor: resolvedBaseColor,
-        highlightColor: resolvedHighlightColor,
-        period: resolvedPeriod,
-        direction: resolvedDirection,
+        baseColor: baseColor ?? colors.skeletonBase,
+        highlightColor: highlightColor ?? colors.skeletonHighlight,
+        period: period ?? AppMotion.shimmer,
+        direction:
+            direction ?? (isRtl ? ShimmerDirection.rtl : ShimmerDirection.ltr),
         child: child,
       ),
     );
   }
 }
 
-/// نطاق داخلي لمنع إنشاء شيمر متعدد ومتداخل يسبب تشويش الحركة والوميض
 class _ShimmerScope extends InheritedWidget {
   const _ShimmerScope({required super.child});
 
