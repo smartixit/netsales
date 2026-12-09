@@ -173,16 +173,21 @@ void main() {
       expect(controller.networks, const [_network, _nextNetwork]);
     });
 
-    test('clears stale rows and exposes the error after a failed refresh', () async {
-      await controller.refreshDirectory();
-      repository.nextNetworkRefreshError = const AppException('تعذر تحديث الشبكات');
+    test(
+      'clears stale rows and exposes the error after a failed refresh',
+      () async {
+        await controller.refreshDirectory();
+        repository.nextNetworkRefreshError = const AppException(
+          'تعذر تحديث الشبكات',
+        );
 
-      await controller.refreshDirectory();
+        await controller.refreshDirectory();
 
-      expect(controller.networks, isEmpty);
-      expect(controller.errorMessage.value, isNotNull);
-      expect(controller.isLoading.value, isFalse);
-    });
+        expect(controller.networks, isEmpty);
+        expect(controller.errorMessage.value, isNotNull);
+        expect(controller.isLoading.value, isFalse);
+      },
+    );
   });
 
   group('PosDirectoryController refresh lifecycle', () {
@@ -235,15 +240,20 @@ void main() {
       expect(controller.points, const [_pos, _nextPos]);
     });
 
-    test('clears stale rows and exposes the error after a failed refresh', () async {
-      await controller.refreshDirectory();
-      repository.nextPosRefreshError = const AppException('تعذر تحديث نقاط البيع');
+    test(
+      'clears stale rows and exposes the error after a failed refresh',
+      () async {
+        await controller.refreshDirectory();
+        repository.nextPosRefreshError = const AppException(
+          'تعذر تحديث نقاط البيع',
+        );
 
-      await controller.refreshDirectory();
+        await controller.refreshDirectory();
 
-      expect(controller.points, isEmpty);
-      expect(controller.errorMessage.value, isNotNull);
-      expect(controller.isLoading.value, isFalse);
-    });
+        expect(controller.points, isEmpty);
+        expect(controller.errorMessage.value, isNotNull);
+        expect(controller.isLoading.value, isFalse);
+      },
+    );
   });
 }
