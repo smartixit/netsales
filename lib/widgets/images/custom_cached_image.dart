@@ -11,6 +11,7 @@ import 'package:netsales/core/themes/app_typography.dart';
 /// مكون موحد لعرض الصور الشبكية المحمية والمؤقتة مع حماية الذاكرة من الانهيار (CustomCachedImage)
 ///
 /// يوفر:
+/// - مساحة رسم موحدة تستجيب لقيود الأب في جميع أنماط الصور.
 /// - حماية من انهيار الذاكرة العشوائية (Zero-OOM Protection) عبر تقييد أبعاد فك التشفير.
 /// - تعافٍ ذاتي فوري (Self-Healing Cache) لحذف أي ملف فاسد من الكاش عند تعثر عرضه.
 /// - مؤشر تحميل هيكلي (Shimmer Placeholder) متكيف مع المظهرين الفاتح والداكن عبر `context.colors`.
@@ -93,63 +94,97 @@ class CustomCachedImage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final rawUrl = url?.trim() ?? '';
-    if (rawUrl.isEmpty) {
-      return _buildFallback(context);
-    }
 
-    final normalizedUrl = NetSalesDioFileService.normalizeMediaUrl(rawUrl);
-    final pixelRatio = MediaQuery.of(context).devicePixelRatio;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final resolvedWidth = width == null
+            ? (constraints.hasBoundedWidth ? constraints.maxWidth : null)
+            : constraints.constrainWidth(width!);
+        final resolvedHeight = height == null
+            ? (constraints.hasBoundedHeight ? constraints.maxHeight : null)
+            : constraints.constrainHeight(height!);
 
-    // حساب أبعاد التسييل في الذاكرة لمنع تحميل صور 4K بدقتها الأصلية في الـ RAM
-    int? memWidth;
-    int? memHeight;
+        if (rawUrl.isEmpty) {
+          return SizedBox(
+            width: resolvedWidth,
+            height: resolvedHeight,
+            child: _buildFallback(
+              context,
+              width: resolvedWidth,
+              height: resolvedHeight,
+            ),
+          );
+        }
 
-    if (enableMemCacheDownsampling) {
-      if (width != null && width! > 0) {
-        memWidth = (width! * pixelRatio).round().clamp(50, 1600);
-      }
-      if (height != null && height! > 0) {
-        memHeight = (height! * pixelRatio).round().clamp(50, 1600);
-      }
-    }
+        final normalizedUrl = NetSalesDioFileService.normalizeMediaUrl(rawUrl);
+        final pixelRatio = MediaQuery.of(context).devicePixelRatio;
 
-    Widget imageWidget = CachedNetworkImage(
-      imageUrl: normalizedUrl,
-      cacheManager: NetSalesCacheManager.instance,
-      width: width,
-      height: height,
-      fit: fit,
-      memCacheWidth: memWidth,
-      memCacheHeight: memHeight,
-      fadeInDuration: AppMotion.normal,
-      fadeOutDuration: AppMotion.fast,
-      placeholder: (ctx, _) => placeholder ?? _buildPlaceholder(ctx),
-      errorWidget: (ctx, errorUrl, error) {
-        // تعافٍ ذاتي: حذف أي ملف فاسد من الكاش حتى لا يستمر الخطأ
-        AppCacheService.instance.evictMedia(rawUrl);
-        return _buildFallback(ctx);
+        // فك الصورة بحجم مساحة العرض الفعلية، مع حد أعلى لحماية الذاكرة.
+        final memWidth = enableMemCacheDownsampling
+            ? _resolveCacheDimension(resolvedWidth, pixelRatio)
+            : null;
+        final memHeight = enableMemCacheDownsampling
+            ? _resolveCacheDimension(resolvedHeight, pixelRatio)
+            : null;
+
+        final imageWidget = CachedNetworkImage(
+          imageUrl: normalizedUrl,
+          cacheManager: NetSalesCacheManager.instance,
+          width: resolvedWidth,
+          height: resolvedHeight,
+          fit: fit,
+          memCacheWidth: memWidth,
+          memCacheHeight: memHeight,
+          fadeInDuration: AppMotion.normal,
+          fadeOutDuration: AppMotion.fast,
+          placeholder: (ctx, _) => SizedBox(
+            width: resolvedWidth,
+            height: resolvedHeight,
+            child: placeholder ??
+                _buildPlaceholder(
+                  ctx,
+                  width: resolvedWidth,
+                  height: resolvedHeight,
+                ),
+          ),
+          errorWidget: (ctx, errorUrl, error) {
+            // تعافٍ ذاتي: حذف أي ملف فاسد من الكاش حتى لا يستمر الخطأ.
+            AppCacheService.instance.evictMedia(rawUrl);
+            return _buildFallback(
+              ctx,
+              width: resolvedWidth,
+              height: resolvedHeight,
+            );
+          },
+          imageBuilder: onLoaded != null
+              ? (ctx, imageProvider) {
+                  _triggerOnLoaded(rawUrl);
+                  return Image(
+                    image: imageProvider,
+                    width: resolvedWidth,
+                    height: resolvedHeight,
+                    fit: fit,
+                  );
+                }
+              : null,
+        );
+
+        // تثبيت المساحة الخارجية أيضاً يضمن تطابق أبعاد الصورة والتحميل والبديل.
+        return SizedBox(
+          width: resolvedWidth,
+          height: resolvedHeight,
+          child: imageWidget,
+        );
       },
-      imageBuilder: onLoaded != null
-          ? (ctx, imageProvider) {
-              _triggerOnLoaded(rawUrl);
-              return Image(
-                image: imageProvider,
-                width: width,
-                height: height,
-                fit: fit,
-              );
-            }
-          : null,
     );
+  }
 
-    // if (borderRadius != null && borderRadius! > 0) {
-    //   imageWidget = ClipRRect(
-    //     borderRadius: BorderRadius.circular(borderRadius!),
-    //     child: imageWidget,
-    //   );
-    // }
+  int? _resolveCacheDimension(double? dimension, double pixelRatio) {
+    if (dimension == null || !dimension.isFinite || dimension <= 0) {
+      return null;
+    }
 
-    return imageWidget;
+    return (dimension * pixelRatio).round().clamp(50, 1600);
   }
 
   void _triggerOnLoaded(String targetUrl) {
@@ -161,9 +196,13 @@ class CustomCachedImage extends StatelessWidget {
     });
   }
 
-  Widget _buildPlaceholder(BuildContext context) {
+  Widget _buildPlaceholder(
+    BuildContext context, {
+    required double? width,
+    required double? height,
+  }) {
     if (fallbackText != null && fallbackText!.trim().isNotEmpty) {
-      return _buildFallback(context);
+      return _buildFallback(context, width: width, height: height);
     }
 
     final colors = context.colors;
@@ -179,7 +218,7 @@ class CustomCachedImage extends StatelessWidget {
       ),
       alignment: Alignment.center,
       child: SizedBox.square(
-        dimension: _spinnerSize,
+        dimension: _spinnerSizeFor(width, height),
         child: CircularProgressIndicator(
           strokeWidth: 2,
           color: colors.primary.withValues(alpha: 0.6),
@@ -188,7 +227,11 @@ class CustomCachedImage extends StatelessWidget {
     );
   }
 
-  Widget _buildFallback(BuildContext context) {
+  Widget _buildFallback(
+    BuildContext context, {
+    required double? width,
+    required double? height,
+  }) {
     if (fallback != null) {
       return SizedBox(width: width, height: height, child: fallback);
     }
@@ -236,8 +279,13 @@ class CustomCachedImage extends StatelessWidget {
     );
   }
 
+  double _spinnerSizeFor(double? width, double? height) =>
+      (_sizeFor(width, height) * 0.35).clamp(16.0, 32.0);
+
+  double _sizeFor(double? width, double? height) =>
+      (width ?? height ?? _size).toDouble();
+
   double get _size => (width ?? height ?? 56).toDouble();
-  double get _spinnerSize => (_size * 0.35).clamp(16.0, 32.0);
   double get _iconSize => (_size * 0.5).clamp(20.0, 48.0);
 }
 
