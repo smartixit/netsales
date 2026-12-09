@@ -73,129 +73,70 @@ void main() {
       );
     });
 
-    test('Dependency Rule: Domain layers must stay pure Dart and first-party', () {
-      final violations = <String>[];
-
-      final importPattern = RegExp(
-        r"""^\s*(?:import|export)\s+['"]([^'"]+)['"]""",
-        multiLine: true,
-      );
+    test('Dependency Rule: Domain dependency graphs must stay pure Dart', () {
+      final domainFiles = <File>[];
 
       for (final featureDir in featureSubDirs) {
         final domainDir = Directory('${featureDir.path}/domain');
         if (!domainDir.existsSync()) continue;
 
-        final dartFiles = domainDir
-            .listSync(recursive: true)
-            .whereType<File>()
-            .where((file) => file.path.endsWith('.dart'));
-
-        for (final file in dartFiles) {
-          final content = file.readAsStringSync();
-
-          for (final match in importPattern.allMatches(content)) {
-            final uri = match.group(1)!;
-            final pathSegments = uri.split('/');
-            final isApprovedInternalContract =
-                uri == 'package:document_engine/document_engine_domain.dart';
-            final isThirdPartyPackage =
-                uri.startsWith('package:') &&
-                !uri.startsWith('package:netsales/') &&
-                !isApprovedInternalContract;
-            final isCrossLayerImport =
-                pathSegments.contains('data') ||
-                pathSegments.contains('presentation');
-            final importsFlutterUi = uri.startsWith('dart:ui');
-
-            if (isThirdPartyPackage || isCrossLayerImport || importsFlutterUi) {
-              violations.add('${file.path} -> $uri');
-            }
-          }
-        }
+        domainFiles.addAll(
+          domainDir
+              .listSync(recursive: true)
+              .whereType<File>()
+              .where((file) => file.path.endsWith('.dart')),
+        );
       }
+
+      final violations = _scanDomainDependencyGraph(domainFiles);
 
       expect(
         violations,
         isEmpty,
         reason:
-            'Domain must import only Dart SDK libraries and first-party NetSales code outside Data/Presentation. '
-            'External packages, Flutter UI, and cross-layer imports are prohibited: $violations',
+            'Every direct and transitive dependency reachable from a feature Domain file must remain pure Dart. '
+            'Third-party packages, Flutter UI, and data/presentation layers are prohibited: $violations',
+      );
+    });
+
+    test('Domain import parser detects conditional imports and exports', () {
+      const source = '''
+import 'package:netsales/core/domain/value_object.dart'
+    if (dart.library.io) 'package:flutter/widgets.dart';
+
+export 'package:netsales/core/domain/contracts.dart'
+    if (dart.library.html) 'package:equatable/equatable.dart';
+''';
+
+      expect(
+        _extractImportExportUris(source),
+        containsAll([
+          'package:netsales/core/domain/value_object.dart',
+          'package:flutter/widgets.dart',
+          'package:netsales/core/domain/contracts.dart',
+          'package:equatable/equatable.dart',
+        ]),
       );
     });
 
     test('Document engine domain contracts expose only pure Dart dependencies', () {
-      final packageLib = Directory('packages/document_engine/lib');
-      final entryPoint = File('${packageLib.path}/document_engine_domain.dart');
+      final entryPoint = File(
+        'packages/document_engine/lib/document_engine_domain.dart',
+      );
       expect(
         entryPoint.existsSync(),
         isTrue,
         reason: 'The dedicated pure-Dart document contract entry point is required.',
       );
 
-      final packageRoot = packageLib.absolute.path;
-      final pending = <File>[entryPoint];
-      final visited = <String>{};
-      final violations = <String>[];
-      final importPattern = RegExp(
-        r"""^\s*(?:import|export)\s+['"]([^'"]+)['"]""",
-        multiLine: true,
-      );
-
-      while (pending.isNotEmpty) {
-        final file = pending.removeLast();
-        final absolutePath = file.absolute.path;
-        if (!absolutePath.startsWith('$packageRoot${Platform.pathSeparator}')) {
-          violations.add('${file.path} -> outside document_engine/lib');
-          continue;
-        }
-        if (!visited.add(absolutePath)) continue;
-
-        final content = file.readAsStringSync();
-        for (final match in importPattern.allMatches(content)) {
-          final uri = match.group(1)!;
-
-          if (uri.startsWith('dart:')) {
-            if (uri == 'dart:ui') {
-              violations.add('${file.path} -> $uri');
-            }
-            continue;
-          }
-
-          if (uri.startsWith('package:')) {
-            if (!uri.startsWith('package:document_engine/')) {
-              violations.add('${file.path} -> $uri');
-              continue;
-            }
-
-            final relativePath = uri.substring(
-              'package:document_engine/'.length,
-            );
-            final target = File('${packageLib.path}/$relativePath');
-            if (target.existsSync()) {
-              pending.add(target);
-            } else {
-              violations.add('${file.path} -> missing $uri');
-            }
-            continue;
-          }
-
-          final resolved = Uri.file(absolutePath).resolve(uri);
-          final target = File(resolved.toFilePath());
-          if (target.existsSync()) {
-            pending.add(target);
-          } else {
-            violations.add('${file.path} -> missing $uri');
-          }
-        }
-      }
+      final violations = _scanDomainDependencyGraph([entryPoint]);
 
       expect(
         violations,
         isEmpty,
         reason:
-            'The document_engine domain contract graph must not reach Flutter, PDF, platform, or third-party packages: $violations',
+            'The complete document_engine domain contract graph must not reach Flutter, PDF, platform, or third-party packages: $violations',
       );
-      expect(visited, contains(entryPoint.absolute.path));
     });
 
     test('Component Placement Rule: presentation/screens/ across features must contain only *_screen.dart', () {
@@ -440,3 +381,133 @@ void main() {
     });
   });
 }
+
+/// Reads every URI literal in an import/export directive, including the
+/// alternative URIs in conditional imports and exports.
+Set<String> _extractImportExportUris(String source) {
+  final directivePattern = RegExp(
+    r"""^\s*(?:import|export)\b(.*?);""",
+    multiLine: true,
+    dotAll: true,
+  );
+  final uriPattern = RegExp(
+    r"""(?:r)?(['"])(.*?)\1""",
+    dotAll: true,
+  );
+  final uris = <String>{};
+
+  for (final directive in directivePattern.allMatches(source)) {
+    final body = directive.group(1)!;
+    for (final uri in uriPattern.allMatches(body)) {
+      uris.add(uri.group(2)!);
+    }
+  }
+
+  return uris;
+}
+
+/// Traverses first-party imports and exports instead of checking only the
+/// first file in a dependency chain. A clean barrel cannot hide a forbidden
+/// dependency exported by one of its own implementation files.
+List<String> _scanDomainDependencyGraph(Iterable<File> entryFiles) {
+  const approvedDocumentEngineDomainUri =
+      'package:document_engine/document_engine_domain.dart';
+
+  final repositoryRoot = Directory.current.absolute.path;
+  final netsalesLibRoot = Directory('lib').absolute.path;
+  final documentEngineLibRoot =
+      Directory('packages/document_engine/lib').absolute.path;
+
+  final pending = List<File>.of(entryFiles);
+  final visited = <String>{};
+  final violations = <String>[];
+
+  bool isInside(String path, String root) =>
+      path == root || path.startsWith(root + Platform.pathSeparator);
+
+  bool hasForbiddenLayerSegment(String path) {
+    final segments = path.split(Platform.pathSeparator);
+    return segments.contains('data') || segments.contains('presentation');
+  }
+
+  while (pending.isNotEmpty) {
+    final file = pending.removeLast();
+    final absolutePath = file.absolute.path;
+
+    if (!isInside(absolutePath, repositoryRoot)) {
+      violations.add(file.path + ' -> outside repository');
+      continue;
+    }
+    if (!visited.add(absolutePath)) continue;
+
+    final isDocumentEngineSource = isInside(
+      absolutePath,
+      documentEngineLibRoot,
+    );
+
+    for (final uri in _extractImportExportUris(file.readAsStringSync())) {
+      if (uri.startsWith('dart:')) {
+        if (uri == 'dart:ui') {
+          violations.add(file.path + ' -> ' + uri);
+        }
+        continue;
+      }
+
+      late final File target;
+
+      if (uri.startsWith('package:')) {
+        if (!isDocumentEngineSource &&
+            uri == approvedDocumentEngineDomainUri) {
+          target = File(
+            documentEngineLibRoot +
+                Platform.pathSeparator +
+                'document_engine_domain.dart',
+          );
+        } else if (uri.startsWith('package:netsales/') &&
+            !isDocumentEngineSource) {
+          final relativePath = uri.substring('package:netsales/'.length);
+          target = File(
+            netsalesLibRoot +
+                Platform.pathSeparator +
+                relativePath.replaceAll('/', Platform.pathSeparator),
+          );
+        } else if (uri.startsWith('package:document_engine/') &&
+            isDocumentEngineSource) {
+          final relativePath = uri.substring(
+            'package:document_engine/'.length,
+          );
+          target = File(
+            documentEngineLibRoot +
+                Platform.pathSeparator +
+                relativePath.replaceAll('/', Platform.pathSeparator),
+          );
+        } else {
+          violations.add(file.path + ' -> forbidden package URI ' + uri);
+          continue;
+        }
+      } else {
+        final resolved = Uri.file(absolutePath).resolve(uri);
+        target = File(resolved.toFilePath());
+      }
+
+      final targetPath = target.absolute.path;
+      if (hasForbiddenLayerSegment(targetPath)) {
+        violations.add(file.path + ' -> forbidden layer dependency ' + uri);
+        continue;
+      }
+      if (!isInside(targetPath, repositoryRoot)) {
+        violations.add(file.path + ' -> dependency outside repository ' + uri);
+        continue;
+      }
+      if (!target.existsSync()) {
+        violations.add(file.path + ' -> unresolved dependency ' + uri);
+        continue;
+      }
+
+      pending.add(target);
+    }
+  }
+
+  return violations.toSet().toList(growable: false)..sort();
+}
+

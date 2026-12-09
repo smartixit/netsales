@@ -5,6 +5,7 @@ on:
     branches:
       - main
     paths:
+      - 'packages/document_engine/lib/**'
       - 'lib/**/domain/**'
       - 'lib/core/domain/**'
       - 'lib/features/about_developer/presentation/mappers/**'

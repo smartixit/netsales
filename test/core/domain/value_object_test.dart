@@ -39,8 +39,54 @@ void main() {
     });
 
     test('compares maps independent of insertion order', () {
-      const first = _SampleValue(7, [], {'north', 'south'});
-      const second = _SampleValue(7, [], {'south', 'north'});
+      final first = _SampleValue(
+        7,
+        [
+          {
+            'north': [1, 2],
+            'south': {'enabled': true},
+          },
+        ],
+        {},
+      );
+      final second = _SampleValue(
+        7,
+        [
+          {
+            'south': {'enabled': true},
+            'north': [1, 2],
+          },
+        ],
+        {},
+      );
+
+      expect(first, equals(second));
+      expect(first.hashCode, second.hashCode);
+    });
+
+    test('compares nested map keys and values inside sets', () {
+      final first = _SampleValue(
+        7,
+        [
+          {
+            ['key']: {'nested': [1, 2]},
+          },
+        ],
+        {
+          {'nested': [true, 9]},
+        },
+      );
+      final second = _SampleValue(
+        7,
+        [
+          {
+            ['key']: {'nested': [1, 2]},
+          },
+        ],
+        {
+          {'nested': [true, 9]},
+        },
+      );
 
       expect(first, equals(second));
       expect(first.hashCode, second.hashCode);
@@ -60,7 +106,7 @@ class _SampleValue extends ValueObject {
 
   final int id;
   final List<Object?> details;
-  final Set<String> tags;
+  final Set<Object?> tags;
 
   @override
   List<Object?> get props => [id, details, tags];

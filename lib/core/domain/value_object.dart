@@ -48,20 +48,33 @@ bool _deepEquals(Object? first, Object? second) {
   if (first is Map && second is Map) {
     if (first.length != second.length) return false;
 
+    final unmatchedEntries = second.entries.toList(growable: true);
     for (final entry in first.entries) {
-      if (!second.containsKey(entry.key) ||
-          !_deepEquals(entry.value, second[entry.key])) {
-        return false;
-      }
+      final matchingIndex = unmatchedEntries.indexWhere(
+        (candidate) =>
+            _deepEquals(entry.key, candidate.key) &&
+            _deepEquals(entry.value, candidate.value),
+      );
+      if (matchingIndex < 0) return false;
+      unmatchedEntries.removeAt(matchingIndex);
     }
 
-    return true;
+    return unmatchedEntries.isEmpty;
   }
 
   if (first is Set && second is Set) {
-    return first.length == second.length &&
-        first.containsAll(second) &&
-        second.containsAll(first);
+    if (first.length != second.length) return false;
+
+    final unmatchedValues = second.toList(growable: true);
+    for (final value in first) {
+      final matchingIndex = unmatchedValues.indexWhere(
+        (candidate) => _deepEquals(value, candidate),
+      );
+      if (matchingIndex < 0) return false;
+      unmatchedValues.removeAt(matchingIndex);
+    }
+
+    return unmatchedValues.isEmpty;
   }
 
   if (first is Iterable && second is Iterable) {
