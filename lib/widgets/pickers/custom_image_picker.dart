@@ -31,6 +31,7 @@ class CustomImagePicker extends StatefulWidget {
   final ImagePickerVariant variant;
   final ValueNotifier<File?>? valueListenable;
   final ValueChanged<File?>? onChanged;
+  final VoidCallback? onImageRemoved;
   final String label;
   final String hint;
   final double? size;
@@ -42,6 +43,7 @@ class CustomImagePicker extends StatefulWidget {
     required this.variant,
     this.valueListenable,
     this.onChanged,
+    this.onImageRemoved,
     required this.label,
     this.hint = 'PNG, JPG حتى 2MB',
     this.size,
@@ -54,6 +56,7 @@ class CustomImagePicker extends StatefulWidget {
     Key? key,
     ValueNotifier<File?>? valueListenable,
     ValueChanged<File?>? onChanged,
+    VoidCallback? onImageRemoved,
     String label = 'شعار الشبكة',
     String hint = 'PNG, JPG حتى 2MB (اختياري)',
     double? size,
@@ -64,6 +67,7 @@ class CustomImagePicker extends StatefulWidget {
     variant: ImagePickerVariant.logo,
     valueListenable: valueListenable,
     onChanged: onChanged,
+    onImageRemoved: onImageRemoved,
     label: label,
     hint: hint,
     size: size,
@@ -124,7 +128,8 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
   Widget _buildLogoPicker(BuildContext context, File? file) {
     final colors = context.colors;
     final boxSize = widget.size ?? 96.r;
-    final hasImage = file != null;
+    final hasExistingImage = widget.existingImageUrl?.isNotEmpty ?? false;
+    final hasImage = file != null || hasExistingImage;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -183,7 +188,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     child: _isPicking
                         ? _buildLogoSkeleton(colors, boxSize)
-                        : hasImage
+                        : file != null
                         ? Image.file(
                             file,
                             width: boxSize,
@@ -224,8 +229,10 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                       Text(
                         _isPicking
                             ? 'جاري التقاط ومعالجة الصورة...'
-                            : hasImage
+                            : file != null
                             ? 'تم اختيار الشعار'
+                            : hasExistingImage
+                            ? 'الشعار الحالي'
                             : 'انقر لرفع الشعار',
                         style: AppTypography.titleSmall.copyWith(
                           color: colors.onSurface,
@@ -266,7 +273,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                               backgroundColor: colors.error.withValues(
                                 alpha: 0.08,
                               ),
-                              onPressed: () => _updateFile(null),
+                              onPressed: _removeImage,
                             ),
                           ],
                         ],
@@ -453,7 +460,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
             title: 'حذف الصورة الحالية',
             icon: Icons.delete_outline_rounded,
             isDestructive: true,
-            onTap: () => _updateFile(null),
+            onTap: _removeImage,
           ),
       ],
     );
@@ -479,6 +486,11 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
         setState(() => _isPicking = false);
       }
     }
+  }
+
+  void _removeImage() {
+    _updateFile(null);
+    widget.onImageRemoved?.call();
   }
 
   void _updateFile(File? file) {
