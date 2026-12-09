@@ -6,6 +6,8 @@ import 'package:netsales/features/commercial/presentation/controllers/network_co
 import 'package:netsales/features/commercial/presentation/controllers/network_directory_controller.dart';
 import 'package:netsales/features/commercial/presentation/controllers/pos_commercial_directory_controller.dart';
 import 'package:netsales/features/commercial/presentation/controllers/pos_directory_controller.dart';
+import 'package:netsales/features/workspace/presentation/controllers/network_workspace_controller.dart';
+import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
 
 /// مسار تعديل الكيان التجاري (شبكة / نقطة بيع).
 ///
@@ -25,6 +27,11 @@ class CommercialEntityEditFlow {
     );
     if (saved != true) return false;
 
+    if (Get.isRegistered<NetworkWorkspaceController>()) {
+      await Get.find<NetworkWorkspaceController>().refreshNetworkSnapshot(
+        network.networkId,
+      );
+    }
     await _refreshNetworkDirectories();
     return true;
   }
@@ -37,6 +44,9 @@ class CommercialEntityEditFlow {
     );
     if (saved != true) return false;
 
+    if (Get.isRegistered<PosWorkspaceController>()) {
+      await Get.find<PosWorkspaceController>().refreshPosSnapshot(pos.posId);
+    }
     await _refreshPosDirectories();
     return true;
   }
