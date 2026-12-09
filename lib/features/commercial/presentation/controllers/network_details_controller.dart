@@ -105,10 +105,7 @@ class NetworkDetailsController extends GetxController {
     final currentNetwork = network.value;
     if (currentNetwork == null || !canEdit) return;
 
-    await CommercialEntityEditFlow.openNetwork(
-      currentNetwork,
-      onSaved: load,
-    );
+    await CommercialEntityEditFlow.openNetwork(currentNetwork, onSaved: load);
   }
 
   Future<void> confirmDelete() async {
