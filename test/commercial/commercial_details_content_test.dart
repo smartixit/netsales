@@ -42,7 +42,6 @@ void main() {
 
   void noop() {}
 
-
   testWidgets(
     'detail hero adapts its edit action across phone, tablet and desktop widths',
     (tester) async {
