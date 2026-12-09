@@ -24,6 +24,5 @@ class PosProcurementOrdersBinding extends Bindings {
             Get.find<GetRequestStatusSummaryUseCase>(),
       ),
     );
-
   }
 }
