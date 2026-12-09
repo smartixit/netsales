@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/images/custom_cached_image.dart';
 
@@ -14,6 +15,7 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
     required this.statusBadge,
     required this.fallbackIcon,
     required this.onCopyReference,
+    this.onEdit,
   });
 
   final String name;
@@ -22,17 +24,18 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
   final Widget statusBadge;
   final IconData fallbackIcon;
   final VoidCallback onCopyReference;
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.colors;
 
     return CustomSurfaceCard(
       icon: fallbackIcon,
       iconColor: colors.primary.withValues(alpha: 0.05),
       padding: EdgeInsets.all(AppSpacing.md),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           CustomCachedImage.logo(url: logoUrl, size: 68, fallbackText: name),
           AppSpacing.hMd,
@@ -101,6 +104,18 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
               ],
             ),
           ),
+          if (onEdit != null) ...[
+            AppSpacing.hSm,
+            CustomButton.icon(
+              icon: Icons.edit_outlined,
+              onPressed: onEdit,
+              tooltip: 'تحديث البيانات',
+              dimension: 40,
+              iconSize: 18,
+              backgroundColor: colors.primaryContainer,
+              foregroundColor: colors.onPrimaryContainer,
+            ),
+          ],
         ],
       ),
     );
