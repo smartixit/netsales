@@ -178,7 +178,7 @@ class PosFormController extends GetxController {
         'pos_address': addressController.text.trim().isEmpty
             ? null
             : addressController.text.trim(),
-        if (logo.value != null) '_pos_logo_path': logo.value!.path,
+        if (logo.value != null) '_pos_profile_logo_path': logo.value!.path,
         if (isEditing && isLogoRemovalRequested.value && logo.value == null)
           'pos_profile_logo': null,
       };
