@@ -483,6 +483,7 @@ class PosNewProcurementOrderController extends GetxController {
       isLoadingMoreMyPos.value = true;
     } else {
       isLoadingMyPos.value = true;
+      isLoadingNetworks.value = true;
       myPosCursor.value = null;
       hasMoreMyPos.value = false;
       myPosPickerResults.clear();
@@ -1513,7 +1514,6 @@ class PosNewProcurementOrderController extends GetxController {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-
     }
 
     if (updated && !isClosed) {
@@ -1590,7 +1590,6 @@ class PosNewProcurementOrderController extends GetxController {
       );
       return;
     }
-
 
     var submitted = false;
 
@@ -1691,7 +1690,6 @@ class PosNewProcurementOrderController extends GetxController {
       if (CustomAnimationOverlay.isShowing) {
         await CustomAnimationOverlay.hide();
       }
-
     }
 
     if (submitted && !isClosed) {
