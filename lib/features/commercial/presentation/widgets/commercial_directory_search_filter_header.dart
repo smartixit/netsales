@@ -71,8 +71,9 @@ class CommercialDirectorySearchFilterHeader extends StatelessWidget {
           );
         }),
         Obx(() {
-          if (controller.scopeFilterOptions.isEmpty)
+          if (controller.scopeFilterOptions.isEmpty) {
             return const SizedBox.shrink();
+          }
 
           return Padding(
             padding: EdgeInsets.only(top: AppSpacing.sm),
