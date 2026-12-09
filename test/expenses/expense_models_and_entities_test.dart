@@ -23,9 +23,9 @@ void main() {
           'created_at': '2026-03-15T10:30:00.000Z',
           'updated_at': '2026-03-15T10:30:00.000Z',
           'network': {
-            'name': 'شبكة الرواد للاتصالات',
-            'logo_url': 'https://example.com/logo.png',
-            'phone': '777123456',
+            'network_name': 'شبكة الرواد للاتصالات',
+            'network_profile_logo': 'https://example.com/logo.png',
+            'network_phone_number': '777123456',
           },
           'created_by_user': {'full_name': 'أحمد المحاسب'},
           'items': [
