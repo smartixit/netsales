@@ -337,8 +337,13 @@ class CustomSkeleton extends StatelessWidget {
             (constraints.maxWidth.isFinite ? constraints.maxWidth : 184);
 
         final cardHeight = height ?? 88;
-        const verticalPadding = 24.0;
+        const cardPadding = 12.0;
+        const verticalPadding = cardPadding * 2;
         const designedContentHeight = 71.0;
+
+        // The original placeholder composition uses 71 logical pixels above
+        // and below the fixed card padding. Scale its vertical geometry as a
+        // unit when a compact card cannot accommodate that full composition.
         final availableContentHeight = math.max(
           0.0,
           cardHeight - verticalPadding,
@@ -348,7 +353,9 @@ class CustomSkeleton extends StatelessWidget {
                     designedContentHeight)
                 .clamp(0.0, 1.0)
                 .toDouble();
-        final contentWidth = cardWidth > 24 ? cardWidth - 24 : 0.0;
+        final contentWidth = cardWidth > cardPadding * 2
+            ? cardWidth - cardPadding * 2
+            : 0.0;
         final content = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -393,7 +400,7 @@ class CustomSkeleton extends StatelessWidget {
           child: _surface(
             colors,
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(cardPadding),
               child: _animate(context, content, colors),
             ),
           ),
