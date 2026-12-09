@@ -149,7 +149,10 @@ class PosInvoicesController extends BaseInvoicesController {
   @override
   Future<void> loadMoreInvoices() async {
     final cursor = _nextCursor;
-    if (isLoading.value || isLoadingMore.value || cursor == null || cursor.isEmpty) {
+    if (isLoading.value ||
+        isLoadingMore.value ||
+        cursor == null ||
+        cursor.isEmpty) {
       return;
     }
 
