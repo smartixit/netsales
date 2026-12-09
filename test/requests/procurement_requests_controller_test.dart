@@ -42,6 +42,7 @@ class MockRequestRepository implements RequestRepository {
   int rejectionCalls = 0;
   int cancelCalls = 0;
   int deleteCalls = 0;
+  int requestSummaryCalls = 0;
   int? lastRequestedNetworkId;
 
   MockRequestRepository(this.items);
@@ -51,6 +52,7 @@ class MockRequestRepository implements RequestRepository {
     int? networkId,
     int? posId,
   }) async {
+    requestSummaryCalls++;
     final filtered = items.where((r) {
       if (networkId != null && r.networkId != networkId) return false;
       if (posId != null && r.posId != posId) return false;
@@ -460,6 +462,20 @@ void main() {
       expect(ordersController.canCancelOrder, isTrue);
       expect(ordersController.canDeleteOrder, isFalse);
     });
+
+    test(
+      'POS roles without requests.report use loaded request counts without calling the summary endpoint',
+      () async {
+        await ordersController.loadInitialData();
+
+        expect(ordersController.canViewRequestSummary, isFalse);
+        expect(mockRequestRepo.requestSummaryCalls, 0);
+        expect(ordersController.statusSummary.value, isNull);
+        expect(ordersController.totalOrdersCount, 2);
+        expect(ordersController.pendingOrdersCount, 1);
+        expect(ordersController.approvedOrdersCount, 1);
+      },
+    );
 
     test(
       'duplicate POS request mutations are ignored while one is active',
