@@ -57,7 +57,18 @@ class CustomAnalyticsHubCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.colors;
 
-    return Column(
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // The hub contains stretch/flexible rows. Those children require a
+        // finite horizontal constraint, even when the hub is embedded in an
+        // unconstrained parent such as a horizontal viewport.
+        final availableWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : MediaQuery.sizeOf(context).width;
+
+        return SizedBox(
+          width: availableWidth,
+          child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
@@ -178,6 +189,9 @@ class CustomAnalyticsHubCard extends StatelessWidget {
           ),
         ),
       ],
+          ),
+        );
+      },
     );
   }
 }
