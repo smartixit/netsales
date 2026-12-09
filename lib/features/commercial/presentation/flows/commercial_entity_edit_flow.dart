@@ -8,6 +8,7 @@ import 'package:netsales/features/commercial/presentation/controllers/pos_commer
 import 'package:netsales/features/commercial/presentation/controllers/pos_directory_controller.dart';
 import 'package:netsales/features/workspace/presentation/controllers/network_workspace_controller.dart';
 import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
+import 'package:netsales/features/workspace/presentation/controllers/workspace_entity_picker_controller.dart';
 
 /// مسار تعديل الكيان التجاري (شبكة / نقطة بيع).
 ///
@@ -39,6 +40,7 @@ class CommercialEntityEditFlow {
         network.networkId,
       );
     }
+    await _refreshWorkspaceEntityPicker();
     await _refreshNetworkDirectories();
     return true;
   }
@@ -61,8 +63,16 @@ class CommercialEntityEditFlow {
     if (Get.isRegistered<PosWorkspaceController>()) {
       await Get.find<PosWorkspaceController>().refreshPosSnapshot(pos.posId);
     }
+    await _refreshWorkspaceEntityPicker();
     await _refreshPosDirectories();
     return true;
+  }
+
+  static Future<void> _refreshWorkspaceEntityPicker() async {
+    if (!Get.isRegistered<WorkspaceEntityPickerController>()) return;
+    await Get.find<WorkspaceEntityPickerController>().loadEntities(
+      forceSkeleton: true,
+    );
   }
 
   static Future<void> _refreshNetworkDirectories() async {
