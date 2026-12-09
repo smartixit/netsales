@@ -5,6 +5,32 @@ import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/commercial/presentation/flows/commercial_entity_edit_flow.dart';
+import 'package:netsales/features/commercial/domain/repositories/commercial_repository.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_my_networks_use_case.dart';
+import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
+import 'package:netsales/features/workspace/presentation/controllers/workspace_entity_picker_controller.dart';
+
+class _PickerRepository implements CommercialRepository {
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _PickerController extends WorkspaceEntityPickerController {
+  _PickerController()
+    : super(
+        getMyNetworksUseCase: GetMyNetworksUseCase(_PickerRepository()),
+        getMyPosUseCase: GetMyPosUseCase(_PickerRepository()),
+      );
+
+  int refreshCount = 0;
+  bool? lastForceSkeleton;
+
+  @override
+  Future<void> loadEntities({bool forceSkeleton = false}) async {
+    refreshCount++;
+    lastForceSkeleton = forceSkeleton;
+  }
+}
 
 void main() {
   tearDown(Get.reset);
@@ -20,6 +46,8 @@ void main() {
       );
       var detailReloadStarted = false;
       Future<bool>? editFlow;
+      final pickerController = _PickerController();
+      Get.put<WorkspaceEntityPickerController>(pickerController);
 
       await tester.pumpWidget(
         GetMaterialApp(
@@ -68,6 +96,8 @@ void main() {
       await editFlow;
 
       expect(detailReloadStarted, isTrue);
+      expect(pickerController.refreshCount, 1);
+      expect(pickerController.lastForceSkeleton, isTrue);
       expect(tester.takeException(), isNull);
     },
   );
@@ -84,6 +114,8 @@ void main() {
       );
       var detailReloadStarted = false;
       Future<bool>? editFlow;
+      final pickerController = _PickerController();
+      Get.put<WorkspaceEntityPickerController>(pickerController);
 
       await tester.pumpWidget(
         GetMaterialApp(
@@ -132,6 +164,8 @@ void main() {
       await editFlow;
 
       expect(detailReloadStarted, isTrue);
+      expect(pickerController.refreshCount, 1);
+      expect(pickerController.lastForceSkeleton, isTrue);
       expect(tester.takeException(), isNull);
     },
   );
