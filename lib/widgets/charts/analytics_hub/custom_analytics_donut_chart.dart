@@ -8,7 +8,7 @@ import 'package:netsales/core/themes/app_motion.dart';
 import 'package:netsales/core/utils/amount_formatter.dart';
 import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_color_resolver.dart';
 import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_models.dart';
-import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton.dart';
 import 'package:syncfusion_flutter_charts/charts.dart';
 
 /// مخطط رادار الهيكل المالي (Donut Hub Chart) مع مركز تفاعلي حي (Center HUD)
@@ -62,29 +62,10 @@ class _CustomAnalyticsDonutChartState extends State<CustomAnalyticsDonutChart> {
         children: [
           SizedBox(
             height: 220.h,
-            child: Center(
-              child: CustomSkeletonShimmer(
-                child: Container(
-                  width: 155.w,
-                  height: 155.w,
-                  decoration: BoxDecoration(
-                    color: colors.surfaceContainerHighest,
-                    shape: BoxShape.circle,
-                  ),
-                ),
-              ),
-            ),
+            child: Center(child: CustomSkeleton.circle(diameter: 155.w)),
           ),
           AppSpacing.vSm,
-          CustomSkeletonShimmer(
-            child: Container(
-              height: 44.h,
-              decoration: BoxDecoration(
-                color: colors.surfaceContainerHighest,
-                borderRadius: BorderRadius.circular(AppRadius.md),
-              ),
-            ),
-          ),
+          CustomSkeleton(height: 44.h),
         ],
       );
     }

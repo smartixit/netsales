@@ -3,7 +3,6 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/widgets/dashboard_metrics/adapters/netsales_dashboard_metrics_theme_adapter.dart';
 import 'package:netsales/widgets/dashboard_metrics/dashboard_metrics.dart';
-import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
 
 /// ويدجت عرض بحت لشبكة المؤشرات التنفيذية (Pure Presentation Component)
 /// خالية تماماً من أي منطق تجاري أو فلترة، وتعرض فقط ما يتم تزويده بها من المواءم والمتحكم.
@@ -72,7 +71,7 @@ class ExecutiveMetricsGrid extends StatelessWidget {
 
     return NetSalesDashboardMetricsThemeAdapter.wrap(
       context: context,
-      child: isLoading ? CustomSkeletonShimmer(child: grid) : grid,
+      child: grid,
     );
   }
 }
