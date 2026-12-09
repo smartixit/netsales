@@ -85,7 +85,7 @@ class CustomKpiSummaryCard extends StatelessWidget {
             if (isLoading)
               Padding(
                 padding: EdgeInsets.symmetric(vertical: 2.h),
-                child: CustomSkeleton(width: 36.w, height: 20.h),
+                child: CustomSkeleton.value(width: 36.w, height: 20.h),
               )
             else
               FittedBox(

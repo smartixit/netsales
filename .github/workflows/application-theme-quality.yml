@@ -65,6 +65,13 @@ jobs:
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Enforce centralized shimmer ownership
+        run: |
+          if grep -R -n --include='*.dart' -E "import 'package:shimmer/shimmer.dart'|Shimmer\\.fromColors" lib --exclude='custom_skeleton.dart'; then
+            echo "Shimmer implementation must stay inside CustomSkeleton."
+            exit 1
+          fi
+
       - name: Format changed Dart sources
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}

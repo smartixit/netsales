@@ -104,7 +104,7 @@ class WorkspaceAppBar extends StatelessWidget implements PreferredSizeWidget {
                 children: [
                   // الأفاتار القيادي الموحد مع نقطة الحالة النابضة (أو وميض الهيكل العظمي في وضع التحميل)
                   if (isLoading)
-                    CustomSkeleton.circle(diameter: 46.r)
+                    CustomSkeleton.avatar(diameter: 46.r)
                   else
                     CustomAvatarBadge(
                       imageUrl: effectiveLogo,
@@ -124,13 +124,9 @@ class WorkspaceAppBar extends StatelessWidget implements PreferredSizeWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              CustomSkeleton(
-                                width: 64.w,
-                                height: 18.h,
-                                shape: CustomSkeletonShape.pill,
-                              ),
+                              CustomSkeleton.pill(width: 64.w, height: 18.h),
                               AppSpacing.vXs,
-                              CustomSkeleton(width: 108.w, height: 14.h),
+                              CustomSkeleton.title(width: 108.w, height: 14.h),
                             ],
                           )
                         : CustomInteractiveBounce(

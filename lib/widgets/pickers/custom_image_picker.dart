@@ -367,7 +367,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                         ? SizedBox(
                             width: 16.r,
                             height: 16.r,
-                            child: CustomSkeleton.circle(diameter: 16.r),
+                            child: CustomSkeleton.avatar(diameter: 16.r),
                           )
                         : Icon(
                             hasImage
@@ -404,12 +404,12 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
 
   /// هيكل وميضي مربع للشعار (Logo Skeleton)
   Widget _buildLogoSkeleton(AppColors colors, double boxSize) {
-    return CustomSkeleton(width: boxSize, height: boxSize);
+    return CustomSkeleton.logo(size: boxSize);
   }
 
   /// هيكل وميضي دائري للصورة الشخصية (Avatar Skeleton)
   Widget _buildAvatarSkeleton(AppColors colors, double avatarRadius) {
-    return CustomSkeleton.circle(diameter: avatarRadius * 2);
+    return CustomSkeleton.avatar(diameter: avatarRadius * 2);
   }
 
   Widget _buildPlaceholderIcon(AppColors colors) {

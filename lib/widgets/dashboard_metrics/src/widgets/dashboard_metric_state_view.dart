@@ -96,29 +96,6 @@ class _MetricSkeleton extends StatelessWidget {
   const _MetricSkeleton();
 
   @override
-  Widget build(BuildContext context) {
-    return CustomSkeleton.group(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              const CustomSkeleton(width: 75, height: 12),
-              const CustomSkeleton(
-                width: 24,
-                height: 24,
-                shape: CustomSkeletonShape.rounded,
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
-          const CustomSkeleton(width: 100, height: 20),
-          const SizedBox(height: 8),
-          const CustomSkeleton(width: 60, height: 10),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      const CustomSkeleton.metricCard(height: 104);
 }

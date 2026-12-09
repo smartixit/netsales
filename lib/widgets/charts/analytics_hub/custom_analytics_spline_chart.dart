@@ -129,7 +129,7 @@ class _CustomAnalyticsSplineChartState
       return Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          CustomSkeleton(height: 250.h),
+          CustomSkeleton.chart(height: 250.h),
           AppSpacing.vSm,
           SizedBox(
             height: 34.h,
@@ -138,11 +138,7 @@ class _CustomAnalyticsSplineChartState
               physics: const NeverScrollableScrollPhysics(),
               itemCount: 6,
               separatorBuilder: (_, _) => SizedBox(width: 6.w),
-              itemBuilder: (_, _) => CustomSkeleton(
-                width: 58.w,
-                height: 34.h,
-                shape: CustomSkeletonShape.pill,
-              ),
+              itemBuilder: (_, _) => CustomSkeleton.pill(width: 58.w, height: 34.h),
             ),
           ),
         ],

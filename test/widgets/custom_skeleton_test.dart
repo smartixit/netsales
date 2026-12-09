@@ -26,7 +26,16 @@ void main() {
     addTearDown(tester.view.resetPhysicalSize);
   }
 
-  testWidgets('uses dedicated skeleton tokens in light and dark themes', (
+  DecoratedBox decorationOf(WidgetTester tester, Finder owner) {
+    return tester.widget<DecoratedBox>(
+      find.descendant(
+        of: owner,
+        matching: find.byType(DecoratedBox),
+      ).first,
+    );
+  }
+
+  testWidgets('uses gentle dedicated shimmer tokens in both themes', (
     tester,
   ) async {
     configureViewport(tester);
@@ -37,37 +46,129 @@ void main() {
           : AppColors.lightColors;
 
       await tester.pumpWidget(
-        buildTestable(const CustomSkeleton(width: 80, height: 16), brightness),
+        buildTestable(
+          const CustomSkeleton.line(width: 80),
+          brightness,
+        ),
       );
 
       final shimmer = tester.widget<Shimmer>(find.byType(Shimmer));
       expect(shimmer.gradient.colors.first, colors.skeletonBase);
       expect(shimmer.gradient.colors[1], colors.skeletonHighlight);
       expect(shimmer.gradient.colors.last, colors.skeletonBase);
+      expect(colors.skeletonBase, isNot(colors.surfaceContainerLow));
+      expect(colors.skeletonHighlight, isNot(colors.surfaceContainerLow));
+      expect(
+        colors.skeletonHighlight.computeLuminance(),
+        greaterThan(colors.skeletonBase.computeLuminance()),
+      );
     }
   });
 
-  testWidgets('uses standard geometry without caller-defined decoration', (
+  testWidgets('uses visibly different semantic shapes instead of one block', (
     tester,
   ) async {
     configureViewport(tester);
+
     await tester.pumpWidget(
       buildTestable(
-        const CustomSkeleton.circle(diameter: 44),
+        const Row(
+          children: [
+            CustomSkeleton.avatar(
+              key: ValueKey('avatar'),
+              diameter: 44,
+            ),
+            SizedBox(width: 8),
+            CustomSkeleton.logo(key: ValueKey('logo'), size: 44),
+            SizedBox(width: 8),
+            Expanded(
+              child: CustomSkeleton.paragraph(
+                key: ValueKey('paragraph'),
+                lines: 3,
+              ),
+            ),
+          ],
+        ),
         Brightness.light,
       ),
     );
 
-    final placeholder = tester.widget<DecoratedBox>(
+    final avatar = decorationOf(tester, find.byKey(const ValueKey('avatar')));
+    final logo = decorationOf(tester, find.byKey(const ValueKey('logo')));
+    final avatarDecoration = avatar.decoration as BoxDecoration;
+    final logoDecoration = logo.decoration as BoxDecoration;
+
+    expect(avatarDecoration.borderRadius, AppRadius.fullRadius);
+    expect(logoDecoration.borderRadius, BorderRadius.circular(AppRadius.lg));
+    expect(
       find.descendant(
-        of: find.byType(CustomSkeleton),
+        of: find.byKey(const ValueKey('paragraph')),
         matching: find.byType(DecoratedBox),
       ),
+      findsNWidgets(3),
     );
-    final decoration = placeholder.decoration as BoxDecoration;
+  });
 
-    expect(decoration.color, AppColors.lightColors.skeletonBase);
-    expect(decoration.borderRadius, AppRadius.fullRadius);
+  testWidgets('chart and donut presets render different data silhouettes', (
+    tester,
+  ) async {
+    configureViewport(tester);
+
+    await tester.pumpWidget(
+      buildTestable(
+        const Column(
+          children: [
+            SizedBox(
+              height: 140,
+              child: CustomSkeleton.chart(height: 140),
+            ),
+            SizedBox(
+              width: 120,
+              height: 120,
+              child: CustomSkeleton.donut(diameter: 120),
+            ),
+          ],
+        ),
+        Brightness.light,
+      ),
+    );
+
+    expect(find.byType(CustomPaint), findsNWidgets(2));
+    expect(find.byType(Shimmer), findsNWidgets(2));
+  });
+
+  testWidgets('metric card keeps its real surface outside the shimmer sweep', (
+    tester,
+  ) async {
+    configureViewport(tester);
+
+    await tester.pumpWidget(
+      buildTestable(
+        const SizedBox(
+          width: 220,
+          child: CustomSkeleton.metricCard(height: 104),
+        ),
+        Brightness.light,
+      ),
+    );
+
+    final cardSurface = find.byWidgetPredicate(
+      (widget) =>
+          widget is DecoratedBox &&
+          widget.decoration is BoxDecoration &&
+          (widget.decoration as BoxDecoration).color ==
+              AppColors.lightColors.surfaceContainerLow,
+    );
+
+    expect(cardSurface, findsOneWidget);
+    expect(
+      find.descendant(of: cardSurface, matching: find.byType(Shimmer)),
+      findsOneWidget,
+    );
+    expect(
+      find.ancestor(of: cardSurface, matching: find.byType(Shimmer)),
+      findsNothing,
+    );
   });
 
   testWidgets('fills the available width when no width is supplied', (
@@ -77,31 +178,34 @@ void main() {
 
     await tester.pumpWidget(
       buildTestable(
-        const SizedBox(width: 240, child: CustomSkeleton(height: 16)),
+        const SizedBox(
+          width: 240,
+          child: CustomSkeleton.line(height: 16),
+        ),
         Brightness.light,
       ),
     );
 
-    final placeholder = tester.widget<DecoratedBox>(
-      find.descendant(
-        of: find.byType(CustomSkeleton),
-        matching: find.byType(DecoratedBox),
-      ),
+    final placeholder = decorationOf(
+      tester,
+      find.byType(CustomSkeleton),
     );
-
     expect(tester.getSize(find.byWidget(placeholder)).width, 240);
   });
 
-  testWidgets('keeps custom skeleton builders inside the shared animation', (
-    tester,
-  ) async {
+  testWidgets('groups presets into one shimmer animation', (tester) async {
     configureViewport(tester);
 
     await tester.pumpWidget(
       buildTestable(
-        CustomStateSkeletonView(
-          recipe: const CustomStateSkeleton(),
-          builder: (_) => const CustomSkeleton(width: 80, height: 16),
+        const CustomSkeleton.group(
+          child: Row(
+            children: [
+              CustomSkeleton.avatar(diameter: 40),
+              SizedBox(width: 8),
+              Expanded(child: CustomSkeleton.paragraph(lines: 2)),
+            ],
+          ),
         ),
         Brightness.light,
       ),
@@ -110,11 +214,10 @@ void main() {
     expect(find.byType(Shimmer), findsOneWidget);
   });
 
-  testWidgets('keeps card surface outside the animated skeleton layer', (
+  testWidgets('custom state list uses the shared list-item preset', (
     tester,
   ) async {
     configureViewport(tester);
-    final colors = AppColors.lightColors;
 
     await tester.pumpWidget(
       buildTestable(
@@ -128,22 +231,16 @@ void main() {
       ),
     );
 
-    final cardSurface = find.byWidgetPredicate(
-      (widget) =>
-          widget is DecoratedBox &&
-          widget.decoration is BoxDecoration &&
-          (widget.decoration as BoxDecoration).color ==
-              colors.surfaceContainerLow,
-    );
-
-    expect(cardSurface, findsOneWidget);
+    expect(find.byType(Shimmer), findsOneWidget);
     expect(
-      find.descendant(of: cardSurface, matching: find.byType(Shimmer)),
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is DecoratedBox &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration as BoxDecoration).color ==
+                AppColors.lightColors.surfaceContainerLow,
+      ),
       findsOneWidget,
-    );
-    expect(
-      find.ancestor(of: cardSurface, matching: find.byType(Shimmer)),
-      findsNothing,
     );
   });
 }

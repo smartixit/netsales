@@ -146,7 +146,7 @@ class ExecutiveSalesTrendChart extends StatelessWidget {
                       ),
                       SizedBox(height: 5.h),
                       if (isLoading)
-                        CustomSkeleton(width: 90.w, height: 22.h)
+                        CustomSkeleton.value(width: 90.w, height: 22.h)
                       else
                         FittedBox(
                           fit: BoxFit.scaleDown,
@@ -165,11 +165,7 @@ class ExecutiveSalesTrendChart extends StatelessWidget {
                         ),
                       SizedBox(height: 9.h),
                       if (isLoading)
-                        CustomSkeleton(
-                          width: 55.w,
-                          height: 18.h,
-                          shape: CustomSkeletonShape.pill,
-                        )
+                        CustomSkeleton.pill(width: 55.w, height: 18.h)
                       else
                         Container(
                           padding: EdgeInsets.symmetric(

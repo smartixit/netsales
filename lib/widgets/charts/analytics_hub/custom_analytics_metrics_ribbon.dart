@@ -32,7 +32,7 @@ class CustomAnalyticsMetricsRibbon extends StatelessWidget {
             if (i > 0) AppSpacing.hSm,
             Expanded(
               child: isLoading && metrics.isEmpty
-                  ? CustomSkeleton(height: 76.h)
+                  ? CustomSkeleton.metricCard(height: 76.h)
                   : _MetricTile(metric: metrics[i], isLoading: isLoading),
             ),
           ],
@@ -58,7 +58,7 @@ class _MetricTile extends StatelessWidget {
     );
 
     if (isLoading) {
-      return CustomSkeleton(height: 76.h);
+      return CustomSkeleton.metricCard(height: 76.h);
     }
 
     return Container(

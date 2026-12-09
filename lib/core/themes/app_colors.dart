@@ -288,8 +288,8 @@ class AppColors {
     surfaceContainer: Color(0xFFF1F5F9),
     surfaceContainerHigh: Color(0xFFE2E8F0),
     surfaceContainerHighest: Color(0xFFCBD5E1),
-    skeletonBase: Color(0xFFC3CFDC),
-    skeletonHighlight: Color(0xFFF8FAFC),
+    skeletonBase: Color(0xFFE6ECF3),
+    skeletonHighlight: Color(0xFFF2F6FA),
 
     background: Color(0xFFF8FAFC),
     onBackground: Color(0xFF0F172A),
@@ -405,8 +405,8 @@ class AppColors {
     surfaceContainer: Color(0xFF111C2D),
     surfaceContainerHigh: Color(0xFF162236),
     surfaceContainerHighest: Color(0xFF1E2D44),
-    skeletonBase: Color(0xFF2B3D53),
-    skeletonHighlight: Color(0xFF49627D),
+    skeletonBase: Color(0xFF202D3E),
+    skeletonHighlight: Color(0xFF2D4057),
 
     background: Color(0xFF0B0F17),
     onBackground: Color(0xFFF8FAFC),
