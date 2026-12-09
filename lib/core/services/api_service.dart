@@ -358,6 +358,12 @@ class ApiService {
         );
       }
 
+      // InfinityFree may issue a JavaScript challenge on the first request.
+      // Its interceptor cannot safely replay one-shot FormData bodies, so finish
+      // the handshake through a safe GET before opening the multipart stream.
+      // The health-check endpoint bypasses application payload encryption.
+      await _dio.get<dynamic>(ApiConstants.healthCheck);
+
       final fileName = file.uri.pathSegments.last;
       final multipartFile = await MultipartFile.fromFile(
         filePath,
@@ -382,9 +388,15 @@ class ApiService {
       );
       _logResponse(endpoint, response.toString());
       return _processResponse<T>(response, fromJson);
-    } on DioException catch (e) {
+    } on DioException catch (e, stackTrace) {
       log(
-        '⚠️ DioException on [$endpoint]: type=${e.type}, status=${e.response?.statusCode}',
+        '⚠️ DioException on [$endpoint]: method=${e.requestOptions.method}, '
+        'type=${e.type}, status=${e.response?.statusCode}, '
+        'message=${e.message ?? 'none'}, '
+        'cause=${e.error?.runtimeType ?? 'none'}, '
+        'contentType=${e.requestOptions.contentType ?? 'none'}',
+        error: e.error,
+        stackTrace: stackTrace,
       );
       return _handleDioError<T>(e, endpoint);
     } catch (e) {
