@@ -387,12 +387,12 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
   @override
   Future<NetworkModel> createNetwork(Map<String, dynamic> payload) async {
     final fields = Map<String, dynamic>.from(payload);
-    final logoPath = fields.remove('_network_logo_path') as String?;
+    final logoPath = fields.remove('_network_profile_logo_path') as String?;
     final response = logoPath != null
         ? await ApiService.instance.uploadFile<NetworkModel>(
             ApiConstants.networks,
             filePath: logoPath,
-            fileField: 'network_logo',
+            fileField: 'network_profile_logo',
             extraFields: fields,
             fromJson: (data) =>
                 NetworkModel.fromJson(data as Map<String, dynamic>),
@@ -416,12 +416,12 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
     Map<String, dynamic> payload,
   ) async {
     final fields = Map<String, dynamic>.from(payload);
-    final logoPath = fields.remove('_network_logo_path') as String?;
+    final logoPath = fields.remove('_network_profile_logo_path') as String?;
     final response = logoPath != null
         ? await ApiService.instance.uploadFile<NetworkModel>(
             ApiConstants.network(networkId),
             filePath: logoPath,
-            fileField: 'network_logo',
+            fileField: 'network_profile_logo',
             extraFields: {...fields, '_method': 'PUT'},
             fromJson: (data) =>
                 NetworkModel.fromJson(data as Map<String, dynamic>),
@@ -442,7 +442,7 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
   @override
   Future<PosModel> createPos(Map<String, dynamic> payload) async {
     final fields = Map<String, dynamic>.from(payload);
-    final logoPath = fields.remove('_pos_logo_path') as String?;
+    final logoPath = fields.remove('_pos_profile_logo_path') as String?;
     final response = logoPath != null
         ? await ApiService.instance.uploadFile<PosModel>(
             ApiConstants.pos,
@@ -466,7 +466,7 @@ class CommercialRemoteDataSourceImpl implements CommercialRemoteDataSource {
   @override
   Future<PosModel> updatePos(int posId, Map<String, dynamic> payload) async {
     final fields = Map<String, dynamic>.from(payload);
-    final logoPath = fields.remove('_pos_logo_path') as String?;
+    final logoPath = fields.remove('_pos_profile_logo_path') as String?;
     final response = logoPath != null
         ? await ApiService.instance.uploadFile<PosModel>(
             ApiConstants.posItem(posId),
