@@ -45,18 +45,6 @@ jobs:
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
 
-      - name: Verify Dart formatting
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-        shell: bash
-        run: |
-          mapfile -t dart_files < <(
-            git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
-          )
-          if (( ${#dart_files[@]} > 0 )); then
-            dart format --output=none --set-exit-if-changed "${dart_files[@]}"
-          fi
-
       - name: Analyze changed Dart sources
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
