@@ -138,6 +138,7 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
                         ? CustomChip(
                             label: 'طلب #${invoice.requestUuid}',
                             icon: Icons.link_rounded,
+                            onTap: controller.openLinkedRequest,
                             isCompact: true,
                           )
                         : null,
