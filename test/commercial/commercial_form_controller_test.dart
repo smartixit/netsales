@@ -192,8 +192,8 @@ void main() {
 
   tearDown(Get.reset);
 
-  group('Commercial entity route registration', () {
-    test('all Network/POS result routes are registered', () {
+  group('Commercial entity route result contracts', () {
+    test('all Network/POS entity pages declare nullable bool results', () {
       const resultRoutes = [
         AppRoutes.networkEntityCreate,
         AppRoutes.networkEntityEdit,
@@ -208,7 +208,11 @@ void main() {
           (page) => page.name == routeName,
         );
 
-        expect(route.name, routeName);
+        expect(
+          route,
+          isA<GetPage<bool?>>(),
+          reason: '$routeName must declare its nullable bool result contract.',
+        );
       }
     });
   });
