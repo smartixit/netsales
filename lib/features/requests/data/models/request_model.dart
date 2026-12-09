@@ -44,7 +44,7 @@ class RequestModel extends RequestEntity {
       final net = json['network'] as Map<String, dynamic>;
       networkName = net['network_name'] as String?;
       networkPhone = net['network_phone_number'] as String?;
-      networkLogo = (net['network_profile_logo'] ?? net['logo_url']) as String?;
+      networkLogo = net['network_profile_logo'] as String?;
     }
 
     String? posName;
@@ -54,7 +54,7 @@ class RequestModel extends RequestEntity {
       final p = json['pos'] as Map<String, dynamic>;
       posName = p['pos_name'] as String?;
       posPhone = p['pos_phone_number'] as String?;
-      posLogo = (p['pos_profile_logo'] ?? p['logo_url']) as String?;
+      posLogo = p['pos_profile_logo'] as String?;
     }
 
     String? createdByName;

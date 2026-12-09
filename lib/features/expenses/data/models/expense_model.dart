@@ -52,12 +52,9 @@ class ExpenseModel extends ExpenseEntity {
 
     log(json.toString());
 
-    final networkName =
-        network?['name']?.toString() ?? network?['network_name']?.toString();
-    final networkLogo =
-        network?['logo_url']?.toString() ?? network?['logo']?.toString();
-    final networkPhoneNumber =
-        network?['phone']?.toString() ?? network?['phone_number']?.toString();
+    final networkName = network?['network_name']?.toString();
+    final networkLogo = network?['network_profile_logo']?.toString();
+    final networkPhoneNumber = network?['network_phone_number']?.toString();
 
     final createdByName = createdByUser?['user_full_name']?.toString();
     return ExpenseModel(

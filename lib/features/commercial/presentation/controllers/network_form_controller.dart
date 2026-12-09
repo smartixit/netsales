@@ -38,6 +38,7 @@ class NetworkFormController extends GetxController {
   final emailController = TextEditingController();
   final addressController = TextEditingController();
   final logo = ValueNotifier<File?>(null);
+  final isLogoRemovalRequested = false.obs;
   final AdministrativeLocationState locationState;
   final isLoading = false.obs;
   final isSaving = false.obs;
@@ -63,7 +64,19 @@ class NetworkFormController extends GetxController {
 
   bool get isEditing => networkId != null;
 
-  String? get existingLogoUrl => _editingEntity?.networkProfileLogoUrl;
+  String? get existingLogoUrl => isLogoRemovalRequested.value
+      ? null
+      : _editingEntity?.networkProfileLogoUrl;
+
+  void onLogoChanged(File? file) {
+    if (file != null) isLogoRemovalRequested.value = false;
+  }
+
+  void onLogoRemoved() {
+    if (_editingEntity?.networkProfileLogoUrl?.isNotEmpty ?? false) {
+      isLogoRemovalRequested.value = true;
+    }
+  }
 
   @override
   void onInit() {
@@ -168,7 +181,9 @@ class NetworkFormController extends GetxController {
         'network_address': addressController.text.trim().isEmpty
             ? null
             : addressController.text.trim(),
-        if (logo.value != null) '_network_logo_path': logo.value!.path,
+        if (logo.value != null) '_network_profile_logo_path': logo.value!.path,
+        if (isEditing && isLogoRemovalRequested.value && logo.value == null)
+          'network_profile_logo': null,
       };
       if (isEditing) {
         await updateNetwork(networkId: networkId!, payload: payload);

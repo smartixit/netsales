@@ -38,6 +38,7 @@ class PosFormController extends GetxController {
   final emailController = TextEditingController();
   final addressController = TextEditingController();
   final logo = ValueNotifier<File?>(null);
+  final isLogoRemovalRequested = false.obs;
   final AdministrativeLocationState locationState;
   final isLoading = false.obs;
   final isSaving = false.obs;
@@ -63,7 +64,18 @@ class PosFormController extends GetxController {
 
   bool get isEditing => posId != null;
 
-  String? get existingLogoUrl => _editingEntity?.posProfileLogoUrl;
+  String? get existingLogoUrl =>
+      isLogoRemovalRequested.value ? null : _editingEntity?.posProfileLogoUrl;
+
+  void onLogoChanged(File? file) {
+    if (file != null) isLogoRemovalRequested.value = false;
+  }
+
+  void onLogoRemoved() {
+    if (_editingEntity?.posProfileLogoUrl?.isNotEmpty ?? false) {
+      isLogoRemovalRequested.value = true;
+    }
+  }
 
   @override
   void onInit() {
@@ -166,7 +178,9 @@ class PosFormController extends GetxController {
         'pos_address': addressController.text.trim().isEmpty
             ? null
             : addressController.text.trim(),
-        if (logo.value != null) '_pos_logo_path': logo.value!.path,
+        if (logo.value != null) '_pos_profile_logo_path': logo.value!.path,
+        if (isEditing && isLogoRemovalRequested.value && logo.value == null)
+          'pos_profile_logo': null,
       };
       if (isEditing) {
         await updatePos(posId: posId!, payload: payload);

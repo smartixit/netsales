@@ -40,7 +40,7 @@ class InvoiceModel extends InvoiceEntity {
       final net = json['network'] as Map<String, dynamic>;
       networkName = net['network_name'] as String?;
       networkPhone = net['network_phone_number'] as String?;
-      networkLogo = (net['network_profile_logo'] ?? net['logo_url']) as String?;
+      networkLogo = net['network_profile_logo'] as String?;
     }
 
     String? posName;
@@ -50,7 +50,7 @@ class InvoiceModel extends InvoiceEntity {
       final p = json['pos'] as Map<String, dynamic>;
       posName = p['pos_name'] as String?;
       posPhone = p['pos_phone_number'] as String?;
-      posLogo = (p['pos_profile_logo'] ?? p['logo_url']) as String?;
+      posLogo = p['pos_profile_logo'] as String?;
     }
 
     String? createdByName;
@@ -90,10 +90,10 @@ class InvoiceModel extends InvoiceEntity {
       networkName: networkName ?? json['network_name'] as String?,
       networkPhoneNumber:
           networkPhone ?? json['network_phone_number'] as String?,
-      networkLogo: networkLogo ?? json['network_logo'] as String?,
+      networkLogo: networkLogo ?? json['network_profile_logo'] as String?,
       posName: posName ?? json['pos_name'] as String?,
       posPhoneNumber: posPhone ?? json['pos_phone_number'] as String?,
-      posLogo: posLogo ?? json['pos_logo'] as String?,
+      posLogo: posLogo ?? json['pos_profile_logo'] as String?,
       createdByName: createdByName,
       items: itemsList,
       createdAt: json['created_at'] as String?,

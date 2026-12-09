@@ -146,6 +146,7 @@ class NetworkDirectoryController extends GetxController {
     loadMoreError.value = null;
     isLoadingMore.value = false;
     errorMessage.value = null;
+    networks.clear();
     isLoading.value = true;
     _requestInFlight = true;
     try {
