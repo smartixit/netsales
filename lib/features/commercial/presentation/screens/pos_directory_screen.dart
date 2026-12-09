@@ -67,7 +67,7 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                           icon: Icons.add_rounded,
                           tooltip: 'إنشاء نقطة بيع',
                           size: AppButtonSize.small,
-                          backgroundColor: colors.executiveGoldAccent,
+                          backgroundColor: colors.primary,
                           foregroundColor: colors.onPrimary,
                           onPressed: () async {
                             await Get.toNamed<dynamic>(

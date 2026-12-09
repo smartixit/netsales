@@ -129,8 +129,6 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
                 onPressed: onEdit,
                 tooltip: 'تحديث البيانات',
                 size: AppButtonSize.small,
-                dimension: 40,
-                iconSize: 18,
                 // Use the same semantic colors as CustomButton.secondary.
                 backgroundColor: colors.secondaryContainer,
                 foregroundColor: colors.onSecondaryContainer,
@@ -141,8 +139,6 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
                 onPressed: onDelete,
                 tooltip: 'نقل إلى المحذوفات',
                 size: AppButtonSize.small,
-                dimension: 40,
-                iconSize: 18,
                 backgroundColor: colors.errorContainer,
                 foregroundColor: colors.onErrorContainer,
               ),
