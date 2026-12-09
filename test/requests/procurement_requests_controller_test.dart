@@ -463,19 +463,16 @@ void main() {
       expect(ordersController.canDeleteOrder, isFalse);
     });
 
-    test(
-      'POS roles without requests.report use loaded request counts without calling the summary endpoint',
-      () async {
-        await ordersController.loadInitialData();
+    test('POS roles without requests.report use loaded request counts without calling the summary endpoint', () async {
+      await ordersController.loadInitialData();
 
-        expect(ordersController.canViewRequestSummary, isFalse);
-        expect(mockRequestRepo.requestSummaryCalls, 0);
-        expect(ordersController.statusSummary.value, isNull);
-        expect(ordersController.totalOrdersCount, 2);
-        expect(ordersController.pendingOrdersCount, 1);
-        expect(ordersController.approvedOrdersCount, 1);
-      },
-    );
+      expect(ordersController.canViewRequestSummary, isFalse);
+      expect(mockRequestRepo.requestSummaryCalls, 0);
+      expect(ordersController.statusSummary.value, isNull);
+      expect(ordersController.totalOrdersCount, 2);
+      expect(ordersController.pendingOrdersCount, 1);
+      expect(ordersController.approvedOrdersCount, 1);
+    });
 
     test(
       'duplicate POS request mutations are ignored while one is active',

@@ -15,12 +15,15 @@ void main() {
 
   tearDown(Get.reset);
 
-  test('shared request dependencies do not register a workspace controller', () {
-    ProcurementRequestBinding().dependencies();
+  test(
+    'shared request dependencies do not register a workspace controller',
+    () {
+      ProcurementRequestBinding().dependencies();
 
-    expect(Get.isPrepared<NetworkProcurementReviewController>(), isFalse);
-    expect(Get.isPrepared<PosProcurementOrdersController>(), isFalse);
-  });
+      expect(Get.isPrepared<NetworkProcurementReviewController>(), isFalse);
+      expect(Get.isPrepared<PosProcurementOrdersController>(), isFalse);
+    },
+  );
 
   test('POS workspace registers the POS procurement controller only', () {
     PosWorkspaceBinding().dependencies();
@@ -37,10 +40,13 @@ void main() {
     expect(Get.isPrepared<PosProcurementOrdersController>(), isTrue);
   });
 
-  test('network review binding registers its controller with shared dependencies', () {
-    NetworkProcurementReviewBinding().dependencies();
+  test(
+    'network review binding registers its controller with shared dependencies',
+    () {
+      NetworkProcurementReviewBinding().dependencies();
 
-    expect(Get.isPrepared<NetworkProcurementReviewController>(), isTrue);
-    expect(Get.isPrepared<PosProcurementOrdersController>(), isFalse);
-  });
+      expect(Get.isPrepared<NetworkProcurementReviewController>(), isTrue);
+      expect(Get.isPrepared<PosProcurementOrdersController>(), isFalse);
+    },
+  );
 }

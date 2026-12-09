@@ -28,8 +28,8 @@ class NetworkProcurementReviewBinding extends Bindings {
         getPackagesUseCase: Get.find<GetPackagesUseCase>(),
         getEffectivePackageDiscountsForPosUseCase:
             Get.isRegistered<GetEffectivePackageDiscountsForPosUseCase>()
-                ? Get.find<GetEffectivePackageDiscountsForPosUseCase>()
-                : null,
+            ? Get.find<GetEffectivePackageDiscountsForPosUseCase>()
+            : null,
         getRequestDetailsUseCase: Get.find<GetRequestDetailsUseCase>(),
         getMyNetworksUseCase: Get.find<GetMyNetworksUseCase>(),
         getRequestStatusSummaryUseCase:
