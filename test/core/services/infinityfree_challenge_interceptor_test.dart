@@ -727,7 +727,7 @@ void main() {
         if (request.method == 'POST' && request.uri == uploadUri) {
           expect(body, isNotNull);
           expect(
-            request.header('Cookie') ?? '',
+            _headerValue(request.headers, 'Cookie') ?? '',
             contains('__test=e84330a69c6df373fc2fd2a2827a5f0d'),
           );
           return _json('{"success":true}', 200);
