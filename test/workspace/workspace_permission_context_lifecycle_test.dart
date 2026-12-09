@@ -27,6 +27,7 @@ import 'package:netsales/features/workspace/domain/repositories/network_workspac
 import 'package:netsales/features/workspace/domain/usecases/get_network_workspace_overview_use_case.dart';
 import 'package:netsales/features/workspace/presentation/controllers/network_workspace_controller.dart';
 import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
+import 'package:netsales/features/workspace/presentation/controllers/workspace_entity_picker_controller.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 const _network = NetworkEntity(
@@ -155,6 +156,12 @@ void main() {
 
     final repository = _PendingCommercialRepository()
       ..networkResult = Completer<List<NetworkEntity>>();
+    final picker = WorkspaceEntityPickerController(
+      getMyNetworksUseCase: GetMyNetworksUseCase(repository),
+      getMyPosUseCase: GetMyPosUseCase(repository),
+    );
+    expect(picker.canViewNetworks, isFalse);
+
     final controller = NetworkWorkspaceController(
       getMyNetworksUseCase: GetMyNetworksUseCase(repository),
       getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
@@ -164,6 +171,7 @@ void main() {
 
     final loading = controller.loadWorkspace();
 
+    expect(picker.canViewNetworks, isFalse);
     expect(PermissionService.to.hasWorkspaceContext, isFalse);
     expect(PermissionService.to.can(AppPermissions.posView), isFalse);
     expect(PermissionService.to.can(AppPermissions.networksView), isFalse);
@@ -172,6 +180,7 @@ void main() {
     await loading;
 
     expect(controller.selectedNetworkId.value, 10);
+    expect(picker.canViewNetworks, isTrue);
     expect(PermissionService.to.can(AppPermissions.networksView), isTrue);
     expect(PermissionService.to.can(AppPermissions.networksCreate), isTrue);
     expect(PermissionService.to.can(AppPermissions.posView), isFalse);
@@ -186,6 +195,13 @@ void main() {
 
     final repository = _PendingCommercialRepository()
       ..posResult = Completer<List<PosEntity>>();
+    final picker = WorkspaceEntityPickerController(
+      getMyNetworksUseCase: GetMyNetworksUseCase(repository),
+      getMyPosUseCase: GetMyPosUseCase(repository),
+    );
+    expect(picker.canViewNetworks, isFalse);
+    expect(picker.canViewPos, isFalse);
+
     final controller = PosWorkspaceController(
       getMyPosUseCase: GetMyPosUseCase(repository),
       getPosNetworksListUseCase: GetPosNetworksListUseCase(repository),
@@ -199,6 +215,8 @@ void main() {
 
     final loading = controller.loadPosTenants();
 
+    expect(picker.canViewNetworks, isFalse);
+    expect(picker.canViewPos, isFalse);
     expect(PermissionService.to.hasWorkspaceContext, isFalse);
     expect(PermissionService.to.can(AppPermissions.networksView), isFalse);
     expect(PermissionService.to.can(AppPermissions.posView), isFalse);
@@ -207,6 +225,8 @@ void main() {
     await loading;
 
     expect(controller.activePos.value?.posId, 20);
+    expect(picker.canViewPos, isTrue);
+    expect(picker.canViewNetworks, isFalse);
     expect(PermissionService.to.can(AppPermissions.posView), isTrue);
     expect(PermissionService.to.can(AppPermissions.posCreate), isTrue);
     expect(PermissionService.to.can(AppPermissions.networksView), isFalse);
