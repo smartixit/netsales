@@ -12,8 +12,8 @@ import 'package:netsales/features/invoices/domain/usecases/get_network_invoices_
 import 'package:netsales/features/invoices/presentation/controllers/base_invoices_controller.dart';
 import 'package:netsales/features/invoices/presentation/controllers/network_invoices_controller.dart';
 import 'package:netsales/features/invoices/presentation/screens/invoices_screen.dart';
-import 'package:netsales/widgets/cards/custom_executive_transaction_card_skeleton.dart';
 import 'package:netsales/features/invoices/presentation/widgets/invoice_card.dart';
+import 'package:netsales/widgets/cards/custom_executive_transaction_card_skeleton.dart';
 
 class _InvoiceRepository implements InvoiceRepository {
   final Completer<PaginatedList<InvoiceEntity>> pendingResult = Completer();
