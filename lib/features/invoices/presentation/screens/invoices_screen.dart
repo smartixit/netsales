@@ -88,7 +88,7 @@ class InvoicesScreen extends GetView<BaseInvoicesController> {
               controller.selectedSaleType.value != null ||
               controller.searchQuery.value.trim().isNotEmpty;
 
-          if (isLoading) {
+          if (isLoading && isEmpty) {
             return SliverToBoxAdapter(
               child: CustomStateView.loading(
                 presentation: CustomStatePresentation.skeletonOnly,
