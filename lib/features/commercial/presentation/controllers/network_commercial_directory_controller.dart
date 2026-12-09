@@ -439,18 +439,24 @@ class NetworkCommercialDirectoryController
   String get scopeFilterLabel => 'تصفية بحسب الشبكة';
 
   @override
-  List<CustomSearchFilterOption<int?>> get scopeFilterOptions =>
-      initialNetworkId != null || authorizedNetworks.length <= 1
-      ? const []
-      : authorizedNetworks
-            .map(
-              (network) => CustomSearchFilterOption<int?>(
-                label: network.networkName,
-                value: network.networkId,
-                icon: Icons.hub_rounded,
-              ),
-            )
-            .toList(growable: false);
+  List<CustomSearchFilterOption<int?>> get scopeFilterOptions {
+    // Read the RxList before the fixed-scope guard so callers inside Obx
+    // always establish a reactive dependency, including scoped routes.
+    final authorizedNetworkCount = authorizedNetworks.length;
+    if (initialNetworkId != null || authorizedNetworkCount <= 1) {
+      return const [];
+    }
+
+    return authorizedNetworks
+        .map(
+          (network) => CustomSearchFilterOption<int?>(
+            label: network.networkName,
+            value: network.networkId,
+            icon: Icons.hub_rounded,
+          ),
+        )
+        .toList(growable: false);
+  }
 
   @override
   void onScopeFilterChanged(int? id) => onNetworkFilterChanged(id);
