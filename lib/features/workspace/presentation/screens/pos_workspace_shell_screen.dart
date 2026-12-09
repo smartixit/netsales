@@ -94,8 +94,9 @@ class PosWorkspaceShell extends GetView<PosWorkspaceController> {
           rolePresentation: controller.rolePresentation,
           entityLogo: controller.entityLogo,
           entityInitials: controller.entityInitials,
-          onProfileTap: controller.openProfile,
-          onEntityPickerTap: () => const WorkspaceEntityPickerCoordinator().open(context, AppWorkspace.pos),
+          onProfileTap: controller.openPosEntityDirectory,
+          onEntityPickerTap: () => const WorkspaceEntityPickerCoordinator()
+              .open(context, AppWorkspace.pos),
         ),
         items: items,
         mobileItems: items.take(4).toList(growable: false),

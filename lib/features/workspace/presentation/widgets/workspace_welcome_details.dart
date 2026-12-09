@@ -79,7 +79,7 @@ class WorkspaceWelcomeDetails extends StatelessWidget {
           ],
         ),
 
-        AppSpacing.vSm,
+        AppSpacing.vXxs,
 
         // 2. بطاقة هوية القائد والأفاتار مع الترحيب الزمني الموحد
         Row(

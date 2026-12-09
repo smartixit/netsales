@@ -57,9 +57,7 @@ class CustomAvatarBadge extends StatelessWidget {
     // Resolve corner radii against the actual outer size before insetting.
     // Deflating the RRect keeps the inner contour geometrically aligned with
     // the outer frame, including asymmetric and elliptical corner radii.
-    final outerRRect = effectiveRadius.toRRect(
-      Offset.zero & Size(dim, dim),
-    );
+    final outerRRect = effectiveRadius.toRRect(Offset.zero & Size(dim, dim));
     final innerRRect = outerRRect.deflate(borderWidth);
     final innerRadius = BorderRadius.only(
       topLeft: innerRRect.tlRadius,
