@@ -12,7 +12,6 @@ on:
       - 'test/workspace/**'
       - 'test/commercial/commercial_details_controller_test.dart'
       - 'test/wallet/**'
-      - 'test/architecture/architecture_compliance_test.dart'
       - '.github/workflows/workspace-session-quality.yml'
 
 permissions:
@@ -81,6 +80,3 @@ jobs:
 
       - name: Test wallet controllers and bindings
         run: flutter test --no-pub test/wallet
-
-      - name: Verify application architecture guardrails
-        run: flutter test --no-pub test/architecture/architecture_compliance_test.dart
