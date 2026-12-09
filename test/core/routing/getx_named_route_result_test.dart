@@ -18,9 +18,7 @@ void main() {
                 body: Center(
                   child: ElevatedButton(
                     onPressed: () async {
-                      result = await Get.toNamed<dynamic>(
-                        '/navigation-result',
-                      );
+                      result = await Get.toNamed<dynamic>('/navigation-result');
                     },
                     child: const Text('Open result page'),
                   ),
