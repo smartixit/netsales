@@ -42,6 +42,7 @@ void main() {
   testWidgets(
     'network edit icon is shown in the identity hero only when canEdit is true',
     (tester) async {
+      var editCount = 0;
       await tester.pumpWidget(
         buildTestable(
           NetworkDetailsContent(
@@ -84,19 +85,22 @@ void main() {
             onOpenWallet: noop,
             onOpenRelationships: noop,
             onOpenMembers: noop,
-            onEdit: noop,
+            onEdit: () => editCount++,
             onDelete: noop,
           ),
         ),
       );
 
       expect(find.byTooltip('تحديث البيانات'), findsOneWidget);
+      await tester.tap(find.byTooltip('تحديث البيانات'));
+      expect(editCount, 1);
     },
   );
 
   testWidgets(
     'POS edit icon is shown in the identity hero only when canEdit is true',
     (tester) async {
+      var editCount = 0;
       await tester.pumpWidget(
         buildTestable(
           PosDetailsContent(
@@ -139,13 +143,15 @@ void main() {
             onOpenWallet: noop,
             onOpenRelationships: noop,
             onOpenMembers: noop,
-            onEdit: noop,
+            onEdit: () => editCount++,
             onDelete: noop,
           ),
         ),
       );
 
       expect(find.byTooltip('تحديث البيانات'), findsOneWidget);
+      await tester.tap(find.byTooltip('تحديث البيانات'));
+      expect(editCount, 1);
     },
   );
 }
