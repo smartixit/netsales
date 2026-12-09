@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,6 +16,8 @@ import 'package:netsales/widgets/cards/custom_executive_transaction_card_skeleto
 import 'package:netsales/features/invoices/presentation/widgets/invoice_card.dart';
 
 class _InvoiceRepository implements InvoiceRepository {
+  final Completer<PaginatedList<InvoiceEntity>> pendingResult = Completer();
+
   @override
   Future<PaginatedList<InvoiceEntity>> getInvoices({
     int? networkId,
@@ -25,12 +29,8 @@ class _InvoiceRepository implements InvoiceRepository {
     String? toDate,
     String? cursor,
     int? perPage,
-  }) async {
-    return PaginatedList<InvoiceEntity>(
-      items: const [],
-      nextCursor: null,
-      prevCursor: null,
-    );
+  }) {
+    return pendingResult.future;
   }
 
   @override
@@ -45,10 +45,9 @@ void main() {
   testWidgets(
     'shows the shared skeleton while refreshing even when previous invoices exist',
     (tester) async {
+      final repository = _InvoiceRepository();
       final controller = NetworkInvoicesController(
-        getNetworkInvoicesUseCase: GetNetworkInvoicesUseCase(
-          _InvoiceRepository(),
-        ),
+        getNetworkInvoicesUseCase: GetNetworkInvoicesUseCase(repository),
       );
       controller.invoices.add(
         const InvoiceEntity(
@@ -80,6 +79,15 @@ void main() {
         findsOneWidget,
       );
       expect(find.byType(InvoiceCard), findsNothing);
+
+      repository.pendingResult.complete(
+        PaginatedList<InvoiceEntity>(
+          items: const [],
+          nextCursor: null,
+          prevCursor: null,
+        ),
+      );
+      await tester.pump();
     },
   );
 }
