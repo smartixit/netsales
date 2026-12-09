@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
+import 'package:netsales/core/routing/app_navigation.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/features/commercial/presentation/controllers/pos_directory_controller.dart';
@@ -70,7 +71,7 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                           backgroundColor: colors.executiveGoldAccent,
                           foregroundColor: colors.onPrimary,
                           onPressed: () async {
-                            final saved = await Get.toNamed<bool>(
+                            final saved = await AppNavigation.toNamedResult<bool>(
                               AppRoutes.posEntityCreate,
                             );
                             if (saved == true) {
@@ -201,7 +202,7 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                   onTap: controller.showArchived.value
                       ? null
                       : () async {
-                          await Get.toNamed<bool>(
+                          await AppNavigation.toNamedResult<bool>(
                             AppRoutes.posEntityDetails.replaceFirst(
                               ':id',
                               pos.posId.toString(),

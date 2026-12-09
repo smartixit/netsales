@@ -346,7 +346,7 @@ abstract final class AppPages {
     // ========================================================================
     // 6. مسارات الكيانات والعلاقات التجارية (Commercial Entities & Relationships)
     // ========================================================================
-    GetPage<bool?>(
+    GetPage<dynamic>(
       name: AppRoutes.networkEntityCreate,
       page: () => const NetworkFormScreen(),
       binding: BindingsBuilder<void>(() {
@@ -361,7 +361,7 @@ abstract final class AppPages {
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
-    GetPage<bool?>(
+    GetPage<dynamic>(
       name: AppRoutes.networkEntityEdit,
       page: () => const NetworkFormScreen(),
       binding: BindingsBuilder<void>(() {
@@ -376,7 +376,7 @@ abstract final class AppPages {
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
-    GetPage<bool?>(
+    GetPage<dynamic>(
       name: AppRoutes.networkEntityDetails,
       page: () => const NetworkDetailsScreen(),
       binding: BindingsBuilder<void>(() {
@@ -391,7 +391,7 @@ abstract final class AppPages {
         WorkspaceGuard(targetWorkspace: AppWorkspace.network),
       ],
     ),
-    GetPage<bool?>(
+    GetPage<dynamic>(
       name: AppRoutes.posEntityCreate,
       page: () => const PosFormScreen(),
       binding: BindingsBuilder<void>(() {
@@ -404,7 +404,7 @@ abstract final class AppPages {
         WorkspaceGuard(targetWorkspace: AppWorkspace.pos),
       ],
     ),
-    GetPage<bool?>(
+    GetPage<dynamic>(
       name: AppRoutes.posEntityEdit,
       page: () => const PosFormScreen(),
       binding: BindingsBuilder<void>(() {
@@ -417,7 +417,7 @@ abstract final class AppPages {
         WorkspaceGuard(targetWorkspace: AppWorkspace.pos),
       ],
     ),
-    GetPage<bool?>(
+    GetPage<dynamic>(
       name: AppRoutes.posEntityDetails,
       page: () => const PosDetailsScreen(),
       binding: BindingsBuilder<void>(() {

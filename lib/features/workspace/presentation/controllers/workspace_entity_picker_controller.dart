@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/app_workspace.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/routing/app_navigation.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/core/services/session_service.dart';
@@ -98,7 +99,7 @@ class WorkspaceEntityPickerController extends GetxController {
   Future<void> openNetworkCreation() async {
     if (!canCreateNetwork || isClosed) return;
     Get.back<void>();
-    final created = await Get.toNamed<bool>(AppRoutes.networkEntityCreate);
+    final created = await AppNavigation.toNamedResult<bool>(AppRoutes.networkEntityCreate);
     if (created == true && !isClosed) {
       await loadEntities(forceSkeleton: true);
     }
@@ -107,7 +108,7 @@ class WorkspaceEntityPickerController extends GetxController {
   Future<void> openPosCreation() async {
     if (!canCreatePos || isClosed) return;
     Get.back<void>();
-    final created = await Get.toNamed<bool>(AppRoutes.posEntityCreate);
+    final created = await AppNavigation.toNamedResult<bool>(AppRoutes.posEntityCreate);
     if (created == true && !isClosed) {
       await loadEntities(forceSkeleton: true);
     }

@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:netsales/core/routing/app_navigation.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
@@ -17,7 +18,7 @@ class CommercialEntityEditFlow {
   /// يفتح نموذج الشبكة ويعيد `true` فقط عند حفظ التعديلات فعلياً.
   static Future<bool> openNetwork(NetworkEntity network) async {
     final saved =
-        await Get.toNamed<bool>(
+        await AppNavigation.toNamedResult<bool>(
           AppRoutes.networkEntityEdit.replaceFirst(
             ':id',
             network.networkId.toString(),
@@ -34,7 +35,7 @@ class CommercialEntityEditFlow {
   /// يفتح نموذج نقطة البيع ويعيد `true` فقط عند حفظ التعديلات فعلياً.
   static Future<bool> openPos(PosEntity pos) async {
     final saved =
-        await Get.toNamed<bool>(
+        await AppNavigation.toNamedResult<bool>(
           AppRoutes.posEntityEdit.replaceFirst(':id', pos.posId.toString()),
           arguments: pos,
         ) ??

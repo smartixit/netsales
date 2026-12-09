@@ -192,8 +192,8 @@ void main() {
 
   tearDown(Get.reset);
 
-  group('Commercial entity route result contracts', () {
-    test('all Network/POS entity pages use the nullable bool result type', () {
+  group('Commercial entity route registration', () {
+    test('all Network/POS result routes are registered', () {
       const resultRoutes = [
         AppRoutes.networkEntityCreate,
         AppRoutes.networkEntityEdit,
@@ -208,11 +208,7 @@ void main() {
           (page) => page.name == routeName,
         );
 
-        expect(
-          route,
-          isA<GetPage<bool?>>(),
-          reason: '$routeName must match Get.toNamed<bool> result typing.',
-        );
+        expect(route.name, routeName);
       }
     });
   });
