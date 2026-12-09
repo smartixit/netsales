@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -40,18 +38,13 @@ const _pos = PosEntity(
 );
 
 class _PickerRepository implements CommercialRepository {
-  _PickerRepository({this.pendingNetworks, this.pendingPositions});
-
-  final Completer<List<NetworkEntity>>? pendingNetworks;
-  final Completer<List<PosEntity>>? pendingPositions;
-
   @override
   Future<List<NetworkEntity>> getMyNetworks() =>
-      pendingNetworks?.future ?? Future.value(const [_network]);
+      Future.value(const [_network]);
 
   @override
   Future<List<PosEntity>> getMyPos() =>
-      pendingPositions?.future ?? Future.value(const [_pos]);
+      Future.value(const [_pos]);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
