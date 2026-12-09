@@ -64,8 +64,9 @@ class ProfileRemoteDataSourceImpl implements ProfileRemoteDataSource {
     required int userId,
     required UpdateProfileRequestModel body,
   }) async {
-    final dynamic data =
-        body.hasAvatar ? await body.toFormData() : body.toJson();
+    final dynamic data = body.hasAvatar
+        ? await body.toFormData()
+        : body.toJson();
 
     final response = await ApiService.instance.put<Map<String, dynamic>>(
       ApiConstants.updateOwnProfile,

@@ -28,7 +28,11 @@ class UpdateAvatarParams extends ValueObject {
     required this.fileName,
   }) : _avatarBytes = Uint8List.fromList(avatarBytes) {
     if (_avatarBytes.isEmpty) {
-      throw ArgumentError.value(avatarBytes, 'avatarBytes', 'Must not be empty.');
+      throw ArgumentError.value(
+        avatarBytes,
+        'avatarBytes',
+        'Must not be empty.',
+      );
     }
     if (fileName.trim().isEmpty) {
       throw ArgumentError.value(fileName, 'fileName', 'Must not be empty.');
