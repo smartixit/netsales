@@ -31,12 +31,10 @@ class CommercialEntityEditFlow {
 
   /// يفتح نموذج نقطة البيع ويعيد `true` فقط عند حفظ التعديلات فعلياً.
   static Future<bool> openPos(PosEntity pos) async {
-    final saved =
-        await AppNavigation.toNamedResult<bool>(
-          AppRoutes.posEntityEdit.replaceFirst(':id', pos.posId.toString()),
-          arguments: pos,
-        ) ??
-        false;
+    final saved = await Get.toNamed<dynamic>(
+      AppRoutes.posEntityEdit.replaceFirst(':id', pos.posId.toString()),
+      arguments: pos,
+    );
     if (!saved) return false;
 
     await _refreshPosDirectories();
