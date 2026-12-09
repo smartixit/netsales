@@ -11,7 +11,7 @@ import 'package:netsales/features/expenses/presentation/bindings/expense_binding
 import 'package:netsales/features/invoices/presentation/bindings/invoice_binding.dart';
 import 'package:netsales/features/membership/presentation/bindings/membership_binding.dart';
 import 'package:netsales/features/profile/presentation/bindings/profile_binding.dart';
-import 'package:netsales/features/requests/presentation/bindings/procurement_request_binding.dart';
+import 'package:netsales/features/requests/presentation/bindings/network_procurement_review_binding.dart';
 import 'package:netsales/features/reports/presentation/bindings/operational_reports_binding.dart';
 import 'package:netsales/features/workspace/data/datasources/network_workspace_remote_data_source_impl.dart';
 import 'package:netsales/features/workspace/data/datasources/network_workspace_remote_data_source.dart';
@@ -43,7 +43,7 @@ class NetworkWorkspaceBinding extends Bindings {
     OperationalReportsBinding().dependencies();
     MembershipBinding().dependencies();
     ProfileBinding().dependencies();
-    ProcurementRequestBinding().dependencies();
+    NetworkProcurementReviewBinding().dependencies();
 
     registerLazyIfAbsent<NetworkWorkspaceRemoteDataSource>(
       () => const NetworkWorkspaceRemoteDataSourceImpl(),

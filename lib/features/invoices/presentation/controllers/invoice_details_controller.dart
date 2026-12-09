@@ -1,5 +1,6 @@
 import 'package:get/get.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/features/invoices/domain/entities/invoice_entity.dart';
 import 'package:netsales/features/invoices/domain/usecases/get_invoice_details_use_case.dart';
 import 'package:netsales/features/invoices/domain/usecases/invoice_document_use_case.dart';
@@ -62,6 +63,14 @@ class InvoiceDetailsController extends GetxController {
         loadInvoiceDetails(invoiceId);
       }
     }
+  }
+
+  /// فتح طلب التوريد المرتبط بهذه الفاتورة داخل مساحة العمل الحالية.
+  void openLinkedRequest() {
+    final requestId = invoice.value?.requestId;
+    if (requestId == null || requestId <= 0) return;
+
+    Get.toNamed<void>(AppRoutes.voucherRequestDetails, arguments: requestId);
   }
 
   Future<void> loadInvoiceDetails(int invoiceId) async {

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/features/requests/presentation/controllers/base_procurement_orders_controller.dart';
+import 'package:netsales/features/requests/presentation/controllers/network_procurement_review_controller.dart';
+import 'package:netsales/features/requests/presentation/controllers/pos_procurement_orders_controller.dart';
 import 'package:netsales/features/requests/presentation/widgets/procurement_order_card.dart';
 import 'package:netsales/widgets/cards/custom_page_hero_card.dart';
 import 'package:netsales/widgets/cards/custom_executive_transaction_card_skeleton.dart';
@@ -17,21 +19,23 @@ import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
 ///
 /// تجسد المعمارية المؤسسية النظيفة (Enterprise Clean Architecture):
 /// - كلاس واحد في ملف واحد بمسؤولية واحدة واضحة (One Public Class Per File).
-/// - واجهة تصريحية بحتة (Pure Declarative UI) خالية تماماً من منطق الأعمال والشروط المتفرعة.
-/// - تعتمد نمط الاستراتيجية (Strategy Pattern) باستهلاك العقد المعماري الموحد [BaseProcurementOrdersController]،
-///   بحيث تتكيف الشاشة تلقائياً وفق مساحة العمل المحقونة (مساحة الشبكة أو نقطة البيع) بدون تكرار سطر كود واحد.
-class ProcurementOrdersScreen extends GetView<BaseProcurementOrdersController> {
+/// - واجهة تصريحية بحتة (Pure Declarative UI) تترك منطق الطلبات لمتحكم مساحة العمل.
+/// - تحل المتحكم من النوع الصريح الذي تحدده مساحة الشاشة، مع مشاركة نفس تركيب الواجهة بين النطاقين.
+class ProcurementOrdersScreen extends StatelessWidget {
   const ProcurementOrdersScreen({
     super.key,
     this.embedded = false,
-    this.isNetwork,
+    this.isNetwork = false,
   });
 
   final bool embedded;
-  final bool? isNetwork;
+  final bool isNetwork;
 
   @override
   Widget build(BuildContext context) {
+    final BaseProcurementOrdersController controller = isNetwork
+        ? Get.find<NetworkProcurementReviewController>()
+        : Get.find<PosProcurementOrdersController>();
     final content = CustomRefreshablePage.slivers(
       embedded: embedded,
       onRefresh: controller.refreshOrders,
@@ -142,7 +146,7 @@ class ProcurementOrdersScreen extends GetView<BaseProcurementOrdersController> {
                   ),
                   request: request,
                   isExpanded: isExpanded,
-                  isNetworkView: controller.isNetworkView,
+                  isNetworkView: isNetwork,
                   onToggleExpand: () =>
                       controller.toggleAccordion(request.requestId),
                   onDetails: () => controller.openRequestDetails(request),

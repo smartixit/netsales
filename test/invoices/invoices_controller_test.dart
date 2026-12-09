@@ -1,4 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/enums/sale_type.dart';
 import 'package:netsales/core/models/paginated_list.dart';
 import 'package:netsales/features/invoices/domain/entities/direct_sale_invoice_item_input_entity.dart';
@@ -269,5 +272,119 @@ void main() {
       expect(controller.invoice.value!.remainingAmount, equals(2000.0));
       expect(controller.isLoading.value, isFalse);
     });
+
+    testWidgets(
+      'Linked request navigation works from network, POS, and invoice details',
+      (tester) async {
+        Get.testMode = true;
+        addTearDown(() => Get.testMode = false);
+        int? openedRequestId;
+
+        await tester.pumpWidget(
+          GetMaterialApp(
+            getPages: [
+              GetPage<void>(
+                name: AppRoutes.voucherRequestDetails,
+                page: () => Builder(
+                  builder: (_) {
+                    openedRequestId = Get.arguments as int?;
+                    return Scaffold(body: Text('request:$openedRequestId'));
+                  },
+                ),
+              ),
+            ],
+            home: const SizedBox.shrink(),
+          ),
+        );
+
+        const linkedInvoice = InvoiceEntity(
+          invoiceId: 90,
+          networkId: 1,
+          posId: 2,
+          requestId: 77,
+          invoiceTotalAmount: 1500,
+        );
+        final networkController = NetworkInvoicesController(
+          getNetworkInvoicesUseCase: getNetworkInvoicesUseCase,
+        );
+        final posController = PosInvoicesController(
+          getPosInvoicesUseCase: getPosInvoicesUseCase,
+        );
+        final detailsController = InvoiceDetailsController(
+          getInvoiceDetailsUseCase: getInvoiceDetailsUseCase,
+          invoiceDocumentUseCase: invoiceDocumentUseCase,
+        )..invoice.value = linkedInvoice;
+
+        networkController.openLinkedRequest(linkedInvoice);
+        await tester.pumpAndSettle();
+        expect(Get.currentRoute, AppRoutes.voucherRequestDetails);
+        expect(openedRequestId, 77);
+        expect(find.text('request:77'), findsOneWidget);
+
+        Get.back<void>();
+        await tester.pumpAndSettle();
+        openedRequestId = null;
+
+        posController.openLinkedRequest(linkedInvoice);
+        await tester.pumpAndSettle();
+        expect(Get.currentRoute, AppRoutes.voucherRequestDetails);
+        expect(openedRequestId, 77);
+        expect(find.text('request:77'), findsOneWidget);
+
+        Get.back<void>();
+        await tester.pumpAndSettle();
+        openedRequestId = null;
+
+        detailsController.openLinkedRequest();
+        await tester.pumpAndSettle();
+        expect(Get.currentRoute, AppRoutes.voucherRequestDetails);
+        expect(openedRequestId, 77);
+        expect(find.text('request:77'), findsOneWidget);
+
+        Get.back<void>();
+        await tester.pumpAndSettle();
+        networkController.onClose();
+        posController.onClose();
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      'Linked request navigation ignores invoices without a request id',
+      (tester) async {
+        Get.testMode = true;
+        addTearDown(() => Get.testMode = false);
+        await tester.pumpWidget(
+          GetMaterialApp(
+            getPages: [
+              GetPage<void>(
+                name: AppRoutes.voucherRequestDetails,
+                page: () => const Scaffold(body: Text('request details')),
+              ),
+            ],
+            home: const Scaffold(body: Text('invoice details')),
+          ),
+        );
+
+        final controller =
+            InvoiceDetailsController(
+                getInvoiceDetailsUseCase: getInvoiceDetailsUseCase,
+                invoiceDocumentUseCase: invoiceDocumentUseCase,
+              )
+              ..invoice.value = const InvoiceEntity(
+                invoiceId: 91,
+                networkId: 1,
+                posId: 2,
+                invoiceTotalAmount: 1000,
+              );
+
+        controller.openLinkedRequest();
+        await tester.pumpAndSettle();
+
+        expect(Get.currentRoute, isNot(AppRoutes.voucherRequestDetails));
+        expect(find.text('request details'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }

@@ -41,6 +41,7 @@ import 'package:netsales/features/catalog/presentation/screens/package_catalog_s
 import 'package:netsales/features/catalog/presentation/screens/package_details_screen.dart';
 import 'package:netsales/features/catalog/presentation/screens/package_form_screen.dart';
 import 'package:netsales/features/requests/presentation/bindings/procurement_request_binding.dart';
+import 'package:netsales/features/requests/presentation/bindings/network_procurement_review_binding.dart';
 import 'package:netsales/features/requests/presentation/bindings/pos_procurement_orders_binding.dart';
 import 'package:netsales/features/requests/presentation/bindings/pos_new_procurement_order_binding.dart';
 import 'package:netsales/features/requests/presentation/screens/pos_new_procurement_order_screen.dart';
@@ -643,7 +644,7 @@ abstract final class AppPages {
     GetPage(
       name: AppRoutes.supplyRequestsReview,
       page: () => const ProcurementOrdersScreen(isNetwork: true),
-      binding: ProcurementRequestBinding(),
+      binding: NetworkProcurementReviewBinding(),
       middlewares: [
         AuthGuard(),
         PermissionGuardMiddleware(

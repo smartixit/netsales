@@ -1,4 +1,7 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/role_scope.dart';
@@ -42,6 +45,7 @@ class MockRequestRepository implements RequestRepository {
   int rejectionCalls = 0;
   int cancelCalls = 0;
   int deleteCalls = 0;
+  int requestSummaryCalls = 0;
   int? lastRequestedNetworkId;
 
   MockRequestRepository(this.items);
@@ -51,6 +55,7 @@ class MockRequestRepository implements RequestRepository {
     int? networkId,
     int? posId,
   }) async {
+    requestSummaryCalls++;
     final filtered = items.where((r) {
       if (networkId != null && r.networkId != networkId) return false;
       if (posId != null && r.posId != posId) return false;
@@ -461,6 +466,17 @@ void main() {
       expect(ordersController.canDeleteOrder, isFalse);
     });
 
+    test('POS roles without requests.report use loaded request counts without calling the summary endpoint', () async {
+      await ordersController.loadInitialData();
+
+      expect(ordersController.canViewRequestSummary, isFalse);
+      expect(mockRequestRepo.requestSummaryCalls, 0);
+      expect(ordersController.statusSummary.value, isNull);
+      expect(ordersController.totalOrdersCount, 2);
+      expect(ordersController.pendingOrdersCount, 1);
+      expect(ordersController.approvedOrdersCount, 1);
+    });
+
     test(
       'duplicate POS request mutations are ignored while one is active',
       () async {
@@ -639,6 +655,34 @@ void main() {
         expect(controller.procurementCart, isEmpty);
       },
     );
+
+    testWidgets('POS request invoice link opens the purchase invoice route', (
+      tester,
+    ) async {
+      Get.testMode = true;
+      addTearDown(() => Get.testMode = false);
+      await tester.pumpWidget(
+        GetMaterialApp(
+          getPages: [
+            GetPage<void>(
+              name: AppRoutes.purchaseInvoiceDetails,
+              page: () => Scaffold(body: Text('invoice:${Get.arguments}')),
+            ),
+          ],
+          home: const SizedBox.shrink(),
+        ),
+      );
+
+      final navigation = ordersController.openInvoice(501);
+      await tester.pumpAndSettle();
+
+      expect(Get.currentRoute, AppRoutes.purchaseInvoiceDetails);
+      expect(find.text('invoice:501'), findsOneWidget);
+
+      Get.back<void>();
+      await tester.pumpAndSettle();
+      await navigation;
+    });
   });
 
   group('NetworkProcurementReviewController Tests (M6.2)', () {
@@ -787,6 +831,34 @@ void main() {
     test('rejectRequest with empty reason prevents mutation', () async {
       await controller.rejectRequest(1, '');
       expect(controller.requests.first.isPending, true);
+    });
+
+    testWidgets('Network request invoice link opens the sale invoice route', (
+      tester,
+    ) async {
+      Get.testMode = true;
+      addTearDown(() => Get.testMode = false);
+      await tester.pumpWidget(
+        GetMaterialApp(
+          getPages: [
+            GetPage<void>(
+              name: AppRoutes.saleInvoiceDetails,
+              page: () => Scaffold(body: Text('invoice:${Get.arguments}')),
+            ),
+          ],
+          home: const SizedBox.shrink(),
+        ),
+      );
+
+      final navigation = controller.openInvoice(502);
+      await tester.pumpAndSettle();
+
+      expect(Get.currentRoute, AppRoutes.saleInvoiceDetails);
+      expect(find.text('invoice:502'), findsOneWidget);
+
+      Get.back<void>();
+      await tester.pumpAndSettle();
+      await navigation;
     });
   });
 }

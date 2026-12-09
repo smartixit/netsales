@@ -198,6 +198,7 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
   final RxnInt expandedRequestId = RxnInt();
 
   int _requestListRevision = 0;
+  int _statusSummaryRevision = 0;
 
   @override
   bool get hasMore => nextCursor.value != null;
@@ -231,6 +232,9 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
 
   bool get canDeleteOrder =>
       PermissionService.to.can(AppPermissions.requestsDelete);
+
+  bool get canViewRequestSummary =>
+      PermissionService.to.can(AppPermissions.requestsReport);
 
   @override
   Future<void> refreshOrders() => Future.wait([
@@ -270,17 +274,37 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
   }
 
   Future<void> loadStatusSummary() async {
-    if (getRequestStatusSummaryUseCase == null) return;
+    final posId = selectedPosId.value;
+    final revision = ++_statusSummaryRevision;
+
+    if (getRequestStatusSummaryUseCase == null ||
+        posId == null ||
+        !canViewRequestSummary) {
+      statusSummary.value = null;
+      isLoadingSummary.value = false;
+      return;
+    }
+
     try {
       isLoadingSummary.value = true;
-      final summary = await getRequestStatusSummaryUseCase!(
-        posId: selectedPosId.value,
-      );
+      final summary = await getRequestStatusSummaryUseCase!(posId: posId);
+      if (isClosed ||
+          revision != _statusSummaryRevision ||
+          selectedPosId.value != posId) {
+        return;
+      }
       statusSummary.value = summary;
     } catch (_) {
-      // Fallback to local counts gracefully
+      // Roles without a usable summary response fall back to the loaded page.
+      if (!isClosed &&
+          revision == _statusSummaryRevision &&
+          selectedPosId.value == posId) {
+        statusSummary.value = null;
+      }
     } finally {
-      isLoadingSummary.value = false;
+      if (!isClosed && revision == _statusSummaryRevision) {
+        isLoadingSummary.value = false;
+      }
     }
   }
 
@@ -288,12 +312,20 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
     try {
       final posList = await getMyPosUseCase();
       myPosList.assignAll(posList);
-      selectedPosId.value = WorkspaceService.to.resolveActivePosId(
+      final resolvedPosId = WorkspaceService.to.resolveActivePosId(
         posList.map((pos) => pos.posId).toList(growable: false),
       );
+      if (selectedPosId.value != resolvedPosId) {
+        _statusSummaryRevision++;
+        statusSummary.value = null;
+      }
+      selectedPosId.value = resolvedPosId;
     } catch (_) {
+      _statusSummaryRevision++;
       myPosList.clear();
       selectedPosId.value = null;
+      statusSummary.value = null;
+      isLoadingSummary.value = false;
     }
   }
 

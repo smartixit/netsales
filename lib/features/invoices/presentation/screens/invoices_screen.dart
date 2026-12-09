@@ -145,6 +145,9 @@ class InvoicesScreen extends GetView<BaseInvoicesController> {
                   onToggleExpand: () =>
                       controller.toggleInvoiceExpansion(invoice.invoiceId),
                   onDetails: () => controller.openInvoiceDetails(invoice),
+                  onLinkedRequestTap: invoice.hasLinkedRequest
+                      ? () => controller.openLinkedRequest(invoice)
+                      : null,
                   onPrint: () => controller.printInvoice(invoice),
                   onShare: () => controller.shareInvoice(invoice),
                   actions: controller.buildCardActions(context, invoice),

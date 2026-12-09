@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/features/invoices/domain/entities/invoice_entity.dart';
 import 'package:netsales/widgets/cards/custom_kpi_card_data.dart';
 import 'package:netsales/widgets/inputs/custom_search_filter_option.dart';
@@ -78,6 +79,14 @@ abstract class BaseInvoicesController extends GetxController {
 
   /// الانتقال لشاشة تفاصيل الفاتورة
   void openInvoiceDetails(InvoiceEntity invoice);
+
+  /// الانتقال إلى طلب التوريد المرتبط بالفاتورة من مساحة العمل الحالية.
+  void openLinkedRequest(InvoiceEntity invoice) {
+    final requestId = invoice.requestId;
+    if (requestId == null || requestId <= 0) return;
+
+    Get.toNamed<void>(AppRoutes.voucherRequestDetails, arguments: requestId);
+  }
 
   /// طباعة الفاتورة مباشرة
   Future<void> printInvoice(InvoiceEntity invoice);
