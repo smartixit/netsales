@@ -164,6 +164,25 @@ void main() {
     },
   );
 
+  testWidgets('metric card handles unbounded horizontal constraints', (
+    tester,
+  ) async {
+    configureViewport(tester);
+
+    await tester.pumpWidget(
+      buildTestable(
+        const Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [CustomSkeleton.metricCard(height: 104)],
+        ),
+        Brightness.light,
+      ),
+    );
+
+    expect(tester.takeException(), isNull);
+    expect(find.byType(Shimmer), findsOneWidget);
+  });
+
   testWidgets('fills the available width when no width is supplied', (
     tester,
   ) async {

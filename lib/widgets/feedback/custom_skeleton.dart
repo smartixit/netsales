@@ -442,48 +442,47 @@ class CustomSkeleton extends StatelessWidget {
   );
 
   Widget _buildMetricCard(BuildContext context, AppColors colors) {
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            FractionallySizedBox(
-              widthFactor: .40,
-              child: _bar(colors, height: 9, radius: 4),
-            ),
-            _shape(
-              colors,
-              width: 22,
-              height: 22,
-              shape: CustomSkeletonShape.circle,
-            ),
-          ],
-        ),
-        const SizedBox(height: 13),
-        FractionallySizedBox(
-          widthFactor: .62,
-          child: _bar(colors, height: 20, radius: 5),
-        ),
-        const SizedBox(height: 8),
-        FractionallySizedBox(
-          widthFactor: .36,
-          child: _bar(colors, height: 8, radius: 4),
-        ),
-      ],
-    );
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final cardWidth =
+            width ??
+            (constraints.maxWidth.isFinite ? constraints.maxWidth : 184);
 
-    return SizedBox(
-      width: width,
-      height: height ?? 88,
-      child: _surface(
-        colors,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: _animate(context, content, colors),
-        ),
-      ),
+        final content = Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                _bar(colors, width: 64, height: 9, radius: 4),
+                _shape(
+                  colors,
+                  width: 22,
+                  height: 22,
+                  shape: CustomSkeletonShape.circle,
+                ),
+              ],
+            ),
+            const SizedBox(height: 13),
+            _bar(colors, width: 96, height: 20, radius: 5),
+            const SizedBox(height: 8),
+            _bar(colors, width: 58, height: 8, radius: 4),
+          ],
+        );
+
+        return SizedBox(
+          width: cardWidth,
+          height: height ?? 88,
+          child: _surface(
+            colors,
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: _animate(context, content, colors),
+            ),
+          ),
+        );
+      },
     );
   }
 
