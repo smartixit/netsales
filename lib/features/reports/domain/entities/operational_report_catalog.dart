@@ -1,4 +1,4 @@
-import 'package:document_engine/document_engine.dart';
+import 'package:document_engine/document_engine_domain.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 
 class OperationalReportAccess {

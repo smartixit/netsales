@@ -17,6 +17,7 @@ on:
       - 'test/core/domain/**'
       - 'test/about_developer/**'
       - 'test/onboarding/**'
+      - 'test/reports/operational_report_document_artifact_mapper_test.dart'
       - 'pubspec.yaml'
       - 'pubspec.lock'
       - '.github/workflows/domain-architecture-quality.yml'
@@ -86,6 +87,9 @@ jobs:
 
       - name: Test Onboarding icon mapping
         run: flutter test --no-pub test/onboarding/onboarding_icon_mapper_test.dart
+
+      - name: Test report document artifact boundary mapping
+        run: flutter test --no-pub test/reports/operational_report_document_artifact_mapper_test.dart
 
       - name: Test About Developer screens
         run: flutter test --no-pub test/about_developer/about_developer_screen_test.dart

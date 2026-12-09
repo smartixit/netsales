@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -96,9 +95,12 @@ void main() {
           for (final match in importPattern.allMatches(content)) {
             final uri = match.group(1)!;
             final pathSegments = uri.split('/');
+            final isApprovedInternalContract =
+                uri == 'package:document_engine/document_engine_domain.dart';
             final isThirdPartyPackage =
                 uri.startsWith('package:') &&
-                !uri.startsWith('package:netsales/');
+                !uri.startsWith('package:netsales/') &&
+                !isApprovedInternalContract;
             final isCrossLayerImport =
                 pathSegments.contains('data') ||
                 pathSegments.contains('presentation');
@@ -118,6 +120,85 @@ void main() {
             'Domain must import only Dart SDK libraries and first-party NetSales code outside Data/Presentation. '
             'External packages, Flutter UI, and cross-layer imports are prohibited: $violations',
       );
+    });
+
+    test('Document engine domain contracts expose only pure Dart dependencies', () {
+      final packageLib = Directory('packages/document_engine/lib');
+      final entryPoint = File(
+        '${packageLib.path}/document_engine_domain.dart',
+      );
+      expect(
+        entryPoint.existsSync(),
+        isTrue,
+        reason: 'The dedicated pure-Dart document contract entry point is required.',
+      );
+
+      final packageRoot = packageLib.absolute.path;
+      final pending = <File>[entryPoint];
+      final visited = <String>{};
+      final violations = <String>[];
+      final importPattern = RegExp(
+        r"""^\s*(?:import|export)\s+['"]([^'"]+)['"]""",
+        multiLine: true,
+      );
+
+      while (pending.isNotEmpty) {
+        final file = pending.removeLast();
+        final absolutePath = file.absolute.path;
+        if (!absolutePath.startsWith(
+          '$packageRoot${Platform.pathSeparator}',
+        )) {
+          violations.add('${file.path} -> outside document_engine/lib');
+          continue;
+        }
+        if (!visited.add(absolutePath)) continue;
+
+        final content = file.readAsStringSync();
+        for (final match in importPattern.allMatches(content)) {
+          final uri = match.group(1)!;
+
+          if (uri.startsWith('dart:')) {
+            if (uri == 'dart:ui') {
+              violations.add('${file.path} -> $uri');
+            }
+            continue;
+          }
+
+          if (uri.startsWith('package:')) {
+            if (!uri.startsWith('package:document_engine/')) {
+              violations.add('${file.path} -> $uri');
+              continue;
+            }
+
+            final relativePath = uri.substring(
+              'package:document_engine/'.length,
+            );
+            final target = File('${packageLib.path}/$relativePath');
+            if (target.existsSync()) {
+              pending.add(target);
+            } else {
+              violations.add('${file.path} -> missing $uri');
+            }
+            continue;
+          }
+
+          final resolved = Uri.file(absolutePath).resolve(uri);
+          final target = File(resolved.toFilePath());
+          if (target.existsSync()) {
+            pending.add(target);
+          } else {
+            violations.add('${file.path} -> missing $uri');
+          }
+        }
+      }
+
+      expect(
+        violations,
+        isEmpty,
+        reason:
+            'The document_engine domain contract graph must not reach Flutter, PDF, platform, or third-party packages: $violations',
+      );
+      expect(visited, contains(entryPoint.absolute.path));
     });
 
     test('Component Placement Rule: presentation/screens/ across features must contain only *_screen.dart', () {

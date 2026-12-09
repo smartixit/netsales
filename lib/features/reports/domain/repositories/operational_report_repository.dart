@@ -1,17 +1,16 @@
+import 'dart:typed_data';
+import 'package:document_engine/document_engine_domain.dart';
+import 'package:netsales/core/models/paginated_list.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_catalog.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_document_artifact.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_document_preview.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_export.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_file_save_result.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_filter_display.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_operation_result.dart';
-import 'package:netsales/features/reports/domain/entities/operational_report_file_save_result.dart';
-
-import 'dart:typed_data';
-
-import 'package:netsales/core/models/paginated_list.dart';
-import 'package:netsales/features/reports/domain/entities/operational_report_export.dart';
-import 'package:netsales/features/reports/domain/entities/operational_report_catalog.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_record.dart';
-import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 import 'package:netsales/features/reports/domain/entities/operational_report_summary.dart';
-import 'package:document_engine/document_engine.dart';
-import 'package:netsales/features/reports/domain/entities/operational_report_document_preview.dart';
+import 'package:netsales/features/reports/domain/entities/operational_report_type.dart';
 
 abstract interface class OperationalReportRepository {
   Future<OperationalReportCatalog> getCatalog({
@@ -57,17 +56,17 @@ abstract interface class OperationalReportRepository {
   Future<OperationalReportExport> getExportStatus(String exportId);
 
   Future<bool> saveSummaryPdf({
-    required DocumentArtifact artifact,
+    required OperationalReportDocumentArtifact artifact,
     required String fileName,
   });
 
   Future<bool> shareSummaryPdf({
-    required DocumentArtifact artifact,
+    required OperationalReportDocumentArtifact artifact,
     required String fileName,
   });
 
   Future<bool> printSummaryPdf({
-    required DocumentArtifact artifact,
+    required OperationalReportDocumentArtifact artifact,
     required String fileName,
   });
 
