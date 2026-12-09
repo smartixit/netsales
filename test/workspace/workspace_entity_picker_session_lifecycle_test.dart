@@ -176,6 +176,15 @@ void main() {
       expect(find.text('إضافة شبكة أخرى'), findsNothing);
       expect(find.text('إدارة نقاط بيعي'), findsOneWidget);
       expect(find.text('إضافة نقطة بيع أخرى'), findsOneWidget);
+
+      // Even when the POS user browses the Network tab in the shared picker,
+      // Network-only management actions belong to the Network workspace and
+      // must stay hidden until that workspace is actually entered.
+      await tester.tap(find.text('شبكاتك'));
+      await tester.pump();
+      expect(find.text('شبكة الاختبار'), findsOneWidget);
+      expect(find.text('إدارة شبكاتي'), findsNothing);
+      expect(find.text('إضافة شبكة أخرى'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );
@@ -203,7 +212,7 @@ void main() {
       await _prepareServices(AppWorkspace.network);
       final picker = _createPicker(_PickerRepository());
 
-      picker.prepareForWorkspace(AppWorkspace.pos);
+      picker.selectWorkspaceSegment(1);
       expect(picker.selectedWorkspace, AppWorkspace.pos);
 
       // The Network capability may be removed from the authenticated user
