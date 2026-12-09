@@ -181,9 +181,9 @@ class NetworkFormController extends GetxController {
         'network_address': addressController.text.trim().isEmpty
             ? null
             : addressController.text.trim(),
-        if (logo.value != null) '_network_logo_path': logo.value!.path,
+        if (logo.value != null) '_network_profile_logo_path': logo.value!.path,
         if (isEditing && isLogoRemovalRequested.value && logo.value == null)
-          'network_logo': null,
+          'network_profile_logo': null,
       };
       if (isEditing) {
         await updateNetwork(networkId: networkId!, payload: payload);
