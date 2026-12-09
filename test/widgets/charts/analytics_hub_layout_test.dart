@@ -108,7 +108,7 @@ void main() {
     ),
   ];
 
-  const dashboardMetrics = [
+  final dashboardMetrics = [
     DashboardMetricData(
       id: 'sales',
       title: 'Sales',
