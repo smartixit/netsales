@@ -18,6 +18,7 @@ import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/commercial/domain/repositories/commercial_repository.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_networks_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
+import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
 import 'package:netsales/features/workspace/presentation/controllers/workspace_entity_picker_controller.dart';
 import 'package:netsales/features/workspace/presentation/widgets/workspace_entity_picker_sheet.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
@@ -184,7 +185,7 @@ void main() {
     'POS picker does not recreate a disposed POS workspace controller while Network is active',
     () async {
       await _prepareServices(AppWorkspace.network);
-      Get.lazyPut(
+      Get.lazyPut<PosWorkspaceController>(
         () => throw StateError(
           'An inactive POS workspace controller must not be recreated.',
         ),
