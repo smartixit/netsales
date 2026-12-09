@@ -34,6 +34,15 @@ on:
       - 'test/core/utils/color_resolver_test.dart'
       - 'test/widgets/charts/chart_advanced_options_test.dart'
       - 'test/workspace/network_workspace_dashboard_mapper_test.dart'
+      - 'lib/core/routing/app_navigation.dart'
+      - 'lib/core/routing/app_pages.dart'
+      - 'lib/features/commercial/presentation/flows/commercial_entity_edit_flow.dart'
+      - 'lib/features/commercial/presentation/screens/network_directory_screen.dart'
+      - 'lib/features/commercial/presentation/screens/pos_directory_screen.dart'
+      - 'lib/features/workspace/presentation/controllers/workspace_entity_picker_controller.dart'
+      - 'test/core/routing/app_navigation_test.dart'
+      - 'test/widgets/charts/analytics_hub_layout_test.dart'
+      - 'test/commercial/commercial_form_controller_test.dart'
 
 permissions:
   contents: write
