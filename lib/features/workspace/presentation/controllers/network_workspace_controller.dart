@@ -270,6 +270,7 @@ class NetworkWorkspaceController extends GetxController {
     networks.clear();
     overview.value = null;
     selectedNetworkId.value = null;
+    WorkspaceService.to.bindActiveMembership(RoleScope.network, null);
 
     try {
       final result = await getMyNetworksUseCase();
