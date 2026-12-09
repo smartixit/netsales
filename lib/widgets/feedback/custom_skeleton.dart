@@ -343,9 +343,11 @@ class CustomSkeleton extends StatelessWidget {
           0.0,
           cardHeight - verticalPadding,
         );
-        final verticalScale = (availableContentHeight / designedContentHeight)
-            .clamp(0.0, 1.0)
-            .toDouble();
+        final verticalScale =
+            (math.max(0.0, availableContentHeight - 1.0) /
+                    designedContentHeight)
+                .clamp(0.0, 1.0)
+                .toDouble();
         final contentWidth = cardWidth > 24 ? cardWidth - 24 : 0.0;
         final content = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
