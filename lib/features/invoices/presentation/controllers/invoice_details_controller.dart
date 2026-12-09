@@ -65,6 +65,17 @@ class InvoiceDetailsController extends GetxController {
     }
   }
 
+  /// فتح طلب التوريد المرتبط بهذه الفاتورة داخل مساحة العمل الحالية.
+  void openLinkedRequest() {
+    final requestId = invoice.value?.requestId;
+    if (requestId == null || requestId <= 0) return;
+
+    Get.toNamed<void>(
+      AppRoutes.voucherRequestDetails,
+      arguments: requestId,
+    );
+  }
+
   Future<void> loadInvoiceDetails(int invoiceId) async {
     isLoading.value = true;
     errorMessage.value = null;
