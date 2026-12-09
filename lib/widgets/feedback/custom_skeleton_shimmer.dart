@@ -39,8 +39,8 @@ class CustomSkeletonShimmer extends StatelessWidget {
         baseColor: baseColor ?? colors.skeletonBase,
         highlightColor: highlightColor ?? colors.skeletonHighlight,
         period: period ?? AppMotion.shimmer,
-        direction: direction ??
-            (isRtl ? ShimmerDirection.rtl : ShimmerDirection.ltr),
+        direction:
+            direction ?? (isRtl ? ShimmerDirection.rtl : ShimmerDirection.ltr),
         child: child,
       ),
     );

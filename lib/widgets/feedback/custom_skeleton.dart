@@ -191,7 +191,6 @@ class CustomSkeleton extends StatelessWidget {
          enabled: enabled,
        );
 
-
   const CustomSkeleton.contentCard({
     Key? key,
     double? width,
