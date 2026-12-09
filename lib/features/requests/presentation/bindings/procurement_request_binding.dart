@@ -29,8 +29,6 @@ import 'package:netsales/features/requests/domain/usecases/get_requests_use_case
 import 'package:netsales/features/requests/domain/usecases/reject_request_use_case.dart';
 import 'package:netsales/features/requests/domain/usecases/update_request_use_case.dart';
 import 'package:netsales/features/requests/domain/usecases/preview_request_modification_use_case.dart';
-import 'package:netsales/features/requests/presentation/controllers/base_procurement_orders_controller.dart';
-import 'package:netsales/features/requests/presentation/controllers/network_procurement_review_controller.dart';
 import 'package:netsales/features/requests/presentation/controllers/procurement_request_details_controller.dart';
 
 /// ربط التبعيات لدورة حياة طلبات التوريد والشراء (Milestone 6 Binding)
@@ -162,32 +160,7 @@ class ProcurementRequestBinding extends Bindings {
       fenix: true,
     );
 
-    // 4. Controllers
-    registerLazyIfAbsent<NetworkProcurementReviewController>(
-      () => NetworkProcurementReviewController(
-        getRequestsUseCase: Get.find<GetRequestsUseCase>(),
-        approveRequestUseCase: Get.find<ApproveRequestUseCase>(),
-        rejectRequestUseCase: Get.find<RejectRequestUseCase>(),
-        previewRequestModificationUseCase:
-            Get.find<PreviewRequestModificationUseCase>(),
-        getPackagesUseCase: Get.find<GetPackagesUseCase>(),
-        getEffectivePackageDiscountsForPosUseCase:
-            Get.isRegistered<GetEffectivePackageDiscountsForPosUseCase>()
-                ? Get.find<GetEffectivePackageDiscountsForPosUseCase>()
-                : null,
-        getRequestDetailsUseCase: Get.find<GetRequestDetailsUseCase>(),
-        getMyNetworksUseCase: Get.find<GetMyNetworksUseCase>(),
-        getRequestStatusSummaryUseCase:
-            Get.find<GetRequestStatusSummaryUseCase>(),
-      ),
-      fenix: true,
-    );
-
-    registerLazyIfAbsent<BaseProcurementOrdersController>(
-      () => Get.find<NetworkProcurementReviewController>(),
-      fenix: true,
-    );
-
+    // 4. Shared request details controller
     registerLazyIfAbsent<ProcurementRequestDetailsController>(
       () => ProcurementRequestDetailsController(
         getRequestDetailsUseCase: Get.find<GetRequestDetailsUseCase>(),
