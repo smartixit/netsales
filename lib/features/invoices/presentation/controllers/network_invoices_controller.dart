@@ -132,6 +132,7 @@ class NetworkInvoicesController extends BaseInvoicesController {
   @override
   Future<void> loadInvoices({bool isRefresh = false}) async {
     final revision = ++_invoiceRevision;
+    invoices.clear();
     final workspaceId = activeNetworkId;
     final search = searchQuery.value.trim();
     final paymentStatus = paymentStatusFilter.value;
