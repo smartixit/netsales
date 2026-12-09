@@ -70,7 +70,7 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                           backgroundColor: colors.executiveGoldAccent,
                           foregroundColor: colors.onPrimary,
                           onPressed: () async {
-                            await Get.toNamed<bool>(
+                            await Get.toNamed<dynamic>(
                               AppRoutes.networkEntityCreate,
                             );
 
@@ -180,7 +180,7 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                   onTap: controller.showArchived.value
                       ? null
                       : () async {
-                          await Get.toNamed<bool>(
+                          await Get.toNamed<dynamic>(
                             AppRoutes.networkEntityDetails.replaceFirst(
                               ':id',
                               network.networkId.toString(),

@@ -336,7 +336,26 @@ class CustomSkeleton extends StatelessWidget {
             width ??
             (constraints.maxWidth.isFinite ? constraints.maxWidth : 184);
 
-        final contentWidth = cardWidth > 24 ? cardWidth - 24 : 0.0;
+        final cardHeight = height ?? 88;
+        const cardPadding = 12.0;
+        const verticalPadding = cardPadding * 2;
+        const designedContentHeight = 71.0;
+
+        // The original content stack totals 71 logical pixels. Scale its
+        // vertical geometry as one unit when a compact card cannot fit it
+        // inside the fixed 12-pixel insets.
+        final availableContentHeight = math.max(
+          0.0,
+          cardHeight - verticalPadding,
+        );
+        final verticalScale =
+            (math.max(0.0, availableContentHeight - 1.0) /
+                    designedContentHeight)
+                .clamp(0.0, 1.0)
+                .toDouble();
+        final contentWidth = cardWidth > cardPadding * 2
+            ? cardWidth - cardPadding * 2
+            : 0.0;
         final content = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -344,29 +363,44 @@ class CustomSkeleton extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _bar(colors, width: contentWidth * .40, height: 9, radius: 4),
+                _bar(
+                  colors,
+                  width: contentWidth * .40,
+                  height: 9 * verticalScale,
+                  radius: 4,
+                ),
                 _shape(
                   colors,
-                  width: 22,
-                  height: 22,
+                  width: 22 * verticalScale,
+                  height: 22 * verticalScale,
                   shape: CustomSkeletonShape.circle,
                 ),
               ],
             ),
-            const SizedBox(height: 13),
-            _bar(colors, width: contentWidth * .62, height: 20, radius: 5),
-            const SizedBox(height: 8),
-            _bar(colors, width: contentWidth * .36, height: 8, radius: 4),
+            SizedBox(height: 13 * verticalScale),
+            _bar(
+              colors,
+              width: contentWidth * .62,
+              height: 20 * verticalScale,
+              radius: 5,
+            ),
+            SizedBox(height: 8 * verticalScale),
+            _bar(
+              colors,
+              width: contentWidth * .36,
+              height: 8 * verticalScale,
+              radius: 4,
+            ),
           ],
         );
 
         return SizedBox(
           width: cardWidth,
-          height: height ?? 88,
+          height: cardHeight,
           child: _surface(
             colors,
             child: Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.all(cardPadding),
               child: _animate(context, content, colors),
             ),
           ),

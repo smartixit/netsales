@@ -70,12 +70,10 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                           backgroundColor: colors.executiveGoldAccent,
                           foregroundColor: colors.onPrimary,
                           onPressed: () async {
-                            final saved = await Get.toNamed<bool>(
+                            await Get.toNamed<dynamic>(
                               AppRoutes.posEntityCreate,
                             );
-                            if (saved == true) {
-                              await controller.refreshDirectory();
-                            }
+                            await controller.refreshDirectory();
                           },
                         ),
                     ],
@@ -201,7 +199,7 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                   onTap: controller.showArchived.value
                       ? null
                       : () async {
-                          await Get.toNamed<bool>(
+                          await Get.toNamed<dynamic>(
                             AppRoutes.posEntityDetails.replaceFirst(
                               ':id',
                               pos.posId.toString(),

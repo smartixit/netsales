@@ -16,16 +16,14 @@ class CommercialEntityEditFlow {
 
   /// يفتح نموذج الشبكة ويعيد `true` فقط عند حفظ التعديلات فعلياً.
   static Future<bool> openNetwork(NetworkEntity network) async {
-    final saved =
-        await Get.toNamed<bool>(
-          AppRoutes.networkEntityEdit.replaceFirst(
-            ':id',
-            network.networkId.toString(),
-          ),
-          arguments: network,
-        ) ??
-        false;
-    if (!saved) return false;
+    final saved = await Get.toNamed<dynamic>(
+      AppRoutes.networkEntityEdit.replaceFirst(
+        ':id',
+        network.networkId.toString(),
+      ),
+      arguments: network,
+    );
+    if (saved != true) return false;
 
     await _refreshNetworkDirectories();
     return true;
@@ -33,13 +31,11 @@ class CommercialEntityEditFlow {
 
   /// يفتح نموذج نقطة البيع ويعيد `true` فقط عند حفظ التعديلات فعلياً.
   static Future<bool> openPos(PosEntity pos) async {
-    final saved =
-        await Get.toNamed<bool>(
-          AppRoutes.posEntityEdit.replaceFirst(':id', pos.posId.toString()),
-          arguments: pos,
-        ) ??
-        false;
-    if (!saved) return false;
+    final saved = await Get.toNamed<dynamic>(
+      AppRoutes.posEntityEdit.replaceFirst(':id', pos.posId.toString()),
+      arguments: pos,
+    );
+    if (saved != true) return false;
 
     await _refreshPosDirectories();
     return true;

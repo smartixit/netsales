@@ -50,14 +50,12 @@ class WorkspaceEntityPickerController extends GetxController {
   bool get canCreateNetwork =>
       PermissionService.to.can(AppPermissions.networksCreate);
 
-  bool get canCreatePos =>
-      PermissionService.to.can(AppPermissions.posCreate);
+  bool get canCreatePos => PermissionService.to.can(AppPermissions.posCreate);
 
   bool get canViewNetworks =>
       PermissionService.to.can(AppPermissions.networksView);
 
-  bool get canViewPos =>
-      PermissionService.to.can(AppPermissions.posView);
+  bool get canViewPos => PermissionService.to.can(AppPermissions.posView);
 
   bool get canAccessNetworkWorkspace =>
       WorkspaceService.to.hasNetworkWorkspace(SessionService.to.currentUser);
@@ -89,7 +87,8 @@ class WorkspaceEntityPickerController extends GetxController {
     if (selectedSegment.value < 0) selectedSegment.value = 0;
     final needsNetworkLoad =
         available.contains(AppWorkspace.network) && networks.isEmpty;
-    final needsPosLoad = available.contains(AppWorkspace.pos) && pointsOfSale.isEmpty;
+    final needsPosLoad =
+        available.contains(AppWorkspace.pos) && pointsOfSale.isEmpty;
     if ((needsNetworkLoad || needsPosLoad) && !isLoading.value) {
       unawaited(loadEntities());
     }
@@ -98,8 +97,8 @@ class WorkspaceEntityPickerController extends GetxController {
   Future<void> openNetworkCreation() async {
     if (!canCreateNetwork || isClosed) return;
     Get.back<void>();
-    final created = await Get.toNamed<bool>(AppRoutes.networkEntityCreate);
-    if (created == true && !isClosed) {
+    await Get.toNamed<dynamic>(AppRoutes.networkEntityCreate);
+    if (!isClosed) {
       await loadEntities(forceSkeleton: true);
     }
   }
@@ -107,8 +106,8 @@ class WorkspaceEntityPickerController extends GetxController {
   Future<void> openPosCreation() async {
     if (!canCreatePos || isClosed) return;
     Get.back<void>();
-    final created = await Get.toNamed<bool>(AppRoutes.posEntityCreate);
-    if (created == true && !isClosed) {
+    await Get.toNamed<dynamic>(AppRoutes.posEntityCreate);
+    if (!isClosed) {
       await loadEntities(forceSkeleton: true);
     }
   }
