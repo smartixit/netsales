@@ -1,4 +1,5 @@
 import 'dart:io';
+
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -124,9 +125,7 @@ void main() {
 
     test('Document engine domain contracts expose only pure Dart dependencies', () {
       final packageLib = Directory('packages/document_engine/lib');
-      final entryPoint = File(
-        '${packageLib.path}/document_engine_domain.dart',
-      );
+      final entryPoint = File('${packageLib.path}/document_engine_domain.dart');
       expect(
         entryPoint.existsSync(),
         isTrue,
@@ -145,9 +144,7 @@ void main() {
       while (pending.isNotEmpty) {
         final file = pending.removeLast();
         final absolutePath = file.absolute.path;
-        if (!absolutePath.startsWith(
-          '$packageRoot${Platform.pathSeparator}',
-        )) {
+        if (!absolutePath.startsWith('$packageRoot${Platform.pathSeparator}')) {
           violations.add('${file.path} -> outside document_engine/lib');
           continue;
         }

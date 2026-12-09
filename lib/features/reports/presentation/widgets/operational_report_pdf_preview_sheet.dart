@@ -134,9 +134,10 @@ class OperationalReportPdfPreviewSheet extends StatelessWidget {
                     padding: EdgeInsets.all(AppSpacing.sm),
                   ),
                   DocumentArtifactPreview(
-                    artifact: OperationalReportDocumentArtifactMapper.toDocumentEngineArtifact(
-                      preview.artifact,
-                    ),
+                    artifact:
+                        OperationalReportDocumentArtifactMapper.toDocumentEngineArtifact(
+                          preview.artifact,
+                        ),
                     title: title,
                     padding: EdgeInsets.all(AppSpacing.sm),
                   ),

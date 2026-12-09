@@ -1,4 +1,5 @@
 import 'dart:typed_data';
+
 import 'package:document_engine/document_engine_domain.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
