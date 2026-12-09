@@ -1,0 +1,112 @@
+name: Workspace Session and Dependency Quality Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'lib/features/workspace/**'
+      - 'lib/features/commercial/presentation/controllers/pos_details_controller.dart'
+      - 'lib/features/wallet/presentation/controllers/pos_wallet_statement_controller.dart'
+      - 'lib/features/wallet/presentation/controllers/network_wallet_statement_controller.dart'
+      - 'test/workspace/**'
+      - 'test/commercial/commercial_details_controller_test.dart'
+      - 'test/wallet/**'
+      - 'test/architecture/architecture_compliance_test.dart'
+      - '.github/workflows/workspace-session-quality.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: workspace-session-quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  workspace-session-quality:
+    name: Format, analyze and test workspace session lifecycle
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout pull request source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Format changed Dart sources
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          mapfile -t dart_files < <(
+            git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
+          )
+          if (( ${#dart_files[@]} > 0 )); then
+            dart format "${dart_files[@]}"
+          fi
+
+      - name: Commit formatter corrections to the pull request branch
+        if: github.event_name == 'pull_request'
+        env:
+          PR_BRANCH: ${{ github.event.pull_request.head.ref }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          mapfile -t dart_files < <(
+            git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
+          )
+          if (( ${#dart_files[@]} > 0 )) && [[ -n "$(git status --porcelain)" ]]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -u -- "${dart_files[@]}"
+            git commit -m "style(workspace): format session lifecycle changes"
+            git push origin "HEAD:${PR_BRANCH}"
+          fi
+
+      - name: Verify Dart formatting
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          mapfile -t dart_files < <(
+            git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
+          )
+          if (( ${#dart_files[@]} > 0 )); then
+            dart format --output=none --set-exit-if-changed "${dart_files[@]}"
+          fi
+
+      - name: Analyze changed Dart sources
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          mapfile -t dart_files < <(
+            git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
+          )
+          if (( ${#dart_files[@]} > 0 )); then
+            flutter analyze --no-pub "${dart_files[@]}"
+          fi
+
+      - name: Test workspace session and dependency lifecycle
+        run: flutter test --no-pub test/workspace
+
+      - name: Test commercial detail controller integration
+        run: flutter test --no-pub test/commercial/commercial_details_controller_test.dart
+
+      - name: Test wallet controllers and bindings
+        run: flutter test --no-pub test/wallet
+
+      - name: Verify architecture guardrails
+        run: flutter test --no-pub test/architecture/architecture_compliance_test.dart
