@@ -77,10 +77,7 @@ void main() {
 
     await tester.pumpWidget(
       buildTestable(
-        const SizedBox(
-          width: 240,
-          child: CustomSkeleton(height: 16),
-        ),
+        const SizedBox(width: 240, child: CustomSkeleton(height: 16)),
         Brightness.light,
       ),
     );
