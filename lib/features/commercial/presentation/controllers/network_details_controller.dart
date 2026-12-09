@@ -26,6 +26,8 @@ class NetworkDetailsController extends GetxController {
   int? networkId;
   int _revision = 0;
 
+  // Keep the UI in sync with TenantPermissionService::allowsNetwork:
+  // mutating network capabilities are granted only while the network is ACTIVE.
   bool get canEdit =>
       network.value?.isActive == true &&
       PermissionService.to.can(AppPermissions.networksEdit);
