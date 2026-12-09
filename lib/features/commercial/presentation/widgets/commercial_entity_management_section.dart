@@ -31,8 +31,7 @@ class CommercialEntityManagementSection extends StatelessWidget {
                 ?.copyWith(fontWeight: FontWeight.w700),
           ),
           AppSpacing.vSm,
-          if (canDelete)
-            CustomButton.danger(
+          CustomButton.danger(
               text: 'نقل إلى المحذوفات',
               prefix: Icons.delete_outline_rounded,
               onPressed: onDelete,
