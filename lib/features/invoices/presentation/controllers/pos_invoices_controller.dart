@@ -237,6 +237,17 @@ class PosInvoicesController extends BaseInvoicesController {
   }
 
   @override
+  void openLinkedRequest(InvoiceEntity invoice) {
+    final requestId = invoice.requestId;
+    if (requestId == null || requestId <= 0) return;
+
+    Get.toNamed<void>(
+      AppRoutes.voucherRequestDetails,
+      arguments: requestId,
+    );
+  }
+
+  @override
   void openInvoiceDetails(InvoiceEntity invoice) {
     Get.toNamed<void>(
       AppRoutes.purchaseInvoiceDetails,
