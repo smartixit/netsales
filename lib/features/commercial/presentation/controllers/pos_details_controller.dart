@@ -122,8 +122,10 @@ class PosDetailsController extends GetxController {
     final currentPos = pos.value;
     if (currentPos == null || !canEdit) return;
 
-    final saved = await CommercialEntityEditFlow.openPos(currentPos);
-    if (saved) await load();
+    await CommercialEntityEditFlow.openPos(
+      currentPos,
+      onSaved: load,
+    );
   }
 
   Future<void> confirmDelete() async {
