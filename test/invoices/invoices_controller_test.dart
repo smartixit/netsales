@@ -288,9 +288,7 @@ void main() {
                 page: () => Builder(
                   builder: (_) {
                     openedRequestId = Get.arguments as int?;
-                    return Scaffold(
-                      body: Text('request:$openedRequestId'),
-                    );
+                    return Scaffold(body: Text('request:$openedRequestId'));
                   },
                 ),
               ),

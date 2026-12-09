@@ -466,19 +466,16 @@ void main() {
       expect(ordersController.canDeleteOrder, isFalse);
     });
 
-    test(
-      'POS roles without requests.report use loaded request counts without calling the summary endpoint',
-      () async {
-        await ordersController.loadInitialData();
+    test('POS roles without requests.report use loaded request counts without calling the summary endpoint', () async {
+      await ordersController.loadInitialData();
 
-        expect(ordersController.canViewRequestSummary, isFalse);
-        expect(mockRequestRepo.requestSummaryCalls, 0);
-        expect(ordersController.statusSummary.value, isNull);
-        expect(ordersController.totalOrdersCount, 2);
-        expect(ordersController.pendingOrdersCount, 1);
-        expect(ordersController.approvedOrdersCount, 1);
-      },
-    );
+      expect(ordersController.canViewRequestSummary, isFalse);
+      expect(mockRequestRepo.requestSummaryCalls, 0);
+      expect(ordersController.statusSummary.value, isNull);
+      expect(ordersController.totalOrdersCount, 2);
+      expect(ordersController.pendingOrdersCount, 1);
+      expect(ordersController.approvedOrdersCount, 1);
+    });
 
     test(
       'duplicate POS request mutations are ignored while one is active',
@@ -659,36 +656,33 @@ void main() {
       },
     );
 
-    testWidgets(
-      'POS request invoice link opens the purchase invoice route',
-      (tester) async {
-        Get.testMode = true;
-        addTearDown(() => Get.testMode = false);
-        await tester.pumpWidget(
-          GetMaterialApp(
-            getPages: [
-              GetPage<void>(
-                name: AppRoutes.purchaseInvoiceDetails,
-                page: () => Scaffold(
-                  body: Text('invoice:${Get.arguments}'),
-                ),
-              ),
-            ],
-            home: const SizedBox.shrink(),
-          ),
-        );
+    testWidgets('POS request invoice link opens the purchase invoice route', (
+      tester,
+    ) async {
+      Get.testMode = true;
+      addTearDown(() => Get.testMode = false);
+      await tester.pumpWidget(
+        GetMaterialApp(
+          getPages: [
+            GetPage<void>(
+              name: AppRoutes.purchaseInvoiceDetails,
+              page: () => Scaffold(body: Text('invoice:${Get.arguments}')),
+            ),
+          ],
+          home: const SizedBox.shrink(),
+        ),
+      );
 
-        final navigation = ordersController.openInvoice(501);
-        await tester.pumpAndSettle();
+      final navigation = ordersController.openInvoice(501);
+      await tester.pumpAndSettle();
 
-        expect(Get.currentRoute, AppRoutes.purchaseInvoiceDetails);
-        expect(find.text('invoice:501'), findsOneWidget);
+      expect(Get.currentRoute, AppRoutes.purchaseInvoiceDetails);
+      expect(find.text('invoice:501'), findsOneWidget);
 
-        Get.back<void>();
-        await tester.pumpAndSettle();
-        await navigation;
-      },
-    );
+      Get.back<void>();
+      await tester.pumpAndSettle();
+      await navigation;
+    });
   });
 
   group('NetworkProcurementReviewController Tests (M6.2)', () {
@@ -839,35 +833,32 @@ void main() {
       expect(controller.requests.first.isPending, true);
     });
 
-    testWidgets(
-      'Network request invoice link opens the sale invoice route',
-      (tester) async {
-        Get.testMode = true;
-        addTearDown(() => Get.testMode = false);
-        await tester.pumpWidget(
-          GetMaterialApp(
-            getPages: [
-              GetPage<void>(
-                name: AppRoutes.saleInvoiceDetails,
-                page: () => Scaffold(
-                  body: Text('invoice:${Get.arguments}'),
-                ),
-              ),
-            ],
-            home: const SizedBox.shrink(),
-          ),
-        );
+    testWidgets('Network request invoice link opens the sale invoice route', (
+      tester,
+    ) async {
+      Get.testMode = true;
+      addTearDown(() => Get.testMode = false);
+      await tester.pumpWidget(
+        GetMaterialApp(
+          getPages: [
+            GetPage<void>(
+              name: AppRoutes.saleInvoiceDetails,
+              page: () => Scaffold(body: Text('invoice:${Get.arguments}')),
+            ),
+          ],
+          home: const SizedBox.shrink(),
+        ),
+      );
 
-        final navigation = controller.openInvoice(502);
-        await tester.pumpAndSettle();
+      final navigation = controller.openInvoice(502);
+      await tester.pumpAndSettle();
 
-        expect(Get.currentRoute, AppRoutes.saleInvoiceDetails);
-        expect(find.text('invoice:502'), findsOneWidget);
+      expect(Get.currentRoute, AppRoutes.saleInvoiceDetails);
+      expect(find.text('invoice:502'), findsOneWidget);
 
-        Get.back<void>();
-        await tester.pumpAndSettle();
-        await navigation;
-      },
-    );
+      Get.back<void>();
+      await tester.pumpAndSettle();
+      await navigation;
+    });
   });
 }
