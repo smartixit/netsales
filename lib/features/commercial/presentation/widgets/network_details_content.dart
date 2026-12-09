@@ -99,6 +99,7 @@ class NetworkDetailsContent extends StatelessWidget {
             ),
           ),
           onCopyReference: onCopyReference,
+          onEdit: canEdit ? onEdit : null,
         ),
         if (actions.isNotEmpty) ...[
           AppSpacing.vMd,
@@ -119,13 +120,11 @@ class NetworkDetailsContent extends StatelessWidget {
           createdAt: network.formattedCreatedAt,
           updatedAt: network.formattedUpdatedAt,
         ),
-        if (canEdit || canDelete) ...[
+        if (canDelete) ...[
           AppSpacing.vMd,
           CommercialEntityManagementSection(
             entityLabel: 'الشبكة',
-            canEdit: canEdit,
             canDelete: canDelete,
-            onEdit: onEdit,
             onDelete: onDelete,
           ),
         ],
