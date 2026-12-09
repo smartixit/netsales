@@ -70,10 +70,7 @@ class InvoiceDetailsController extends GetxController {
     final requestId = invoice.value?.requestId;
     if (requestId == null || requestId <= 0) return;
 
-    Get.toNamed<void>(
-      AppRoutes.voucherRequestDetails,
-      arguments: requestId,
-    );
+    Get.toNamed<void>(AppRoutes.voucherRequestDetails, arguments: requestId);
   }
 
   Future<void> loadInvoiceDetails(int invoiceId) async {

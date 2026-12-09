@@ -241,10 +241,7 @@ class PosInvoicesController extends BaseInvoicesController {
     final requestId = invoice.requestId;
     if (requestId == null || requestId <= 0) return;
 
-    Get.toNamed<void>(
-      AppRoutes.voucherRequestDetails,
-      arguments: requestId,
-    );
+    Get.toNamed<void>(AppRoutes.voucherRequestDetails, arguments: requestId);
   }
 
   @override

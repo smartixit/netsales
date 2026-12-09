@@ -112,179 +112,179 @@ class InvoiceDetailsScreen extends GetView<InvoiceDetailsController> {
           ),
         ),
         body: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 760),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // 1. الترويسة القيادية بالعمق اللوني المتكيف (CustomDocumentDetailsHero)
-                  CustomDocumentDetailsHero(
-                    reference: displayReference,
-                    statusPresentation: statusPres,
-                    typePresentation: saleTypePres,
-                    dateLabel: invoice.formattedInvoiceDate,
-                    heroTitle: isNetworkPerspective
-                        ? 'فاتورة مبيعات كروت معتمدة'
-                        : 'فاتورة مشتريات كروت معتمدة',
-                    actorLabel:
-                        invoice.createdByName != null &&
-                            invoice.createdByName!.trim().isNotEmpty
-                        ? 'أُصدرت بواسطة: ${invoice.createdByName!.trim()}'
-                        : null,
-                    actorIcon: Icons.verified_user_outlined,
-                    actorColor: colors.emeraldDark,
-                    extraBadge: invoice.hasLinkedRequest
-                        ? CustomChip(
-                            label: 'طلب #${invoice.requestUuid}',
-                            icon: Icons.link_rounded,
-                            onTap: controller.openLinkedRequest,
-                            isCompact: true,
-                          )
-                        : null,
-                  ),
-                  AppSpacing.vMd,
-  
-                  // 2. شريط المؤشرات المالية والتشغيلية الموحد (CustomDocumentMetricsStrip)
-                  CustomDocumentMetricsStrip(
-                    metrics: [
-                      CustomMetricCardData(
-                        label: 'إجمالي الفاتورة',
-                        value: AmountFormatter.formatValue(
-                          invoice.invoiceTotalAmount,
-                        ),
-                        unit: 'ر.ي',
-                        icon: Icons.account_balance_wallet_rounded,
-                        accentColor: colors.primary,
-                        isPrimary: true,
-                        caption: 'القيمة الإجمالية',
+          alignment: Alignment.topCenter,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 760),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // 1. الترويسة القيادية بالعمق اللوني المتكيف (CustomDocumentDetailsHero)
+                CustomDocumentDetailsHero(
+                  reference: displayReference,
+                  statusPresentation: statusPres,
+                  typePresentation: saleTypePres,
+                  dateLabel: invoice.formattedInvoiceDate,
+                  heroTitle: isNetworkPerspective
+                      ? 'فاتورة مبيعات كروت معتمدة'
+                      : 'فاتورة مشتريات كروت معتمدة',
+                  actorLabel:
+                      invoice.createdByName != null &&
+                          invoice.createdByName!.trim().isNotEmpty
+                      ? 'أُصدرت بواسطة: ${invoice.createdByName!.trim()}'
+                      : null,
+                  actorIcon: Icons.verified_user_outlined,
+                  actorColor: colors.emeraldDark,
+                  extraBadge: invoice.hasLinkedRequest
+                      ? CustomChip(
+                          label: 'طلب #${invoice.requestUuid}',
+                          icon: Icons.link_rounded,
+                          onTap: controller.openLinkedRequest,
+                          isCompact: true,
+                        )
+                      : null,
+                ),
+                AppSpacing.vMd,
+
+                // 2. شريط المؤشرات المالية والتشغيلية الموحد (CustomDocumentMetricsStrip)
+                CustomDocumentMetricsStrip(
+                  metrics: [
+                    CustomMetricCardData(
+                      label: 'إجمالي الفاتورة',
+                      value: AmountFormatter.formatValue(
+                        invoice.invoiceTotalAmount,
                       ),
-                      CustomMetricCardData(
-                        label: 'المبلغ المدفوع',
-                        value: AmountFormatter.formatValue(invoice.paidAmount),
-                        unit: 'ر.ي',
-                        icon: Icons.payments_rounded,
-                        accentColor: colors.emeraldDeep,
-                        caption: 'سداد مقبوض',
-                      ),
-                      CustomMetricCardData(
-                        label: 'المبلغ المتبقي',
-                        value: AmountFormatter.formatValue(
-                          invoice.remainingAmount,
-                        ),
-                        unit: 'ر.ي',
-                        icon: Icons.pending_actions_rounded,
-                        accentColor: invoice.remainingAmount > 0
-                            ? colors.error
-                            : colors.onSurfaceVariant,
-                        caption: invoice.remainingAmount > 0
-                            ? 'مستحق السداد'
-                            : 'مسدد بالكامل',
-                      ),
-                      CustomMetricCardData(
-                        label: 'عدد الكروت',
-                        value: '${invoice.totalVouchers}',
-                        unit: 'كرت',
-                        icon: Icons.confirmation_number_rounded,
-                        accentColor: colors.skyAccent,
-                        caption: 'إجمالي الرصيد',
-                      ),
-                    ],
-                  ),
-                  AppSpacing.vMd,
-  
-                  // 3. بطاقة أطراف المعاملة المالية الرسمية (CustomDocumentPartiesCard)
-                  CustomDocumentPartiesCard(
-                    title: 'أطراف المعاملة المالية',
-                    badgeText: saleTypePres.label,
-                    firstParty: DocumentPartyData(
-                      roleLabel: 'الجهة المورّدة (مزود الشبكة)',
-                      name: invoice.displayNetworkName,
-                      phoneNumber: invoice.networkPhoneNumber,
-                      logoUrl: invoice.networkLogo,
+                      unit: 'ر.ي',
+                      icon: Icons.account_balance_wallet_rounded,
                       accentColor: colors.primary,
+                      isPrimary: true,
+                      caption: 'القيمة الإجمالية',
                     ),
-                    flowLabel: 'توريد ومبيعات كروت الإنترنت',
-                    secondParty: DocumentPartyData(
-                      roleLabel: 'الجهة المستفيدة (نقطة البيع)',
-                      name: invoice.displayPosName,
-                      phoneNumber: invoice.posPhoneNumber,
-                      logoUrl: invoice.posLogo,
+                    CustomMetricCardData(
+                      label: 'المبلغ المدفوع',
+                      value: AmountFormatter.formatValue(invoice.paidAmount),
+                      unit: 'ر.ي',
+                      icon: Icons.payments_rounded,
                       accentColor: colors.emeraldDeep,
+                      caption: 'سداد مقبوض',
                     ),
-                  ),
-                  AppSpacing.vLg,
-  
-                  // 4. عنوان قسم الباقات المعتمدة
-                  Row(
-                    children: [
-                      Icon(
-                        Icons.inventory_2_outlined,
-                        size: 18.r,
-                        color: colors.primary,
+                    CustomMetricCardData(
+                      label: 'المبلغ المتبقي',
+                      value: AmountFormatter.formatValue(
+                        invoice.remainingAmount,
                       ),
-                      SizedBox(width: 6.w),
-                      Expanded(
-                        child: Text(
-                          'تفاصيل الباقات المفوترة (${invoice.items.length})',
-                          style: AppTypography.titleSmall.copyWith(
-                            color: colors.onSurface,
-                            fontWeight: FontWeight.w800,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                      // Text(
-                      //   '${invoice.totalVouchers} كرت (${invoice.formattedTotalSheets} ورقة)',
-                      //   style: AppTypography.bodySmall.copyWith(
-                      //     color: colors.onSurfaceVariant,
-                      //     fontWeight: FontWeight.w600,
-                      //   ),
-                      // ),
-                    ],
-                  ),
-                  AppSpacing.vSm,
-  
-                  // 5. قائمة بطاقات الباقات المعتمدة الموحدة (DocumentPackageItemCard)
-                  for (int i = 0; i < invoice.items.length; i++) ...[
-                    if (i > 0) AppSpacing.vSm,
-                    Obx(
-                      () => DocumentPackageItemCard(
-                        index: i,
-                        title: invoice.items[i].packageName,
-                        colorHex: invoice.items[i].packageColor,
-                        totalAmount: invoice.items[i].itemTotalAmount,
-                        voucherCount: invoice.items[i].voucherCount,
-                        formattedSheetsCount:
-                            invoice.items[i].formattedSheetsCount,
-                        sheetDescription: invoice.items[i].sheetDescription,
-                        sheetSize: invoice.items[i].sheetSize,
-                        voucherPrice: invoice.items[i].voucherPrice,
-                        hasDiscount: invoice.items[i].hasDiscount,
-                        itemDiscount: invoice.items[i].itemDiscount,
-                        isCustomDiscount: invoice.items[i].isCustomDiscount,
-                        balanceDisplay: invoice
-                            .items[i]
-                            .voucherPackage
-                            ?.balanceParts
-                            .displayText,
-                        validityDisplay:
-                            invoice.items[i].voucherPackage?.validityDisplay,
-                        uptimeDisplay:
-                            invoice.items[i].voucherPackage?.uptimeDisplay,
-                        quantityLabel: 'الكمية المفوترة',
-                        isExpanded: controller.isItemExpanded(i),
-                        onToggleExpand: () => controller.toggleItemExpansion(i),
-                      ),
+                      unit: 'ر.ي',
+                      icon: Icons.pending_actions_rounded,
+                      accentColor: invoice.remainingAmount > 0
+                          ? colors.error
+                          : colors.onSurfaceVariant,
+                      caption: invoice.remainingAmount > 0
+                          ? 'مستحق السداد'
+                          : 'مسدد بالكامل',
+                    ),
+                    CustomMetricCardData(
+                      label: 'عدد الكروت',
+                      value: '${invoice.totalVouchers}',
+                      unit: 'كرت',
+                      icon: Icons.confirmation_number_rounded,
+                      accentColor: colors.skyAccent,
+                      caption: 'إجمالي الرصيد',
                     ),
                   ],
-  
-                  SizedBox(height: 80.h),
+                ),
+                AppSpacing.vMd,
+
+                // 3. بطاقة أطراف المعاملة المالية الرسمية (CustomDocumentPartiesCard)
+                CustomDocumentPartiesCard(
+                  title: 'أطراف المعاملة المالية',
+                  badgeText: saleTypePres.label,
+                  firstParty: DocumentPartyData(
+                    roleLabel: 'الجهة المورّدة (مزود الشبكة)',
+                    name: invoice.displayNetworkName,
+                    phoneNumber: invoice.networkPhoneNumber,
+                    logoUrl: invoice.networkLogo,
+                    accentColor: colors.primary,
+                  ),
+                  flowLabel: 'توريد ومبيعات كروت الإنترنت',
+                  secondParty: DocumentPartyData(
+                    roleLabel: 'الجهة المستفيدة (نقطة البيع)',
+                    name: invoice.displayPosName,
+                    phoneNumber: invoice.posPhoneNumber,
+                    logoUrl: invoice.posLogo,
+                    accentColor: colors.emeraldDeep,
+                  ),
+                ),
+                AppSpacing.vLg,
+
+                // 4. عنوان قسم الباقات المعتمدة
+                Row(
+                  children: [
+                    Icon(
+                      Icons.inventory_2_outlined,
+                      size: 18.r,
+                      color: colors.primary,
+                    ),
+                    SizedBox(width: 6.w),
+                    Expanded(
+                      child: Text(
+                        'تفاصيل الباقات المفوترة (${invoice.items.length})',
+                        style: AppTypography.titleSmall.copyWith(
+                          color: colors.onSurface,
+                          fontWeight: FontWeight.w800,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    // Text(
+                    //   '${invoice.totalVouchers} كرت (${invoice.formattedTotalSheets} ورقة)',
+                    //   style: AppTypography.bodySmall.copyWith(
+                    //     color: colors.onSurfaceVariant,
+                    //     fontWeight: FontWeight.w600,
+                    //   ),
+                    // ),
+                  ],
+                ),
+                AppSpacing.vSm,
+
+                // 5. قائمة بطاقات الباقات المعتمدة الموحدة (DocumentPackageItemCard)
+                for (int i = 0; i < invoice.items.length; i++) ...[
+                  if (i > 0) AppSpacing.vSm,
+                  Obx(
+                    () => DocumentPackageItemCard(
+                      index: i,
+                      title: invoice.items[i].packageName,
+                      colorHex: invoice.items[i].packageColor,
+                      totalAmount: invoice.items[i].itemTotalAmount,
+                      voucherCount: invoice.items[i].voucherCount,
+                      formattedSheetsCount:
+                          invoice.items[i].formattedSheetsCount,
+                      sheetDescription: invoice.items[i].sheetDescription,
+                      sheetSize: invoice.items[i].sheetSize,
+                      voucherPrice: invoice.items[i].voucherPrice,
+                      hasDiscount: invoice.items[i].hasDiscount,
+                      itemDiscount: invoice.items[i].itemDiscount,
+                      isCustomDiscount: invoice.items[i].isCustomDiscount,
+                      balanceDisplay: invoice
+                          .items[i]
+                          .voucherPackage
+                          ?.balanceParts
+                          .displayText,
+                      validityDisplay:
+                          invoice.items[i].voucherPackage?.validityDisplay,
+                      uptimeDisplay:
+                          invoice.items[i].voucherPackage?.uptimeDisplay,
+                      quantityLabel: 'الكمية المفوترة',
+                      isExpanded: controller.isItemExpanded(i),
+                      onToggleExpand: () => controller.toggleItemExpansion(i),
+                    ),
+                  ),
                 ],
-              ),
+
+                SizedBox(height: 80.h),
+              ],
             ),
           ),
+        ),
       );
     });
   }
