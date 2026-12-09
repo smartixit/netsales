@@ -46,7 +46,8 @@ class NetworkPosLinkEntity extends ValueObject {
 
   String get networkOwnerName => network?.displayOwnerName ?? 'غير محدد';
 
-  String get networkLocation => network?.displayAdministrativeArea ?? 'غير محدد';
+  String get networkLocation =>
+      network?.displayAdministrativeArea ?? 'غير محدد';
 
   DateTime? get parsedLinkedDate => DateTime.tryParse(createdAt ?? '');
 

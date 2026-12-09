@@ -41,8 +41,9 @@ class UserDeviceEntity extends ValueObject {
 
   bool get isBanned => typedStatus == UserDeviceStatus.banned;
 
-  String get displayName =>
-      (deviceName?.trim().isNotEmpty == true) ? deviceName!.trim() : 'جهاز مقترن';
+  String get displayName => (deviceName?.trim().isNotEmpty == true)
+      ? deviceName!.trim()
+      : 'جهاز مقترن';
 
   String get formattedLastUsed {
     if (lastUsedAt == null || lastUsedAt!.trim().isEmpty) return 'غير معروف';

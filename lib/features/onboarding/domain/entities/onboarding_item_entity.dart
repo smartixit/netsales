@@ -1,4 +1,3 @@
-
 enum OnboardingIcon { network, storefront, analytics }
 
 /// كيان بيانات شريحة التعريف في جولة البداية

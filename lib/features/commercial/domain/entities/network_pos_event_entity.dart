@@ -18,5 +18,12 @@ class NetworkPosEventEntity extends ValueObject {
   final String? actorName;
 
   @override
-  List<Object?> get props => [eventId, networkPosId, eventType, createdAt, payload, actorName];
+  List<Object?> get props => [
+    eventId,
+    networkPosId,
+    eventType,
+    createdAt,
+    payload,
+    actorName,
+  ];
 }

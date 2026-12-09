@@ -35,7 +35,17 @@ class NetworkPosAgreementEntity extends ValueObject {
 
   @override
   List<Object?> get props => [
-    agreementId, networkPosId, version, title, terms, status, reference,
-    startsAt, endsAt, activatedAt, terminatedAt, validityState,
+    agreementId,
+    networkPosId,
+    version,
+    title,
+    terms,
+    status,
+    reference,
+    startsAt,
+    endsAt,
+    activatedAt,
+    terminatedAt,
+    validityState,
   ];
 }

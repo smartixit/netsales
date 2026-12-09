@@ -57,7 +57,6 @@ class PosWalletLogEntity extends ValueObject implements WalletLogEntry {
   WalletOperationType get typedOperationType =>
       WalletOperationType.fromWire(operationTypeRaw);
 
-
   /// هل الحركة إيداع / تغذية
   @override
   bool get isDeposit => typedOperationType == WalletOperationType.deposit;

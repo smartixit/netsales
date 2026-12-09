@@ -56,7 +56,6 @@ class NetworkWalletLogEntity extends ValueObject implements WalletLogEntry {
   WalletOperationType get typedOperationType =>
       WalletOperationType.fromWire(operationTypeRaw);
 
-
   @override
   bool get isDeposit => typedOperationType == WalletOperationType.deposit;
 

@@ -15,10 +15,5 @@ class NetworkWalletMetricsEntity extends ValueObject {
   final String todayCashCollected;
 
   @override
-  List<Object?> get props => [
-    walletId,
-    balance,
-    isActive,
-    todayCashCollected,
-  ];
+  List<Object?> get props => [walletId, balance, isActive, todayCashCollected];
 }

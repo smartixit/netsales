@@ -6,10 +6,7 @@ import 'package:netsales/features/about_developer/presentation/mappers/developer
 void main() {
   test('every domain icon identifier maps to a Flutter icon', () {
     for (final icon in DeveloperProfileIcon.values) {
-      expect(
-        DeveloperProfileIconMapper.toIconData(icon),
-        isA<IconData>(),
-      );
+      expect(DeveloperProfileIconMapper.toIconData(icon), isA<IconData>());
     }
   });
 

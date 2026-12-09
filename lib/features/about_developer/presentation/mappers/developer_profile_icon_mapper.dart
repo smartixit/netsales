@@ -9,7 +9,8 @@ abstract final class DeveloperProfileIconMapper {
     DeveloperProfileIcon.speed => Icons.speed_rounded,
     DeveloperProfileIcon.phoneAndroid => Icons.phone_android_rounded,
     DeveloperProfileIcon.description => Icons.description_outlined,
-    DeveloperProfileIcon.notificationsActive => Icons.notifications_active_outlined,
+    DeveloperProfileIcon.notificationsActive =>
+      Icons.notifications_active_outlined,
     DeveloperProfileIcon.shield => Icons.shield_outlined,
     DeveloperProfileIcon.supportAgent => Icons.support_agent_rounded,
     DeveloperProfileIcon.autoAwesome => Icons.auto_awesome_outlined,

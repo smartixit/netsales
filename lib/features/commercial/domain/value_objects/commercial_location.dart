@@ -4,11 +4,7 @@ import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
 
 /// Value object responsible for presenting administrative and street location.
 class CommercialLocation extends ValueObject {
-  const CommercialLocation({
-    this.governorate,
-    this.directorate,
-    this.address,
-  });
+  const CommercialLocation({this.governorate, this.directorate, this.address});
 
   final GovernorateEntity? governorate;
   final DirectorateEntity? directorate;

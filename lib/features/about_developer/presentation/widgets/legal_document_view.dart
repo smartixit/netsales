@@ -127,7 +127,9 @@ class LegalDocumentView extends StatelessWidget {
                                 ),
                               ),
                               child: Icon(
-                                DeveloperProfileIconMapper.toIconData(section.icon),
+                                DeveloperProfileIconMapper.toIconData(
+                                  section.icon,
+                                ),
                                 size: 17,
                                 color: colors.primary,
                               ),
@@ -156,10 +158,7 @@ class LegalDocumentView extends StatelessWidget {
                   ),
                 ),
               ),
-              if (footerWidget != null) ...[
-                AppSpacing.vSm,
-                footerWidget!,
-              ],
+              if (footerWidget != null) ...[AppSpacing.vSm, footerWidget!],
             ],
           ),
         ),

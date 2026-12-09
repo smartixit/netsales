@@ -15,14 +15,8 @@ class DeveloperValueSection extends StatelessWidget {
   final AboutDeveloperController controller;
 
   static const _segments = <CustomSegmentItem>[
-    CustomSegmentItem(
-      label: 'لماذا NetSales؟',
-      icon: Icons.verified_outlined,
-    ),
-    CustomSegmentItem(
-      label: 'منظومة الحلول',
-      icon: Icons.widgets_outlined,
-    ),
+    CustomSegmentItem(label: 'لماذا NetSales؟', icon: Icons.verified_outlined),
+    CustomSegmentItem(label: 'منظومة الحلول', icon: Icons.widgets_outlined),
     CustomSegmentItem(
       label: 'الدعم والجودة',
       icon: Icons.support_agent_rounded,
@@ -56,9 +50,8 @@ class DeveloperValueSection extends StatelessWidget {
               Expanded(
                 child: Text(
                   'مزايا المنظومة والخدمات',
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: Theme.of(context).textTheme.titleMedium
+                      ?.copyWith(fontWeight: FontWeight.w800),
                 ),
               ),
             ],
@@ -137,17 +130,14 @@ class _ValuePillarTile extends StatelessWidget {
               children: [
                 Text(
                   pillar.title,
-                  style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: Theme.of(context).textTheme.titleSmall
+                      ?.copyWith(fontWeight: FontWeight.w800),
                 ),
                 AppSpacing.vXxs,
                 Text(
                   pillar.description,
-                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                    height: 1.5,
-                  ),
+                  style: Theme.of(context).textTheme.bodySmall
+                      ?.copyWith(color: colors.onSurfaceVariant, height: 1.5),
                 ),
               ],
             ),

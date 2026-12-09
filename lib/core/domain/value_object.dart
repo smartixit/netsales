@@ -15,10 +15,8 @@ abstract class ValueObject {
           _iterableEquals(props, other.props));
 
   @override
-  int get hashCode => Object.hash(
-    runtimeType,
-    Object.hashAll(props.map(_deepHash)),
-  );
+  int get hashCode =>
+      Object.hash(runtimeType, Object.hashAll(props.map(_deepHash)));
 }
 
 bool _iterableEquals(Iterable<Object?> first, Iterable<Object?> second) {

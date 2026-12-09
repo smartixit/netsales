@@ -6,12 +6,24 @@ void main() {
     test('compares nested values and produces matching hash codes', () {
       const first = _SampleValue(
         7,
-        ['alpha', 3, {'nested': [true, 9]}],
+        [
+          'alpha',
+          3,
+          {
+            'nested': [true, 9],
+          },
+        ],
         {'north', 'south'},
       );
       const second = _SampleValue(
         7,
-        ['alpha', 3, {'nested': [true, 9]}],
+        [
+          'alpha',
+          3,
+          {
+            'nested': [true, 9],
+          },
+        ],
         {'south', 'north'},
       );
 

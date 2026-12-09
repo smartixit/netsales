@@ -104,9 +104,7 @@ void main() {
                 pathSegments.contains('presentation');
             final importsFlutterUi = uri.startsWith('dart:ui');
 
-            if (isThirdPartyPackage ||
-                isCrossLayerImport ||
-                importsFlutterUi) {
+            if (isThirdPartyPackage || isCrossLayerImport || importsFlutterUi) {
               violations.add('${file.path} -> $uri');
             }
           }
