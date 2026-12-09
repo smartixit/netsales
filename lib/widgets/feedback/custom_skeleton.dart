@@ -319,8 +319,10 @@ class CustomSkeleton extends StatelessWidget {
       CustomSkeletonVariant.pill => _buildPill(context, colors),
       CustomSkeletonVariant.metricCard => _buildMetricCard(context, colors),
       CustomSkeletonVariant.listItem => _buildListItem(context, colors),
-      CustomSkeletonVariant.transactionCard =>
-        _buildTransactionCard(context, colors),
+      CustomSkeletonVariant.transactionCard => _buildTransactionCard(
+        context,
+        colors,
+      ),
       CustomSkeletonVariant.contentCard => _buildContentCard(context, colors),
       CustomSkeletonVariant.chart => _buildChart(context, colors),
       CustomSkeletonVariant.donut => _buildDonut(context, colors),
@@ -630,7 +632,12 @@ class CustomSkeleton extends StatelessWidget {
               children: [
                 _bar(colors, width: index == 0 ? 42 : 48, height: 7, radius: 4),
                 const SizedBox(height: 6),
-                _bar(colors, width: index == 2 ? 62 : 42, height: 13, radius: 5),
+                _bar(
+                  colors,
+                  width: index == 2 ? 62 : 42,
+                  height: 13,
+                  radius: 5,
+                ),
               ],
             ),
           ),
