@@ -338,6 +338,15 @@ class ApiService {
     }
   }
 
+  /// Completes the host's JavaScript challenge before a one-shot multipart body is created.
+  /// InfinityFree's challenge interceptor cannot safely replay FormData streams.
+  Future<void> _prepareMultipartUpload({CancelToken? cancelToken}) async {
+    await _dio.get<dynamic>(
+      ApiConstants.healthCheck,
+      cancelToken: cancelToken,
+    );
+  }
+
   /// رفع ملف منفرد بصيغة MultipartFormData مع دعم مفتاح عدم التكرار
   Future<ApiResponse<T>> uploadFile<T>(
     String endpoint, {
@@ -358,11 +367,7 @@ class ApiService {
         );
       }
 
-      // InfinityFree may issue a JavaScript challenge on the first request.
-      // Its interceptor cannot safely replay one-shot FormData bodies, so finish
-      // the handshake through a safe GET before opening the multipart stream.
-      // The health-check endpoint bypasses application payload encryption.
-      await _dio.get<dynamic>(ApiConstants.healthCheck);
+      await _prepareMultipartUpload(cancelToken: cancelToken);
 
       final fileName = file.uri.pathSegments.last;
       final multipartFile = await MultipartFile.fromFile(
@@ -421,6 +426,7 @@ class ApiService {
       if (bytes.isEmpty) {
         return ApiResponse<T>(success: false, message: 'محتوى الملف فارغ');
       }
+      await _prepareMultipartUpload(cancelToken: cancelToken);
       final multipartFile = MultipartFile.fromBytes(bytes, filename: fileName);
       final formData = FormData.fromMap({
         fileField: multipartFile,
@@ -434,7 +440,16 @@ class ApiService {
         onSendProgress: onSendProgress,
       );
       return _processResponse<T>(response, fromJson);
-    } on DioException catch (e) {
+    } on DioException catch (e, stackTrace) {
+      log(
+        '⚠️ DioException on [$endpoint]: method=${e.requestOptions.method}, '
+        'type=${e.type}, status=${e.response?.statusCode}, '
+        'message=${e.message ?? 'none'}, '
+        'cause=${e.error?.runtimeType ?? 'none'}, '
+        'contentType=${e.requestOptions.contentType ?? 'none'}',
+        error: e.error,
+        stackTrace: stackTrace,
+      );
       return _handleDioError<T>(e, endpoint);
     } catch (e) {
       return _handleUnexpectedError<T>(e, endpoint);
