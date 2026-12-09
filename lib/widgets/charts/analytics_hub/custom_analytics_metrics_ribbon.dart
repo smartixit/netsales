@@ -24,20 +24,21 @@ class CustomAnalyticsMetricsRibbon extends StatelessWidget {
 
     final count = isLoading && metrics.isEmpty ? 3 : metrics.length;
 
-    return IntrinsicHeight(
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (int i = 0; i < count; i++) ...[
-            if (i > 0) AppSpacing.hSm,
-            Expanded(
-              child: isLoading && metrics.isEmpty
-                  ? CustomSkeleton.metricCard(height: 76.h)
-                  : _MetricTile(metric: metrics[i], isLoading: isLoading),
-            ),
-          ],
+    // Loading placeholders have a fixed height, while data tiles share the
+    // same label/value/subvalue structure. Natural layout is sufficient here;
+    // IntrinsicHeight would query LayoutBuilder inside CustomSkeleton.
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (int i = 0; i < count; i++) ...[
+          if (i > 0) AppSpacing.hSm,
+          Expanded(
+            child: isLoading && metrics.isEmpty
+                ? CustomSkeleton.metricCard(height: 76.h)
+                : _MetricTile(metric: metrics[i], isLoading: isLoading),
+          ),
         ],
-      ),
+      ],
     );
   }
 }

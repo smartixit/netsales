@@ -59,32 +59,49 @@ class DashboardMetricGrid extends StatelessWidget {
           children: [
             for (var r = 0; r < rows.length; r++) ...[
               if (r > 0) SizedBox(height: runSpacing ?? gap),
-              IntrinsicHeight(
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    for (var c = 0; c < columns; c++) ...[
-                      if (c > 0) SizedBox(width: gap),
-                      Expanded(
-                        child: c < rows[r].length
-                            ? DashboardMetricCard(
-                                metric: rows[r][c],
-                                state: state,
-                                height: cardHeight,
-                                onTap: onMetricTap == null
-                                    ? null
-                                    : () => onMetricTap!(rows[r][c].id),
-                              )
-                            : const SizedBox.shrink(),
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+              _buildMetricRow(rows[r], columns, gap),
             ],
           ],
         );
       },
     );
+  }
+
+  Widget _buildMetricRow(
+    List<DashboardMetricData> rowMetrics,
+    int columns,
+    double gap,
+  ) {
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (var column = 0; column < columns; column++) ...[
+          if (column > 0) SizedBox(width: gap),
+          Expanded(
+            child: column < rowMetrics.length
+                ? DashboardMetricCard(
+                    metric: rowMetrics[column],
+                    state: state,
+                    height: cardHeight,
+                    onTap: onMetricTap == null
+                        ? null
+                        : () => onMetricTap!(rowMetrics[column].id),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ],
+    );
+
+    // Loading cards already have an explicit, identical skeleton height.
+    // Avoid IntrinsicHeight here: CustomSkeleton.metricCard uses LayoutBuilder
+    // to resolve its width and cannot answer intrinsic dimension queries.
+    if (state == DashboardMetricState.loading) {
+      return row;
+    }
+
+    // Data cards can contain different semantic sections (trend, target,
+    // sparkline or source); retain equal row heights for those variable layouts.
+    return IntrinsicHeight(child: row);
   }
 }
