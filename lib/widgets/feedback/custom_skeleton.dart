@@ -420,7 +420,7 @@ class CustomSkeleton extends StatelessWidget {
   Widget _buildImage(BuildContext context, AppColors colors) => _animate(
     context,
     SizedBox(
-      width: width ?? double.infinity,
+      width: width,
       height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -475,7 +475,7 @@ class CustomSkeleton extends StatelessWidget {
     );
 
     return SizedBox(
-      width: width ?? double.infinity,
+      width: width,
       height: height ?? 88,
       child: _surface(
         colors,
@@ -538,7 +538,7 @@ class CustomSkeleton extends StatelessWidget {
     );
 
     return SizedBox(
-      width: width ?? double.infinity,
+      width: width,
       height: height ?? 88,
       child: showSurface ? _surface(colors, child: body) : body,
     );
@@ -719,7 +719,7 @@ class CustomSkeleton extends StatelessWidget {
     );
 
     return SizedBox(
-      width: width ?? double.infinity,
+      width: width,
       height: height ?? 156,
       child: _surface(
         colors,
@@ -733,7 +733,7 @@ class CustomSkeleton extends StatelessWidget {
 
   Widget _buildChart(BuildContext context, AppColors colors) {
     return SizedBox(
-      width: width ?? double.infinity,
+      width: width,
       height: height ?? 220,
       child: _animate(
         context,
@@ -789,7 +789,7 @@ class CustomSkeleton extends StatelessWidget {
     );
 
     return SizedBox(
-      width: width ?? double.infinity,
+      width: width,
       height: height ?? 44,
       child: _animate(context, content, colors),
     );
@@ -836,7 +836,7 @@ class CustomSkeleton extends StatelessWidget {
     );
 
     return SizedBox(
-      width: width ?? double.infinity,
+      width: width,
       child: _surface(
         colors,
         child: Padding(
@@ -865,7 +865,7 @@ class CustomSkeleton extends StatelessWidget {
     double radius = 6,
   }) {
     return SizedBox(
-      width: width ?? double.infinity,
+      width: width,
       height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(
@@ -893,7 +893,7 @@ class CustomSkeleton extends StatelessWidget {
     };
 
     return SizedBox(
-      width: width ?? double.infinity,
+      width: width == double.infinity ? null : width,
       height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(

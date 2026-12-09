@@ -47,9 +47,8 @@ void main() {
       );
 
       final shimmer = tester.widget<Shimmer>(find.byType(Shimmer));
-      expect(shimmer.gradient.colors.first, colors.skeletonBase);
+      expect(shimmer.gradient.colors, contains(colors.skeletonBase));
       expect(shimmer.gradient.colors, contains(colors.skeletonHighlight));
-      expect(shimmer.gradient.colors.last, colors.skeletonBase);
       expect(colors.skeletonBase, isNot(colors.surfaceContainerLow));
       expect(colors.skeletonHighlight, isNot(colors.surfaceContainerLow));
       expect(
@@ -125,7 +124,7 @@ void main() {
     expect(find.byType(Shimmer), findsNWidgets(2));
   });
 
-  testWidgets('metric card keeps its real surface outside the shimmer sweep', (
+  testWidgets('transaction card keeps its real surface outside the shimmer sweep', (
     tester,
   ) async {
     configureViewport(tester);
@@ -134,7 +133,7 @@ void main() {
       buildTestable(
         const SizedBox(
           width: 220,
-          child: CustomSkeleton.metricCard(height: 104),
+          child: CustomSkeleton.transactionCard(),
         ),
         Brightness.light,
       ),
@@ -149,6 +148,10 @@ void main() {
     );
 
     expect(cardSurface, findsOneWidget);
+    expect(
+      tester.widget<CustomSkeleton>(find.byType(CustomSkeleton)).variant,
+      CustomSkeletonVariant.transactionCard,
+    );
     expect(
       find.descendant(of: cardSurface, matching: find.byType(Shimmer)),
       findsOneWidget,

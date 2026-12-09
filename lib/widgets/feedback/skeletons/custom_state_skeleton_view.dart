@@ -42,6 +42,7 @@ class CustomStateSkeletonView extends StatelessWidget {
 
   Widget _buildList() {
     return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: List.generate(
         recipe.itemCount,
@@ -53,7 +54,6 @@ class CustomStateSkeletonView extends StatelessWidget {
             CustomStateSkeletonItemVariant.executiveTransaction =>
               const CustomSkeleton.transactionCard(),
             CustomStateSkeletonItemVariant.listItem => CustomSkeleton.listItem(
-              width: double.infinity,
               height: recipe.cardHeight.h,
               lines: recipe.lineCount,
               hasAvatar: recipe.hasLeading,
