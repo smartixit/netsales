@@ -23,7 +23,7 @@ class CommercialEntityEditFlow {
       ),
       arguments: network,
     );
-    if (!saved) return false;
+    if (saved != true) return false;
 
     await _refreshNetworkDirectories();
     return true;
@@ -35,7 +35,7 @@ class CommercialEntityEditFlow {
       AppRoutes.posEntityEdit.replaceFirst(':id', pos.posId.toString()),
       arguments: pos,
     );
-    if (!saved) return false;
+    if (saved != true) return false;
 
     await _refreshPosDirectories();
     return true;
