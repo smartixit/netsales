@@ -52,8 +52,7 @@ class InvoicesScreen extends GetView<BaseInvoicesController> {
               Obx(
                 () => CustomSearchFilterBar<String?>(
                   kpiCards: controller.buildKpiCards(context),
-                  isKpiLoading:
-                      controller.isLoading.value && controller.invoices.isEmpty,
+                  isKpiLoading: controller.isLoading.value,
                   selectedKpiKey: controller.paymentStatusFilter.value,
                   onKpiSelected: controller.setPaymentStatusFilter,
                   searchController: controller.searchController,
@@ -89,7 +88,7 @@ class InvoicesScreen extends GetView<BaseInvoicesController> {
               controller.selectedSaleType.value != null ||
               controller.searchQuery.value.trim().isNotEmpty;
 
-          if (isLoading && isEmpty) {
+          if (isLoading) {
             return SliverToBoxAdapter(
               child: CustomStateView.loading(
                 presentation: CustomStatePresentation.skeletonOnly,
