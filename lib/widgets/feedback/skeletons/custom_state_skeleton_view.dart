@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/widgets/feedback/custom_skeleton.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
 import 'package:netsales/widgets/feedback/skeletons/custom_state_skeleton.dart';
 
 /// Selects a content-specific preset and its responsive arrangement.
 ///
-/// Geometry, surface styling and animation remain owned by CustomSkeleton.
+/// The renderer arranges the layout; one shimmer wraps the complete composition.
 class CustomStateSkeletonView extends StatelessWidget {
   const CustomStateSkeletonView({
     super.key,
@@ -37,7 +38,7 @@ class CustomStateSkeletonView extends StatelessWidget {
           ),
         };
 
-    return builder == null ? content : CustomSkeleton.group(child: content);
+    return CustomSkeletonShimmer(child: content);
   }
 
   Widget _buildList() {

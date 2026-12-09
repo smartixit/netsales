@@ -1,10 +1,9 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/themes/app_colors.dart';
-import 'package:netsales/core/themes/app_motion.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
 
 /// Semantic skeleton layouts shared by every feature.
 enum CustomSkeletonVariant {
@@ -192,16 +191,6 @@ class CustomSkeleton extends StatelessWidget {
          enabled: enabled,
        );
 
-  const CustomSkeleton.transactionCard({
-    Key? key,
-    double? width,
-    bool enabled = true,
-  }) : this(
-         key: key,
-         width: width,
-         variant: CustomSkeletonVariant.transactionCard,
-         enabled: enabled,
-       );
 
   const CustomSkeleton.contentCard({
     Key? key,
@@ -296,8 +285,7 @@ class CustomSkeleton extends StatelessWidget {
   final Widget? child;
 
   static bool isInScope(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_CustomSkeletonScope>() !=
-      null;
+      CustomSkeletonShimmer.isInScope(context);
 
   @override
   Widget build(BuildContext context) {
@@ -319,10 +307,6 @@ class CustomSkeleton extends StatelessWidget {
       CustomSkeletonVariant.pill => _buildPill(context, colors),
       CustomSkeletonVariant.metricCard => _buildMetricCard(context, colors),
       CustomSkeletonVariant.listItem => _buildListItem(context, colors),
-      CustomSkeletonVariant.transactionCard => _buildTransactionCard(
-        context,
-        colors,
-      ),
       CustomSkeletonVariant.contentCard => _buildContentCard(context, colors),
       CustomSkeletonVariant.chart => _buildChart(context, colors),
       CustomSkeletonVariant.donut => _buildDonut(context, colors),
@@ -331,23 +315,13 @@ class CustomSkeleton extends StatelessWidget {
     };
   }
 
-  Widget _animate(BuildContext context, Widget content, AppColors colors) {
-    if (isInScope(context)) return content;
-
-    final scopedContent = _CustomSkeletonScope(child: content);
-    if (!enabled || AppMotion.disabled(context)) return scopedContent;
-
-    final isRtl = Directionality.of(context) == TextDirection.rtl;
-    return _CustomSkeletonScope(
-      child: Shimmer.fromColors(
+  Widget _animate(BuildContext context, Widget content, AppColors colors) =>
+      CustomSkeletonShimmer(
+        child: content,
         baseColor: colors.skeletonBase,
         highlightColor: colors.skeletonHighlight,
-        period: AppMotion.shimmer,
-        direction: isRtl ? ShimmerDirection.rtl : ShimmerDirection.ltr,
-        child: content,
-      ),
-    );
-  }
+        enabled: enabled,
+      );
 
   Widget _buildBlock(BuildContext context, AppColors colors) => _animate(
     context,
@@ -363,41 +337,63 @@ class CustomSkeleton extends StatelessWidget {
 
   Widget _buildTitle(BuildContext context, AppColors colors) => _animate(
     context,
-    FractionallySizedBox(
-      widthFactor: width == null ? .64 : null,
-      alignment: AlignmentDirectional.centerStart,
-      child: _bar(colors, width: width, height: height ?? 16),
-    ),
+    width == null
+        ? _relativeBar(
+            colors,
+            widthFactor: .64,
+            height: height ?? 16,
+            fallbackWidth: 160,
+          )
+        : _bar(colors, width: width, height: height ?? 16),
     colors,
   );
 
   Widget _buildValue(BuildContext context, AppColors colors) => _animate(
     context,
-    FractionallySizedBox(
-      widthFactor: width == null ? .48 : null,
-      alignment: AlignmentDirectional.centerStart,
-      child: _bar(colors, width: width, height: height ?? 22, radius: 6),
-    ),
+    width == null
+        ? _relativeBar(
+            colors,
+            widthFactor: .48,
+            height: height ?? 22,
+            radius: 6,
+            fallbackWidth: 160,
+          )
+        : _bar(colors, width: width, height: height ?? 22, radius: 6),
     colors,
   );
 
   Widget _buildParagraph(BuildContext context, AppColors colors) {
     final factors = _lineFactors(lineCount);
-    final content = Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: List.generate(lineCount, (index) {
-        return Padding(
-          padding: EdgeInsets.only(bottom: index == lineCount - 1 ? 0 : 8),
-          child: FractionallySizedBox(
-            widthFactor: factors[index],
-            alignment: AlignmentDirectional.centerStart,
-            child: _bar(colors, height: index == 0 ? 11 : 8, radius: 4),
+    final content = LayoutBuilder(
+      builder: (context, constraints) {
+        final resolvedWidth =
+            width ??
+            (constraints.maxWidth.isFinite ? constraints.maxWidth : 240.0);
+
+        return SizedBox(
+          width: resolvedWidth,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: List.generate(lineCount, (index) {
+              return Padding(
+                padding: EdgeInsets.only(
+                  bottom: index == lineCount - 1 ? 0 : 8,
+                ),
+                child: _bar(
+                  colors,
+                  width: resolvedWidth * factors[index],
+                  height: index == 0 ? 11 : 8,
+                  radius: 4,
+                ),
+              );
+            }),
           ),
         );
-      }),
+      },
     );
-    return _animate(context, SizedBox(width: width, child: content), colors);
+
+    return _animate(context, content, colors);
   }
 
   Widget _buildAvatar(BuildContext context, AppColors colors) => _animate(
@@ -509,14 +505,11 @@ class CustomSkeleton extends StatelessWidget {
                 padding: EdgeInsets.only(
                   bottom: index == lineCount - 1 ? 0 : 8,
                 ),
-                child: FractionallySizedBox(
+                child: _relativeBar(
+                  colors,
                   widthFactor: factor,
-                  alignment: AlignmentDirectional.centerStart,
-                  child: _bar(
-                    colors,
-                    height: index == 0 ? 12 : 8,
-                    radius: index == 0 ? 5 : 4,
-                  ),
+                  height: index == 0 ? 12 : 8,
+                  radius: index == 0 ? 5 : 4,
                 ),
               );
             }),
@@ -544,118 +537,6 @@ class CustomSkeleton extends StatelessWidget {
     );
   }
 
-  Widget _buildTransactionCard(BuildContext context, AppColors colors) {
-    final header = Row(
-      children: [
-        _shape(colors, width: 40, height: 40, radius: 12),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _bar(colors, height: 13, radius: 5),
-              const SizedBox(height: 9),
-              FractionallySizedBox(
-                widthFactor: .58,
-                alignment: AlignmentDirectional.centerStart,
-                child: _bar(colors, height: 9, radius: 4),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-
-    final itemSummary = DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow.withValues(alpha: .40),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
-        child: Row(
-          children: [
-            _shape(colors, width: 4, height: 24, radius: AppRadius.full),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _bar(colors, width: 112, height: 10, radius: 4),
-                  const SizedBox(height: 7),
-                  _bar(colors, width: 156, height: 8, radius: 4),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-
-    final metrics = DecoratedBox(
-      decoration: BoxDecoration(
-        color: colors.surfaceContainerLow.withValues(alpha: .24),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 11),
-        child: Row(
-          children: [
-            for (var index = 0; index < 3; index++) ...[
-              if (index > 0)
-                Container(
-                  width: 1,
-                  height: 28,
-                  margin: const EdgeInsets.symmetric(horizontal: 10),
-                  color: colors.outlineVariant.withValues(alpha: .24),
-                ),
-              Expanded(
-                child: Column(
-                  children: [
-                    FractionallySizedBox(
-                      widthFactor: .68,
-                      child: _bar(colors, height: 7, radius: 4),
-                    ),
-                    const SizedBox(height: 7),
-                    FractionallySizedBox(
-                      widthFactor: .84,
-                      child: _bar(colors, height: 12, radius: 5),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ],
-        ),
-      ),
-    );
-
-    final content = Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          header,
-          const SizedBox(height: 14),
-          Divider(
-            height: 1,
-            color: colors.outlineVariant.withValues(alpha: .24),
-          ),
-          const SizedBox(height: 14),
-          itemSummary,
-          const SizedBox(height: 12),
-          metrics,
-        ],
-      ),
-    );
-
-    return SizedBox(
-      width: width,
-      child: _surface(colors, child: _animate(context, content, colors)),
-    );
-  }
-
   Widget _buildContentCard(BuildContext context, AppColors colors) {
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -669,15 +550,9 @@ class CustomSkeleton extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 10),
-        FractionallySizedBox(
-          widthFactor: .72,
-          child: _bar(colors, height: 11, radius: 5),
-        ),
+        _relativeBar(colors, widthFactor: .72, height: 11, radius: 5),
         const SizedBox(height: 7),
-        FractionallySizedBox(
-          widthFactor: .46,
-          child: _bar(colors, height: 8, radius: 4),
-        ),
+        _relativeBar(colors, widthFactor: .46, height: 8, radius: 4),
       ],
     );
 
@@ -734,15 +609,9 @@ class CustomSkeleton extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              FractionallySizedBox(
-                widthFactor: .58,
-                child: _bar(colors, height: 10, radius: 4),
-              ),
+              _relativeBar(colors, widthFactor: .58, height: 10, radius: 4),
               const SizedBox(height: 7),
-              FractionallySizedBox(
-                widthFactor: .34,
-                child: _bar(colors, height: 8, radius: 4),
-              ),
+              _relativeBar(colors, widthFactor: .34, height: 8, radius: 4),
             ],
           ),
         ),
@@ -763,11 +632,7 @@ class CustomSkeleton extends StatelessWidget {
     final content = Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        FractionallySizedBox(
-          widthFactor: .44,
-          alignment: AlignmentDirectional.centerStart,
-          child: _bar(colors, height: 18, radius: 5),
-        ),
+        _relativeBar(colors, widthFactor: .44, height: 18, radius: 5),
         const SizedBox(height: 14),
         _shape(
           colors,
@@ -782,15 +647,14 @@ class CustomSkeleton extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                FractionallySizedBox(
+                _relativeBar(
+                  colors,
                   widthFactor: factors[index % factors.length],
-                  child: _bar(colors, height: 10, radius: 4),
+                  height: 10,
+                  radius: 4,
                 ),
                 const SizedBox(height: 7),
-                FractionallySizedBox(
-                  widthFactor: .42,
-                  child: _bar(colors, height: 8, radius: 4),
-                ),
+                _relativeBar(colors, widthFactor: .42, height: 8, radius: 4),
               ],
             ),
           );
@@ -807,6 +671,36 @@ class CustomSkeleton extends StatelessWidget {
           child: _animate(context, content, colors),
         ),
       ),
+    );
+  }
+
+  Widget _relativeBar(
+    AppColors colors, {
+    required double widthFactor,
+    required double height,
+    double radius = 6,
+    double fallbackWidth = 160,
+  }) {
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final availableWidth = constraints.maxWidth.isFinite
+            ? constraints.maxWidth
+            : fallbackWidth;
+        final resolvedWidth = math.min(
+          availableWidth,
+          math.max(1.0, availableWidth * widthFactor),
+        );
+
+        return Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: _bar(
+            colors,
+            width: resolvedWidth,
+            height: height,
+            radius: radius,
+          ),
+        );
+      },
     );
   }
 
@@ -871,13 +765,6 @@ class CustomSkeleton extends StatelessWidget {
     const pattern = [.86, .62, .74, .48, .68, .40];
     return List.generate(count, (index) => pattern[index % pattern.length]);
   }
-}
-
-class _CustomSkeletonScope extends InheritedWidget {
-  const _CustomSkeletonScope({required super.child});
-
-  @override
-  bool updateShouldNotify(_CustomSkeletonScope oldWidget) => false;
 }
 
 class _ImageSkeletonPainter extends CustomPainter {

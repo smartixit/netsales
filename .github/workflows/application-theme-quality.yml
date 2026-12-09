@@ -67,7 +67,7 @@ jobs:
 
       - name: Enforce centralized shimmer ownership
         run: |
-          if grep -R -n --include='*.dart' -E "import 'package:shimmer/shimmer.dart'|Shimmer\\.fromColors" lib --exclude='custom_skeleton.dart'; then
+          if grep -R -n --include='*.dart' -E "import 'package:shimmer/shimmer.dart'|Shimmer\\.fromColors" lib --exclude='custom_skeleton_shimmer.dart'; then
             echo "Shimmer implementation must stay inside CustomSkeleton."
             exit 1
           fi
