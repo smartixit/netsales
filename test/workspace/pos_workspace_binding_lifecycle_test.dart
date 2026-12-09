@@ -15,7 +15,7 @@ void main() {
     final first = Get.find<GetPosWalletByNetworkAndPosUseCase>();
     expect(first, isA<GetPosWalletByNetworkAndPosUseCase>());
 
-    expect(Get.delete<GetPosWalletByNetworkAndPosUseCase>(), isTrue);
+    expect(await Get.delete<GetPosWalletByNetworkAndPosUseCase>(), isTrue);
 
     // PosWorkspaceController is retained with fenix and can be recreated
     // after a workspace route is removed. Its UseCase factory must have the
