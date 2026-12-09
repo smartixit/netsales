@@ -187,10 +187,7 @@ void main() {
           isNull,
           reason: 'Metric skeleton must fit a $cardHeight logical-pixel card.',
         );
-        expect(
-          tester.getSize(find.byType(CustomSkeleton)).height,
-          cardHeight,
-        );
+        expect(tester.getSize(find.byType(CustomSkeleton)).height, cardHeight);
         expect(find.byType(Shimmer), findsOneWidget);
       }
     },
