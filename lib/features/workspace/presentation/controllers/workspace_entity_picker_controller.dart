@@ -13,6 +13,8 @@ import 'package:netsales/features/commercial/domain/entities/network_entity.dart
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_networks_use_case.dart';
 import 'package:netsales/features/commercial/domain/usecases/get_my_pos_use_case.dart';
+import 'package:netsales/features/workspace/presentation/controllers/network_workspace_controller.dart';
+import 'package:netsales/features/workspace/presentation/controllers/pos_workspace_controller.dart';
 import 'package:netsales/features/workspace/presentation/controllers/workspace_coordinator_controller.dart';
 import 'package:netsales/features/workspace/presentation/mappers/workspace_network_picker_mapper.dart';
 import 'package:netsales/features/workspace/presentation/mappers/workspace_pos_picker_mapper.dart';
