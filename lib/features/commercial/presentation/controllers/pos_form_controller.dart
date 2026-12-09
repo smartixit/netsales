@@ -64,9 +64,8 @@ class PosFormController extends GetxController {
 
   bool get isEditing => posId != null;
 
-  String? get existingLogoUrl => isLogoRemovalRequested.value
-      ? null
-      : _editingEntity?.posProfileLogoUrl;
+  String? get existingLogoUrl =>
+      isLogoRemovalRequested.value ? null : _editingEntity?.posProfileLogoUrl;
 
   void onLogoChanged(File? file) {
     if (file != null) isLogoRemovalRequested.value = false;
