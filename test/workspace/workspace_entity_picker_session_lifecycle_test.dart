@@ -169,6 +169,9 @@ void main() {
       expect(find.text('شبكة الاختبار'), findsOneWidget);
       expect(find.text('إدارة شبكاتي'), findsNothing);
       expect(find.text('إضافة شبكة أخرى'), findsNothing);
+
+      Get.back<void>();
+      await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
     },
   );
