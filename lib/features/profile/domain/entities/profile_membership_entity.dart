@@ -1,9 +1,9 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/enums/role_key.dart';
 import 'package:netsales/core/enums/role_scope.dart';
 
 /// One operational tenant membership belonging to the authenticated user.
-class ProfileMembershipEntity extends Equatable {
+class ProfileMembershipEntity extends ValueObject {
   const ProfileMembershipEntity({
     required this.scope,
     required this.tenantId,

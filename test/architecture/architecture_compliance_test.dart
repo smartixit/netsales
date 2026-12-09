@@ -73,8 +73,13 @@ void main() {
       );
     });
 
-    test('Dependency Rule: Domain layers across all features must be pure and independent', () {
+    test('Dependency Rule: Domain layers must stay pure Dart and first-party', () {
       final violations = <String>[];
+
+      final importPattern = RegExp(
+        r"""^\s*(?:import|export)\s+['"]([^'"]+)['"]""",
+        multiLine: true,
+      );
 
       for (final featureDir in featureSubDirs) {
         final domainDir = Directory('${featureDir.path}/domain');
@@ -83,15 +88,27 @@ void main() {
         final dartFiles = domainDir
             .listSync(recursive: true)
             .whereType<File>()
-            .where((f) => f.path.endsWith('.dart'));
+            .where((file) => file.path.endsWith('.dart'));
 
         for (final file in dartFiles) {
           final content = file.readAsStringSync();
-          if (content.contains('/data/') ||
-              content.contains('/presentation/') ||
-              content.contains('package:get/get.dart') ||
-              content.contains('package:flutter/material.dart')) {
-            violations.add(file.path);
+
+          for (final match in importPattern.allMatches(content)) {
+            final uri = match.group(1)!;
+            final pathSegments = uri.split('/');
+            final isThirdPartyPackage =
+                uri.startsWith('package:') &&
+                !uri.startsWith('package:netsales/');
+            final isCrossLayerImport =
+                pathSegments.contains('data') ||
+                pathSegments.contains('presentation');
+            final importsFlutterUi = uri.startsWith('dart:ui');
+
+            if (isThirdPartyPackage ||
+                isCrossLayerImport ||
+                importsFlutterUi) {
+              violations.add('${file.path} -> $uri');
+            }
           }
         }
       }
@@ -100,8 +117,8 @@ void main() {
         violations,
         isEmpty,
         reason:
-            'Domain layer must be completely pure and independent of Data, Presentation, Flutter UI, and GetX. '
-            'Violations found in: $violations',
+            'Domain must import only Dart SDK libraries and first-party NetSales code outside Data/Presentation. '
+            'External packages, Flutter UI, and cross-layer imports are prohibited: $violations',
       );
     });
 

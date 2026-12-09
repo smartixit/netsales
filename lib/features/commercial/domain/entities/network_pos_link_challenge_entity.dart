@@ -1,9 +1,9 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/enums/linking_challenge_status.dart';
 import 'package:netsales/features/commercial/domain/entities/network_linkable_pos_entity.dart';
 
 /// كيان تحدي ودعوة ربط نقطة البيع بالشبكة عبر رمز QR
-class NetworkPosLinkChallengeEntity extends Equatable {
+class NetworkPosLinkChallengeEntity extends ValueObject {
   const NetworkPosLinkChallengeEntity({
     required this.challengeId,
     required this.challengeUuid,

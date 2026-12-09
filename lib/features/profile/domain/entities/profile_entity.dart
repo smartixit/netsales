@@ -1,10 +1,10 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/enums/role_key.dart';
 import 'package:netsales/core/enums/user_status.dart';
 import 'package:netsales/features/profile/domain/entities/profile_membership_entity.dart';
 
 /// Domain representation of the authenticated account profile.
-class ProfileEntity extends Equatable {
+class ProfileEntity extends ValueObject {
   const ProfileEntity({
     required this.userId,
     required this.fullName,

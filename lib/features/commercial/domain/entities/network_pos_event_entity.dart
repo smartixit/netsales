@@ -1,6 +1,6 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 
-class NetworkPosEventEntity extends Equatable {
+class NetworkPosEventEntity extends ValueObject {
   const NetworkPosEventEntity({
     required this.eventId,
     required this.networkPosId,

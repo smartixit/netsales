@@ -1,11 +1,11 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/features/wallet/domain/entities/wallet_log_entry.dart';
 
 /// الكيان النقي لقيد دفتر أستاذ محفظة نقطة البيع (POS Wallet Log Entity)
 ///
 /// يمثل حركة مالية موثقة في دفتر أستاذ المحفظة مع لقطات الرصيد قبل وبعد.
-class PosWalletLogEntity extends Equatable implements WalletLogEntry {
+class PosWalletLogEntity extends ValueObject implements WalletLogEntry {
   @override
   final int logId;
   @override

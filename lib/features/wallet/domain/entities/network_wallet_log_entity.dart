@@ -1,11 +1,11 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/features/wallet/domain/entities/wallet_log_entry.dart';
 
 /// الكيان النقي لقيد دفتر أستاذ محفظة مزود الشبكة (Network Wallet Log Entity)
 ///
 /// يمثل قيد حركة مالية في خزينة الشبكة يوثق التدفقات النقدية الداخلة والخارجة.
-class NetworkWalletLogEntity extends Equatable implements WalletLogEntry {
+class NetworkWalletLogEntity extends ValueObject implements WalletLogEntry {
   @override
   final int logId;
   @override

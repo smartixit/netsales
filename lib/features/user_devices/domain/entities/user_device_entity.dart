@@ -1,10 +1,10 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/enums/device_type.dart';
 import 'package:netsales/core/enums/user_device_status.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 
 /// كيان جهاز المستخدم المقترن (User Device Entity).
-class UserDeviceEntity extends Equatable {
+class UserDeviceEntity extends ValueObject {
   const UserDeviceEntity({
     required this.deviceId,
     required this.userId,

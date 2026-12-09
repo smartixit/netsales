@@ -1,9 +1,8 @@
 import 'dart:io';
-
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 
 /// معاملات تحديث الملف الشخصي.
-class UpdateProfileParams extends Equatable {
+class UpdateProfileParams extends ValueObject {
   const UpdateProfileParams({
     required this.userId,
     this.fullName,
@@ -21,7 +20,7 @@ class UpdateProfileParams extends Equatable {
 }
 
 /// معاملات رفع الصورة الشخصية.
-class UpdateAvatarParams extends Equatable {
+class UpdateAvatarParams extends ValueObject {
   const UpdateAvatarParams({required this.userId, required this.avatar});
 
   final int userId;

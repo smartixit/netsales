@@ -1,7 +1,7 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 
 /// مؤشرات المحفظة المالية المعتمدة لمزود الشبكة
-class NetworkWalletMetricsEntity extends Equatable {
+class NetworkWalletMetricsEntity extends ValueObject {
   const NetworkWalletMetricsEntity({
     required this.walletId,
     required this.balance,

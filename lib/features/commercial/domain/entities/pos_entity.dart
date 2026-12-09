@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/enums/pos_status.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/auth/domain/entities/directorate_entity.dart';
@@ -6,7 +6,7 @@ import 'package:netsales/features/auth/domain/entities/governorate_entity.dart';
 import 'package:netsales/features/commercial/domain/value_objects/commercial_location.dart';
 
 /// كيان نقطة البيع التجارية (POS Entity)
-class PosEntity extends Equatable {
+class PosEntity extends ValueObject {
   const PosEntity({
     required this.posId,
     required this.ownerId,

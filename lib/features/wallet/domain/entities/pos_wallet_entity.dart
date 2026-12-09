@@ -1,10 +1,10 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/enums/accounting_status.dart';
 
 /// الكيان النقي لمحفظة نقطة البيع (POS Wallet Entity)
 ///
 /// يمثل بيانات المحفظة المالية المعتمدة رسمياً من الواجهة الخلفية netsales_api.
-class PosWalletEntity extends Equatable {
+class PosWalletEntity extends ValueObject {
   final int walletId;
   final int networkId;
   final int posId;

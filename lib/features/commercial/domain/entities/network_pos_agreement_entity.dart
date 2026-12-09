@@ -1,6 +1,6 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 
-class NetworkPosAgreementEntity extends Equatable {
+class NetworkPosAgreementEntity extends ValueObject {
   const NetworkPosAgreementEntity({
     required this.agreementId,
     required this.networkPosId,

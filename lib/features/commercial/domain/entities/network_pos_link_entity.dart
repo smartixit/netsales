@@ -1,10 +1,10 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/utils/date_formatter.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
 
 /// كيان رابط الشراكة والارتباط التجاري بين الشبكة ونقطة البيع (Network-POS Link Entity)
-class NetworkPosLinkEntity extends Equatable {
+class NetworkPosLinkEntity extends ValueObject {
   const NetworkPosLinkEntity({
     required this.networkPosId,
     required this.networkId,

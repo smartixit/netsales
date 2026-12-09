@@ -1,7 +1,7 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 
 /// معاملات تغيير كلمة المرور.
-class ChangePasswordParams extends Equatable {
+class ChangePasswordParams extends ValueObject {
   const ChangePasswordParams({
     required this.currentPassword,
     required this.newPassword,
@@ -17,7 +17,7 @@ class ChangePasswordParams extends Equatable {
 }
 
 /// معاملات تفعيل أو تعطيل التحقق بخطوتين.
-class ToggleTwoFactorParams extends Equatable {
+class ToggleTwoFactorParams extends ValueObject {
   const ToggleTwoFactorParams({
     required this.enable,
     this.otp,

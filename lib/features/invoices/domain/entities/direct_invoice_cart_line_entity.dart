@@ -1,4 +1,4 @@
-import 'package:equatable/equatable.dart';
+import 'package:netsales/core/domain/value_object.dart';
 import 'package:netsales/core/utils/voucher_sheet_calculator.dart';
 import 'package:netsales/features/catalog/domain/entities/effective_package_discount_entity.dart';
 import 'package:netsales/features/catalog/domain/entities/package_entity.dart';
@@ -9,7 +9,7 @@ import 'package:netsales/features/catalog/domain/entities/package_entity.dart';
 /// - تربط كيان الباقة [PackageEntity] بعدد الكروت المختارة [voucherCount].
 /// - تحسب المكافئ الورقي [sheets] وتوصيف الأوراق [sheetDescription].
 /// - توفر الحسابات المالية التقديرية للسطر (إجمالي، خصم، صافي).
-class DirectInvoiceCartLineEntity extends Equatable {
+class DirectInvoiceCartLineEntity extends ValueObject {
   const DirectInvoiceCartLineEntity({
     required this.package,
     required this.voucherCount,
