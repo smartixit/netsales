@@ -39,25 +39,18 @@ const _pos = PosEntity(
 );
 
 class _PickerRepository implements CommercialRepository {
-  _PickerRepository({
-    this.networks = const [_network],
-    this.positions = const [_pos],
-    this.pendingNetworks,
-    this.pendingPositions,
-  });
+  _PickerRepository({this.pendingNetworks, this.pendingPositions});
 
-  final List<NetworkEntity> networks;
-  final List<PosEntity> positions;
   final Completer<List<NetworkEntity>>? pendingNetworks;
   final Completer<List<PosEntity>>? pendingPositions;
 
   @override
   Future<List<NetworkEntity>> getMyNetworks() =>
-      pendingNetworks?.future ?? Future.value(networks);
+      pendingNetworks?.future ?? Future.value(const [_network]);
 
   @override
   Future<List<PosEntity>> getMyPos() =>
-      pendingPositions?.future ?? Future.value(positions);
+      pendingPositions?.future ?? Future.value(const [_pos]);
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
