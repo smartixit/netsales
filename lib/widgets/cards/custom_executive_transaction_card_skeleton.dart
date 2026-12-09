@@ -50,8 +50,8 @@ class _ExecutiveTransactionCardSkeletonItem extends StatelessWidget {
       header: ExecutiveCardHeader(
         leading: CustomSkeleton.logo(size: 44.r),
         title: ExecutiveCardTitle(
-          child: CustomSkeleton.title(width: 112.w, height: 14.h),
           trailing: CustomSkeleton.pill(width: 56.w, height: 18.h),
+          child: CustomSkeleton.title(width: 112.w, height: 14.h),
         ),
         subtitle: Row(
           children: [

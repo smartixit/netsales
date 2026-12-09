@@ -90,7 +90,7 @@ class InvoicesScreen extends GetView<BaseInvoicesController> {
               controller.searchQuery.value.trim().isNotEmpty;
 
           if (isLoading && isEmpty) {
-            return const SliverToBoxAdapter(
+            return SliverToBoxAdapter(
               child: CustomStateView.loading(
                 presentation: CustomStatePresentation.skeletonOnly,
                 skeletonBuilder: (_) =>

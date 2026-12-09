@@ -18,7 +18,6 @@ enum CustomSkeletonVariant {
   pill,
   metricCard,
   listItem,
-  transactionCard,
   contentCard,
   chart,
   donut,
@@ -316,10 +315,10 @@ class CustomSkeleton extends StatelessWidget {
 
   Widget _animate(BuildContext context, Widget content, AppColors colors) =>
       CustomSkeletonShimmer(
-        child: content,
         baseColor: colors.skeletonBase,
         highlightColor: colors.skeletonHighlight,
         enabled: enabled,
+        child: content,
       );
 
   Widget _buildBlock(BuildContext context, AppColors colors) => _animate(
