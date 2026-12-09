@@ -519,7 +519,6 @@ class CustomSkeleton extends StatelessWidget {
       ),
     );
   }
-
 }
 
 class _ImageSkeletonPainter extends CustomPainter {

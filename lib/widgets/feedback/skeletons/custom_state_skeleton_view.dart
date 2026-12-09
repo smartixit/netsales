@@ -132,8 +132,7 @@ class CustomStateSkeletonView extends StatelessWidget {
             .floor()
             .clamp(1, recipe.maxColumns)
             .toInt();
-        final itemWidth =
-            (availableWidth - spacing * (columns - 1)) / columns;
+        final itemWidth = (availableWidth - spacing * (columns - 1)) / columns;
 
         return Wrap(
           spacing: spacing,
