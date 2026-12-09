@@ -119,18 +119,15 @@ void main() {
     'POS workspace opens the shared picker with POS scope and no Network management actions',
     (tester) async {
       await _prepareServices(AppWorkspace.pos);
-      final networkCompleter = Completer<List<NetworkEntity>>();
-      final posCompleter = Completer<List<PosEntity>>();
-      final picker = _createPicker(
-        _PickerRepository(
-          pendingNetworks: networkCompleter,
-          pendingPositions: posCompleter,
-        ),
-      );
+      final picker = _createPicker(_PickerRepository());
+      picker.networks.assignAll(const [_network]);
+      picker.pointsOfSale.assignAll(const [_pos]);
       Get.put<WorkspaceEntityPickerController>(picker);
 
       // Simulate the previous Network membership still being bound while the
-      // POS shell opens the shared entity picker.
+      // POS shell opens the shared entity picker. The picker already has its
+      // directories so this test isolates action visibility from Skeleton
+      // layout; the loading-time permission transition is tested separately.
       WorkspaceService.to.bindActiveMembership(RoleScope.network, 10);
 
       await tester.pumpWidget(
@@ -164,12 +161,8 @@ void main() {
       expect(find.text('إدارة شبكاتي'), findsNothing);
       expect(find.text('إضافة شبكة أخرى'), findsNothing);
 
-      // Complete the entity queries, then bind the exact active POS tenant as
-      // PosWorkspaceController does after its authorized POS list is resolved.
-      networkCompleter.complete(const [_network]);
-      posCompleter.complete(const [_pos]);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 250));
+      // Bind the exact active POS tenant as PosWorkspaceController does after
+      // its authorized POS list has been resolved.
       WorkspaceService.to.bindActiveMembership(RoleScope.pos, 20);
       await tester.pump();
 
