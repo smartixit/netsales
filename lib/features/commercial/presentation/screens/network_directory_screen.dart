@@ -178,7 +178,7 @@ class NetworkDirectoryScreen extends GetView<NetworkDirectoryController> {
                   onTap: controller.showArchived.value
                       ? null
                       : () async {
-                          await AppNavigation.toNamedResult<bool>(
+                          await Get.toNamed<dynamic>(
                             AppRoutes.networkEntityDetails.replaceFirst(
                               ':id',
                               network.networkId.toString(),
