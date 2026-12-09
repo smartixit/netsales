@@ -253,6 +253,7 @@ class PosWorkspaceController extends GetxController {
     availablePos.clear();
     activePos.value = null;
     _clearNetworkContext();
+    WorkspaceService.to.bindActiveMembership(RoleScope.pos, null);
 
     try {
       final positions = await getMyPosUseCase();
