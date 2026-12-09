@@ -431,6 +431,7 @@ class NotificationController extends GetxController {
     }
 
     if (succeeded && !isClosed) {
+      unawaited(loadNotifications(isRefresh: true));
       unawaited(fetchUnreadCount());
       try {
         await CustomAnimationOverlay.showSuccess(
