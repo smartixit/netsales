@@ -656,9 +656,9 @@ void main() {
       },
     );
 
-    testWidgets(
-      'POS request invoice link opens the purchase invoice route',
-      (tester) async {
+    testWidgets('POS request invoice link opens the purchase invoice route', (
+      tester,
+    ) async {
       Get.testMode = true;
       addTearDown(() => Get.testMode = false);
       await tester.pumpWidget(
@@ -833,9 +833,9 @@ void main() {
       expect(controller.requests.first.isPending, true);
     });
 
-    testWidgets(
-      'Network request invoice link opens the sale invoice route',
-      (tester) async {
+    testWidgets('Network request invoice link opens the sale invoice route', (
+      tester,
+    ) async {
       Get.testMode = true;
       addTearDown(() => Get.testMode = false);
       await tester.pumpWidget(
