@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/themes/app_breakpoints.dart';
+import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/images/custom_cached_image.dart';
@@ -28,95 +30,134 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
+    final colors = context.colors;
 
     return CustomSurfaceCard(
       icon: fallbackIcon,
       iconColor: colors.primary.withValues(alpha: 0.05),
       padding: EdgeInsets.all(AppSpacing.md),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          CustomCachedImage.logo(url: logoUrl, size: 68, fallbackText: name),
-          AppSpacing.hMd,
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  name,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w800),
-                ),
-                AppSpacing.vXs,
-                Wrap(
-                  spacing: AppSpacing.xs,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final isCompact = constraints.maxWidth < AppBreakpoints.mobileMax;
+
+          final identity = Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              CustomCachedImage.logo(
+                url: logoUrl,
+                size: 68,
+                fallbackText: name,
+              ),
+              AppSpacing.hMd,
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    statusBadge,
-                    Semantics(
-                      button: true,
-                      label: 'نسخ المعرف التجاري $reference',
-                      child: Material(
-                        color: colors.surfaceContainerHighest,
-                        borderRadius: AppRadius.smRadius,
-                        child: InkWell(
-                          borderRadius: AppRadius.smRadius,
-                          onTap: onCopyReference,
-                          child: Padding(
-                            padding: EdgeInsets.symmetric(
-                              horizontal: AppSpacing.sm,
-                              vertical: AppSpacing.xxs,
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.tag_rounded,
-                                  size: 13,
-                                  color: colors.onSurfaceVariant,
+                    Text(
+                      name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    AppSpacing.vXs,
+                    Wrap(
+                      spacing: AppSpacing.xs,
+                      runSpacing: AppSpacing.xs,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      children: [
+                        statusBadge,
+                        Semantics(
+                          button: true,
+                          label: 'نسخ المعرف التجاري $reference',
+                          child: Material(
+                            color: colors.surfaceContainerHighest,
+                            borderRadius: AppRadius.smRadius,
+                            child: InkWell(
+                              borderRadius: AppRadius.smRadius,
+                              onTap: onCopyReference,
+                              child: Padding(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: AppSpacing.sm,
+                                  vertical: AppSpacing.xxs,
                                 ),
-                                SizedBox(width: AppSpacing.xxs),
-                                Text(
-                                  reference,
-                                  style: Theme.of(context).textTheme.labelMedium
-                                      ?.copyWith(
-                                        color: colors.onSurfaceVariant,
-                                      ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      Icons.tag_rounded,
+                                      size: 13,
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                    SizedBox(width: AppSpacing.xxs),
+                                    Text(
+                                      reference,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelMedium
+                                          ?.copyWith(
+                                            color: colors.onSurfaceVariant,
+                                          ),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Icon(
+                                      Icons.copy_rounded,
+                                      size: 12,
+                                      color: colors.onSurfaceVariant,
+                                    ),
+                                  ],
                                 ),
-                                const SizedBox(width: 4),
-                                Icon(
-                                  Icons.copy_rounded,
-                                  size: 12,
-                                  color: colors.onSurfaceVariant,
-                                ),
-                              ],
+                              ),
                             ),
                           ),
                         ),
-                      ),
+                      ],
                     ),
                   ],
                 ),
+              ),
+            ],
+          );
+
+          if (onEdit == null) return identity;
+
+          final editAction = CustomButton.icon(
+            icon: Icons.edit_outlined,
+            onPressed: onEdit,
+            tooltip: 'تحديث البيانات',
+            size: AppButtonSize.small,
+            dimension: 40,
+            iconSize: 18,
+            // Match the semantic color pair used by CustomButton.secondary.
+            backgroundColor: colors.secondaryContainer,
+            foregroundColor: colors.onSecondaryContainer,
+          );
+
+          if (isCompact) {
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                identity,
+                AppSpacing.vSm,
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: editAction,
+                ),
               ],
-            ),
-          ),
-          if (onEdit != null) ...[
-            AppSpacing.hSm,
-            CustomButton.icon(
-              icon: Icons.edit_outlined,
-              onPressed: onEdit,
-              tooltip: 'تحديث البيانات',
-              dimension: 40,
-              iconSize: 18,
-              backgroundColor: colors.primaryContainer,
-              foregroundColor: colors.onPrimaryContainer,
-            ),
-          ],
-        ],
+            );
+          }
+
+          return Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Expanded(child: identity),
+              AppSpacing.hSm,
+              editAction,
+            ],
+          );
+        },
       ),
     );
   }
