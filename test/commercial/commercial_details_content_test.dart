@@ -9,6 +9,7 @@ import 'package:netsales/features/commercial/presentation/widgets/commercial_ent
 import 'package:netsales/features/commercial/presentation/widgets/network_details_content.dart';
 import 'package:netsales/features/commercial/presentation/widgets/pos_details_content.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
+import 'package:netsales/widgets/images/custom_avatar_badge.dart';
 
 Widget buildTestable(
   Widget child, {
@@ -77,6 +78,8 @@ void main() {
           tester.view.physicalSize = Size(width, 812);
           await tester.pumpWidget(buildTestable(hero, themeMode: themeMode));
           await tester.pumpAndSettle();
+
+          expect(find.byType(CustomAvatarBadge), findsOneWidget);
 
           expect(
             tester.takeException(),
