@@ -348,5 +348,41 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+
+    testWidgets(
+      'Linked request navigation ignores invoices without a request id',
+      (tester) async {
+        Get.testMode = true;
+        addTearDown(() => Get.testMode = false);
+        await tester.pumpWidget(
+          GetMaterialApp(
+            getPages: [
+              GetPage<void>(
+                name: AppRoutes.voucherRequestDetails,
+                page: () => const Scaffold(body: Text('request details')),
+              ),
+            ],
+            home: const Scaffold(body: Text('invoice details')),
+          ),
+        );
+
+        final controller = InvoiceDetailsController(
+          getInvoiceDetailsUseCase: getInvoiceDetailsUseCase,
+          invoiceDocumentUseCase: invoiceDocumentUseCase,
+        )..invoice.value = const InvoiceEntity(
+            invoiceId: 91,
+            networkId: 1,
+            posId: 2,
+            invoiceTotalAmount: 1000,
+          );
+
+        controller.openLinkedRequest();
+        await tester.pumpAndSettle();
+
+        expect(Get.currentRoute, isNot(AppRoutes.voucherRequestDetails));
+        expect(find.text('request details'), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 }
