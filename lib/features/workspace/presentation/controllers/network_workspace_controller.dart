@@ -187,7 +187,10 @@ class NetworkWorkspaceController extends GetxController {
           }
         });
     userProfileLogo.value = SessionService.to.currentUser?.userProfileLogo;
-    ever(SessionService.to.user, (user) => userProfileLogo.value = user?.userProfileLogo);
+    ever(
+      SessionService.to.user,
+      (user) => userProfileLogo.value = user?.userProfileLogo,
+    );
     unawaited(_initializeWorkspace());
   }
 
@@ -270,6 +273,7 @@ class NetworkWorkspaceController extends GetxController {
     networks.clear();
     overview.value = null;
     selectedNetworkId.value = null;
+    WorkspaceService.to.bindActiveMembership(RoleScope.network, null);
 
     try {
       final result = await getMyNetworksUseCase();

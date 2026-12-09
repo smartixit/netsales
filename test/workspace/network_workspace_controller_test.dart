@@ -106,47 +106,52 @@ void main() {
     expect(controller.isLoadingOverview.value, isFalse);
   });
 
-  test('routes dashboard shortcuts to their matching Network destinations', () async {
-    final controller = NetworkWorkspaceController(
-      getMyNetworksUseCase: GetMyNetworksUseCase(_MultipleNetworksRepository()),
-      getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
-        _NetworkOverviewRepository(),
-      ),
-    );
+  test(
+    'routes dashboard shortcuts to their matching Network destinations',
+    () async {
+      final controller = NetworkWorkspaceController(
+        getMyNetworksUseCase: GetMyNetworksUseCase(
+          _MultipleNetworksRepository(),
+        ),
+        getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
+          _NetworkOverviewRepository(),
+        ),
+      );
 
-    PermissionService.to.setWorkspaceContext(
-      scope: RoleScope.network,
-      tenantId: 10,
-      roleKey: 'NETWORK_OWNER',
-      permissions: const [AppPermissions.networkMembersView],
-    );
+      PermissionService.to.setWorkspaceContext(
+        scope: RoleScope.network,
+        tenantId: 10,
+        roleKey: 'NETWORK_OWNER',
+        permissions: const [AppPermissions.networkMembersView],
+      );
 
-    controller.onMetricTap('pos');
-    expect(controller.selectedNavIndex.value, 2);
-    expect(controller.selectedMobileNavIndex.value, 2);
+      controller.onMetricTap('pos');
+      expect(controller.selectedNavIndex.value, 2);
+      expect(controller.selectedMobileNavIndex.value, 2);
 
-    controller.openWholesaleInvoices();
-    expect(controller.selectedNavIndex.value, 5);
+      controller.openWholesaleInvoices();
+      expect(controller.selectedNavIndex.value, 5);
 
-    controller.openOperatingExpenses();
-    expect(controller.selectedNavIndex.value, 6);
+      controller.openOperatingExpenses();
+      expect(controller.selectedNavIndex.value, 6);
 
-    controller.openTeamManagement();
-    expect(controller.selectedNavIndex.value, 7);
+      controller.openTeamManagement();
+      expect(controller.selectedNavIndex.value, 7);
 
-    controller.openOperationalReports();
-    expect(controller.selectedNavIndex.value, 8);
-    expect(controller.selectedMobileNavIndex.value, -1);
+      controller.openOperationalReports();
+      expect(controller.selectedNavIndex.value, 8);
+      expect(controller.selectedMobileNavIndex.value, -1);
 
-    PermissionService.to.setWorkspaceContext(
-      scope: RoleScope.network,
-      tenantId: 10,
-      roleKey: 'NETWORK_OWNER',
-      permissions: const [],
-    );
-    controller.openOperationalReports();
-    expect(controller.selectedNavIndex.value, 7);
-  });
+      PermissionService.to.setWorkspaceContext(
+        scope: RoleScope.network,
+        tenantId: 10,
+        roleKey: 'NETWORK_OWNER',
+        permissions: const [],
+      );
+      controller.openOperationalReports();
+      expect(controller.selectedNavIndex.value, 7);
+    },
+  );
 
   test('billing entry is restricted to the active network owner role', () {
     PermissionService.to.setWorkspaceContext(
@@ -205,7 +210,6 @@ void main() {
       PermissionService.to.clearWorkspaceContext();
     });
 
-
     test('network-only workspace picker does not offer POS workspace tab', () {
       SessionService.to.user.value = UserModel.fromJson({
         'user_id': 700,
@@ -246,21 +250,32 @@ void main() {
         ],
       });
 
-      expect(
-        pickerController.availableWorkspaces,
-        [AppWorkspace.network, AppWorkspace.pos],
-      );
+      expect(pickerController.availableWorkspaces, [
+        AppWorkspace.network,
+        AppWorkspace.pos,
+      ]);
     });
 
     test(
-      'network management visibility does not require create permission',
-      () {
-        PermissionService.to.setWorkspaceContext(
-          scope: RoleScope.network,
-          tenantId: 10,
-          roleKey: 'NETWORK_OWNER',
-          permissions: const [AppPermissions.networksView],
-        );
+      'network management visibility uses the active network tenant membership',
+      () async {
+        SessionService.to.user.value = UserModel.fromJson({
+          'user_id': 710,
+          'user_full_name': 'Network Scope',
+          'user_phone_number': '700000710',
+          'workspace_roles': [
+            {
+              'scope': 'NETWORK',
+              'tenant_id': 10,
+              'role_key': 'NETWORK_OWNER',
+              'role_name': 'Network Owner',
+              'permissions': [AppPermissions.networksView],
+            },
+          ],
+        });
+        WorkspaceService.to.currentWorkspace.value = AppWorkspace.network;
+        await WorkspaceService.to.saveActiveNetworkId(10);
+        WorkspaceService.to.bindActiveMembership(RoleScope.network, 10);
 
         expect(pickerController.canViewNetworks, isTrue);
         expect(pickerController.canCreateNetwork, isFalse);
@@ -270,14 +285,25 @@ void main() {
     );
 
     test(
-      'POS management visibility does not require create permission',
-      () {
-        PermissionService.to.setWorkspaceContext(
-          scope: RoleScope.pos,
-          tenantId: 20,
-          roleKey: 'POS_AGENT',
-          permissions: const [AppPermissions.posView],
-        );
+      'POS management visibility uses the active POS tenant membership',
+      () async {
+        SessionService.to.user.value = UserModel.fromJson({
+          'user_id': 711,
+          'user_full_name': 'POS Scope',
+          'user_phone_number': '700000711',
+          'workspace_roles': [
+            {
+              'scope': 'POS',
+              'tenant_id': 20,
+              'role_key': 'POS_AGENT',
+              'role_name': 'POS Agent',
+              'permissions': [AppPermissions.posView],
+            },
+          ],
+        });
+        WorkspaceService.to.currentWorkspace.value = AppWorkspace.pos;
+        await WorkspaceService.to.saveActivePosId(20);
+        WorkspaceService.to.bindActiveMembership(RoleScope.pos, 20);
 
         expect(pickerController.canViewPos, isTrue);
         expect(pickerController.canCreatePos, isFalse);

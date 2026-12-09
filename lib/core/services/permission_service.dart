@@ -38,9 +38,18 @@ class PermissionService extends GetxService {
 
   bool get hasWorkspaceContext =>
       _workspaceContextBound &&
-      (_workspaceScope == RoleScope.network || _workspaceScope == RoleScope.pos) &&
+      (_workspaceScope == RoleScope.network ||
+          _workspaceScope == RoleScope.pos) &&
       _workspaceTenantId > 0 &&
       _workspaceRoleKey.value.isNotEmpty;
+
+  /// Exact tenant bound to the current workspace permission context.
+  /// Returns null while the context is cleared or belongs to no operational tenant.
+  int? get workspaceTenantId => hasWorkspaceContext ? _workspaceTenantId : null;
+
+  /// Scope associated with [workspaceTenantId].
+  RoleScope get workspaceScope =>
+      hasWorkspaceContext ? _workspaceScope : RoleScope.unknown;
 
   /// قائمة الصلاحيات النشطة (للقراءة فقط)
   Set<String> get permissions => _permissions.toSet();
@@ -108,19 +117,22 @@ class PermissionService extends GetxService {
 
   /// فحص امتلاك صلاحية مفردة
   bool can(String permission) {
-    return hasWorkspaceContext && _workspaceRoleKey.value.isNotEmpty &&
+    return hasWorkspaceContext &&
+        _workspaceRoleKey.value.isNotEmpty &&
         _workspacePermissions.contains(permission);
   }
 
   /// فحص امتلاك أي صلاحية من قائمة معطاة (OR)
   bool canAny(Iterable<String> permissions) {
-    return hasWorkspaceContext && _workspaceRoleKey.value.isNotEmpty &&
+    return hasWorkspaceContext &&
+        _workspaceRoleKey.value.isNotEmpty &&
         permissions.any(_workspacePermissions.contains);
   }
 
   /// فحص امتلاك كافة الصلاحيات المحددة (AND)
   bool canAll(Iterable<String> permissions) {
-    return hasWorkspaceContext && _workspaceRoleKey.value.isNotEmpty &&
+    return hasWorkspaceContext &&
+        _workspaceRoleKey.value.isNotEmpty &&
         permissions.every(_workspacePermissions.contains);
   }
 

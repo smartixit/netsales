@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/app_workspace.dart';
+import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/permission_service.dart';
@@ -36,7 +37,7 @@ class WorkspaceEntityPickerController extends GetxController {
   final RxList<PosEntity> pointsOfSale = <PosEntity>[].obs;
   final RxBool isLoading = false.obs;
   final RxnString errorMessage = RxnString();
-  final RxInt selectedSegment = 0.obs;
+  final Rxn<AppWorkspace> _selectedWorkspace = Rxn<AppWorkspace>();
 
   int _generation = 0;
   bool _reloadRequested = false;
@@ -47,15 +48,48 @@ class WorkspaceEntityPickerController extends GetxController {
   List<WorkspacePosPickerItemViewModel> get posItems =>
       WorkspacePosPickerMapper.map(pointsOfSale);
 
-  bool get canCreateNetwork =>
-      PermissionService.to.can(AppPermissions.networksCreate);
+  bool _canForActiveWorkspace(
+    AppWorkspace workspace,
+    RoleScope scope,
+    String permission,
+  ) {
+    if (WorkspaceService.to.activeWorkspace != workspace) return false;
 
-  bool get canCreatePos => PermissionService.to.can(AppPermissions.posCreate);
+    final permissionService = PermissionService.to;
+    final tenantId = permissionService.workspaceTenantId;
+    if (tenantId == null ||
+        tenantId <= 0 ||
+        permissionService.workspaceScope != scope) {
+      return false;
+    }
 
-  bool get canViewNetworks =>
-      PermissionService.to.can(AppPermissions.networksView);
+    return permissionService.canForTenant(scope, tenantId, permission) &&
+        WorkspaceService.to.hasPermissionForTenant(scope, tenantId, permission);
+  }
 
-  bool get canViewPos => PermissionService.to.can(AppPermissions.posView);
+  bool get canCreateNetwork => _canForActiveWorkspace(
+    AppWorkspace.network,
+    RoleScope.network,
+    AppPermissions.networksCreate,
+  );
+
+  bool get canCreatePos => _canForActiveWorkspace(
+    AppWorkspace.pos,
+    RoleScope.pos,
+    AppPermissions.posCreate,
+  );
+
+  bool get canViewNetworks => _canForActiveWorkspace(
+    AppWorkspace.network,
+    RoleScope.network,
+    AppPermissions.networksView,
+  );
+
+  bool get canViewPos => _canForActiveWorkspace(
+    AppWorkspace.pos,
+    RoleScope.pos,
+    AppPermissions.posView,
+  );
 
   bool get canAccessNetworkWorkspace =>
       WorkspaceService.to.hasNetworkWorkspace(SessionService.to.currentUser);
@@ -69,22 +103,39 @@ class WorkspaceEntityPickerController extends GetxController {
   ];
 
   AppWorkspace? get selectedWorkspace {
-    final workspaces = availableWorkspaces;
-    if (workspaces.isEmpty) return null;
-    final index = selectedSegment.value.clamp(0, workspaces.length - 1).toInt();
-    return workspaces[index];
+    final available = availableWorkspaces;
+    if (available.isEmpty) return null;
+
+    final selected = _selectedWorkspace.value;
+    if (selected != null && available.contains(selected)) return selected;
+
+    final active = WorkspaceService.to.activeWorkspace;
+    if (available.contains(active)) return active;
+
+    return available.first;
+  }
+
+  int get selectedSegment {
+    final selected = selectedWorkspace;
+    if (selected == null) return 0;
+    final index = availableWorkspaces.indexOf(selected);
+    return index < 0 ? 0 : index;
   }
 
   void selectWorkspaceSegment(int index) {
-    if (index >= 0 && index < availableWorkspaces.length) {
-      selectedSegment.value = index;
+    final available = availableWorkspaces;
+    if (index >= 0 && index < available.length) {
+      _selectedWorkspace.value = available[index];
     }
   }
 
   void prepareForWorkspace(AppWorkspace workspace) {
     final available = availableWorkspaces;
-    selectedSegment.value = available.indexOf(workspace);
-    if (selectedSegment.value < 0) selectedSegment.value = 0;
+    _selectedWorkspace.value = available.contains(workspace)
+        ? workspace
+        : (available.contains(WorkspaceService.to.activeWorkspace)
+              ? WorkspaceService.to.activeWorkspace
+              : (available.isNotEmpty ? available.first : null));
     final needsNetworkLoad =
         available.contains(AppWorkspace.network) && networks.isEmpty;
     final needsPosLoad =
@@ -189,6 +240,9 @@ class WorkspaceEntityPickerController extends GetxController {
     }
   }
 
+  bool isActiveWorkspace(AppWorkspace workspace) =>
+      WorkspaceService.to.activeWorkspace == workspace;
+
   bool get canSwitchWorkspace =>
       Get.isRegistered<WorkspaceCoordinatorController>() &&
       WorkspaceCoordinatorController.to.canSwitchWorkspace;
@@ -202,19 +256,9 @@ class WorkspaceEntityPickerController extends GetxController {
     await WorkspaceCoordinatorController.to.toggleWorkspace();
   }
 
-  int? get activeNetworkId {
-    if (Get.isRegistered<NetworkWorkspaceController>()) {
-      return Get.find<NetworkWorkspaceController>().selectedNetworkId.value;
-    }
-    return WorkspaceService.to.savedActiveNetworkId;
-  }
+  int? get activeNetworkId => WorkspaceService.to.savedActiveNetworkId;
 
-  int? get activePosId {
-    if (Get.isRegistered<PosWorkspaceController>()) {
-      return Get.find<PosWorkspaceController>().activePos.value?.posId;
-    }
-    return WorkspaceService.to.savedActivePosId;
-  }
+  int? get activePosId => WorkspaceService.to.savedActivePosId;
 
   Future<void> selectNetworkById(int networkId) async {
     if (!canAccessNetworkWorkspace) return;
@@ -223,7 +267,8 @@ class WorkspaceEntityPickerController extends GetxController {
     );
     if (network == null) return;
 
-    if (Get.isRegistered<NetworkWorkspaceController>()) {
+    if (WorkspaceService.to.activeWorkspace == AppWorkspace.network &&
+        Get.isRegistered<NetworkWorkspaceController>()) {
       Get.back<void>();
       await Get.find<NetworkWorkspaceController>().selectNetwork(
         network.networkId,
@@ -245,7 +290,8 @@ class WorkspaceEntityPickerController extends GetxController {
     final pos = pointsOfSale.firstWhereOrNull((item) => item.posId == posId);
     if (pos == null) return;
 
-    if (Get.isRegistered<PosWorkspaceController>()) {
+    if (WorkspaceService.to.activeWorkspace == AppWorkspace.pos &&
+        Get.isRegistered<PosWorkspaceController>()) {
       Get.back<void>();
       await Get.find<PosWorkspaceController>().selectPos(pos);
       return;

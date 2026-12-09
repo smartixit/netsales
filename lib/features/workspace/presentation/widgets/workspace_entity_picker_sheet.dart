@@ -46,7 +46,7 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
       final pointsOfSale = controller.posItems;
       final activeNetId = controller.activeNetworkId;
       final activePosId = controller.activePosId;
-      final currentSegment = controller.selectedSegment.value;
+      final currentSegment = controller.selectedSegment;
       final availableWorkspaces = controller.availableWorkspaces;
       final selectedWorkspace = controller.selectedWorkspace;
 
@@ -171,6 +171,7 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
 
           if (selectedWorkspace == AppWorkspace.network &&
               currentWorkspace == AppWorkspace.network &&
+              controller.isActiveWorkspace(currentWorkspace) &&
               controller.canViewNetworks) ...[
             SizedBox(height: AppSpacing.sm),
             CustomButton.secondary(
@@ -182,6 +183,7 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
           ],
           if (selectedWorkspace == AppWorkspace.network &&
               currentWorkspace == AppWorkspace.network &&
+              controller.isActiveWorkspace(currentWorkspace) &&
               controller.canCreateNetwork) ...[
             SizedBox(height: AppSpacing.sm),
             CustomButton.primary(
@@ -193,6 +195,7 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
           ],
           if (selectedWorkspace == AppWorkspace.pos &&
               currentWorkspace == AppWorkspace.pos &&
+              controller.isActiveWorkspace(currentWorkspace) &&
               controller.canViewPos) ...[
             SizedBox(height: AppSpacing.sm),
             CustomButton.secondary(
@@ -204,6 +207,7 @@ class WorkspaceEntityPickerSheet extends StatelessWidget {
           ],
           if (selectedWorkspace == AppWorkspace.pos &&
               currentWorkspace == AppWorkspace.pos &&
+              controller.isActiveWorkspace(currentWorkspace) &&
               controller.canCreatePos) ...[
             SizedBox(height: AppSpacing.sm),
             CustomButton.primary(

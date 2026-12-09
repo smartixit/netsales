@@ -56,6 +56,7 @@ class PosWorkspaceBinding extends Bindings {
     );
     registerLazyIfAbsent<GetPosWalletByNetworkAndPosUseCase>(
       () => GetPosWalletByNetworkAndPosUseCase(Get.find<PosWalletRepository>()),
+      fenix: true,
     );
 
     registerLazyIfAbsent<PosWorkspaceController>(
@@ -64,7 +65,8 @@ class PosWorkspaceBinding extends Bindings {
         getPosNetworksListUseCase: Get.find<GetPosNetworksListUseCase>(),
         getPosInvoicesUseCase: Get.find<GetPosInvoicesUseCase>(),
         getRequestsUseCase: Get.find<GetRequestsUseCase>(),
-        getRequestStatusSummaryUseCase: Get.find<GetRequestStatusSummaryUseCase>(),
+        getRequestStatusSummaryUseCase:
+            Get.find<GetRequestStatusSummaryUseCase>(),
         previewNetworkPosLinkChallengeUseCase:
             Get.find<PreviewNetworkPosLinkChallengeUseCase>(),
         confirmNetworkPosLinkChallengeUseCase:

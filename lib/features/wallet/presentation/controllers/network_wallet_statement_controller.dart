@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:netsales/core/enums/app_workspace.dart';
+import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/models/paginated_list.dart';
@@ -96,6 +98,7 @@ class NetworkWalletStatementController extends GetxController
     _resolvedNetworkId ??= initialNetworkId;
 
     if (_resolvedNetworkId == null &&
+        WorkspaceService.to.activeWorkspace == AppWorkspace.network &&
         Get.isRegistered<NetworkWorkspaceController>()) {
       final networkController = Get.find<NetworkWorkspaceController>();
       _resolvedNetworkId ??= networkController.selectedNetworkId.value;

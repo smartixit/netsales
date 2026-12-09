@@ -188,20 +188,16 @@ class PosWorkspaceController extends GetxController {
   @override
   void onInit() {
     super.onInit();
-    _networkSearchWorker = debounce(
-      networkSearchQuery,
-      (_) {
-        if (_skipNextNetworkSearch) {
-          _skipNextNetworkSearch = false;
-          return;
-        }
-        final posId = activePos.value?.posId;
-        if (posId != null) {
-          unawaited(loadNetworks(posId, preserveSelection: true));
-        }
-      },
-      time: const Duration(milliseconds: 350),
-    );
+    _networkSearchWorker = debounce(networkSearchQuery, (_) {
+      if (_skipNextNetworkSearch) {
+        _skipNextNetworkSearch = false;
+        return;
+      }
+      final posId = activePos.value?.posId;
+      if (posId != null) {
+        unawaited(loadNetworks(posId, preserveSelection: true));
+      }
+    }, time: const Duration(milliseconds: 350));
     RequestStatusChangeNotifier.instance.startObservingAppLifecycle();
     _requestStatusSubscription = RequestStatusChangeNotifier.instance.changes
         .listen((_) {
@@ -253,6 +249,7 @@ class PosWorkspaceController extends GetxController {
     availablePos.clear();
     activePos.value = null;
     _clearNetworkContext();
+    WorkspaceService.to.bindActiveMembership(RoleScope.pos, null);
 
     try {
       final positions = await getMyPosUseCase();
@@ -595,7 +592,9 @@ class PosWorkspaceController extends GetxController {
 
     final revision = ++_pendingRequestSummaryRevision;
     try {
-      final summary = await getRequestStatusSummaryUseCase?.call(posId: targetPosId);
+      final summary = await getRequestStatusSummaryUseCase?.call(
+        posId: targetPosId,
+      );
       if (summary == null) return;
       if (revision != _pendingRequestSummaryRevision ||
           activePos.value?.posId != targetPosId ||
@@ -777,9 +776,7 @@ class PosWorkspaceController extends GetxController {
     if (canViewMembers) onNavItemSelected(4);
   }
 
-  void openOperationalReports() =>
-      onNavItemSelected(canViewMembers ? 5 : 4);
+  void openOperationalReports() => onNavItemSelected(canViewMembers ? 5 : 4);
 
-  void openLinkedNetworks() =>
-      onNavItemSelected(canViewMembers ? 7 : 6);
+  void openLinkedNetworks() => onNavItemSelected(canViewMembers ? 7 : 6);
 }
