@@ -56,6 +56,8 @@ class PosFormScreen extends GetView<PosFormController> {
                 logo: controller.logo,
                 imageLabel: 'شعار أو واجهة نقطة البيع',
                 existingLogoUrl: controller.existingLogoUrl,
+                onLogoChanged: controller.onLogoChanged,
+                onLogoRemoved: controller.onLogoRemoved,
                 nameController: controller.nameController,
                 nameLabel: 'اسم نقطة البيع / المحل',
                 nameFieldName: 'اسم نقطة البيع',
