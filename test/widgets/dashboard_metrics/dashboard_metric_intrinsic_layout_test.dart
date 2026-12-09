@@ -20,7 +20,7 @@ void main() {
     );
   }
 
-  const gridMetrics = [
+  final gridMetrics = [
     DashboardMetricData(
       id: 'sales',
       title: 'Sales',
@@ -48,7 +48,7 @@ void main() {
     (tester) async {
       await tester.pumpWidget(
         harness(
-          const DashboardMetricGrid(
+          DashboardMetricGrid(
             metrics: gridMetrics,
             state: DashboardMetricState.loading,
             minimumCardWidth: 180,
