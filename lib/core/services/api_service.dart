@@ -381,7 +381,7 @@ class ApiService {
         extra: {'idempotency_key': idempotencyKey},
       );
 
-      final response = await _dio.post<T>(
+      final response = await _dio.post<dynamic>(
         endpoint,
         data: formData,
         options: effectiveOptions,
