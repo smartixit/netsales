@@ -14,9 +14,7 @@ Widget buildTestable(Widget child) {
     builder: (context, _) => MaterialApp(
       theme: AppThemes.light,
       darkTheme: AppThemes.dark,
-      home: Scaffold(
-        body: SingleChildScrollView(child: child),
-      ),
+      home: Scaffold(body: SingleChildScrollView(child: child)),
     ),
   );
 }

@@ -58,8 +58,43 @@ void main() {
 
     tearDown(() => controller.onClose());
 
+    test('hides network mutations for every non-active status even with role grants', () async {
+      PermissionService.to.setWorkspaceContext(
+        scope: RoleScope.network,
+        tenantId: 12,
+        roleKey: 'NETWORK_OWNER',
+        permissions: [
+          AppPermissions.networksEdit,
+          AppPermissions.networksDelete,
+        ],
+      );
+      addTearDown(PermissionService.to.clearWorkspaceContext);
+
+      for (final status in ['PENDING', 'INACTIVE', 'REJECTED', 'BANNED']) {
+        repository.network = NetworkEntity(
+          networkId: 12,
+          ownerId: 4,
+          networkName: 'الشبكة الاختبارية',
+          networkPhoneNumber: '771234567',
+          status: status,
+        );
+        await controller.load();
+
+        expect(
+          controller.canEdit,
+          isFalse,
+          reason: 'A $status network cannot expose the edit action.',
+        );
+        expect(
+          controller.canDelete,
+          isFalse,
+          reason: 'A $status network cannot expose the delete action.',
+        );
+      }
+    });
+
     test(
-      'hides network mutations for every non-active status even with role grants',
+      'exposes network mutations only with active status and permissions',
       () async {
         PermissionService.to.setWorkspaceContext(
           scope: RoleScope.network,
@@ -72,59 +107,19 @@ void main() {
         );
         addTearDown(PermissionService.to.clearWorkspaceContext);
 
-        for (final status in [
-          'PENDING',
-          'INACTIVE',
-          'REJECTED',
-          'BANNED',
-        ]) {
-          repository.network = NetworkEntity(
-            networkId: 12,
-            ownerId: 4,
-            networkName: 'الشبكة الاختبارية',
-            networkPhoneNumber: '771234567',
-            status: status,
-          );
-          await controller.load();
+        repository.network = const NetworkEntity(
+          networkId: 12,
+          ownerId: 4,
+          networkName: 'الشبكة الاختبارية',
+          networkPhoneNumber: '771234567',
+          status: 'ACTIVE',
+        );
+        await controller.load();
 
-          expect(
-            controller.canEdit,
-            isFalse,
-            reason: 'A $status network cannot expose the edit action.',
-          );
-          expect(
-            controller.canDelete,
-            isFalse,
-            reason: 'A $status network cannot expose the delete action.',
-          );
-        }
+        expect(controller.canEdit, isTrue);
+        expect(controller.canDelete, isTrue);
       },
     );
-
-    test('exposes network mutations only with active status and permissions', () async {
-      PermissionService.to.setWorkspaceContext(
-        scope: RoleScope.network,
-        tenantId: 12,
-        roleKey: 'NETWORK_OWNER',
-        permissions: [
-          AppPermissions.networksEdit,
-          AppPermissions.networksDelete,
-        ],
-      );
-      addTearDown(PermissionService.to.clearWorkspaceContext);
-
-      repository.network = const NetworkEntity(
-        networkId: 12,
-        ownerId: 4,
-        networkName: 'الشبكة الاختبارية',
-        networkPhoneNumber: '771234567',
-        status: 'ACTIVE',
-      );
-      await controller.load();
-
-      expect(controller.canEdit, isTrue);
-      expect(controller.canDelete, isTrue);
-    });
 
     test('hides network mutations when an active network has no granted permissions', () async {
       PermissionService.to.setWorkspaceContext(
