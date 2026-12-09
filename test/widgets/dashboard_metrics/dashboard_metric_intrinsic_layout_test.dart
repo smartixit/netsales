@@ -43,31 +43,30 @@ void main() {
     badgeText: '+12%',
   );
 
-  testWidgets('dashboard metric grid renders loading cards without intrinsic queries', (
-    tester,
-  ) async {
-    await tester.pumpWidget(
-      harness(
-        const DashboardMetricGrid(
-          metrics: gridMetrics,
-          state: DashboardMetricState.loading,
-          minimumCardWidth: 180,
-          maximumColumns: 2,
+  testWidgets(
+    'dashboard metric grid renders loading cards without intrinsic queries',
+    (tester) async {
+      await tester.pumpWidget(
+        harness(
+          const DashboardMetricGrid(
+            metrics: gridMetrics,
+            state: DashboardMetricState.loading,
+            minimumCardWidth: 180,
+            maximumColumns: 2,
+          ),
         ),
-      ),
-    );
+      );
 
-    expect(tester.takeException(), isNull);
-    expect(find.byType(DashboardMetricCard), findsNWidgets(2));
-  });
+      expect(tester.takeException(), isNull);
+      expect(find.byType(DashboardMetricCard), findsNWidgets(2));
+    },
+  );
 
   testWidgets('analytics ribbon renders initial loading placeholders safely', (
     tester,
   ) async {
     await tester.pumpWidget(
-      harness(
-        const CustomAnalyticsMetricsRibbon(metrics: [], isLoading: true),
-      ),
+      harness(const CustomAnalyticsMetricsRibbon(metrics: [], isLoading: true)),
     );
 
     expect(tester.takeException(), isNull);
