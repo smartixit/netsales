@@ -119,6 +119,14 @@ export 'package:netsales/core/domain/contracts.dart'
       );
     });
 
+    test('Domain rejects platform-specific Dart SDK libraries', () {
+      expect(_isDisallowedDartSdkLibrary('dart:io'), isTrue);
+      expect(_isDisallowedDartSdkLibrary('dart:ui'), isTrue);
+      expect(_isDisallowedDartSdkLibrary('dart:html'), isTrue);
+      expect(_isDisallowedDartSdkLibrary('dart:typed_data'), isFalse);
+      expect(_isDisallowedDartSdkLibrary('dart:convert'), isFalse);
+    });
+
     test('Document engine domain contracts expose only pure Dart dependencies', () {
       final entryPoint = File(
         'packages/document_engine/lib/document_engine_domain.dart',
@@ -403,6 +411,21 @@ Set<String> _extractImportExportUris(String source) {
   return uris;
 }
 
+bool _isDisallowedDartSdkLibrary(String uri) => const {
+  'dart:ui',
+  'dart:io',
+  'dart:html',
+  'dart:js',
+  'dart:js_util',
+  'dart:js_interop',
+  'dart:js_interop_unsafe',
+  'dart:ffi',
+  'dart:mirrors',
+  'dart:developer',
+  'dart:cli',
+  'dart:wasm',
+}.contains(uri);
+
 /// Traverses first-party imports and exports instead of checking only the
 /// first file in a dependency chain. A clean barrel cannot hide a forbidden
 /// dependency exported by one of its own implementation files.
@@ -445,8 +468,8 @@ List<String> _scanDomainDependencyGraph(Iterable<File> entryFiles) {
 
     for (final uri in _extractImportExportUris(file.readAsStringSync())) {
       if (uri.startsWith('dart:')) {
-        if (uri == 'dart:ui') {
-          violations.add(file.path + ' -> ' + uri);
+        if (_isDisallowedDartSdkLibrary(uri)) {
+          violations.add(file.path + ' -> forbidden Dart SDK library ' + uri);
         }
         continue;
       }

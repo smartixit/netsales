@@ -275,7 +275,11 @@ class ProfileController extends GetxController {
         message: 'جارٍ رفع الصورة الشخصية...',
       );
       uploadedAvatarUrl = await updateAvatarUseCase(
-        UpdateAvatarParams(userId: userId, avatar: file),
+        UpdateAvatarParams(
+          userId: userId,
+          avatarBytes: await file.readAsBytes(),
+          fileName: file.uri.pathSegments.last,
+        ),
       );
       if (isClosed) return;
 

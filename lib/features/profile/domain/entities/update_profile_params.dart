@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:netsales/core/domain/value_object.dart';
 
@@ -22,11 +22,25 @@ class UpdateProfileParams extends ValueObject {
 
 /// معاملات رفع الصورة الشخصية.
 class UpdateAvatarParams extends ValueObject {
-  const UpdateAvatarParams({required this.userId, required this.avatar});
+  UpdateAvatarParams({
+    required this.userId,
+    required Uint8List avatarBytes,
+    required this.fileName,
+  }) : _avatarBytes = Uint8List.fromList(avatarBytes) {
+    if (_avatarBytes.isEmpty) {
+      throw ArgumentError.value(avatarBytes, 'avatarBytes', 'Must not be empty.');
+    }
+    if (fileName.trim().isEmpty) {
+      throw ArgumentError.value(fileName, 'fileName', 'Must not be empty.');
+    }
+  }
 
   final int userId;
-  final File avatar;
+  final Uint8List _avatarBytes;
+  final String fileName;
+
+  Uint8List get avatarBytes => Uint8List.fromList(_avatarBytes);
 
   @override
-  List<Object?> get props => [userId, avatar.path];
+  List<Object?> get props => [userId, _avatarBytes, fileName];
 }
