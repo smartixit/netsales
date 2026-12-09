@@ -5,7 +5,6 @@ import 'package:netsales/features/commercial/domain/entities/network_entity.dart
 import 'package:netsales/features/commercial/presentation/widgets/commercial_entity_contact_section.dart';
 import 'package:netsales/features/commercial/presentation/widgets/commercial_entity_identity_header.dart';
 import 'package:netsales/features/commercial/presentation/widgets/commercial_entity_location_section.dart';
-import 'package:netsales/features/commercial/presentation/widgets/commercial_entity_management_section.dart';
 import 'package:netsales/features/commercial/presentation/widgets/commercial_entity_quick_actions.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/feedback/states/custom_error_state.dart';
@@ -100,6 +99,7 @@ class NetworkDetailsContent extends StatelessWidget {
           ),
           onCopyReference: onCopyReference,
           onEdit: canEdit ? onEdit : null,
+          onDelete: canDelete ? onDelete : null,
         ),
         if (actions.isNotEmpty) ...[
           AppSpacing.vMd,
@@ -120,14 +120,6 @@ class NetworkDetailsContent extends StatelessWidget {
           createdAt: network.formattedCreatedAt,
           updatedAt: network.formattedUpdatedAt,
         ),
-        if (canDelete) ...[
-          AppSpacing.vMd,
-          CommercialEntityManagementSection(
-            entityLabel: 'الشبكة',
-            canDelete: canDelete,
-            onDelete: onDelete,
-          ),
-        ],
         AppSpacing.vLg,
       ],
     );
