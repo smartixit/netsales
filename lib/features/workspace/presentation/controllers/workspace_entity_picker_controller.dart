@@ -97,10 +97,8 @@ class WorkspaceEntityPickerController extends GetxController {
   Future<void> openNetworkCreation() async {
     if (!canCreateNetwork || isClosed) return;
     Get.back<void>();
-    final created = await AppNavigation.toNamedResult<bool>(
-      AppRoutes.networkEntityCreate,
-    );
-    if (created == true && !isClosed) {
+    await Get.toNamed<dynamic>(AppRoutes.networkEntityCreate);
+    if (!isClosed) {
       await loadEntities(forceSkeleton: true);
     }
   }
