@@ -43,7 +43,7 @@ void main() {
   tearDown(Get.reset);
 
   testWidgets(
-    'shows the shared skeleton while refreshing even when previous invoices exist',
+    'clears previous invoices and shows the shared skeleton while refresh is pending',
     (tester) async {
       final repository = _InvoiceRepository();
       final controller = NetworkInvoicesController(
@@ -57,8 +57,9 @@ void main() {
           invoiceTotalAmount: 1500,
         ),
       );
-      controller.isLoading.value = true;
       Get.put<BaseInvoicesController>(controller);
+      expect(controller.isLoading.value, isTrue);
+      expect(controller.invoices, isEmpty);
 
       await tester.pumpWidget(
         ScreenUtilInit(
