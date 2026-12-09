@@ -321,8 +321,11 @@ class PosProcurementOrdersController extends BaseProcurementOrdersController {
       }
       selectedPosId.value = resolvedPosId;
     } catch (_) {
+      _statusSummaryRevision++;
       myPosList.clear();
       selectedPosId.value = null;
+      statusSummary.value = null;
+      isLoadingSummary.value = false;
     }
   }
 
