@@ -124,43 +124,41 @@ void main() {
     expect(find.byType(Shimmer), findsNWidgets(2));
   });
 
-  testWidgets('transaction card keeps its real surface outside the shimmer sweep', (
-    tester,
-  ) async {
-    configureViewport(tester);
+  testWidgets(
+    'transaction card keeps its real surface outside the shimmer sweep',
+    (tester) async {
+      configureViewport(tester);
 
-    await tester.pumpWidget(
-      buildTestable(
-        const SizedBox(
-          width: 220,
-          child: CustomSkeleton.transactionCard(),
+      await tester.pumpWidget(
+        buildTestable(
+          const SizedBox(width: 220, child: CustomSkeleton.transactionCard()),
+          Brightness.light,
         ),
-        Brightness.light,
-      ),
-    );
+      );
 
-    final cardSurface = find.byWidgetPredicate(
-      (widget) =>
-          widget is DecoratedBox &&
-          widget.decoration is BoxDecoration &&
-          (widget.decoration as BoxDecoration).color ==
-              AppColors.lightColors.surfaceContainerLow,
-    );
+      final cardSurface = find.byWidgetPredicate(
+        (widget) =>
+            widget is DecoratedBox &&
+            widget.decoration is BoxDecoration &&
+            (widget.decoration as BoxDecoration).color ==
+                AppColors.lightColors.surfaceContainerLow,
+      );
 
-    expect(cardSurface, findsOneWidget);
-    expect(
-      tester.widget<CustomSkeleton>(find.byType(CustomSkeleton)).variant,
-      CustomSkeletonVariant.transactionCard,
-    );
-    expect(
-      find.descendant(of: cardSurface, matching: find.byType(Shimmer)),
-      findsOneWidget,
-    );
-    expect(
-      find.ancestor(of: cardSurface, matching: find.byType(Shimmer)),
-      findsNothing,
-    );
-  });
+      expect(cardSurface, findsOneWidget);
+      expect(
+        tester.widget<CustomSkeleton>(find.byType(CustomSkeleton)).variant,
+        CustomSkeletonVariant.transactionCard,
+      );
+      expect(
+        find.descendant(of: cardSurface, matching: find.byType(Shimmer)),
+        findsOneWidget,
+      );
+      expect(
+        find.ancestor(of: cardSurface, matching: find.byType(Shimmer)),
+        findsNothing,
+      );
+    },
+  );
 
   testWidgets('fills the available width when no width is supplied', (
     tester,
