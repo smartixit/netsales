@@ -26,8 +26,12 @@ class NetworkDetailsController extends GetxController {
   int? networkId;
   int _revision = 0;
 
-  bool get canEdit => PermissionService.to.can(AppPermissions.networksEdit);
-  bool get canDelete => PermissionService.to.can(AppPermissions.networksDelete);
+  bool get canEdit =>
+      network.value?.isActive == true &&
+      PermissionService.to.can(AppPermissions.networksEdit);
+  bool get canDelete =>
+      network.value?.isActive == true &&
+      PermissionService.to.can(AppPermissions.networksDelete);
   bool get canViewRelationships =>
       PermissionService.to.can(AppPermissions.networksView);
   bool get canManageMembers =>
