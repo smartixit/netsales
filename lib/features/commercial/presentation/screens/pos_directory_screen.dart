@@ -70,13 +70,8 @@ class PosDirectoryScreen extends GetView<PosDirectoryController> {
                           backgroundColor: colors.executiveGoldAccent,
                           foregroundColor: colors.onPrimary,
                           onPressed: () async {
-                            final saved =
-                                await AppNavigation.toNamedResult<bool>(
-                                  AppRoutes.posEntityCreate,
-                                );
-                            if (saved == true) {
-                              await controller.refreshDirectory();
-                            }
+                            await Get.toNamed<dynamic>(AppRoutes.posEntityCreate);
+                            await controller.refreshDirectory();
                           },
                         ),
                     ],
