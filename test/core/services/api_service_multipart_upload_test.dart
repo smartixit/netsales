@@ -58,13 +58,10 @@ void main() {
         );
 
         dio.interceptors.clear();
-        dio.options.baseUrl =
-            'http://${server.address.address}:${server.port}';
+        dio.options.baseUrl = 'http://${server.address.address}:${server.port}';
 
         try {
-          final networkLogo = File(
-            '${temporaryDirectory.path}/network.png',
-          );
+          final networkLogo = File('${temporaryDirectory.path}/network.png');
           await networkLogo.writeAsBytes([1, 2, 3]);
 
           final networkResponse = await api.uploadFile<NetworkModel>(
@@ -75,7 +72,11 @@ void main() {
                 NetworkModel.fromJson(json as Map<String, dynamic>),
           );
 
-          expect(networkResponse.success, isTrue, reason: networkResponse.message);
+          expect(
+            networkResponse.success,
+            isTrue,
+            reason: networkResponse.message,
+          );
           expect(networkResponse.data?.networkId, 1);
 
           final posLogo = File('${temporaryDirectory.path}/pos.png');
@@ -85,8 +86,7 @@ void main() {
             '/pos/2',
             filePath: posLogo.path,
             fileField: 'pos_profile_logo',
-            fromJson: (json) =>
-                PosModel.fromJson(json as Map<String, dynamic>),
+            fromJson: (json) => PosModel.fromJson(json as Map<String, dynamic>),
           );
 
           expect(posResponse.success, isTrue, reason: posResponse.message);
