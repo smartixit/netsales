@@ -3,9 +3,10 @@ import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/themes/app_colors.dart';
+import 'package:netsales/core/utils/text_formatter.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
-import 'package:netsales/widgets/images/custom_cached_image.dart';
+import 'package:netsales/widgets/images/custom_avatar_badge.dart';
 
 /// Shared visual identity for Network and POS detail pages.
 class CommercialEntityIdentityHeader extends StatelessWidget {
@@ -45,10 +46,10 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
           final identity = Row(
             crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              CustomCachedImage.logo(
-                url: logoUrl,
-                size: 68,
-                fallbackText: name,
+              CustomAvatarBadge(
+                imageUrl: logoUrl,
+                initials: TextFormatter.avatarInitials(name),
+                size: AvatarBadgeSize.lg,
               ),
               AppSpacing.hMd,
               Expanded(
