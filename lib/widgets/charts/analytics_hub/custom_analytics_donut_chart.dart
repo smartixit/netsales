@@ -62,9 +62,7 @@ class _CustomAnalyticsDonutChartState extends State<CustomAnalyticsDonutChart> {
         children: [
           SizedBox(
             height: 220.h,
-            child: Center(
-              child: CustomSkeleton.circle(diameter: 155.w),
-            ),
+            child: Center(child: CustomSkeleton.circle(diameter: 155.w)),
           ),
           AppSpacing.vSm,
           CustomSkeleton(height: 44.h),

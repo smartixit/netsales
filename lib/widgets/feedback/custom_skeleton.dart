@@ -78,8 +78,8 @@ class CustomSkeleton extends StatelessWidget {
     final borderRadius = switch (shape) {
       CustomSkeletonShape.rounded => AppRadius.smRadius,
       CustomSkeletonShape.square => AppRadius.noneRadius,
-      CustomSkeletonShape.circle || CustomSkeletonShape.pill =>
-        AppRadius.fullRadius,
+      CustomSkeletonShape.circle ||
+      CustomSkeletonShape.pill => AppRadius.fullRadius,
     };
 
     return SizedBox(

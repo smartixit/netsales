@@ -14,9 +14,7 @@ void main() {
     return ScreenUtilInit(
       designSize: const Size(375, 812),
       builder: (context, _) => MaterialApp(
-        theme: brightness == Brightness.dark
-            ? AppThemes.dark
-            : AppThemes.light,
+        theme: brightness == Brightness.dark ? AppThemes.dark : AppThemes.light,
         home: Scaffold(body: Center(child: child)),
       ),
     );
@@ -39,10 +37,7 @@ void main() {
           : AppColors.lightColors;
 
       await tester.pumpWidget(
-        buildTestable(
-          const CustomSkeleton(width: 80, height: 16),
-          brightness,
-        ),
+        buildTestable(const CustomSkeleton(width: 80, height: 16), brightness),
       );
 
       final shimmer = tester.widget<Shimmer>(find.byType(Shimmer));
@@ -121,17 +116,11 @@ void main() {
 
     expect(cardSurface, findsOneWidget);
     expect(
-      find.descendant(
-        of: cardSurface,
-        matching: find.byType(Shimmer),
-      ),
+      find.descendant(of: cardSurface, matching: find.byType(Shimmer)),
       findsOneWidget,
     );
     expect(
-      find.ancestor(
-        of: cardSurface,
-        matching: find.byType(Shimmer),
-      ),
+      find.ancestor(of: cardSurface, matching: find.byType(Shimmer)),
       findsNothing,
     );
   });
