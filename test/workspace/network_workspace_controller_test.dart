@@ -20,8 +20,7 @@ import 'package:netsales/features/workspace/presentation/controllers/workspace_e
 import 'package:shared_preferences/shared_preferences.dart';
 
 class _MultipleNetworksRepository implements CommercialRepository {
-  @override
-  Future<List<NetworkEntity>> getMyNetworks() async => const [
+  List<NetworkEntity> networks = const [
     NetworkEntity(
       networkId: 10,
       ownerId: 1,
@@ -35,6 +34,9 @@ class _MultipleNetworksRepository implements CommercialRepository {
       networkPhoneNumber: '700000020',
     ),
   ];
+
+  @override
+  Future<List<NetworkEntity>> getMyNetworks() async => networks;
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
@@ -104,6 +106,42 @@ void main() {
     expect(controller.overviewError.value, isNull);
     expect(controller.isLoadingNetworks.value, isFalse);
     expect(controller.isLoadingOverview.value, isFalse);
+  });
+
+  test('refreshes the selected network logo without resetting workspace state', () async {
+    await WorkspaceService.instance.saveActiveNetworkId(10);
+    final repository = _MultipleNetworksRepository();
+    final controller = NetworkWorkspaceController(
+      getMyNetworksUseCase: GetMyNetworksUseCase(repository),
+      getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
+        _NetworkOverviewRepository(),
+      ),
+    );
+
+    await controller.loadWorkspace();
+    final loadedOverview = controller.overview.value;
+
+    repository.networks = [
+      const NetworkEntity(
+        networkId: 10,
+        ownerId: 1,
+        networkName: 'الشبكة الأولى',
+        networkPhoneNumber: '700000010',
+        networkProfileLogoUrl: 'https://cdn.example/network-new.png',
+      ),
+      const NetworkEntity(
+        networkId: 20,
+        ownerId: 1,
+        networkName: 'الشبكة الثانية',
+        networkPhoneNumber: '700000020',
+      ),
+    ];
+
+    await controller.refreshNetworkSnapshot(10);
+
+    expect(controller.selectedNetworkId.value, 10);
+    expect(controller.entityLogo, 'https://cdn.example/network-new.png');
+    expect(controller.overview.value, same(loadedOverview));
   });
 
   test(
