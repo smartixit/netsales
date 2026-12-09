@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:netsales/core/enums/app_workspace.dart';
+import 'package:netsales/core/services/workspace_service.dart';
 import 'package:netsales/core/enums/wallet_operation_type.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
@@ -166,6 +168,7 @@ class PosWalletStatementController extends GetxController
     _resolvedPosId ??= initialPosId;
 
     if ((_resolvedPosId == null || _resolvedNetworkId == null) &&
+        WorkspaceService.to.activeWorkspace == AppWorkspace.pos &&
         Get.isRegistered<PosWorkspaceController>()) {
       final posController = Get.find<PosWorkspaceController>();
       _resolvedPosId ??= posController.activePos.value?.posId;
