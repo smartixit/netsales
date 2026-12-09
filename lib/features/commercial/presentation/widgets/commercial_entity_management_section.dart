@@ -9,7 +9,6 @@ class CommercialEntityManagementSection extends StatelessWidget {
     super.key,
     required this.entityLabel,
     required this.canDelete,
-    required this.onEdit,
     required this.onDelete,
   });
 
