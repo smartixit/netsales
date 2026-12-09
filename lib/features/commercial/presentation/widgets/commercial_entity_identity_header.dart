@@ -28,7 +28,7 @@ class CommercialEntityIdentityHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
+    final colors = Theme.of(context).colorScheme;
 
     return CustomSurfaceCard(
       icon: fallbackIcon,
