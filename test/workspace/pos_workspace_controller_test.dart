@@ -23,6 +23,10 @@ class _FakeCommercialRepository implements CommercialRepository {
 
   final Completer<NetworkPosLinkEntity>? confirmation;
   int confirmCalls = 0;
+  List<PosEntity> positions = const [];
+
+  @override
+  Future<List<PosEntity>> getMyPos() async => positions;
 
   @override
   Future<NetworkPosLinkEntity> confirmNetworkPosLinkChallenge({
@@ -117,6 +121,35 @@ void main() {
 
     controller.openLinkedNetworks();
     expect(controller.selectedNavIndex.value, 6);
+  });
+
+  test('refreshes the active POS logo without clearing selected network context', () async {
+    final repository = _FakeCommercialRepository();
+    final controller = _buildController(repository);
+    final originalPos = _pos(10);
+    final selectedLink = _link(posId: 10);
+    controller.availablePos.add(originalPos);
+    controller.activePos.value = originalPos;
+    controller.networkLinks.add(selectedLink);
+    controller.selectedNetworkLink.value = selectedLink;
+
+    repository.positions = [
+      PosEntity(
+        posId: 10,
+        ownerId: 1,
+        posUuid: 'pos-10',
+        posName: 'نقطة البيع 10',
+        posPhoneNumber: '770000000',
+        posProfileLogoUrl: 'https://cdn.example/pos-new.png',
+      ),
+    ];
+
+    await controller.refreshPosSnapshot(10);
+
+    expect(controller.activePos.value?.posProfileLogoUrl, 'https://cdn.example/pos-new.png');
+    expect(controller.availablePos.single.posProfileLogoUrl, 'https://cdn.example/pos-new.png');
+    expect(controller.selectedNetworkLink.value, same(selectedLink));
+    expect(controller.networkLinks, contains(selectedLink));
   });
 
   group('POS workspace relationship context safety', () {
