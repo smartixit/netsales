@@ -42,6 +42,15 @@ class PermissionService extends GetxService {
       _workspaceTenantId > 0 &&
       _workspaceRoleKey.value.isNotEmpty;
 
+  /// Exact tenant bound to the current workspace permission context.
+  /// Returns null while the context is cleared or belongs to no operational tenant.
+  int? get workspaceTenantId =>
+      hasWorkspaceContext ? _workspaceTenantId : null;
+
+  /// Scope associated with [workspaceTenantId].
+  RoleScope get workspaceScope =>
+      hasWorkspaceContext ? _workspaceScope : RoleScope.unknown;
+
   /// قائمة الصلاحيات النشطة (للقراءة فقط)
   Set<String> get permissions => _permissions.toSet();
 
