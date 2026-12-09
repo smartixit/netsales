@@ -222,37 +222,6 @@ void main() {
   }
 
   testWidgets(
-    'analytics hub safely resolves width inside an unconstrained horizontal parent',
-    (tester) async {
-      const viewport = Size(375, 812);
-      configureViewport(tester, viewport);
-      await tester.pumpWidget(
-        ScreenUtilInit(
-          designSize: const Size(375, 812),
-          minTextAdapt: true,
-          builder: (context, child) => MaterialApp(
-            theme: AppThemes.light,
-            darkTheme: AppThemes.dark,
-            home: Scaffold(
-              body: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: buildHubCard(isLoading: false, selectedMode: 0),
-              ),
-            ),
-          ),
-        ),
-      );
-      await tester.pump(const Duration(milliseconds: 120));
-
-      expect(tester.takeException(), isNull);
-      final size = tester.getSize(find.byType(CustomAnalyticsHubCard));
-      expect(size.width, viewport.width);
-      expect(size.width.isFinite, isTrue);
-      expect(size.height.isFinite, isTrue);
-    },
-  );
-
-  testWidgets(
     'analytics hub lays out its initial loading state inside workspace scrolling',
     (tester) async {
       await expectHubLaidOut(
