@@ -83,7 +83,7 @@ class CustomSkeleton extends StatelessWidget {
     };
 
     return SizedBox(
-      width: width,
+      width: width ?? double.infinity,
       height: height,
       child: DecoratedBox(
         decoration: BoxDecoration(
