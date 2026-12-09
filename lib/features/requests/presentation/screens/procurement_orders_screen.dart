@@ -19,9 +19,8 @@ import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
 ///
 /// تجسد المعمارية المؤسسية النظيفة (Enterprise Clean Architecture):
 /// - كلاس واحد في ملف واحد بمسؤولية واحدة واضحة (One Public Class Per File).
-/// - واجهة تصريحية بحتة (Pure Declarative UI) خالية تماماً من منطق الأعمال والشروط المتفرعة.
-/// - تعتمد نمط الاستراتيجية (Strategy Pattern) باستهلاك العقد المعماري الموحد [BaseProcurementOrdersController]،
-///   بحيث تتكيف الشاشة تلقائياً وفق مساحة العمل المحقونة (مساحة الشبكة أو نقطة البيع) بدون تكرار سطر كود واحد.
+/// - واجهة تصريحية بحتة (Pure Declarative UI) تترك منطق الطلبات لمتحكم مساحة العمل.
+/// - تحل المتحكم من النوع الصريح الذي تحدده مساحة الشاشة، مع مشاركة نفس تركيب الواجهة بين النطاقين.
 class ProcurementOrdersScreen extends StatelessWidget {
   const ProcurementOrdersScreen({
     super.key,
