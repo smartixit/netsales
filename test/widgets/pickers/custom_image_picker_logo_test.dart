@@ -46,4 +46,25 @@ void main() {
     expect(find.text('انقر لرفع الشعار'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('does not offer logo removal when no image is set', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ScreenUtilInit(
+        designSize: const Size(375, 812),
+        builder: (context, child) => MaterialApp(
+          theme: AppThemes.light,
+          home: const Scaffold(
+            body: CustomImagePicker.logo(label: 'شعار الشبكة'),
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+
+    expect(find.byTooltip('حذف الشعار'), findsNothing);
+    expect(find.text('انقر لرفع الشعار'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 }
