@@ -4,7 +4,7 @@ enum CustomStateSkeletonLayout { list, cards, grid, detail, text }
 /// Immutable recipe describing the geometry of a loading placeholder.
 ///
 /// This class contains configuration only. Rendering and animation are kept
-/// in [CustomStateSkeletonView] and [CustomSkeletonShimmer], respectively.
+/// in [CustomStateSkeletonView] and [CustomSkeleton], respectively.
 class CustomStateSkeleton {
   const CustomStateSkeleton({
     this.layout = CustomStateSkeletonLayout.list,
