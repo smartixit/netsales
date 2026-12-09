@@ -11,18 +11,14 @@ enum CustomSkeletonVariant {
   line,
   title,
   value,
-  paragraph,
   avatar,
   logo,
   image,
   pill,
   metricCard,
-  listItem,
-  contentCard,
   chart,
   donut,
   summary,
-  detail,
 }
 
 /// Standard shape vocabulary for simple placeholders.
@@ -86,19 +82,6 @@ class CustomSkeleton extends StatelessWidget {
          width: width,
          height: height,
          variant: CustomSkeletonVariant.value,
-         enabled: enabled,
-       );
-
-  const CustomSkeleton.paragraph({
-    Key? key,
-    double? width,
-    int lines = 3,
-    bool enabled = true,
-  }) : this(
-         key: key,
-         width: width,
-         variant: CustomSkeletonVariant.paragraph,
-         lineCount: lines,
          enabled: enabled,
        );
 
@@ -167,42 +150,6 @@ class CustomSkeleton extends StatelessWidget {
          enabled: enabled,
        );
 
-  const CustomSkeleton.listItem({
-    Key? key,
-    double? width,
-    double height = 88,
-    int lines = 2,
-    bool hasAvatar = true,
-    bool hasTrailing = false,
-    bool showSurface = true,
-    bool compact = false,
-    bool enabled = true,
-  }) : this(
-         key: key,
-         width: width,
-         height: height,
-         variant: CustomSkeletonVariant.listItem,
-         lineCount: lines,
-         hasLeading: hasAvatar,
-         hasTrailing: hasTrailing,
-         showSurface: showSurface,
-         compact: compact,
-         enabled: enabled,
-       );
-
-  const CustomSkeleton.contentCard({
-    Key? key,
-    double? width,
-    double height = 156,
-    bool enabled = true,
-  }) : this(
-         key: key,
-         width: width,
-         height: height,
-         variant: CustomSkeletonVariant.contentCard,
-         enabled: enabled,
-       );
-
   const CustomSkeleton.chart({
     Key? key,
     double? width,
@@ -238,21 +185,6 @@ class CustomSkeleton extends StatelessWidget {
          width: width,
          height: height,
          variant: CustomSkeletonVariant.summary,
-         enabled: enabled,
-       );
-
-  const CustomSkeleton.detail({
-    Key? key,
-    double? width,
-    int items = 2,
-    int lines = 3,
-    bool enabled = true,
-  }) : this(
-         key: key,
-         width: width,
-         variant: CustomSkeletonVariant.detail,
-         itemCount: items,
-         lineCount: lines,
          enabled: enabled,
        );
 
@@ -298,18 +230,14 @@ class CustomSkeleton extends StatelessWidget {
       CustomSkeletonVariant.line => _buildLine(context, colors),
       CustomSkeletonVariant.title => _buildTitle(context, colors),
       CustomSkeletonVariant.value => _buildValue(context, colors),
-      CustomSkeletonVariant.paragraph => _buildParagraph(context, colors),
       CustomSkeletonVariant.avatar => _buildAvatar(context, colors),
       CustomSkeletonVariant.logo => _buildLogo(context, colors),
       CustomSkeletonVariant.image => _buildImage(context, colors),
       CustomSkeletonVariant.pill => _buildPill(context, colors),
       CustomSkeletonVariant.metricCard => _buildMetricCard(context, colors),
-      CustomSkeletonVariant.listItem => _buildListItem(context, colors),
-      CustomSkeletonVariant.contentCard => _buildContentCard(context, colors),
       CustomSkeletonVariant.chart => _buildChart(context, colors),
       CustomSkeletonVariant.donut => _buildDonut(context, colors),
       CustomSkeletonVariant.summary => _buildSummary(context, colors),
-      CustomSkeletonVariant.detail => _buildDetail(context, colors),
     };
   }
 
@@ -359,40 +287,6 @@ class CustomSkeleton extends StatelessWidget {
         : _bar(colors, width: width, height: height ?? 22, radius: 6),
     colors,
   );
-
-  Widget _buildParagraph(BuildContext context, AppColors colors) {
-    final factors = _lineFactors(lineCount);
-    final content = LayoutBuilder(
-      builder: (context, constraints) {
-        final resolvedWidth =
-            width ??
-            (constraints.maxWidth.isFinite ? constraints.maxWidth : 240.0);
-
-        return SizedBox(
-          width: resolvedWidth,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: List.generate(lineCount, (index) {
-              return Padding(
-                padding: EdgeInsets.only(
-                  bottom: index == lineCount - 1 ? 0 : 8,
-                ),
-                child: _bar(
-                  colors,
-                  width: resolvedWidth * factors[index],
-                  height: index == 0 ? 11 : 8,
-                  radius: 4,
-                ),
-              );
-            }),
-          ),
-        );
-      },
-    );
-
-    return _animate(context, content, colors);
-  }
 
   Widget _buildAvatar(BuildContext context, AppColors colors) => _animate(
     context,
@@ -481,92 +375,6 @@ class CustomSkeleton extends StatelessWidget {
     );
   }
 
-  Widget _buildListItem(BuildContext context, AppColors colors) {
-    final content = Row(
-      children: [
-        if (hasLeading) ...[
-          _shape(
-            colors,
-            width: compact ? 34 : 42,
-            height: compact ? 34 : 42,
-            shape: CustomSkeletonShape.circle,
-          ),
-          const SizedBox(width: 12),
-        ],
-        Expanded(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: List.generate(lineCount, (index) {
-              final factor = index == 0 ? .76 : (index == 1 ? .48 : .32);
-              return Padding(
-                padding: EdgeInsets.only(
-                  bottom: index == lineCount - 1 ? 0 : 8,
-                ),
-                child: _relativeBar(
-                  colors,
-                  widthFactor: factor,
-                  height: index == 0 ? 12 : 8,
-                  radius: index == 0 ? 5 : 4,
-                ),
-              );
-            }),
-          ),
-        ),
-        if (hasTrailing) ...[
-          const SizedBox(width: 12),
-          _bar(colors, width: 46, height: 18, radius: AppRadius.full),
-        ],
-      ],
-    );
-
-    final body = Padding(
-      padding: EdgeInsets.symmetric(
-        horizontal: compact ? 10 : 14,
-        vertical: 10,
-      ),
-      child: _animate(context, content, colors),
-    );
-
-    return SizedBox(
-      width: width,
-      height: height ?? 88,
-      child: showSurface ? _surface(colors, child: body) : body,
-    );
-  }
-
-  Widget _buildContentCard(BuildContext context, AppColors colors) {
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Expanded(
-          child: _shape(
-            colors,
-            width: double.infinity,
-            shape: CustomSkeletonShape.rounded,
-            radius: AppRadius.md,
-          ),
-        ),
-        const SizedBox(height: 10),
-        _relativeBar(colors, widthFactor: .72, height: 11, radius: 5),
-        const SizedBox(height: 7),
-        _relativeBar(colors, widthFactor: .46, height: 8, radius: 4),
-      ],
-    );
-
-    return SizedBox(
-      width: width,
-      height: height ?? 156,
-      child: _surface(
-        colors,
-        child: Padding(
-          padding: const EdgeInsets.all(10),
-          child: _animate(context, content, colors),
-        ),
-      ),
-    );
-  }
-
   Widget _buildChart(BuildContext context, AppColors colors) {
     return SizedBox(
       width: width,
@@ -622,53 +430,6 @@ class CustomSkeleton extends StatelessWidget {
       width: width,
       height: height ?? 44,
       child: _animate(context, content, colors),
-    );
-  }
-
-  Widget _buildDetail(BuildContext context, AppColors colors) {
-    final factors = _lineFactors(lineCount);
-    final content = Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _relativeBar(colors, widthFactor: .44, height: 18, radius: 5),
-        const SizedBox(height: 14),
-        _shape(
-          colors,
-          width: double.infinity,
-          height: 92,
-          radius: AppRadius.md,
-        ),
-        const SizedBox(height: 14),
-        ...List.generate(itemCount, (index) {
-          return Padding(
-            padding: EdgeInsets.only(bottom: index == itemCount - 1 ? 0 : 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                _relativeBar(
-                  colors,
-                  widthFactor: factors[index % factors.length],
-                  height: 10,
-                  radius: 4,
-                ),
-                const SizedBox(height: 7),
-                _relativeBar(colors, widthFactor: .42, height: 8, radius: 4),
-              ],
-            ),
-          );
-        }),
-      ],
-    );
-
-    return SizedBox(
-      width: width,
-      child: _surface(
-        colors,
-        child: Padding(
-          padding: const EdgeInsets.all(14),
-          child: _animate(context, content, colors),
-        ),
-      ),
     );
   }
 
@@ -759,10 +520,6 @@ class CustomSkeleton extends StatelessWidget {
     );
   }
 
-  List<double> _lineFactors(int count) {
-    const pattern = [.86, .62, .74, .48, .68, .40];
-    return List.generate(count, (index) => pattern[index % pattern.length]);
-  }
 }
 
 class _ImageSkeletonPainter extends CustomPainter {

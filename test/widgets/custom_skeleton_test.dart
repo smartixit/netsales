@@ -78,9 +78,16 @@ void main() {
             CustomSkeleton.logo(key: ValueKey('logo'), size: 44),
             SizedBox(width: 8),
             Expanded(
-              child: CustomSkeleton.paragraph(
-                key: ValueKey('paragraph'),
-                lines: 3,
+              child: Column(
+                key: const ValueKey('paragraph'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const CustomSkeleton.title(),
+                  const SizedBox(height: 8),
+                  const CustomSkeleton.value(),
+                  const SizedBox(height: 8),
+                  const CustomSkeleton.title(),
+                ],
               ),
             ),
           ],
@@ -203,7 +210,16 @@ void main() {
             children: [
               CustomSkeleton.avatar(diameter: 40),
               SizedBox(width: 8),
-              Expanded(child: CustomSkeleton.paragraph(lines: 2)),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const CustomSkeleton.title(),
+                    const SizedBox(height: 8),
+                    const CustomSkeleton.value(),
+                  ],
+                ),
+              ),
             ],
           ),
         ),
@@ -240,7 +256,7 @@ void main() {
             (widget.decoration as BoxDecoration).color ==
                 AppColors.lightColors.surfaceContainerLow,
       ),
-      findsOneWidget,
+      findsNWidgets(4),
     );
   });
 }
