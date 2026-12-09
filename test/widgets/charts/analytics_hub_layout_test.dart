@@ -3,11 +3,11 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/themes/app_themes.dart';
 import 'package:netsales/features/workspace/presentation/widgets/executive_metrics_grid.dart';
+import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_models.dart';
+import 'package:netsales/widgets/charts/analytics_hub/custom_analytics_hub_card.dart';
 import 'package:netsales/widgets/dashboard_metrics/src/enums/dashboard_metric_tone.dart';
 import 'package:netsales/widgets/dashboard_metrics/src/enums/dashboard_metric_variant.dart';
 import 'package:netsales/widgets/dashboard_metrics/src/models/dashboard_metric_data.dart';
-import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_models.dart';
-import 'package:netsales/widgets/charts/analytics_hub/custom_analytics_hub_card.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
 
 void main() {
