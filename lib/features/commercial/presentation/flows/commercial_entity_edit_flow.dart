@@ -1,5 +1,4 @@
 import 'package:get/get.dart';
-import 'package:netsales/core/routing/app_navigation.dart';
 import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/features/commercial/domain/entities/network_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
