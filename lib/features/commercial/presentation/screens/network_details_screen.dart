@@ -22,13 +22,7 @@ class NetworkDetailsScreen extends GetView<NetworkDetailsController> {
         final network = controller.network.value;
 
         if (controller.isLoading.value) {
-          return const CustomStateView.loading(
-            presentation: CustomStatePresentation.skeletonOnly,
-            skeleton: CustomStateSkeleton(
-              layout: CustomStateSkeletonLayout.detail,
-              itemCount: 3,
-            ),
-          );
+          return const CustomStateView.loading();
         }
 
         if (network == null) {
