@@ -14,7 +14,7 @@ import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/notifications/presentation/widgets/notification_badge_button.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
-import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton.dart';
 import 'package:netsales/widgets/images/custom_avatar_badge.dart';
 import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
 import 'package:netsales/widgets/buttons/custom_theme_toggle_button.dart';
@@ -104,16 +104,7 @@ class WorkspaceAppBar extends StatelessWidget implements PreferredSizeWidget {
                 children: [
                   // الأفاتار القيادي الموحد مع نقطة الحالة النابضة (أو وميض الهيكل العظمي في وضع التحميل)
                   if (isLoading)
-                    CustomSkeletonShimmer(
-                      child: Container(
-                        width: 46.r,
-                        height: 46.r,
-                        decoration: BoxDecoration(
-                          color: colors.surfaceContainerHigh,
-                          shape: BoxShape.circle,
-                        ),
-                      ),
-                    )
+                    CustomSkeleton.circle(diameter: 46.r)
                   else
                     CustomAvatarBadge(
                       imageUrl: effectiveLogo,
@@ -133,31 +124,13 @@ class WorkspaceAppBar extends StatelessWidget implements PreferredSizeWidget {
                             mainAxisAlignment: MainAxisAlignment.center,
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              CustomSkeletonShimmer(
-                                child: Container(
-                                  width: 64.w,
-                                  height: 18.h,
-                                  decoration: BoxDecoration(
-                                    color: colors.surfaceContainerHigh,
-                                    borderRadius: BorderRadius.circular(
-                                      AppRadius.full,
-                                    ),
-                                  ),
-                                ),
+                              CustomSkeleton(
+                                width: 64.w,
+                                height: 18.h,
+                                shape: CustomSkeletonShape.pill,
                               ),
                               AppSpacing.vXs,
-                              CustomSkeletonShimmer(
-                                child: Container(
-                                  width: 108.w,
-                                  height: 14.h,
-                                  decoration: BoxDecoration(
-                                    color: colors.surfaceContainerHigh,
-                                    borderRadius: BorderRadius.circular(
-                                      AppRadius.xs.r,
-                                    ),
-                                  ),
-                                ),
-                              ),
+                              CustomSkeleton(width: 108.w, height: 14.h),
                             ],
                           )
                         : CustomInteractiveBounce(

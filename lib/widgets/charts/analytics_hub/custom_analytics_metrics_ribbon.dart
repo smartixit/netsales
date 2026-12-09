@@ -5,7 +5,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_color_resolver.dart';
 import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_models.dart';
-import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton.dart';
 
 /// شريط المؤشرات الإحصائية السريعة أعلى الرسم البياني بأسلوب قيد المعتمد.
 class CustomAnalyticsMetricsRibbon extends StatelessWidget {
@@ -32,15 +32,7 @@ class CustomAnalyticsMetricsRibbon extends StatelessWidget {
             if (i > 0) AppSpacing.hSm,
             Expanded(
               child: isLoading && metrics.isEmpty
-                  ? CustomSkeletonShimmer(
-                      child: Container(
-                        height: 76.h,
-                        decoration: BoxDecoration(
-                          color: context.colors.surfaceContainerHighest,
-                          borderRadius: BorderRadius.circular(AppRadius.lg),
-                        ),
-                      ),
-                    )
+                  ? CustomSkeleton(height: 76.h)
                   : _MetricTile(metric: metrics[i], isLoading: isLoading),
             ),
           ],
@@ -66,15 +58,7 @@ class _MetricTile extends StatelessWidget {
     );
 
     if (isLoading) {
-      return CustomSkeletonShimmer(
-        child: Container(
-          height: 76.h,
-          decoration: BoxDecoration(
-            color: colors.surfaceContainerHighest,
-            borderRadius: BorderRadius.circular(AppRadius.lg),
-          ),
-        ),
-      );
+      return CustomSkeleton(height: 76.h);
     }
 
     return Container(

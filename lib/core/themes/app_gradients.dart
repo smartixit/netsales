@@ -300,18 +300,17 @@ class AppGradients {
     );
   }
 
-  /// تدرّج هيكل التحميل (Shimmer) متوافق مع الثيم.
+  /// تدرّج هيكل التحميل باستخدام درجاته المخصصة في الثيم.
   static LinearGradient shimmer(BuildContext context) {
-    final scheme = _scheme(context);
-    final base = scheme.surfaceContainerHighest;
-    final highlight = Color.alphaBlend(
-      scheme.surface.withValues(alpha: _isDark(context) ? 0.35 : 0.75),
-      base,
-    );
+    final colors = AppColors.of(context);
     return LinearGradient(
       begin: AlignmentDirectional.centerStart,
       end: AlignmentDirectional.centerEnd,
-      colors: [base, highlight, base],
+      colors: [
+        colors.skeletonBase,
+        colors.skeletonHighlight,
+        colors.skeletonBase,
+      ],
       stops: const [0.1, 0.5, 0.9],
     );
   }

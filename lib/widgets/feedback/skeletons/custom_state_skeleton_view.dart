@@ -3,7 +3,7 @@ import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
-import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton.dart';
 import 'package:netsales/widgets/feedback/skeletons/custom_state_skeleton.dart';
 
 /// Renders a skeleton recipe without owning the shimmer animation lifecycle.
@@ -31,7 +31,9 @@ class CustomStateSkeletonView extends StatelessWidget {
           CustomStateSkeletonLayout.text => _buildText(context),
         };
 
-    return CustomSkeletonShimmer(child: skeletonContent);
+    return builder != null
+        ? CustomSkeleton.group(child: skeletonContent)
+        : skeletonContent;
   }
 
   Widget _buildList(BuildContext context) {
@@ -76,22 +78,24 @@ class CustomStateSkeletonView extends StatelessWidget {
   }
 
   Widget _buildText(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: List.generate(recipe.lineCount, (index) {
-        final widthFactor = index == recipe.lineCount - 1 ? .46 : .82;
-        return Padding(
-          padding: EdgeInsets.only(
-            bottom: index == recipe.lineCount - 1 ? 0 : recipe.spacing.h,
-          ),
-          child: FractionallySizedBox(
-            widthFactor: widthFactor,
-            alignment: AlignmentDirectional.centerStart,
-            child: _placeholder(context, height: index == 0 ? 12 : 9),
-          ),
-        );
-      }),
+    return CustomSkeleton.group(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: List.generate(recipe.lineCount, (index) {
+          final widthFactor = index == recipe.lineCount - 1 ? .46 : .82;
+          return Padding(
+            padding: EdgeInsets.only(
+              bottom: index == recipe.lineCount - 1 ? 0 : recipe.spacing.h,
+            ),
+            child: FractionallySizedBox(
+              widthFactor: widthFactor,
+              alignment: AlignmentDirectional.centerStart,
+              child: _placeholder(context, height: index == 0 ? 12 : 9),
+            ),
+          );
+        }),
+      ),
     );
   }
 
@@ -99,7 +103,11 @@ class CustomStateSkeletonView extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _placeholder(context, height: 24, widthFactor: .48),
+        FractionallySizedBox(
+          widthFactor: .48,
+          alignment: AlignmentDirectional.centerStart,
+          child: CustomSkeleton(width: double.infinity, height: 24.h),
+        ),
         AppSpacing.vMd,
         _buildItem(context, width: double.infinity),
         AppSpacing.vSm,
@@ -177,7 +185,7 @@ class CustomStateSkeletonView extends StatelessWidget {
             horizontal: compact ? AppSpacing.sm : AppSpacing.md,
             vertical: AppSpacing.sm,
           ),
-          child: content,
+          child: CustomSkeleton.group(child: content),
         ),
       ),
     );
@@ -190,25 +198,20 @@ class CustomStateSkeletonView extends StatelessWidget {
     double? widthFactor,
     bool circular = false,
   }) {
-    final colors = context.colors;
-    final shape = BoxDecoration(
-      color: colors.surfaceContainerHigh,
-      borderRadius: BorderRadius.circular(
-        circular ? AppRadius.full : AppRadius.xs,
-      ),
-    );
-    final child = Container(
-      height: height.h,
+    final placeholder = CustomSkeleton(
       width: width?.w,
-      decoration: shape,
+      height: height.h,
+      shape: circular
+          ? CustomSkeletonShape.circle
+          : CustomSkeletonShape.rounded,
     );
     if (widthFactor != null) {
       return FractionallySizedBox(
         widthFactor: widthFactor,
         alignment: AlignmentDirectional.centerStart,
-        child: child,
+        child: placeholder,
       );
     }
-    return child;
+    return placeholder;
   }
 }

@@ -10,7 +10,7 @@ import 'package:netsales/core/themes/app_elevation.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/widgets/interactions/custom_interactive_bounce.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
-import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton.dart';
 import 'package:netsales/widgets/images/custom_cached_image.dart';
 import 'package:netsales/widgets/sheets/custom_bottom_sheet.dart';
 
@@ -367,14 +367,7 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
                         ? SizedBox(
                             width: 16.r,
                             height: 16.r,
-                            child: CustomSkeletonShimmer(
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: colors.surfaceContainerHigh,
-                                ),
-                              ),
-                            ),
+                            child: CustomSkeleton.circle(diameter: 16.r),
                           )
                         : Icon(
                             hasImage
@@ -411,30 +404,12 @@ class _CustomImagePickerState extends State<CustomImagePicker> {
 
   /// هيكل وميضي مربع للشعار (Logo Skeleton)
   Widget _buildLogoSkeleton(AppColors colors, double boxSize) {
-    return CustomSkeletonShimmer(
-      child: Container(
-        width: boxSize,
-        height: boxSize,
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerHigh,
-          borderRadius: BorderRadius.circular(AppRadius.md),
-        ),
-      ),
-    );
+    return CustomSkeleton(width: boxSize, height: boxSize);
   }
 
   /// هيكل وميضي دائري للصورة الشخصية (Avatar Skeleton)
   Widget _buildAvatarSkeleton(AppColors colors, double avatarRadius) {
-    return CustomSkeletonShimmer(
-      child: Container(
-        width: avatarRadius * 2,
-        height: avatarRadius * 2,
-        decoration: BoxDecoration(
-          color: colors.surfaceContainerHigh,
-          shape: BoxShape.circle,
-        ),
-      ),
-    );
+    return CustomSkeleton.circle(diameter: avatarRadius * 2);
   }
 
   Widget _buildPlaceholderIcon(AppColors colors) {

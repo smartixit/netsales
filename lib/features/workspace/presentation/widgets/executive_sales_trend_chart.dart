@@ -8,7 +8,7 @@ import 'package:netsales/features/workspace/presentation/models/network_workspac
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
 import 'package:netsales/widgets/charts/charting.dart';
 import 'package:netsales/widgets/menus/custom_popup_menu.dart';
-import 'package:netsales/widgets/feedback/custom_skeleton_shimmer.dart';
+import 'package:netsales/widgets/feedback/custom_skeleton.dart';
 
 /// Sales trend panel arranged to match the mobile dashboard reference:
 /// compact period selector, chart, server-provided total and growth.
@@ -146,16 +146,7 @@ class ExecutiveSalesTrendChart extends StatelessWidget {
                       ),
                       SizedBox(height: 5.h),
                       if (isLoading)
-                        CustomSkeletonShimmer(
-                          child: Container(
-                            width: 90.w,
-                            height: 22.h,
-                            decoration: BoxDecoration(
-                              color: colors.surfaceContainerHigh,
-                              borderRadius: BorderRadius.circular(AppRadius.xs),
-                            ),
-                          ),
-                        )
+                        CustomSkeleton(width: 90.w, height: 22.h)
                       else
                         FittedBox(
                           fit: BoxFit.scaleDown,
@@ -174,17 +165,10 @@ class ExecutiveSalesTrendChart extends StatelessWidget {
                         ),
                       SizedBox(height: 9.h),
                       if (isLoading)
-                        CustomSkeletonShimmer(
-                          child: Container(
-                            width: 55.w,
-                            height: 18.h,
-                            decoration: BoxDecoration(
-                              color: colors.surfaceContainerHigh,
-                              borderRadius: BorderRadius.circular(
-                                AppRadius.full,
-                              ),
-                            ),
-                          ),
+                        CustomSkeleton(
+                          width: 55.w,
+                          height: 18.h,
+                          shape: CustomSkeletonShape.pill,
                         )
                       else
                         Container(
