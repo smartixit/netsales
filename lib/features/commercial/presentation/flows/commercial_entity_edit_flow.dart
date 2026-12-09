@@ -16,15 +16,13 @@ class CommercialEntityEditFlow {
 
   /// يفتح نموذج الشبكة ويعيد `true` فقط عند حفظ التعديلات فعلياً.
   static Future<bool> openNetwork(NetworkEntity network) async {
-    final saved =
-        await AppNavigation.toNamedResult<bool>(
-          AppRoutes.networkEntityEdit.replaceFirst(
-            ':id',
-            network.networkId.toString(),
-          ),
-          arguments: network,
-        ) ??
-        false;
+    final saved = await Get.toNamed<dynamic>(
+      AppRoutes.networkEntityEdit.replaceFirst(
+        ':id',
+        network.networkId.toString(),
+      ),
+      arguments: network,
+    );
     if (!saved) return false;
 
     await _refreshNetworkDirectories();
