@@ -2,6 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/core/themes/app_themes.dart';
+import 'package:netsales/features/workspace/presentation/widgets/executive_metrics_grid.dart';
+import 'package:netsales/widgets/dashboard_metrics/src/enums/dashboard_metric_tone.dart';
+import 'package:netsales/widgets/dashboard_metrics/src/enums/dashboard_metric_variant.dart';
+import 'package:netsales/widgets/dashboard_metrics/src/models/dashboard_metric_data.dart';
 import 'package:netsales/widgets/charts/analytics_hub/analytics_hub_models.dart';
 import 'package:netsales/widgets/charts/analytics_hub/custom_analytics_hub_card.dart';
 import 'package:netsales/widgets/layouts/custom_refreshable_page.dart';
@@ -104,6 +108,58 @@ void main() {
     ),
   ];
 
+
+  const dashboardMetrics = [
+    DashboardMetricData(
+      id: 'sales',
+      title: 'Sales',
+      value: '386,000',
+      variant: DashboardMetricVariant.standard,
+      tone: DashboardMetricTone.success,
+    ),
+    DashboardMetricData(
+      id: 'collected',
+      title: 'Collected',
+      value: '282,000',
+      variant: DashboardMetricVariant.standard,
+      tone: DashboardMetricTone.primary,
+    ),
+    DashboardMetricData(
+      id: 'expenses',
+      title: 'Expenses',
+      value: '36,000',
+      variant: DashboardMetricVariant.standard,
+      tone: DashboardMetricTone.warning,
+    ),
+    DashboardMetricData(
+      id: 'requests',
+      title: 'Requests',
+      value: '18',
+      variant: DashboardMetricVariant.standard,
+      tone: DashboardMetricTone.info,
+    ),
+  ];
+
+
+  Widget buildHubCard({
+    required bool isLoading,
+    required int selectedMode,
+  }) {
+    return CustomAnalyticsHubCard(
+      seriesPoints: isLoading ? const [] : seriesPoints,
+      distributionSlices: isLoading ? const [] : distributionSlices,
+      ribbonMetrics: isLoading ? const [] : ribbonMetrics,
+      datePresets: datePresets,
+      selectedPresetId: 'month',
+      selectedMode: selectedMode,
+      onModeChanged: (_) {},
+      onPresetSelected: (_) {},
+      onCustomRangeSelected: (_, _) {},
+      centerMetricRatio: 73.1,
+      isLoading: isLoading,
+    );
+  }
+
   Widget buildHarness({
     required bool isLoading,
     required int selectedMode,
@@ -122,18 +178,16 @@ void main() {
               embedded: true,
               maxContentWidth: 920,
               onRefresh: () async {},
-              child: CustomAnalyticsHubCard(
-                seriesPoints: isLoading ? const [] : seriesPoints,
-                distributionSlices: isLoading ? const [] : distributionSlices,
-                ribbonMetrics: isLoading ? const [] : ribbonMetrics,
-                datePresets: datePresets,
-                selectedPresetId: 'month',
-                selectedMode: selectedMode,
-                onModeChanged: (_) {},
-                onPresetSelected: (_) {},
-                onCustomRangeSelected: (_, _) {},
-                centerMetricRatio: 73.1,
-                isLoading: isLoading,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  ExecutiveMetricsGrid(items: dashboardMetrics),
+                  const SizedBox(height: 24),
+                  buildHubCard(
+                    isLoading: isLoading,
+                    selectedMode: selectedMode,
+                  ),
+                ],
               ),
             ),
           ),
@@ -171,6 +225,38 @@ void main() {
     expect(size.height, greaterThan(0));
     expect(size.height.isFinite, isTrue);
   }
+
+
+  testWidgets(
+    'analytics hub safely resolves width inside an unconstrained horizontal parent',
+    (tester) async {
+      const viewport = Size(375, 812);
+      configureViewport(tester, viewport);
+      await tester.pumpWidget(
+        ScreenUtilInit(
+          designSize: const Size(375, 812),
+          minTextAdapt: true,
+          builder: (context, child) => MaterialApp(
+            theme: AppThemes.light,
+            darkTheme: AppThemes.dark,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                scrollDirection: Axis.horizontal,
+                child: buildHubCard(isLoading: false, selectedMode: 0),
+              ),
+            ),
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 120));
+
+      expect(tester.takeException(), isNull);
+      final size = tester.getSize(find.byType(CustomAnalyticsHubCard));
+      expect(size.width, viewport.width);
+      expect(size.width.isFinite, isTrue);
+      expect(size.height.isFinite, isTrue);
+    },
+  );
 
   testWidgets(
     'analytics hub lays out its initial loading state inside workspace scrolling',
