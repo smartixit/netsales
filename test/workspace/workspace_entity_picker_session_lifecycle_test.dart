@@ -83,10 +83,7 @@ UserModel _dualScopeUser() => UserModel.fromJson({
       'tenant_id': 20,
       'role_key': 'POS_AGENT',
       'role_name': 'POS Agent',
-      'permissions': [
-        AppPermissions.posView,
-        AppPermissions.posCreate,
-      ],
+      'permissions': [AppPermissions.posView, AppPermissions.posCreate],
     },
   ],
 });
@@ -108,9 +105,7 @@ Future<void> _prepareServices(AppWorkspace workspace) async {
   await WorkspaceService.instance.saveActivePosId(20);
 }
 
-WorkspaceEntityPickerController _createPicker(
-  CommercialRepository repository,
-) {
+WorkspaceEntityPickerController _createPicker(CommercialRepository repository) {
   return WorkspaceEntityPickerController(
     getMyNetworksUseCase: GetMyNetworksUseCase(repository),
     getMyPosUseCase: GetMyPosUseCase(repository),
@@ -189,52 +184,46 @@ void main() {
     },
   );
 
-  test(
-    'POS picker does not recreate a disposed POS workspace controller while Network is active',
-    () async {
-      await _prepareServices(AppWorkspace.network);
-      Get.lazyPut<PosWorkspaceController>(
-        () => throw StateError(
-          'An inactive POS workspace controller must not be recreated.',
-        ),
-        fenix: true,
-      );
+  test('POS picker does not recreate a disposed POS workspace controller while Network is active', () async {
+    await _prepareServices(AppWorkspace.network);
+    Get.lazyPut<PosWorkspaceController>(
+      () => throw StateError(
+        'An inactive POS workspace controller must not be recreated.',
+      ),
+      fenix: true,
+    );
 
-      final picker = _createPicker(_PickerRepository());
-      expect(picker.activePosId, 20);
-      expect(picker.activeNetworkId, 10);
-    },
-  );
+    final picker = _createPicker(_PickerRepository());
+    expect(picker.activePosId, 20);
+    expect(picker.activeNetworkId, 10);
+  });
 
-  test(
-    'the selected workspace is tracked by identity rather than a mutable list index',
-    () async {
-      await _prepareServices(AppWorkspace.network);
-      final picker = _createPicker(_PickerRepository());
+  test('the selected workspace is tracked by identity rather than a mutable list index', () async {
+    await _prepareServices(AppWorkspace.network);
+    final picker = _createPicker(_PickerRepository());
 
-      picker.selectWorkspaceSegment(1);
-      expect(picker.selectedWorkspace, AppWorkspace.pos);
+    picker.selectWorkspaceSegment(1);
+    expect(picker.selectedWorkspace, AppWorkspace.pos);
 
-      // The Network capability may be removed from the authenticated user
-      // while a session/profile refresh is in flight. POS must remain selected
-      // instead of inheriting the old index and accidentally selecting Network.
-      SessionService.to.user.value = UserModel.fromJson({
-        'user_id': 900,
-        'user_full_name': 'POS Only User',
-        'user_phone_number': '770000900',
-        'workspace_roles': [
-          {
-            'scope': 'POS',
-            'tenant_id': 20,
-            'role_key': 'POS_AGENT',
-            'role_name': 'POS Agent',
-            'permissions': [AppPermissions.posView],
-          },
-        ],
-      });
+    // The Network capability may be removed from the authenticated user
+    // while a session/profile refresh is in flight. POS must remain selected
+    // instead of inheriting the old index and accidentally selecting Network.
+    SessionService.to.user.value = UserModel.fromJson({
+      'user_id': 900,
+      'user_full_name': 'POS Only User',
+      'user_phone_number': '770000900',
+      'workspace_roles': [
+        {
+          'scope': 'POS',
+          'tenant_id': 20,
+          'role_key': 'POS_AGENT',
+          'role_name': 'POS Agent',
+          'permissions': [AppPermissions.posView],
+        },
+      ],
+    });
 
-      expect(picker.selectedWorkspace, AppWorkspace.pos);
-      expect(picker.selectedSegment, 0);
-    },
-  );
+    expect(picker.selectedWorkspace, AppWorkspace.pos);
+    expect(picker.selectedSegment, 0);
+  });
 }

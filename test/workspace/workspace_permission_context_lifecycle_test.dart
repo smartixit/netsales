@@ -117,10 +117,7 @@ UserModel _dualScopeUser() => UserModel.fromJson({
       'tenant_id': 20,
       'role_key': 'POS_AGENT',
       'role_name': 'POS Agent',
-      'permissions': [
-        AppPermissions.posView,
-        AppPermissions.posCreate,
-      ],
+      'permissions': [AppPermissions.posView, AppPermissions.posCreate],
     },
   ],
 });
@@ -151,76 +148,68 @@ void main() {
     SessionService.instance.user.value = null;
   });
 
-  test(
-    'Network workspace clears previous POS permissions until its Network tenant is resolved',
-    () async {
-      await _prepareServices(AppWorkspace.network);
-      WorkspaceService.to.bindActiveMembership(RoleScope.pos, 20);
-      expect(PermissionService.to.can(AppPermissions.posView), isTrue);
+  test('Network workspace clears previous POS permissions until its Network tenant is resolved', () async {
+    await _prepareServices(AppWorkspace.network);
+    WorkspaceService.to.bindActiveMembership(RoleScope.pos, 20);
+    expect(PermissionService.to.can(AppPermissions.posView), isTrue);
 
-      final repository = _PendingCommercialRepository()
-        ..networkResult = Completer<List<NetworkEntity>>();
-      final controller = NetworkWorkspaceController(
-        getMyNetworksUseCase: GetMyNetworksUseCase(repository),
-        getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
-          _NetworkOverviewRepository(),
-        ),
-      );
+    final repository = _PendingCommercialRepository()
+      ..networkResult = Completer<List<NetworkEntity>>();
+    final controller = NetworkWorkspaceController(
+      getMyNetworksUseCase: GetMyNetworksUseCase(repository),
+      getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
+        _NetworkOverviewRepository(),
+      ),
+    );
 
-      final loading = controller.loadWorkspace();
+    final loading = controller.loadWorkspace();
 
-      expect(PermissionService.to.hasWorkspaceContext, isFalse);
-      expect(PermissionService.to.can(AppPermissions.posView), isFalse);
-      expect(PermissionService.to.can(AppPermissions.networksView), isFalse);
+    expect(PermissionService.to.hasWorkspaceContext, isFalse);
+    expect(PermissionService.to.can(AppPermissions.posView), isFalse);
+    expect(PermissionService.to.can(AppPermissions.networksView), isFalse);
 
-      repository.networkResult!.complete(const [_network]);
-      await loading;
+    repository.networkResult!.complete(const [_network]);
+    await loading;
 
-      expect(controller.selectedNetworkId.value, 10);
-      expect(PermissionService.to.can(AppPermissions.networksView), isTrue);
-      expect(PermissionService.to.can(AppPermissions.networksCreate), isTrue);
-      expect(PermissionService.to.can(AppPermissions.posView), isFalse);
-      controller.onClose();
-    },
-  );
+    expect(controller.selectedNetworkId.value, 10);
+    expect(PermissionService.to.can(AppPermissions.networksView), isTrue);
+    expect(PermissionService.to.can(AppPermissions.networksCreate), isTrue);
+    expect(PermissionService.to.can(AppPermissions.posView), isFalse);
+    controller.onClose();
+  });
 
-  test(
-    'POS workspace clears previous Network permissions until its POS tenant is resolved',
-    () async {
-      await _prepareServices(AppWorkspace.pos);
-      WorkspaceService.to.bindActiveMembership(RoleScope.network, 10);
-      expect(PermissionService.to.can(AppPermissions.networksView), isTrue);
-      expect(PermissionService.to.can(AppPermissions.networksCreate), isTrue);
+  test('POS workspace clears previous Network permissions until its POS tenant is resolved', () async {
+    await _prepareServices(AppWorkspace.pos);
+    WorkspaceService.to.bindActiveMembership(RoleScope.network, 10);
+    expect(PermissionService.to.can(AppPermissions.networksView), isTrue);
+    expect(PermissionService.to.can(AppPermissions.networksCreate), isTrue);
 
-      final repository = _PendingCommercialRepository()
-        ..posResult = Completer<List<PosEntity>>();
-      final controller = PosWorkspaceController(
-        getMyPosUseCase: GetMyPosUseCase(repository),
-        getPosNetworksListUseCase: GetPosNetworksListUseCase(repository),
-        getPosInvoicesUseCase: GetPosInvoicesUseCase(
-          _UnusedInvoiceRepository(),
-        ),
-        getRequestsUseCase: GetRequestsUseCase(_UnusedRequestRepository()),
-        previewNetworkPosLinkChallengeUseCase:
-            PreviewNetworkPosLinkChallengeUseCase(repository),
-        confirmNetworkPosLinkChallengeUseCase:
-            ConfirmNetworkPosLinkChallengeUseCase(repository),
-      );
+    final repository = _PendingCommercialRepository()
+      ..posResult = Completer<List<PosEntity>>();
+    final controller = PosWorkspaceController(
+      getMyPosUseCase: GetMyPosUseCase(repository),
+      getPosNetworksListUseCase: GetPosNetworksListUseCase(repository),
+      getPosInvoicesUseCase: GetPosInvoicesUseCase(_UnusedInvoiceRepository()),
+      getRequestsUseCase: GetRequestsUseCase(_UnusedRequestRepository()),
+      previewNetworkPosLinkChallengeUseCase:
+          PreviewNetworkPosLinkChallengeUseCase(repository),
+      confirmNetworkPosLinkChallengeUseCase:
+          ConfirmNetworkPosLinkChallengeUseCase(repository),
+    );
 
-      final loading = controller.loadPosTenants();
+    final loading = controller.loadPosTenants();
 
-      expect(PermissionService.to.hasWorkspaceContext, isFalse);
-      expect(PermissionService.to.can(AppPermissions.networksView), isFalse);
-      expect(PermissionService.to.can(AppPermissions.posView), isFalse);
+    expect(PermissionService.to.hasWorkspaceContext, isFalse);
+    expect(PermissionService.to.can(AppPermissions.networksView), isFalse);
+    expect(PermissionService.to.can(AppPermissions.posView), isFalse);
 
-      repository.posResult!.complete(const [_pos]);
-      await loading;
+    repository.posResult!.complete(const [_pos]);
+    await loading;
 
-      expect(controller.activePos.value?.posId, 20);
-      expect(PermissionService.to.can(AppPermissions.posView), isTrue);
-      expect(PermissionService.to.can(AppPermissions.posCreate), isTrue);
-      expect(PermissionService.to.can(AppPermissions.networksView), isFalse);
-      controller.onClose();
-    },
-  );
+    expect(controller.activePos.value?.posId, 20);
+    expect(PermissionService.to.can(AppPermissions.posView), isTrue);
+    expect(PermissionService.to.can(AppPermissions.posCreate), isTrue);
+    expect(PermissionService.to.can(AppPermissions.networksView), isFalse);
+    controller.onClose();
+  });
 }

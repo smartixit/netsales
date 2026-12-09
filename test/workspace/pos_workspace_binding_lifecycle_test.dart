@@ -9,22 +9,19 @@ void main() {
   setUp(Get.reset);
   tearDown(Get.reset);
 
-  test(
-    'POS wallet use case can be recreated after its route-scoped instance is disposed',
-    () {
-      PosWorkspaceBinding().dependencies();
+  test('POS wallet use case can be recreated after its route-scoped instance is disposed', () {
+    PosWorkspaceBinding().dependencies();
 
-      final first = Get.find<GetPosWalletByNetworkAndPosUseCase>();
-      expect(first, isA<GetPosWalletByNetworkAndPosUseCase>());
+    final first = Get.find<GetPosWalletByNetworkAndPosUseCase>();
+    expect(first, isA<GetPosWalletByNetworkAndPosUseCase>());
 
-      expect(Get.delete<GetPosWalletByNetworkAndPosUseCase>(), isTrue);
+    expect(Get.delete<GetPosWalletByNetworkAndPosUseCase>(), isTrue);
 
-      // PosWorkspaceController is retained with fenix and can be recreated
-      // after a workspace route is removed. Its UseCase factory must have the
-      // same lifecycle so the controller factory never points at a dead key.
-      final recreated = Get.find<GetPosWalletByNetworkAndPosUseCase>();
-      expect(recreated, isA<GetPosWalletByNetworkAndPosUseCase>());
-      expect(recreated, isNot(same(first)));
-    },
-  );
+    // PosWorkspaceController is retained with fenix and can be recreated
+    // after a workspace route is removed. Its UseCase factory must have the
+    // same lifecycle so the controller factory never points at a dead key.
+    final recreated = Get.find<GetPosWalletByNetworkAndPosUseCase>();
+    expect(recreated, isA<GetPosWalletByNetworkAndPosUseCase>());
+    expect(recreated, isNot(same(first)));
+  });
 }

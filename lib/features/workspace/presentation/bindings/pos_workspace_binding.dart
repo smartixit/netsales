@@ -65,7 +65,8 @@ class PosWorkspaceBinding extends Bindings {
         getPosNetworksListUseCase: Get.find<GetPosNetworksListUseCase>(),
         getPosInvoicesUseCase: Get.find<GetPosInvoicesUseCase>(),
         getRequestsUseCase: Get.find<GetRequestsUseCase>(),
-        getRequestStatusSummaryUseCase: Get.find<GetRequestStatusSummaryUseCase>(),
+        getRequestStatusSummaryUseCase:
+            Get.find<GetRequestStatusSummaryUseCase>(),
         previewNetworkPosLinkChallengeUseCase:
             Get.find<PreviewNetworkPosLinkChallengeUseCase>(),
         confirmNetworkPosLinkChallengeUseCase:

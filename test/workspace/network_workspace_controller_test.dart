@@ -106,47 +106,52 @@ void main() {
     expect(controller.isLoadingOverview.value, isFalse);
   });
 
-  test('routes dashboard shortcuts to their matching Network destinations', () async {
-    final controller = NetworkWorkspaceController(
-      getMyNetworksUseCase: GetMyNetworksUseCase(_MultipleNetworksRepository()),
-      getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
-        _NetworkOverviewRepository(),
-      ),
-    );
+  test(
+    'routes dashboard shortcuts to their matching Network destinations',
+    () async {
+      final controller = NetworkWorkspaceController(
+        getMyNetworksUseCase: GetMyNetworksUseCase(
+          _MultipleNetworksRepository(),
+        ),
+        getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
+          _NetworkOverviewRepository(),
+        ),
+      );
 
-    PermissionService.to.setWorkspaceContext(
-      scope: RoleScope.network,
-      tenantId: 10,
-      roleKey: 'NETWORK_OWNER',
-      permissions: const [AppPermissions.networkMembersView],
-    );
+      PermissionService.to.setWorkspaceContext(
+        scope: RoleScope.network,
+        tenantId: 10,
+        roleKey: 'NETWORK_OWNER',
+        permissions: const [AppPermissions.networkMembersView],
+      );
 
-    controller.onMetricTap('pos');
-    expect(controller.selectedNavIndex.value, 2);
-    expect(controller.selectedMobileNavIndex.value, 2);
+      controller.onMetricTap('pos');
+      expect(controller.selectedNavIndex.value, 2);
+      expect(controller.selectedMobileNavIndex.value, 2);
 
-    controller.openWholesaleInvoices();
-    expect(controller.selectedNavIndex.value, 5);
+      controller.openWholesaleInvoices();
+      expect(controller.selectedNavIndex.value, 5);
 
-    controller.openOperatingExpenses();
-    expect(controller.selectedNavIndex.value, 6);
+      controller.openOperatingExpenses();
+      expect(controller.selectedNavIndex.value, 6);
 
-    controller.openTeamManagement();
-    expect(controller.selectedNavIndex.value, 7);
+      controller.openTeamManagement();
+      expect(controller.selectedNavIndex.value, 7);
 
-    controller.openOperationalReports();
-    expect(controller.selectedNavIndex.value, 8);
-    expect(controller.selectedMobileNavIndex.value, -1);
+      controller.openOperationalReports();
+      expect(controller.selectedNavIndex.value, 8);
+      expect(controller.selectedMobileNavIndex.value, -1);
 
-    PermissionService.to.setWorkspaceContext(
-      scope: RoleScope.network,
-      tenantId: 10,
-      roleKey: 'NETWORK_OWNER',
-      permissions: const [],
-    );
-    controller.openOperationalReports();
-    expect(controller.selectedNavIndex.value, 7);
-  });
+      PermissionService.to.setWorkspaceContext(
+        scope: RoleScope.network,
+        tenantId: 10,
+        roleKey: 'NETWORK_OWNER',
+        permissions: const [],
+      );
+      controller.openOperationalReports();
+      expect(controller.selectedNavIndex.value, 7);
+    },
+  );
 
   test('billing entry is restricted to the active network owner role', () {
     PermissionService.to.setWorkspaceContext(
@@ -205,7 +210,6 @@ void main() {
       PermissionService.to.clearWorkspaceContext();
     });
 
-
     test('network-only workspace picker does not offer POS workspace tab', () {
       SessionService.to.user.value = UserModel.fromJson({
         'user_id': 700,
@@ -246,10 +250,10 @@ void main() {
         ],
       });
 
-      expect(
-        pickerController.availableWorkspaces,
-        [AppWorkspace.network, AppWorkspace.pos],
-      );
+      expect(pickerController.availableWorkspaces, [
+        AppWorkspace.network,
+        AppWorkspace.pos,
+      ]);
     });
 
     test(

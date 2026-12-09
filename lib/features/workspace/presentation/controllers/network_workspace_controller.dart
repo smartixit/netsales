@@ -187,7 +187,10 @@ class NetworkWorkspaceController extends GetxController {
           }
         });
     userProfileLogo.value = SessionService.to.currentUser?.userProfileLogo;
-    ever(SessionService.to.user, (user) => userProfileLogo.value = user?.userProfileLogo);
+    ever(
+      SessionService.to.user,
+      (user) => userProfileLogo.value = user?.userProfileLogo,
+    );
     unawaited(_initializeWorkspace());
   }
 
