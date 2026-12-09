@@ -341,9 +341,9 @@ class CustomSkeleton extends StatelessWidget {
         const verticalPadding = cardPadding * 2;
         const designedContentHeight = 71.0;
 
-        // The original placeholder composition uses 71 logical pixels above
-        // and below the fixed card padding. Scale its vertical geometry as a
-        // unit when a compact card cannot accommodate that full composition.
+        // The original content stack totals 71 logical pixels. Scale its
+        // vertical geometry as one unit when a compact card cannot fit it
+        // inside the fixed 12-pixel insets.
         final availableContentHeight = math.max(
           0.0,
           cardHeight - verticalPadding,
