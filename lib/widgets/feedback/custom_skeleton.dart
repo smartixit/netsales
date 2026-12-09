@@ -19,6 +19,7 @@ enum CustomSkeletonVariant {
   pill,
   metricCard,
   listItem,
+  transactionCard,
   contentCard,
   chart,
   donut,
@@ -191,6 +192,17 @@ class CustomSkeleton extends StatelessWidget {
          enabled: enabled,
        );
 
+  const CustomSkeleton.transactionCard({
+    Key? key,
+    double? width,
+    bool enabled = true,
+  }) : this(
+         key: key,
+         width: width,
+         variant: CustomSkeletonVariant.transactionCard,
+         enabled: enabled,
+       );
+
   const CustomSkeleton.contentCard({
     Key? key,
     double? width,
@@ -307,6 +319,8 @@ class CustomSkeleton extends StatelessWidget {
       CustomSkeletonVariant.pill => _buildPill(context, colors),
       CustomSkeletonVariant.metricCard => _buildMetricCard(context, colors),
       CustomSkeletonVariant.listItem => _buildListItem(context, colors),
+      CustomSkeletonVariant.transactionCard =>
+        _buildTransactionCard(context, colors),
       CustomSkeletonVariant.contentCard => _buildContentCard(context, colors),
       CustomSkeletonVariant.chart => _buildChart(context, colors),
       CustomSkeletonVariant.donut => _buildDonut(context, colors),
@@ -525,6 +539,150 @@ class CustomSkeleton extends StatelessWidget {
       width: width ?? double.infinity,
       height: height ?? 88,
       child: showSurface ? _surface(colors, child: body) : body,
+    );
+  }
+
+  Widget _buildTransactionCard(BuildContext context, AppColors colors) {
+    final header = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        _shape(colors, width: 40, height: 40, radius: 12),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Expanded(child: _bar(colors, height: 13, radius: 5)),
+                  const SizedBox(width: 8),
+                  _bar(colors, width: 48, height: 17, radius: AppRadius.full),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _shape(
+                    colors,
+                    width: 27,
+                    height: 27,
+                    shape: CustomSkeletonShape.circle,
+                  ),
+                  const SizedBox(width: 7),
+                  Expanded(child: _bar(colors, height: 10, radius: 5)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
+                  _bar(colors, width: 76, height: 8, radius: 4),
+                  const Spacer(),
+                  _bar(colors, width: 48, height: 16, radius: AppRadius.full),
+                  const SizedBox(width: 6),
+                  _bar(colors, width: 42, height: 16, radius: AppRadius.full),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+
+    final itemSummary = Row(
+      children: [
+        for (var index = 0; index < 3; index++) ...[
+          if (index > 0) const SizedBox(width: 4),
+          _shape(colors, width: 4, height: 24, radius: AppRadius.full),
+        ],
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _bar(colors, width: 116, height: 10, radius: 4),
+              const SizedBox(height: 7),
+              _bar(colors, width: 158, height: 8, radius: 4),
+            ],
+          ),
+        ),
+        _shape(
+          colors,
+          width: 18,
+          height: 18,
+          shape: CustomSkeletonShape.circle,
+        ),
+      ],
+    );
+
+    final metrics = Row(
+      children: [
+        for (var index = 0; index < 3; index++) ...[
+          if (index > 0)
+            Container(
+              width: 1,
+              height: 28,
+              margin: const EdgeInsets.symmetric(horizontal: 9),
+              color: colors.outlineVariant.withValues(alpha: .28),
+            ),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                _bar(colors, width: index == 0 ? 42 : 48, height: 7, radius: 4),
+                const SizedBox(height: 6),
+                _bar(colors, width: index == 2 ? 62 : 42, height: 13, radius: 5),
+              ],
+            ),
+          ),
+        ],
+      ],
+    );
+
+    final actions = Row(
+      children: [
+        Expanded(child: _bar(colors, height: 34, radius: 10)),
+        const SizedBox(width: 8),
+        Expanded(flex: 2, child: _bar(colors, height: 34, radius: 10)),
+      ],
+    );
+
+    final content = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        header,
+        const SizedBox(height: 12),
+        Divider(height: 1, color: colors.outlineVariant.withValues(alpha: .28)),
+        const SizedBox(height: 12),
+        itemSummary,
+        const SizedBox(height: 12),
+        DecoratedBox(
+          decoration: BoxDecoration(
+            color: colors.surfaceContainerLow.withValues(alpha: .55),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(
+              color: colors.outlineVariant.withValues(alpha: .26),
+            ),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: metrics,
+          ),
+        ),
+        const SizedBox(height: 12),
+        actions,
+      ],
+    );
+
+    return SizedBox(
+      width: width,
+      child: _surface(
+        colors,
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: _animate(context, content, colors),
+        ),
+      ),
     );
   }
 

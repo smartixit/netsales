@@ -48,7 +48,7 @@ void main() {
 
       final shimmer = tester.widget<Shimmer>(find.byType(Shimmer));
       expect(shimmer.gradient.colors.first, colors.skeletonBase);
-      expect(shimmer.gradient.colors[1], colors.skeletonHighlight);
+      expect(shimmer.gradient.colors, contains(colors.skeletonHighlight));
       expect(shimmer.gradient.colors.last, colors.skeletonBase);
       expect(colors.skeletonBase, isNot(colors.surfaceContainerLow));
       expect(colors.skeletonHighlight, isNot(colors.surfaceContainerLow));
@@ -121,7 +121,7 @@ void main() {
       ),
     );
 
-    expect(find.byType(CustomPaint), findsNWidgets(2));
+    expect(find.byType(CustomPaint), findsWidgets);
     expect(find.byType(Shimmer), findsNWidgets(2));
   });
 

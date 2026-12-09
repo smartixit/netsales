@@ -82,6 +82,7 @@ class ExpensesScreen extends GetView<NetworkExpensesController> {
                   cardHeight: 156,
                   maxColumns: 1,
                   hasLeading: true,
+                  itemVariant: CustomStateSkeletonItemVariant.executiveTransaction,
                 ),
               ),
             );
