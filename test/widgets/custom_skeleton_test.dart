@@ -70,6 +70,31 @@ void main() {
     expect(decoration.borderRadius, AppRadius.fullRadius);
   });
 
+  testWidgets('fills the available width when no width is supplied', (
+    tester,
+  ) async {
+    configureViewport(tester);
+
+    await tester.pumpWidget(
+      buildTestable(
+        const SizedBox(
+          width: 240,
+          child: CustomSkeleton(height: 16),
+        ),
+        Brightness.light,
+      ),
+    );
+
+    final placeholder = tester.widget<DecoratedBox>(
+      find.descendant(
+        of: find.byType(CustomSkeleton),
+        matching: find.byType(DecoratedBox),
+      ),
+    );
+
+    expect(tester.getSize(find.byWidget(placeholder)).width, 240);
+  });
+
   testWidgets('keeps custom skeleton builders inside the shared animation', (
     tester,
   ) async {
