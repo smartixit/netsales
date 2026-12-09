@@ -69,8 +69,24 @@ jobs:
             flutter analyze --no-pub "${dart_files[@]}"
           fi
 
-      - name: Test workspace session and dependency lifecycle
-        run: flutter test --no-pub test/workspace
+      - name: Test POS workspace dependency recreation
+        run: flutter test --no-pub test/workspace/pos_workspace_binding_lifecycle_test.dart
+
+      - name: Test entity picker session and routing lifecycle
+        run: flutter test --no-pub test/workspace/workspace_entity_picker_session_lifecycle_test.dart
+
+      - name: Test tenant permission context transitions
+        run: flutter test --no-pub test/workspace/workspace_permission_context_lifecycle_test.dart
+
+      - name: Test workspace controller and binding regressions
+        shell: bash
+        run: |
+          flutter test --no-pub test/workspace/network_workspace_controller_test.dart
+          flutter test --no-pub test/workspace/pos_workspace_controller_test.dart
+          flutter test --no-pub test/workspace/workspace_usecase_lifecycle_test.dart
+          flutter test --no-pub test/workspace/workspace_binding_scope_test.dart
+          flutter test --no-pub test/workspace/workspace_composed_bindings_test.dart
+          flutter test --no-pub test/workspace/workspace_context_test.dart
 
       - name: Test commercial detail controller integration
         run: flutter test --no-pub test/commercial/commercial_details_controller_test.dart
@@ -78,5 +94,5 @@ jobs:
       - name: Test wallet controllers and bindings
         run: flutter test --no-pub test/wallet
 
-      - name: Verify architecture guardrails
+      - name: Verify application architecture guardrails
         run: flutter test --no-pub test/architecture/architecture_compliance_test.dart
