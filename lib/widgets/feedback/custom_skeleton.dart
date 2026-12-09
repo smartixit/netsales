@@ -448,6 +448,7 @@ class CustomSkeleton extends StatelessWidget {
             width ??
             (constraints.maxWidth.isFinite ? constraints.maxWidth : 184);
 
+        final contentWidth = cardWidth > 24 ? cardWidth - 24 : 0.0;
         final content = Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           mainAxisAlignment: MainAxisAlignment.center,
@@ -455,7 +456,12 @@ class CustomSkeleton extends StatelessWidget {
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                _bar(colors, width: 64, height: 9, radius: 4),
+                _bar(
+                  colors,
+                  width: contentWidth * .40,
+                  height: 9,
+                  radius: 4,
+                ),
                 _shape(
                   colors,
                   width: 22,
@@ -465,9 +471,19 @@ class CustomSkeleton extends StatelessWidget {
               ],
             ),
             const SizedBox(height: 13),
-            _bar(colors, width: 96, height: 20, radius: 5),
+            _bar(
+              colors,
+              width: contentWidth * .62,
+              height: 20,
+              radius: 5,
+            ),
             const SizedBox(height: 8),
-            _bar(colors, width: 58, height: 8, radius: 4),
+            _bar(
+              colors,
+              width: contentWidth * .36,
+              height: 8,
+              radius: 4,
+            ),
           ],
         );
 
