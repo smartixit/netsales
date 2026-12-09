@@ -145,6 +145,7 @@ class PosDirectoryController extends GetxController {
     loadMoreError.value = null;
     isLoadingMore.value = false;
     errorMessage.value = null;
+    points.clear();
     isLoading.value = true;
     _requestInFlight = true;
     try {
