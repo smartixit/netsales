@@ -25,8 +25,7 @@ class BillingOverviewSubscriptionCard extends StatelessWidget {
     final planKey = subscription?.planKey;
     final periodStart = subscription?.currentPeriodStart;
     final periodEnd = subscription?.currentPeriodEnd;
-    final subscriptionNumber =
-        subscription?.billingSubscriptionId.toString();
+    final subscriptionNumber = subscription?.billingSubscriptionId.toString();
 
     return CustomSurfaceCard(
       padding: EdgeInsets.zero,
