@@ -25,6 +25,7 @@ void main() {
         'amount_minor': 12500,
         'amount': '125.00',
         'status': 'verified',
+        'status_label': 'تم الاعتماد',
         'payment_method': {
           'payment_method_id': 5,
           'method_key': 'cash',
@@ -41,6 +42,7 @@ void main() {
       expect(payment.invoiceNumber, 'INV-0021');
       expect(payment.amountMinor, 12500);
       expect(payment.amount, '125.00');
+      expect(payment.statusLabel, 'تم الاعتماد');
       expect(payment.currency.code, 'YER');
       expect(payment.paymentMethod?.name, 'Cash');
       expect(payment.externalReference, 'EXT-11');
