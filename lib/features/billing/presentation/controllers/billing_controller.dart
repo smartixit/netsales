@@ -30,6 +30,10 @@ import 'package:netsales/features/billing/domain/usecases/get_billing_subscripti
 import 'package:netsales/features/billing/domain/usecases/get_billing_subscription_details_use_case.dart';
 import 'package:netsales/features/billing/domain/usecases/get_billing_subscription_events_use_case.dart';
 import 'package:netsales/features/billing/domain/usecases/get_billing_usage_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_entitlements_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_trial_eligibility_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/purchase_billing_subscription_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/cancel_billing_subscription_use_case.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_cursor_page_state.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_entity_cursor_page_state.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
@@ -44,6 +48,10 @@ class BillingController extends GetxController {
     required this.getSubscriptionDetails,
     required this.getSubscriptionEvents,
     required this.getUsage,
+    required this.getEntitlements,
+    required this.getTrialEligibility,
+    required this.purchaseSubscription,
+    required this.cancelSubscription,
     required this.networkId,
     this.networkIdSignal,
   });
@@ -54,6 +62,10 @@ class BillingController extends GetxController {
   final GetBillingSubscriptionDetailsUseCase getSubscriptionDetails;
   final GetBillingSubscriptionEventsUseCase getSubscriptionEvents;
   final GetBillingUsageUseCase getUsage;
+  final GetBillingEntitlementsUseCase getEntitlements;
+  final GetBillingTrialEligibilityUseCase getTrialEligibility;
+  final PurchaseBillingSubscriptionUseCase purchaseSubscription;
+  final CancelBillingSubscriptionUseCase cancelSubscription;
   final int? Function() networkId;
   final RxnInt? networkIdSignal;
   Worker? _networkWorker;
@@ -715,7 +727,7 @@ class BillingController extends GetxController {
     try {
       final results = await Future.wait<Object>([
         useCases.account(id),
-        useCases.entitlements(id),
+        getEntitlements(id),
         useCases.paymentMethods(id),
       ]);
 
@@ -1130,7 +1142,7 @@ class BillingController extends GetxController {
     final network = networkId();
     if (id == null || network == null) return null;
     try {
-      final eligibility = await useCases.trialEligibility(id, priceId);
+      final eligibility = await getTrialEligibility(id, priceId);
       if (revision != _revision ||
           id != selectedAccountId.value ||
           network != networkId()) {
@@ -1313,7 +1325,7 @@ class BillingController extends GetxController {
       loadingMessage: 'جاري إنشاء الاشتراك...',
       errorTitle: 'تعذر إنشاء الاشتراك',
       errorFallback: 'تعذر إنشاء الاشتراك.',
-      mutation: () => useCases.purchase(id, priceId),
+      mutation: () => purchaseSubscription(id, priceId),
       refreshAfterSuccess: () async {
         await loadAccountData();
         if (subscriptionsWereLoaded) await refreshSubscriptions();
@@ -1365,7 +1377,7 @@ class BillingController extends GetxController {
           : 'جاري إلغاء الاشتراك...',
       errorTitle: 'تعذر إلغاء الاشتراك',
       errorFallback: 'تعذر إلغاء الاشتراك.',
-      mutation: () => useCases.cancel(id, atPeriodEnd),
+      mutation: () => cancelSubscription(id, atPeriodEnd),
       refreshAfterSuccess: () async {
         await loadAccountData();
         if (subscriptionsWereLoaded) await refreshSubscriptions();
