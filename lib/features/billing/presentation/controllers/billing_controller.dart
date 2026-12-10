@@ -12,10 +12,14 @@ import 'package:netsales/features/billing/domain/entities/billing_account_update
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_entitlement_feature_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_query_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_payment_method_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_cursor_page_state.dart';
+import 'package:netsales/features/billing/presentation/controllers/billing_entity_cursor_page_state.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/lists/custom_collection_filter_state.dart';
 import 'package:netsales/widgets/toasts/custom_snackbar.dart';
@@ -47,7 +51,9 @@ class BillingController extends GetxController {
   final subscriptionsPage = BillingCursorPageState(
     identityKey: 'billing_subscription_id',
   );
-  final invoicesPage = BillingCursorPageState(identityKey: 'invoice_id');
+  final invoicesPage = BillingEntityCursorPage<BillingInvoiceEntity>(
+    identityOf: (invoice) => invoice.invoiceId,
+  );
   final paymentsPage = BillingCursorPageState(identityKey: 'payment_id');
   final creditNotesPage = BillingCursorPageState(identityKey: 'credit_note_id');
   final refundsPage = BillingCursorPageState(identityKey: 'refund_id');
@@ -112,7 +118,7 @@ class BillingController extends GetxController {
 
   RxList<Map<String, dynamic>> get plans => plansPage.items;
   RxList<Map<String, dynamic>> get subscriptions => subscriptionsPage.items;
-  RxList<Map<String, dynamic>> get invoices => invoicesPage.items;
+  RxList<BillingInvoiceEntity> get invoices => invoicesPage.items;
   RxList<Map<String, dynamic>> get payments => paymentsPage.items;
   RxList<Map<String, dynamic>> get creditNotes => creditNotesPage.items;
   RxList<Map<String, dynamic>> get refunds => refundsPage.items;
@@ -134,33 +140,25 @@ class BillingController extends GetxController {
         };
       });
 
-  int _minorAmount(dynamic value) => value is num
-      ? value.toInt()
-      : int.tryParse(value?.toString() ?? '') ?? 0;
-
-  Map<String, dynamic>? get outstandingInvoice =>
+  BillingInvoiceEntity? get outstandingInvoice =>
       payableInvoice ??
-      invoices.firstWhereOrNull(
-        (invoice) => _minorAmount(invoice['remaining_minor']) > 0,
-      );
+      invoices.firstWhereOrNull((invoice) => invoice.remainingMinor > 0);
 
-  Map<String, dynamic>? get payableInvoice =>
-      invoices.firstWhereOrNull(
-        (invoice) =>
-            invoice['can_submit_payment'] == true &&
-            _minorAmount(invoice['available_to_submit_minor']) > 0,
-      );
+  BillingInvoiceEntity? get payableInvoice => invoices.firstWhereOrNull(
+    (invoice) =>
+        invoice.canSubmitPayment && (invoice.availableToSubmitMinor ?? 0) > 0,
+  );
 
   bool get canSubmitOutstandingInvoicePayment {
     final outstanding = outstandingInvoice;
     final payable = payableInvoice;
     return outstanding != null &&
         payable != null &&
-        outstanding['invoice_id'] == payable['invoice_id'];
+        outstanding.invoiceId == payable.invoiceId;
   }
 
   bool get hasPendingPaymentForOutstandingInvoice =>
-      _minorAmount(outstandingInvoice?['pending_payment_minor']) > 0;
+      (outstandingInvoice?.pendingPaymentMinor ?? 0) > 0;
 
   List<BillingEntitlementFeatureEntity> get resourceQuotaFeatures =>
       entitlements.value?.features
@@ -178,7 +176,7 @@ class BillingController extends GetxController {
         .toList(growable: false);
   }
 
-  final paymentMethods = <Map<String, dynamic>>[].obs;
+  final paymentMethods = <BillingPaymentMethodEntity>[].obs;
   final selectedPaymentMethodId = RxnInt();
   final paymentProof = Rxn<AppPickedFileModel>();
   final entitlements = Rxn<BillingEntitlementsEntity>();
@@ -190,7 +188,7 @@ class BillingController extends GetxController {
 
   final subscriptionDetails = Rxn<Map<String, dynamic>>();
   final subscriptionInvoices = <Map<String, dynamic>>[].obs;
-  final invoiceDetails = Rxn<Map<String, dynamic>>();
+  final invoiceDetails = Rxn<BillingInvoiceEntity>();
   final invoiceDetailsError = RxnString();
   final isInvoiceDetailsLoading = false.obs;
   int _invoiceDetailsRevision = 0;
@@ -206,16 +204,10 @@ class BillingController extends GetxController {
   List<BillingCursorPageState> get _accountPages => [
     plansPage,
     subscriptionsPage,
-    invoicesPage,
     paymentsPage,
     creditNotesPage,
     refundsPage,
   ];
-
-  List<Map<String, dynamic>> _rows(BillingPayload payload) =>
-      _rowsFromValue(
-        payload.data['data'] ?? payload.data['items'] ?? payload.data,
-      );
 
   List<Map<String, dynamic>> _rowsFromValue(dynamic value) {
     if (value is Map<dynamic, dynamic>) {
@@ -244,6 +236,11 @@ class BillingController extends GetxController {
       } else {
         page.beginRefresh();
       }
+    }
+    if (clearItems) {
+      invoicesPage.reset();
+    } else {
+      invoicesPage.beginRefresh();
     }
   }
 
@@ -330,12 +327,46 @@ class BillingController extends GetxController {
         useCases.subscriptions(selectedAccountId.value!, query),
     fallback: 'تعذر تحديث الاشتراكات المطابقة.',
   );
-  Future<void> refreshInvoices() => _refreshCollection(
-    page: invoicesPage,
-    filter: invoicesFilter,
-    fetchPage: (query) => useCases.invoices(selectedAccountId.value!, query),
-    fallback: 'تعذر تحديث الفواتير المطابقة.',
-  );
+  BillingInvoiceQueryEntity _invoiceQuery({String? cursor}) =>
+      BillingInvoiceQueryEntity(
+        perPage: 25,
+        cursor: cursor,
+        search: invoicesFilter.search,
+        status: invoicesFilter.selectedStatus.value,
+      );
+
+  Future<void> refreshInvoices() async {
+    final accountId = selectedAccountId.value;
+    final requestNetworkId = networkId();
+    if (accountId == null || requestNetworkId == null) return;
+
+    final controllerRevision = _revision;
+    final pageRevision = invoicesPage.beginRefresh();
+    try {
+      final page = await useCases.invoices(accountId, _invoiceQuery());
+      if (controllerRevision != _revision ||
+          accountId != selectedAccountId.value ||
+          requestNetworkId != networkId() ||
+          pageRevision != invoicesPage.revision) {
+        return;
+      }
+      invoicesPage.replace(page, revision: pageRevision);
+    } catch (error) {
+      if (controllerRevision == _revision &&
+          accountId == selectedAccountId.value &&
+          requestNetworkId == networkId() &&
+          pageRevision == invoicesPage.revision) {
+        invoicesPage.failFirstPage(
+          AppException.sanitizeMessage(
+            error,
+            fallback: 'تعذر تحديث الفواتير المطابقة.',
+          ),
+          revision: pageRevision,
+        );
+      }
+    }
+  }
+
   Future<void> refreshPayments() => _refreshCollection(
     page: paymentsPage,
     filter: paymentsFilter,
@@ -443,8 +474,7 @@ class BillingController extends GetxController {
       final selectedCurrencyIsAvailable = availableCurrencies.any(
         (currency) => currency.currencyId == selectedCurrencyId.value,
       );
-      if (availableCurrencies.isNotEmpty &&
-          !selectedCurrencyIsAvailable) {
+      if (availableCurrencies.isNotEmpty && !selectedCurrencyIsAvailable) {
         selectedCurrencyId.value = availableCurrencies.first.currencyId;
       }
 
@@ -635,17 +665,15 @@ class BillingController extends GetxController {
 
       account.value = results[0] as BillingAccountEntity;
       entitlements.value = results[1] as BillingEntitlementsEntity;
-      paymentMethods.assignAll(_rows(results[2] as BillingPayload));
+      paymentMethods.assignAll(results[2] as List<BillingPaymentMethodEntity>);
 
       if (selectedPaymentMethodId.value == null ||
           !paymentMethods.any(
-            (method) =>
-                (method['payment_method_id'] as num?)?.toInt() ==
-                selectedPaymentMethodId.value,
+            (method) => method.paymentMethodId == selectedPaymentMethodId.value,
           )) {
         selectedPaymentMethodId.value = paymentMethods.isEmpty
             ? null
-            : (paymentMethods.first['payment_method_id'] as num).toInt();
+            : paymentMethods.first.paymentMethodId;
       }
 
       await _loadTabData(activeTabIndex.value);
@@ -678,34 +706,77 @@ class BillingController extends GetxController {
       _loadTabData(activeTabIndex.value, forceRefresh: true);
 
   Future<void> _loadTabData(int index, {bool forceRefresh = false}) async {
-    bool shouldLoad(BillingCursorPageState page) {
-      if (page.isLoadingFirstPage.value) return false;
-      return forceRefresh ||
-          !page.hasLoadedFirstPage ||
-          page.firstPageError.value != null;
+    bool shouldLoad({
+      required bool isLoadingFirstPage,
+      required bool hasLoadedFirstPage,
+      required String? firstPageError,
+    }) {
+      if (isLoadingFirstPage) return false;
+      return forceRefresh || !hasLoadedFirstPage || firstPageError != null;
     }
 
     switch (index) {
       case 0:
         await Future.wait([
-          if (shouldLoad(invoicesPage)) refreshInvoices(),
-          if (shouldLoad(subscriptionsPage)) refreshSubscriptions(),
+          if (shouldLoad(
+            isLoadingFirstPage: invoicesPage.isLoadingFirstPage.value,
+            hasLoadedFirstPage: invoicesPage.hasLoadedFirstPage,
+            firstPageError: invoicesPage.firstPageError.value,
+          ))
+            refreshInvoices(),
+          if (shouldLoad(
+            isLoadingFirstPage: subscriptionsPage.isLoadingFirstPage.value,
+            hasLoadedFirstPage: subscriptionsPage.hasLoadedFirstPage,
+            firstPageError: subscriptionsPage.firstPageError.value,
+          ))
+            refreshSubscriptions(),
         ]);
         return;
       case 1:
         await Future.wait([
-          if (shouldLoad(plansPage)) refreshPlans(),
-          if (shouldLoad(subscriptionsPage)) refreshSubscriptions(),
+          if (shouldLoad(
+            isLoadingFirstPage: plansPage.isLoadingFirstPage.value,
+            hasLoadedFirstPage: plansPage.hasLoadedFirstPage,
+            firstPageError: plansPage.firstPageError.value,
+          ))
+            refreshPlans(),
+          if (shouldLoad(
+            isLoadingFirstPage: subscriptionsPage.isLoadingFirstPage.value,
+            hasLoadedFirstPage: subscriptionsPage.hasLoadedFirstPage,
+            firstPageError: subscriptionsPage.firstPageError.value,
+          ))
+            refreshSubscriptions(),
         ]);
         return;
       case 2:
-        if (shouldLoad(invoicesPage)) await refreshInvoices();
+        if (shouldLoad(
+          isLoadingFirstPage: invoicesPage.isLoadingFirstPage.value,
+          hasLoadedFirstPage: invoicesPage.hasLoadedFirstPage,
+          firstPageError: invoicesPage.firstPageError.value,
+        )) {
+          await refreshInvoices();
+        }
         return;
       case 3:
         await Future.wait([
-          if (shouldLoad(paymentsPage)) refreshPayments(),
-          if (shouldLoad(creditNotesPage)) refreshCreditNotes(),
-          if (shouldLoad(refundsPage)) refreshRefunds(),
+          if (shouldLoad(
+            isLoadingFirstPage: paymentsPage.isLoadingFirstPage.value,
+            hasLoadedFirstPage: paymentsPage.hasLoadedFirstPage,
+            firstPageError: paymentsPage.firstPageError.value,
+          ))
+            refreshPayments(),
+          if (shouldLoad(
+            isLoadingFirstPage: creditNotesPage.isLoadingFirstPage.value,
+            hasLoadedFirstPage: creditNotesPage.hasLoadedFirstPage,
+            firstPageError: creditNotesPage.firstPageError.value,
+          ))
+            refreshCreditNotes(),
+          if (shouldLoad(
+            isLoadingFirstPage: refundsPage.isLoadingFirstPage.value,
+            hasLoadedFirstPage: refundsPage.hasLoadedFirstPage,
+            firstPageError: refundsPage.firstPageError.value,
+          ))
+            refreshRefunds(),
           loadStatement(),
         ]);
         return;
@@ -826,17 +897,57 @@ class BillingController extends GetxController {
     );
   }
 
-  Future<void> loadMoreInvoices() {
+  Future<void> loadMoreInvoices() async {
     final accountId = selectedAccountId.value;
-    if (accountId == null) return Future<void>.value();
-    return _loadMorePage(
-      state: invoicesPage,
-      fetchPage: (query) => useCases.invoices(accountId, {
-        ...invoicesFilter.queryParameters,
-        ...query,
-      }),
-      fallback: 'تعذر تحميل بقية الفواتير.',
-    );
+    final requestNetworkId = networkId();
+    final cursor = invoicesPage.nextCursor;
+    if (accountId == null ||
+        requestNetworkId == null ||
+        cursor == null ||
+        cursor.isEmpty ||
+        !invoicesPage.hasMore ||
+        invoicesPage.isLoadingMore.value ||
+        isLoading.value) {
+      return;
+    }
+
+    final controllerRevision = _revision;
+    final pageRevision = invoicesPage.revision;
+    invoicesPage.isLoadingMore.value = true;
+    invoicesPage.loadMoreError.value = null;
+
+    try {
+      final page = await useCases.invoices(
+        accountId,
+        _invoiceQuery(cursor: cursor),
+      );
+      if (controllerRevision != _revision ||
+          accountId != selectedAccountId.value ||
+          requestNetworkId != networkId() ||
+          pageRevision != invoicesPage.revision) {
+        return;
+      }
+      invoicesPage.append(
+        page,
+        revision: pageRevision,
+        requestedCursor: cursor,
+      );
+    } catch (error) {
+      if (controllerRevision == _revision &&
+          accountId == selectedAccountId.value &&
+          requestNetworkId == networkId() &&
+          pageRevision == invoicesPage.revision) {
+        invoicesPage.loadMoreError.value = AppException.sanitizeMessage(
+          error,
+          fallback: 'تعذر تحميل بقية الفواتير.',
+        );
+      }
+    } finally {
+      if (controllerRevision == _revision &&
+          pageRevision == invoicesPage.revision) {
+        invoicesPage.isLoadingMore.value = false;
+      }
+    }
   }
 
   Future<void> loadMorePayments() {
@@ -916,7 +1027,7 @@ class BillingController extends GetxController {
           requestNetworkId != networkId()) {
         return;
       }
-      invoiceDetails.value = _object(payload);
+      invoiceDetails.value = payload;
     } catch (error) {
       if (revision == _invoiceDetailsRevision &&
           accountId == selectedAccountId.value &&

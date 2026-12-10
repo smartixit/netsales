@@ -14,7 +14,7 @@ import 'package:netsales/widgets/feedback/states/custom_empty_state.dart';
 import 'package:netsales/widgets/lists/custom_cursor_load_more.dart';
 
 /// Shared, cursor-paginated collection surface for Billing feature sections.
-class BillingCursorCollectionSection extends StatelessWidget {
+class BillingCursorCollectionSection<T> extends StatelessWidget {
   const BillingCursorCollectionSection({
     required this.title,
     required this.emptyTitle,
@@ -33,8 +33,8 @@ class BillingCursorCollectionSection extends StatelessWidget {
 
   final String title;
   final String emptyTitle;
-  final BillingCursorPageState page;
-  final Widget Function(Map<String, dynamic> row) itemBuilder;
+  final BillingCollectionPage<T> page;
+  final Widget Function(T row) itemBuilder;
   final VoidCallback onLoadMore;
   final String loadMoreLabel;
   final CustomCollectionFilterState? filterState;
@@ -62,9 +62,7 @@ class BillingCursorCollectionSection extends StatelessWidget {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
-                Expanded(
-                  child: Text(title, style: AppTypography.titleMedium),
-                ),
+                Expanded(child: Text(title, style: AppTypography.titleMedium)),
                 if (page.items.isNotEmpty)
                   Text(
                     '${page.items.length}${page.hasMore ? '+' : ''} سجل',

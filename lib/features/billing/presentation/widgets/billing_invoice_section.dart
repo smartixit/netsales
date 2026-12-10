@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_collection_status_options.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_cursor_collection_section.dart';
@@ -12,23 +13,18 @@ class BillingInvoiceSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BillingCursorCollectionSection(
+    return BillingCursorCollectionSection<BillingInvoiceEntity>(
       title: 'الفواتير',
       emptyTitle: 'لا توجد فواتير',
       page: controller.invoicesPage,
       itemBuilder: (invoice) {
-        final invoiceId = (invoice['invoice_id'] as num?)?.toInt();
-
         return BillingInvoiceHistoryCard(
           invoice: invoice,
           isMutating: controller.isMutating.value,
           hasPaymentMethods: controller.paymentMethods.isNotEmpty,
-          onDetails: invoiceId == null
-              ? null
-              : () => BillingDialogs.invoiceDetails(controller, invoiceId),
-          onPay: invoiceId == null
-              ? null
-              : () => BillingDialogs.payInvoice(controller, invoice),
+          onDetails: () =>
+              BillingDialogs.invoiceDetails(controller, invoice.invoiceId),
+          onPay: () => BillingDialogs.payInvoice(controller, invoice),
         );
       },
       onLoadMore: controller.loadMoreInvoices,

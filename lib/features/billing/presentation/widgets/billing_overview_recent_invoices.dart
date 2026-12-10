@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_dialogs.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_status_badge.dart';
@@ -19,7 +20,7 @@ class BillingOverviewRecentInvoices extends StatelessWidget {
   });
 
   final BillingController controller;
-  final List<Map<String, dynamic>> invoices;
+  final List<BillingInvoiceEntity> invoices;
 
   @override
   Widget build(BuildContext context) {
@@ -82,19 +83,15 @@ class BillingOverviewRecentInvoiceTile extends StatelessWidget {
     super.key,
   });
 
-  final Map<String, dynamic> invoice;
+  final BillingInvoiceEntity invoice;
   final BillingController controller;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final id = (invoice['invoice_id'] as num?)?.toInt();
-    final rawCurrency = invoice['currency'];
-    final currency = rawCurrency is Map
-        ? Map<String, dynamic>.from(rawCurrency)
-        : const <String, dynamic>{};
-    final code = currency['code']?.toString();
-    final places = (currency['decimal_places'] as num?)?.toInt() ?? 2;
+    final id = invoice.invoiceId;
+    final code = invoice.currency.code;
+    final places = invoice.currency.decimalPlaces;
 
     return Padding(
       padding: EdgeInsets.symmetric(vertical: AppSpacing.sm),
@@ -106,7 +103,7 @@ class BillingOverviewRecentInvoiceTile extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  invoice['invoice_number']?.toString() ?? 'فاتورة',
+                  invoice.invoiceNumber,
                   textDirection: TextDirection.ltr,
                   style: AppTypography.titleSmall,
                 ),
@@ -117,13 +114,13 @@ class BillingOverviewRecentInvoiceTile extends StatelessWidget {
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     BillingStatusBadge(
-                      status: invoice['status']?.toString(),
-                      serverLabel: invoice['status_label']?.toString(),
+                      status: invoice.status,
+                      serverLabel: invoice.statusLabel,
                       compact: true,
                     ),
-                    if (invoice['due_on'] != null)
+                    if (invoice.dueOn != null)
                       Text(
-                        'الاستحقاق: ${invoice['due_on']}',
+                        'الاستحقاق: ${invoice.dueOn}',
                         style: AppTypography.caption.copyWith(
                           color: colors.onSurfaceVariant,
                         ),
@@ -145,13 +142,13 @@ class BillingOverviewRecentInvoiceTile extends StatelessWidget {
               ),
               AppSpacing.vXxs,
               CustomInteractiveAmountText(
-                amount: invoice['remaining'] ?? '—',
+                amount: invoice.remaining ?? '—',
                 currencyCode: code,
                 decimalPlaces: places,
                 enableTooltip: false,
                 trailingText: code,
               ),
-              if (id != null)
+              if (id > 0)
                 CustomButton.text(
                   text: 'التفاصيل',
                   size: AppButtonSize.small,

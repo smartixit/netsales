@@ -3,6 +3,7 @@ import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
@@ -19,7 +20,7 @@ class BillingInvoiceHistoryCard extends StatelessWidget {
     super.key,
   });
 
-  final Map<String, dynamic> invoice;
+  final BillingInvoiceEntity invoice;
   final bool isMutating;
   final bool hasPaymentMethods;
   final VoidCallback? onDetails;
@@ -28,23 +29,13 @@ class BillingInvoiceHistoryCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final invoiceNumber =
-        invoice['invoice_number']?.toString() ?? 'فاتورة';
-    final invoiceId = (invoice['invoice_id'] as num?)?.toInt();
-    final rawCurrency = invoice['currency'];
-    final currency = rawCurrency is Map
-        ? Map<String, dynamic>.from(rawCurrency)
-        : const <String, dynamic>{};
-    final currencyCode = currency['code']?.toString();
-    final decimalPlaces = (currency['decimal_places'] as num?)?.toInt() ?? 2;
-    final availableMinor =
-        int.tryParse(invoice['available_to_submit_minor']?.toString() ?? '0') ??
-        0;
-    final canPay = invoice['can_submit_payment'] == true &&
-        availableMinor > 0 &&
-        invoiceId != null;
-    final hasSetupDate = invoice['issued_on'] != null ||
-        invoice['due_on'] != null;
+    final invoiceNumber = invoice.invoiceNumber;
+    final invoiceId = invoice.invoiceId;
+    final currencyCode = invoice.currency.code;
+    final decimalPlaces = invoice.currency.decimalPlaces;
+    final canPay =
+        invoice.canSubmitPayment && (invoice.availableToSubmitMinor ?? 0) > 0;
+    final hasSetupDate = invoice.issuedOn != null || invoice.dueOn != null;
 
     return CustomSurfaceCard(
       padding: EdgeInsets.zero,
@@ -81,8 +72,8 @@ class BillingInvoiceHistoryCard extends StatelessWidget {
                       ),
                       AppSpacing.vXs,
                       BillingStatusBadge(
-                        status: invoice['status']?.toString(),
-                        serverLabel: invoice['status_label']?.toString(),
+                        status: invoice.status,
+                        serverLabel: invoice.statusLabel,
                         compact: true,
                       ),
                     ],
@@ -100,7 +91,7 @@ class BillingInvoiceHistoryCard extends StatelessWidget {
                     ),
                     AppSpacing.vXxs,
                     CustomInteractiveAmountText(
-                      amount: invoice['remaining'] ?? '—',
+                      amount: invoice.remaining ?? '—',
                       currencyCode: currencyCode,
                       decimalPlaces: decimalPlaces,
                       enableTooltip: false,
@@ -122,7 +113,7 @@ class BillingInvoiceHistoryCard extends StatelessWidget {
                 spacing: AppSpacing.xxl,
                 runSpacing: AppSpacing.xs,
                 children: [
-                  if (invoice['issued_on'] != null)
+                  if (invoice.issuedOn != null)
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -134,13 +125,13 @@ class BillingInvoiceHistoryCard extends StatelessWidget {
                         ),
                         AppSpacing.vXxs,
                         Text(
-                          invoice['issued_on'].toString(),
+                          invoice.issuedOn!,
                           textDirection: TextDirection.ltr,
                           style: AppTypography.bodySmall,
                         ),
                       ],
                     ),
-                  if (invoice['due_on'] != null)
+                  if (invoice.dueOn != null)
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -152,7 +143,7 @@ class BillingInvoiceHistoryCard extends StatelessWidget {
                         ),
                         AppSpacing.vXxs,
                         Text(
-                          invoice['due_on'].toString(),
+                          invoice.dueOn!,
                           textDirection: TextDirection.ltr,
                           style: AppTypography.bodySmall,
                         ),
@@ -184,7 +175,7 @@ class BillingInvoiceHistoryCard extends StatelessWidget {
                       ),
                       AppSpacing.vXxs,
                       CustomInteractiveAmountText(
-                        amount: invoice['total'] ?? '—',
+                        amount: invoice.total ?? '—',
                         currencyCode: currencyCode,
                         decimalPlaces: decimalPlaces,
                         enableTooltip: false,
@@ -197,7 +188,7 @@ class BillingInvoiceHistoryCard extends StatelessWidget {
                   spacing: AppSpacing.xs,
                   runSpacing: AppSpacing.xs,
                   children: [
-                    if (invoiceId != null)
+                    if (invoiceId > 0)
                       CustomButton.text(
                         text: 'التفاصيل',
                         size: AppButtonSize.small,
