@@ -4,6 +4,7 @@ import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_plan_entity.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_plan_price_option_tile.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
@@ -19,7 +20,7 @@ class BillingPlanCard extends StatelessWidget {
     super.key,
   });
 
-  final Map<String, dynamic> plan;
+  final BillingPlanEntity plan;
   final int? currencyId;
   final bool isMutating;
   final ValueChanged<int> onSelectPrice;
@@ -27,28 +28,17 @@ class BillingPlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final version = plan['current_version'];
-    final currentVersion = version is Map
-        ? Map<String, dynamic>.from(version)
-        : const <String, dynamic>{};
-    final allPrices = currentVersion['prices'];
-    final prices = allPrices is List && plan['is_active'] != false
-        ? allPrices.whereType<Map<String, dynamic>>().where((price) {
-            final rawCurrency = price['currency'];
-            if (rawCurrency is! Map || price['is_active'] == false) {
-              return false;
-            }
-            final priceCurrencyId =
-                (rawCurrency['currency_id'] as num?)?.toInt();
-            return currencyId != null && priceCurrencyId == currencyId;
-          }).toList(growable: false)
-        : const <Map<String, dynamic>>[];
-    final rawFeatures = currentVersion['features'];
-    final features = rawFeatures is List
-        ? rawFeatures.whereType<Map<String, dynamic>>().toList(growable: false)
-        : const <Map<String, dynamic>>[];
-    final description = plan['description']?.toString().trim();
-    final versionNumber = currentVersion['version_number']?.toString();
+    final prices = plan.isActive
+        ? plan.prices
+            .where(
+              (price) =>
+                  price.isActive &&
+                  currencyId != null &&
+                  price.currency.currencyId == currencyId,
+            )
+            .toList(growable: false)
+        : const [];
+    final features = plan.features;
 
     return CustomSurfaceCard(
       padding: EdgeInsets.zero,
@@ -65,28 +55,28 @@ class BillingPlanCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        plan['name']?.toString() ?? 'خطة اشتراك',
+                        plan.name,
                         style: AppTypography.titleMedium,
                       ),
                     ),
                     CustomStatusBadge(
-                      label: plan['is_active'] == true ? 'منشورة' : 'غير نشطة',
-                      tone: plan['is_active'] == true
+                      label: plan.isActive ? 'منشورة' : 'غير نشطة',
+                      tone: plan.isActive
                           ? SemanticTone.success
                           : SemanticTone.neutral,
                     ),
                   ],
                 ),
-                if (description != null && description.isNotEmpty) ...[
+                if ((plan.description ?? '').trim().isNotEmpty) ...[
                   AppSpacing.vXs,
                   Text(
-                    description,
+                    plan.description!,
                     style: AppTypography.bodySmall.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
                   ),
                 ],
-                if (versionNumber != null) ...[
+                if (plan.versionNumber != null) ...[
                   AppSpacing.vSm,
                   Container(
                     padding: EdgeInsets.symmetric(
@@ -98,7 +88,7 @@ class BillingPlanCard extends StatelessWidget {
                       borderRadius: AppRadius.fullRadius,
                     ),
                     child: Text(
-                      'الإصدار $versionNumber',
+                      'الإصدار ${plan.versionNumber}',
                       style: AppTypography.labelSmall.copyWith(
                         color: colors.onSurfaceVariant,
                       ),
@@ -107,10 +97,7 @@ class BillingPlanCard extends StatelessWidget {
                 ],
                 if (features.isNotEmpty) ...[
                   AppSpacing.vMd,
-                  Text(
-                    'مزايا الخطة',
-                    style: AppTypography.labelMedium,
-                  ),
+                  Text('مزايا الخطة', style: AppTypography.labelMedium),
                   AppSpacing.vXs,
                   Wrap(
                     spacing: AppSpacing.xs,
@@ -129,9 +116,7 @@ class BillingPlanCard extends StatelessWidget {
                             borderRadius: AppRadius.fullRadius,
                           ),
                           child: Text(
-                            feature['name']?.toString() ??
-                                feature['feature_key']?.toString() ??
-                                'ميزة',
+                            feature.name,
                             style: AppTypography.labelSmall.copyWith(
                               color: colors.onPrimaryContainer,
                             ),
