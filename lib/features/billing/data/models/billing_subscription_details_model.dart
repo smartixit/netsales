@@ -60,7 +60,7 @@ class BillingSubscriptionDetailsModel extends BillingSubscriptionDetailsEntity {
     if (redemption.isEmpty && policy.isEmpty) return null;
 
     final entitlementConfig = BillingModelValues.map(
-      policy['entitlement_config'],
+      policy['entitlement_config'] ?? version['entitlement_config'],
     );
     final startTrigger =
         policy['start_trigger'] ?? version['start_trigger'];
@@ -68,10 +68,22 @@ class BillingSubscriptionDetailsModel extends BillingSubscriptionDetailsEntity {
       'status': redemption['status'] ?? subscription['status'],
       'redemption_scope':
           redemption['redemption_scope'] ?? policy['redemption_scope'],
-      'start': detail['trial_start'] ?? detail['trial_start_at'],
-      'end': detail['trial_end'] ?? detail['trial_end_at'],
-      'start_at': detail['trial_start_at'] ?? detail['trial_start'],
-      'end_at': detail['trial_end_at'] ?? detail['trial_end'],
+      'start':
+          detail['trial_start'] ??
+          detail['trial_start_at'] ??
+          subscription['trial_start'],
+      'end':
+          detail['trial_end'] ??
+          detail['trial_end_at'] ??
+          subscription['trial_end'],
+      'start_at':
+          detail['trial_start_at'] ??
+          detail['trial_start'] ??
+          subscription['trial_start'],
+      'end_at':
+          detail['trial_end_at'] ??
+          detail['trial_end'] ??
+          subscription['trial_end'],
       'server_now': detail['server_now'] ?? subscription['server_now'],
       'duration_value':
           policy['duration_value'] ?? version['duration_value'],
@@ -88,10 +100,14 @@ class BillingSubscriptionDetailsModel extends BillingSubscriptionDetailsEntity {
       'entitlement_mode':
           policy['entitlement_mode'] ?? version['entitlement_mode'] ?? 'FULL_PLAN',
       'allowed_features':
-          entitlementConfig['allowed_features'] ?? const <Object?>[],
+          entitlementConfig['allowed_features'] ??
+          policy['allowed_features'] ??
+          const <Object?>[],
       'awaiting_first_activation':
-          subscription['status'] == 'INCOMPLETE' &&
-          startTrigger == 'FIRST_ACTIVATION',
+          detail['awaiting_first_activation'] ??
+          redemption['awaiting_first_activation'] ??
+          subscription['awaiting_first_activation'] ??
+          false,
       'adjustments': redemption['adjustments'] ?? const <Object?>[],
     });
   }
