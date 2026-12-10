@@ -114,10 +114,7 @@ class BillingSubscriptionHistoryCard extends StatelessWidget {
               spacing: AppSpacing.xs,
               runSpacing: AppSpacing.xs,
               children: [
-                CustomButton.text(
-                  text: 'التفاصيل',
-                  onPressed: onDetails,
-                ),
+                CustomButton.text(text: 'التفاصيل', onPressed: onDetails),
                 if (status.canCancelSubscription)
                   CustomButton.outline(
                     text: cancellationScheduled ? 'إنهاء الآن' : 'إلغاء',
