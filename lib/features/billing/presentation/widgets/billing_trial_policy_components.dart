@@ -64,10 +64,7 @@ class BillingTrialPolicyNotice extends StatelessWidget {
 }
 
 class BillingTrialAdjustmentTile extends StatelessWidget {
-  const BillingTrialAdjustmentTile({
-    required this.adjustment,
-    super.key,
-  });
+  const BillingTrialAdjustmentTile({required this.adjustment, super.key});
 
   final BillingTrialAdjustmentEntity adjustment;
 
