@@ -56,7 +56,7 @@ void main() {
           appBar: WorkspaceAppBar(
             title: 'مساحة العمل',
             workspace: AppWorkspace.network,
-            onProfileTap: () {},
+            onEntityTap: () {},
             onEntityPickerTap: () {},
           ),
           items: items,
