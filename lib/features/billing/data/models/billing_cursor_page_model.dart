@@ -12,22 +12,29 @@ class BillingCursorPageModel<T> extends BillingCursorPageEntity<T> {
   }) {
     final nested = json['data'];
     final envelope = nested is Map ? _asMap(nested) : json;
-    final rawRows = envelope['data'] ?? envelope['items'] ??
+    final rawRows =
+        envelope['data'] ??
+        envelope['items'] ??
         (nested is List ? nested : null);
     if (rawRows is! List) {
-      throw const FormatException('استجابة قائمة الفوترة لا تحتوي على سجلات صالحة.');
+      throw const FormatException(
+        'استجابة قائمة الفوترة لا تحتوي على سجلات صالحة.',
+      );
     }
 
-    final items = rawRows.map((row) {
-      if (row is! Map) {
-        throw const FormatException('سجل الفوترة غير صالح.');
-      }
-      return mapItem(_asMap(row));
-    }).toList(growable: false);
+    final items = rawRows
+        .map((row) {
+          if (row is! Map) {
+            throw const FormatException('سجل الفوترة غير صالح.');
+          }
+          return mapItem(_asMap(row));
+        })
+        .toList(growable: false);
 
     return BillingCursorPageModel<T>(
       items: items,
-      nextCursor: _nextCursor(envelope) ??
+      nextCursor:
+          _nextCursor(envelope) ??
           _responseCursor(responseNextCursor, responseMeta),
     );
   }
@@ -38,10 +45,7 @@ class BillingCursorPageModel<T> extends BillingCursorPageEntity<T> {
     throw const FormatException('بنية استجابة الفوترة غير صالحة.');
   }
 
-  static String? _responseCursor(
-    String? cursor,
-    Map<String, dynamic>? meta,
-  ) {
+  static String? _responseCursor(String? cursor, Map<String, dynamic>? meta) {
     if (cursor != null && cursor.isNotEmpty) return cursor;
     final value = meta?['next_cursor'];
     return value is String && value.isNotEmpty ? value : null;
@@ -65,7 +69,9 @@ class BillingCursorPageModel<T> extends BillingCursorPageEntity<T> {
     }
     final cursor = Uri.tryParse(next)?.queryParameters['cursor'];
     if (cursor == null || cursor.isEmpty) {
-      throw const FormatException('رابط الصفحة التالية لا يحتوي على مؤشر صالح.');
+      throw const FormatException(
+        'رابط الصفحة التالية لا يحتوي على مؤشر صالح.',
+      );
     }
     return cursor;
   }
