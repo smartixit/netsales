@@ -112,6 +112,7 @@ class BillingWorkspaceContent extends StatelessWidget {
                             itemBuilder: (payment) => BillingFinancialActivityCard(
                               reference: payment.paymentReference,
                               status: payment.status,
+                              statusLabel: payment.statusLabel,
                               amount: payment.amount,
                               currencyCode: payment.currency.code,
                               decimalPlaces: payment.currency.decimalPlaces,
@@ -151,8 +152,7 @@ class BillingWorkspaceContent extends StatelessWidget {
                                   reference: creditNote.creditNoteNumber,
                                   status: creditNote.status,
                                   amount:
-                                      creditNote.total ??
-                                      creditNote.totalMinor.toString(),
+                                      creditNote.total ?? '—',
                                   currencyCode: creditNote.currency?.code,
                                   decimalPlaces:
                                       creditNote.currency?.decimalPlaces ?? 2,
