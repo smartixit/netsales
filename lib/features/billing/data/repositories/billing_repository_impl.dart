@@ -108,11 +108,7 @@ class BillingRepositoryImpl implements BillingRepository {
         responseMeta: response.meta,
       );
     } on FormatException catch (error) {
-      throw AppException(
-        fallback,
-        code: code,
-        details: error.message,
-      );
+      throw AppException(fallback, code: code, details: error.message);
     }
   }
 
@@ -214,6 +210,7 @@ class BillingRepositoryImpl implements BillingRepository {
       code: 'BILLING_PLANS_PAGE_INVALID',
     );
   }
+
   @override
   Future<BillingEntitlementsEntity> getEntitlements(int id) async {
     final response = await remote.getEntitlements(id);
@@ -281,9 +278,7 @@ class BillingRepositoryImpl implements BillingRepository {
   Future<BillingSubscriptionDetailsEntity> getSubscription(int id) async {
     final response = await remote.getSubscription(id);
     _ensureResponseData(response);
-    final raw = BillingModelValues.map(
-      response.data!['data'] ?? response.data,
-    );
+    final raw = BillingModelValues.map(response.data!['data'] ?? response.data);
     try {
       return BillingSubscriptionDetailsModel.fromJson(
         raw,
@@ -300,10 +295,8 @@ class BillingRepositoryImpl implements BillingRepository {
   }
 
   @override
-  Future<BillingCursorPageEntity<BillingSubscriptionEventEntity>> getSubscriptionEvents(
-    int id,
-    BillingCollectionQueryEntity query,
-  ) async {
+  Future<BillingCursorPageEntity<BillingSubscriptionEventEntity>>
+  getSubscriptionEvents(int id, BillingCollectionQueryEntity query) async {
     final response = await remote.getSubscriptionEvents(
       id,
       BillingCollectionQueryModel.fromEntity(query),
@@ -332,6 +325,7 @@ class BillingRepositoryImpl implements BillingRepository {
       code: 'BILLING_USAGE_PAGE_INVALID',
     );
   }
+
   @override
   Future<BillingPayload> cancelSubscription(int id, bool atPeriodEnd) async =>
       _unwrap(await remote.cancelSubscription(id, atPeriodEnd));
