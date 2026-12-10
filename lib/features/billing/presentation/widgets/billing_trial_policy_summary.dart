@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:netsales/core/enums/billing_status.dart';
 import 'package:netsales/core/enums/billing_trial_entitlement_mode.dart';
 import 'package:netsales/core/presentation/enums/enum_presentation_registry.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_trial_policy_entity.dart';
 import 'package:netsales/features/billing/presentation/formatters/billing_trial_policy_formatter.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_status_badge.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_trial_policy_components.dart';
@@ -18,40 +20,20 @@ class BillingTrialPolicySummary extends StatelessWidget {
     super.key,
   });
 
-  final Map<String, dynamic> trial;
+  final BillingTrialPolicyEntity trial;
   final bool showAdjustments;
   final String title;
   final bool showLifecycle;
 
   @override
   Widget build(BuildContext context) {
-    final status = trial['status']?.toString();
-    final mode = BillingTrialEntitlementMode.fromWire(
-      trial['entitlement_mode']?.toString(),
-    );
+    final mode = trial.entitlementMode;
     final modePresentation =
         EnumPresentationRegistry.resolveBillingTrialEntitlementMode(mode);
     final awaitingApproval =
-        trial['requires_manual_approval'] == true &&
-        status == 'PENDING_APPROVAL';
-    final awaitingActivation = trial['awaiting_first_activation'] == true;
-    final adjustments = trial['adjustments'] is List
-        ? (trial['adjustments'] as List)
-              .whereType<Map<String, dynamic>>()
-              .map((item) => Map<String, dynamic>.from(item))
-              .toList(growable: false)
-        : const <Map<String, dynamic>>[];
-    final rawEntitlementConfig = trial['entitlement_config'];
-    final entitlementConfig = rawEntitlementConfig is Map
-        ? Map<String, dynamic>.from(rawEntitlementConfig)
-        : const <String, dynamic>{};
-    final rawAllowedFeatures =
-        trial['allowed_features'] ?? entitlementConfig['allowed_features'];
-    final allowedFeatures = rawAllowedFeatures is List
-        ? rawAllowedFeatures.map((item) => item.toString()).toList(
-            growable: false,
-          )
-        : const <String>[];
+        trial.requiresManualApproval &&
+        trial.status == BillingStatus.pendingApproval;
+    final awaitingActivation = trial.awaitingFirstActivation;
 
     return CustomSurfaceCard(
       padding: const EdgeInsets.all(14),
@@ -60,13 +42,13 @@ class BillingTrialPolicySummary extends StatelessWidget {
         children: [
           Text(title, style: AppTypography.titleSmall),
           const SizedBox(height: 8),
-          if (status != null) BillingStatusBadge(status: status),
+          if (trial.status != null)
+            BillingStatusBadge(status: trial.status!.wireValue),
           const SizedBox(height: 8),
           CustomStatusBadge.fromPresentation(modePresentation),
           if (awaitingApproval)
             const BillingTrialPolicyNotice(
-              message:
-                  'طلب التجربة بانتظار موافقة المنصة؛ لا تُمنح المزايا التجريبية قبل الموافقة.',
+              message: 'طلب التجربة بانتظار موافقة المنصة؛ لا تُمنح المزايا التجريبية قبل الموافقة.',
               icon: Icons.hourglass_top_rounded,
             ),
           if (awaitingActivation)
@@ -93,9 +75,7 @@ class BillingTrialPolicySummary extends StatelessWidget {
           ),
           BillingTrialPolicyDetailRow(
             label: 'الموافقة اليدوية',
-            value: trial['requires_manual_approval'] == true
-                ? 'مطلوبة'
-                : 'غير مطلوبة',
+            value: trial.requiresManualApproval ? 'مطلوبة' : 'غير مطلوبة',
           ),
           BillingTrialPolicyDetailRow(
             label: 'السلوك عند الانتهاء',
@@ -105,12 +85,14 @@ class BillingTrialPolicySummary extends StatelessWidget {
             BillingTrialPolicyDetailRow(
               label: 'تاريخ البدء',
               value: BillingTrialPolicyFormatter.dateTimeLabel(
-                trial['start'],
+                trial.start ?? trial.startAt,
               ),
             ),
             BillingTrialPolicyDetailRow(
               label: 'تاريخ الانتهاء',
-              value: BillingTrialPolicyFormatter.dateTimeLabel(trial['end']),
+              value: BillingTrialPolicyFormatter.dateTimeLabel(
+                trial.end ?? trial.endAt,
+              ),
             ),
             BillingTrialPolicyDetailRow(
               label: 'الوقت المتبقي',
@@ -123,10 +105,10 @@ class BillingTrialPolicySummary extends StatelessWidget {
               'المزايا المسموحة خلال التجربة',
               style: AppTypography.titleSmall,
             ),
-            if (allowedFeatures.isEmpty)
+            if (trial.allowedFeatures.isEmpty)
               const Text('لم يحدد الخادم مزايا مقيدة بالاسم.')
             else
-              for (final feature in allowedFeatures)
+              for (final feature in trial.allowedFeatures)
                 CustomInfoListTile(
                   minHeight: 34,
                   padding: EdgeInsets.zero,
@@ -134,10 +116,10 @@ class BillingTrialPolicySummary extends StatelessWidget {
                   title: Text(feature),
                 ),
           ],
-          if (showAdjustments && adjustments.isNotEmpty) ...[
+          if (showAdjustments && trial.adjustments.isNotEmpty) ...[
             const SizedBox(height: 12),
             Text('سجل تعديلات التجربة', style: AppTypography.titleSmall),
-            for (final adjustment in adjustments)
+            for (final adjustment in trial.adjustments)
               BillingTrialAdjustmentTile(adjustment: adjustment),
           ],
         ],

@@ -1,8 +1,19 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_subscription_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_subscription_event_entity.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_plans_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_subscriptions_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_subscription_details_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_subscription_events_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_usage_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_entitlements_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_trial_eligibility_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/purchase_billing_subscription_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/cancel_billing_subscription_use_case.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 
 BillingInvoiceEntity _invoice({
@@ -35,8 +46,18 @@ void main() {
   late BillingController controller;
 
   setUp(() {
+    final repository = _UnusedBillingRepository();
     controller = BillingController(
-      useCases: BillingUseCases(_UnusedBillingRepository()),
+      useCases: BillingUseCases(repository),
+      getPlans: GetBillingPlansUseCase(repository),
+      getSubscriptions: GetBillingSubscriptionsUseCase(repository),
+      getSubscriptionDetails: GetBillingSubscriptionDetailsUseCase(repository),
+      getSubscriptionEvents: GetBillingSubscriptionEventsUseCase(repository),
+      getUsage: GetBillingUsageUseCase(repository),
+      getEntitlements: GetBillingEntitlementsUseCase(repository),
+      getTrialEligibility: GetBillingTrialEligibilityUseCase(repository),
+      purchaseSubscription: PurchaseBillingSubscriptionUseCase(repository),
+      cancelSubscription: CancelBillingSubscriptionUseCase(repository),
       networkId: () => 5,
     );
   });
@@ -47,12 +68,50 @@ void main() {
     controller.subscriptions
       ..clear()
       ..addAll([
-        {'billing_subscription_id': 4, 'status': 'CANCELED'},
-        {'billing_subscription_id': 5, 'status': 'TRIALING'},
-        {'billing_subscription_id': 6, 'status': 'ACTIVE'},
+        BillingSubscriptionEntity(
+          billingSubscriptionId: 4,
+          billingAccountId: 8,
+          planId: 1,
+          priceId: 1,
+          status: 'CANCELED',
+        ),
+        BillingSubscriptionEntity(
+          billingSubscriptionId: 5,
+          billingAccountId: 8,
+          planId: 1,
+          priceId: 1,
+          status: 'TRIALING',
+        ),
+        BillingSubscriptionEntity(
+          billingSubscriptionId: 6,
+          billingAccountId: 8,
+          planId: 1,
+          priceId: 1,
+          status: 'ACTIVE',
+        ),
       ]);
 
-    expect(controller.currentSubscription?['billing_subscription_id'], 5);
+    expect(controller.currentSubscription?.billingSubscriptionId, 5);
+  });
+
+  test('orders typed lifecycle events oldest to newest for the timeline', () {
+    controller.eventsPage.items
+      ..clear()
+      ..addAll([
+        const BillingSubscriptionEventEntity(
+          eventId: 2,
+          eventType: 'PAYMENT_SUCCEEDED',
+        ),
+        const BillingSubscriptionEventEntity(
+          eventId: 1,
+          eventType: 'TRIAL_STARTED',
+        ),
+      ]);
+
+    expect(controller.chronologicalEventRows.map((event) => event.eventType), [
+      'TRIAL_STARTED',
+      'PAYMENT_SUCCEEDED',
+    ]);
   });
 
   test(

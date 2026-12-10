@@ -463,59 +463,8 @@ class BillingDialogs {
       );
       return;
     }
-    final rawRedemption = detail['trial_redemption'];
-    final redemption = rawRedemption is Map
-        ? Map<String, dynamic>.from(rawRedemption)
-        : null;
-    final rawPolicy = detail['trial_policy_snapshot'];
-    final policy = rawPolicy is Map
-        ? Map<String, dynamic>.from(rawPolicy)
-        : <String, dynamic>{};
-    final rawPolicyVersion = redemption?['policy_version'];
-    final policyVersion = rawPolicyVersion is Map
-        ? Map<String, dynamic>.from(rawPolicyVersion)
-        : <String, dynamic>{};
-    final rawEntitlementConfig = policy['entitlement_config'];
-    final entitlementConfig = rawEntitlementConfig is Map
-        ? Map<String, dynamic>.from(rawEntitlementConfig)
-        : <String, dynamic>{};
-    final trial = redemption == null && policy.isEmpty
-        ? null
-        : <String, dynamic>{
-            'status': redemption?['status'],
-            'redemption_scope':
-                redemption?['redemption_scope'] ?? policy['redemption_scope'],
-            'start': detail['trial_start'],
-            'end': detail['trial_end'],
-            'start_at': detail['trial_start_at'],
-            'end_at': detail['trial_end_at'],
-            'server_now': detail['server_now'],
-            'duration_value':
-                policy['duration_value'] ?? policyVersion['duration_value'],
-            'duration_unit':
-                policy['duration_unit'] ?? policyVersion['duration_unit'],
-            'start_trigger':
-                policy['start_trigger'] ?? policyVersion['start_trigger'],
-            'eligibility_mode':
-                policy['eligibility_mode'] ?? policyVersion['eligibility_mode'],
-            'requires_manual_approval':
-                policy['requires_manual_approval'] ??
-                policyVersion['requires_manual_approval'] ??
-                false,
-            'end_behavior':
-                policy['end_behavior'] ?? policyVersion['end_behavior'],
-            'entitlement_mode':
-                policy['entitlement_mode'] ??
-                policyVersion['entitlement_mode'] ??
-                'FULL_PLAN',
-            'allowed_features':
-                entitlementConfig['allowed_features'] ?? const <dynamic>[],
-            'awaiting_first_activation':
-                detail['status'] == 'INCOMPLETE' &&
-                (policy['start_trigger'] ?? policyVersion['start_trigger']) ==
-                    'FIRST_ACTIVATION',
-            'adjustments': redemption?['adjustments'] ?? const <dynamic>[],
-          };
+
+    final subscription = detail.subscription;
     await CustomDialog.show(
       type: DialogType.info,
       title: 'تفاصيل الاشتراك',
@@ -528,17 +477,13 @@ class BillingDialogs {
             mainAxisSize: MainAxisSize.min,
             children: [
               Text(
-                'الحالة: ${detail['status_label']?.toString() ?? detail['status']?.toString() ?? '—'}',
+                'الحالة: ${subscription.statusLabel ?? subscription.status}',
               ),
-              Text(
-                'بداية الفترة: ${detail['current_period_start']?.toString() ?? '—'}',
-              ),
-              Text(
-                'نهاية الفترة: ${detail['current_period_end']?.toString() ?? '—'}',
-              ),
-              if (trial != null) ...[
+              Text('بداية الفترة: ${subscription.currentPeriodStart ?? '—'}'),
+              Text('نهاية الفترة: ${subscription.currentPeriodEnd ?? '—'}'),
+              if (detail.trialPolicy != null) ...[
                 const SizedBox(height: 8),
-                BillingTrialPolicySummary(trial: trial),
+                BillingTrialPolicySummary(trial: detail.trialPolicy!),
               ],
               const SizedBox(height: 10),
               Text('فواتير الاشتراك', style: AppTypography.titleSmall),
@@ -549,14 +494,7 @@ class BillingDialogs {
                 )
               else
                 ...controller.subscriptionInvoices.map((invoice) {
-                  final rawCurrency = invoice['currency'];
-                  final currency = rawCurrency is Map
-                      ? Map<String, dynamic>.from(rawCurrency)
-                      : const <String, dynamic>{};
-                  final currencyCode = currency['code']?.toString();
-                  final decimalPlaces =
-                      (currency['decimal_places'] as num?)?.toInt() ?? 2;
-
+                  final currencyCode = invoice.currency.code;
                   return CustomSurfaceCard(
                     margin: const EdgeInsetsDirectional.only(top: 8),
                     padding: const EdgeInsets.all(12),
@@ -567,15 +505,13 @@ class BillingDialogs {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                invoice['invoice_number']?.toString() ??
-                                    'فاتورة',
+                                invoice.invoiceNumber,
                                 style: AppTypography.titleSmall,
                               ),
                               const SizedBox(height: 5),
                               BillingStatusBadge(
-                                status: invoice['status']?.toString(),
-                                serverLabel: invoice['status_label']
-                                    ?.toString(),
+                                status: invoice.status,
+                                serverLabel: invoice.statusLabel,
                               ),
                             ],
                           ),
@@ -586,9 +522,9 @@ class BillingDialogs {
                           children: [
                             Text('المتبقي', style: AppTypography.labelSmall),
                             CustomInteractiveAmountText(
-                              amount: invoice['remaining'] ?? '—',
+                              amount: invoice.remaining ?? '—',
                               currencyCode: currencyCode,
-                              decimalPlaces: decimalPlaces,
+                              decimalPlaces: invoice.currency.decimalPlaces,
                               enableTooltip: false,
                               trailingText: currencyCode,
                             ),
@@ -599,7 +535,6 @@ class BillingDialogs {
                   );
                 }),
               const SizedBox(height: 10),
-              const SizedBox(height: 10),
               Text('الاستخدام المسجل', style: AppTypography.titleSmall),
               if (controller.usageRows.isEmpty)
                 const Padding(
@@ -607,35 +542,20 @@ class BillingDialogs {
                   child: Text('لا توجد سجلات استخدام ضمن هذه الفترة.'),
                 )
               else
-                ...controller.usageRows.map((row) {
-                  final rawMeter = row['meter'];
-                  final meter = rawMeter is Map
-                      ? Map<String, dynamic>.from(rawMeter)
-                      : const <String, dynamic>{};
-                  final periodStart = row['period_start']?.toString();
-                  final periodEnd = row['period_end']?.toString();
-                  final periodLabel = periodStart == null && periodEnd == null
-                      ? null
-                      : '${periodStart ?? '—'} – ${periodEnd ?? '—'}';
-                  final unit = meter['unit']?.toString().trim();
-                  final quantity = row['quantity']?.toString() ?? '0';
-
+                ...controller.usageRows.map((usage) {
+                  final periodLabel =
+                      '${usage.periodStart} – ${usage.periodEnd}';
+                  final unit = usage.unit?.trim();
                   return CustomInfoListTile(
                     padding: const EdgeInsetsDirectional.symmetric(
                       horizontal: 4,
                       vertical: 6,
                     ),
-                    title: Text(
-                      meter['name']?.toString() ??
-                          row['meter_key']?.toString() ??
-                          'عداد استخدام',
-                    ),
-                    subtitle: periodLabel == null
-                        ? null
-                        : Text('الفترة: $periodLabel'),
+                    title: Text(usage.meterName),
+                    subtitle: Text('الفترة: $periodLabel'),
                     trailing: Text(
                       [
-                        quantity,
+                        usage.quantity,
                         if (unit != null && unit.isNotEmpty) unit,
                       ].join(' '),
                       style: AppTypography.titleSmall,
@@ -656,12 +576,9 @@ class BillingDialogs {
                   index,
                 ) {
                   final event = controller.chronologicalEventRows[index];
-                  final eventType = event['event_type']?.toString() ?? '';
-                  final eventKind = BillingSubscriptionEventType.fromWire(
-                    eventType,
-                  );
-                  final fromStatus = event['from_status']?.toString().trim();
-                  final toStatus = event['to_status']?.toString().trim();
+                  final eventKind = event.typedEventType;
+                  final fromStatus = event.fromStatus?.trim();
+                  final toStatus = event.toStatus?.trim();
                   final fromStatusLabel =
                       fromStatus == null || fromStatus.isEmpty
                       ? null
@@ -692,10 +609,10 @@ class BillingDialogs {
                     title:
                         EnumPresentationRegistry.resolveBillingSubscriptionEventType(
                           eventKind,
-                          rawValue: eventType,
+                          rawValue: event.eventType,
                         ).label,
                     subtitle: transition,
-                    timestamp: event['occurred_at']?.toString(),
+                    timestamp: event.occurredAt,
                     icon: isCancellation
                         ? Icons.event_busy_outlined
                         : isActivation

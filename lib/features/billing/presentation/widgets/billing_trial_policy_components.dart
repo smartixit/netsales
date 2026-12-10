@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_trial_policy_entity.dart';
 import 'package:netsales/features/billing/presentation/formatters/billing_trial_policy_formatter.dart';
 import 'package:netsales/widgets/cards/custom_info_list_tile.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
@@ -63,28 +64,25 @@ class BillingTrialPolicyNotice extends StatelessWidget {
 }
 
 class BillingTrialAdjustmentTile extends StatelessWidget {
-  const BillingTrialAdjustmentTile({
-    required this.adjustment,
-    super.key,
-  });
+  const BillingTrialAdjustmentTile({required this.adjustment, super.key});
 
-  final Map<String, dynamic> adjustment;
+  final BillingTrialAdjustmentEntity adjustment;
 
   @override
   Widget build(BuildContext context) {
     final previous = BillingTrialPolicyFormatter.dateTimeLabel(
-      adjustment['previous_trial_end'],
+      adjustment.previousTrialEnd,
     );
     final next = BillingTrialPolicyFormatter.dateTimeLabel(
-      adjustment['new_trial_end'],
+      adjustment.newTrialEnd,
     );
-    final reason = adjustment['reason']?.toString();
+    final reason = adjustment.reason;
 
     return CustomInfoListTile(
       padding: EdgeInsets.zero,
       title: Text(
         BillingTrialPolicyFormatter.adjustmentTypeLabel(
-          adjustment['adjustment_type']?.toString(),
+          adjustment.adjustmentType,
         ),
       ),
       subtitle: Column(
@@ -94,7 +92,7 @@ class BillingTrialAdjustmentTile extends StatelessWidget {
           Text('نهاية التجربة الجديدة: $next'),
           if (reason != null && reason.isNotEmpty) Text('السبب: $reason'),
           Text(
-            'تاريخ التعديل: ${BillingTrialPolicyFormatter.dateTimeLabel(adjustment['occurred_at'])}',
+            'تاريخ التعديل: ${BillingTrialPolicyFormatter.dateTimeLabel(adjustment.occurredAt)}',
           ),
         ],
       ),

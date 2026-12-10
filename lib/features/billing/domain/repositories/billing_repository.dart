@@ -1,5 +1,12 @@
 import 'dart:typed_data';
 
+import 'package:netsales/features/billing/domain/entities/billing_collection_query_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_plan_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_subscription_details_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_subscription_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_subscription_event_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_usage_aggregate_entity.dart';
+
 import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
@@ -31,7 +38,10 @@ abstract interface class BillingRepository {
     BillingAccountContactInputEntity input,
   );
   Future<BillingPayload> deleteContact(int accountId, int contactId);
-  Future<BillingPayload> getPlans(int accountId, Map<String, dynamic> query);
+  Future<BillingCursorPageEntity<BillingPlanEntity>> getPlans(
+    int accountId,
+    BillingCollectionQueryEntity query,
+  );
   Future<BillingEntitlementsEntity> getEntitlements(int accountId);
   Future<BillingPayload> getReportsCatalog(int networkId);
   Future<BillingPayload> getBillingReport(
@@ -54,18 +64,16 @@ abstract interface class BillingRepository {
     int priceId,
   );
   Future<BillingPayload> purchase(int accountId, int priceId);
-  Future<BillingPayload> getSubscriptions(
+  Future<BillingCursorPageEntity<BillingSubscriptionEntity>> getSubscriptions(
     int accountId,
-    Map<String, dynamic> query,
+    BillingCollectionQueryEntity query,
   );
-  Future<BillingPayload> getSubscription(int subscriptionId);
-  Future<BillingPayload> getSubscriptionEvents(
+  Future<BillingSubscriptionDetailsEntity> getSubscription(int subscriptionId);
+  Future<BillingCursorPageEntity<BillingSubscriptionEventEntity>>
+  getSubscriptionEvents(int subscriptionId, BillingCollectionQueryEntity query);
+  Future<BillingCursorPageEntity<BillingUsageAggregateEntity>> getUsage(
     int subscriptionId,
-    Map<String, dynamic> query,
-  );
-  Future<BillingPayload> getUsage(
-    int subscriptionId,
-    Map<String, dynamic> query,
+    BillingCollectionQueryEntity query,
   );
   Future<BillingPayload> cancelSubscription(
     int subscriptionId,

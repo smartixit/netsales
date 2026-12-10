@@ -11,6 +11,7 @@ class BillingSubscriptionModel extends BillingSubscriptionEntity {
     required super.status,
     super.statusLabel,
     super.planName,
+    super.planKey,
     super.currency,
     super.quantity,
     super.currentPeriodStart,
@@ -36,6 +37,7 @@ class BillingSubscriptionModel extends BillingSubscriptionEntity {
       status: BillingModelValues.requiredString(json['status']),
       statusLabel: BillingModelValues.string(json['status_label']),
       planName: BillingModelValues.string(plan['name']),
+      planKey: BillingModelValues.string(plan['plan_key']),
       currency: currencyJson.isEmpty
           ? null
           : BillingCurrencyModel.fromJson(currencyJson),

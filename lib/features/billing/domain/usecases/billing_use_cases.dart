@@ -8,9 +8,7 @@ import 'package:netsales/features/billing/domain/entities/billing_cursor_page_en
 import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_invoice_query_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payment_method_entity.dart';
-import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
-import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 
 class BillingUseCases {
@@ -38,10 +36,6 @@ class BillingUseCases {
   ) => repository.updateContact(id, contactId, input);
   Future<BillingPayload> deleteContact(int id, int contactId) =>
       repository.deleteContact(id, contactId);
-  Future<BillingPayload> plans(int id, Map<String, dynamic> query) =>
-      repository.getPlans(id, query);
-  Future<BillingEntitlementsEntity> entitlements(int id) =>
-      repository.getEntitlements(id);
   Future<BillingPayload> reportsCatalog(int networkId) =>
       repository.getReportsCatalog(networkId);
   Future<BillingPayload> billingReport(
@@ -59,19 +53,6 @@ class BillingUseCases {
     String type,
     Map<String, dynamic> query,
   ) => repository.exportBillingReport(networkId, type, query);
-  Future<BillingTrialEligibilityEntity> trialEligibility(int id, int priceId) =>
-      repository.getTrialEligibility(id, priceId);
-  Future<BillingPayload> purchase(int id, int priceId) =>
-      repository.purchase(id, priceId);
-  Future<BillingPayload> subscriptions(int id, Map<String, dynamic> query) =>
-      repository.getSubscriptions(id, query);
-  Future<BillingPayload> subscription(int id) => repository.getSubscription(id);
-  Future<BillingPayload> events(int id, Map<String, dynamic> query) =>
-      repository.getSubscriptionEvents(id, query);
-  Future<BillingPayload> usage(int id, Map<String, dynamic> query) =>
-      repository.getUsage(id, query);
-  Future<BillingPayload> cancel(int id, bool atPeriodEnd) =>
-      repository.cancelSubscription(id, atPeriodEnd);
   Future<BillingInvoiceEntity> invoice(int id) => repository.getInvoice(id);
   Future<BillingCursorPageEntity<BillingInvoiceEntity>> invoices(
     int id,

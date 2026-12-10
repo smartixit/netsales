@@ -6,6 +6,7 @@ import 'package:netsales/core/models/api_response.dart';
 import 'package:netsales/core/services/api_service.dart';
 import 'package:netsales/features/billing/data/datasources/billing_remote_data_source.dart';
 import 'package:netsales/features/billing/data/models/billing_invoice_query_model.dart';
+import 'package:netsales/features/billing/data/models/billing_collection_query_model.dart';
 
 class BillingRemoteDataSourceImpl implements BillingRemoteDataSource {
   const BillingRemoteDataSourceImpl();
@@ -100,10 +101,10 @@ class BillingRemoteDataSourceImpl implements BillingRemoteDataSource {
   @override
   Future<ApiResponse<Map<String, dynamic>>> getPlans(
     int accountId,
-    Map<String, dynamic> query,
+    BillingCollectionQueryModel query,
   ) => ApiService.instance.get(
     ApiConstants.billingAccountPlans(accountId),
-    queryParameters: query,
+    queryParameters: query.toQueryParameters(),
     fromJson: _map,
   );
 
@@ -183,10 +184,10 @@ class BillingRemoteDataSourceImpl implements BillingRemoteDataSource {
   @override
   Future<ApiResponse<Map<String, dynamic>>> getSubscriptions(
     int accountId,
-    Map<String, dynamic> query,
+    BillingCollectionQueryModel query,
   ) => ApiService.instance.get(
     ApiConstants.billingAccountSubscriptions(accountId),
-    queryParameters: query,
+    queryParameters: query.toQueryParameters(),
     fromJson: _map,
   );
 
@@ -201,20 +202,20 @@ class BillingRemoteDataSourceImpl implements BillingRemoteDataSource {
   @override
   Future<ApiResponse<Map<String, dynamic>>> getSubscriptionEvents(
     int subscriptionId,
-    Map<String, dynamic> query,
+    BillingCollectionQueryModel query,
   ) => ApiService.instance.get(
     ApiConstants.billingSubscriptionEvents(subscriptionId),
-    queryParameters: query,
+    queryParameters: query.toQueryParameters(),
     fromJson: _map,
   );
 
   @override
   Future<ApiResponse<Map<String, dynamic>>> getUsage(
     int subscriptionId,
-    Map<String, dynamic> query,
+    BillingCollectionQueryModel query,
   ) => ApiService.instance.get(
     ApiConstants.billingSubscriptionUsage(subscriptionId),
-    queryParameters: query,
+    queryParameters: query.toQueryParameters(),
     fromJson: _map,
   );
 
