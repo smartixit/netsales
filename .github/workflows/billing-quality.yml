@@ -39,6 +39,9 @@ jobs:
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Inspect payment model formatting
+        run: dart format --output=show lib/features/billing/data/models/billing_payment_model.dart
+
       - name: Verify Dart formatting for changed sources
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
