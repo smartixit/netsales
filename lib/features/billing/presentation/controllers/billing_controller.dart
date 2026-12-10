@@ -863,6 +863,7 @@ class BillingController extends GetxController {
     )
     fetchPage,
     required String fallback,
+    CustomCollectionFilterState? filter,
     int perPage = 25,
     bool Function()? additionalGuard,
   }) async {
@@ -886,6 +887,8 @@ class BillingController extends GetxController {
     final query = BillingCollectionQueryEntity(
       perPage: perPage,
       cursor: cursor,
+      search: filter?.search,
+      status: filter?.selectedStatus.value,
     );
 
     try {
@@ -1010,6 +1013,7 @@ class BillingController extends GetxController {
     if (id == null) return Future<void>.value();
     return _loadMoreEntityPage<BillingPaymentEntity>(
       state: paymentsPage,
+      filter: paymentsFilter,
       fetchPage: (query) => useCases.payments(id, query),
       fallback: 'تعذر تحميل بقية المدفوعات.',
     );
@@ -1020,6 +1024,7 @@ class BillingController extends GetxController {
     if (id == null) return Future<void>.value();
     return _loadMoreEntityPage<BillingCreditNoteEntity>(
       state: creditNotesPage,
+      filter: creditNotesFilter,
       fetchPage: (query) => useCases.creditNotes(id, query),
       fallback: 'تعذر تحميل بقية الإشعارات الدائنة.',
     );
@@ -1030,6 +1035,7 @@ class BillingController extends GetxController {
     if (id == null) return Future<void>.value();
     return _loadMoreEntityPage<BillingRefundEntity>(
       state: refundsPage,
+      filter: refundsFilter,
       fetchPage: (query) => useCases.refunds(id, query),
       fallback: 'تعذر تحميل بقية الاستردادات.',
     );
