@@ -9,6 +9,13 @@ import 'package:netsales/core/utils/idempotency_helper.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_collection_query_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_cursor_page_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_plan_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_subscription_details_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_subscription_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_subscription_event_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_usage_aggregate_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_entitlement_feature_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
@@ -47,9 +54,11 @@ class BillingController extends GetxController {
   final currencies = <BillingCurrencyEntity>[].obs;
   final selectedCurrencyId = RxnInt();
 
-  final plansPage = BillingCursorPageState(identityKey: 'plan_id');
-  final subscriptionsPage = BillingCursorPageState(
-    identityKey: 'billing_subscription_id',
+  final plansPage = BillingEntityCursorPage<BillingPlanEntity>(
+    identityOf: (plan) => plan.planId,
+  );
+  final subscriptionsPage = BillingEntityCursorPage<BillingSubscriptionEntity>(
+    identityOf: (subscription) => subscription.billingSubscriptionId,
   );
   final invoicesPage = BillingEntityCursorPage<BillingInvoiceEntity>(
     identityOf: (invoice) => invoice.invoiceId,
@@ -116,20 +125,18 @@ class BillingController extends GetxController {
     refundsFilter,
   ];
 
-  RxList<Map<String, dynamic>> get plans => plansPage.items;
-  RxList<Map<String, dynamic>> get subscriptions => subscriptionsPage.items;
+  RxList<BillingPlanEntity> get plans => plansPage.items;
+  RxList<BillingSubscriptionEntity> get subscriptions => subscriptionsPage.items;
   RxList<BillingInvoiceEntity> get invoices => invoicesPage.items;
   RxList<Map<String, dynamic>> get payments => paymentsPage.items;
   RxList<Map<String, dynamic>> get creditNotes => creditNotesPage.items;
   RxList<Map<String, dynamic>> get refunds => refundsPage.items;
-  List<Map<String, dynamic>> get chronologicalEventRows =>
+  List<BillingSubscriptionEventEntity> get chronologicalEventRows =>
       eventRows.reversed.toList(growable: false);
 
-  Map<String, dynamic>? get currentSubscription =>
+  BillingSubscriptionEntity? get currentSubscription =>
       subscriptions.firstWhereOrNull((subscription) {
-        final status = BillingStatus.fromWire(
-          subscription['status']?.toString(),
-        );
+        final status = BillingStatus.fromWire(subscription.status);
         return switch (status) {
           BillingStatus.incomplete ||
           BillingStatus.trialing ||
@@ -186,24 +193,26 @@ class BillingController extends GetxController {
   final isMutating = false.obs;
   final selectedAccountId = RxnInt();
 
-  final subscriptionDetails = Rxn<Map<String, dynamic>>();
-  final subscriptionInvoices = <Map<String, dynamic>>[].obs;
+  final subscriptionDetails = Rxn<BillingSubscriptionDetailsEntity>();
+  final subscriptionInvoices = <BillingInvoiceEntity>[].obs;
   final invoiceDetails = Rxn<BillingInvoiceEntity>();
   final invoiceDetailsError = RxnString();
   final isInvoiceDetailsLoading = false.obs;
   int _invoiceDetailsRevision = 0;
-  final eventsPage = BillingCursorPageState(identityKey: 'event_id');
-  final usagePage = BillingCursorPageState(identityKey: 'usage_aggregate_id');
-  RxList<Map<String, dynamic>> get eventRows => eventsPage.items;
-  RxList<Map<String, dynamic>> get usageRows => usagePage.items;
+  final eventsPage = BillingEntityCursorPage<BillingSubscriptionEventEntity>(
+    identityOf: (event) => event.eventId,
+  );
+  final usagePage = BillingEntityCursorPage<BillingUsageAggregateEntity>(
+    identityOf: (usage) => usage.usageAggregateId,
+  );
+  RxList<BillingSubscriptionEventEntity> get eventRows => eventsPage.items;
+  RxList<BillingUsageAggregateEntity> get usageRows => usagePage.items;
 
   int _revision = 0;
   int _detailsRevision = 0;
   int? _detailsSubscriptionId;
 
   List<BillingCursorPageState> get _accountPages => [
-    plansPage,
-    subscriptionsPage,
     paymentsPage,
     creditNotesPage,
     refundsPage,
@@ -238,8 +247,12 @@ class BillingController extends GetxController {
       }
     }
     if (clearItems) {
+      plansPage.reset();
+      subscriptionsPage.reset();
       invoicesPage.reset();
     } else {
+      plansPage.beginRefresh();
+      subscriptionsPage.beginRefresh();
       invoicesPage.beginRefresh();
     }
   }
@@ -289,6 +302,48 @@ class BillingController extends GetxController {
     }
   }
 
+  Future<void> _refreshEntityCollection<T>({
+    required BillingEntityCursorPage<T> page,
+    required CustomCollectionFilterState filter,
+    required Future<BillingCursorPageEntity<T>> Function(
+      BillingCollectionQueryEntity query,
+    ) fetchPage,
+    required String fallback,
+  }) async {
+    final accountId = selectedAccountId.value;
+    final requestNetworkId = networkId();
+    if (accountId == null || requestNetworkId == null) return;
+
+    final controllerRevision = _revision;
+    final pageRevision = page.beginRefresh();
+    final query = BillingCollectionQueryEntity(
+      perPage: 25,
+      search: filter.search,
+      status: filter.selectedStatus.value,
+    );
+
+    try {
+      final result = await fetchPage(query);
+      if (controllerRevision != _revision ||
+          accountId != selectedAccountId.value ||
+          requestNetworkId != networkId() ||
+          pageRevision != page.revision) {
+        return;
+      }
+      page.replace(result, revision: pageRevision);
+    } catch (error) {
+      if (controllerRevision == _revision &&
+          accountId == selectedAccountId.value &&
+          requestNetworkId == networkId() &&
+          pageRevision == page.revision) {
+        page.failFirstPage(
+          AppException.sanitizeMessage(error, fallback: fallback),
+          revision: pageRevision,
+        );
+      }
+    }
+  }
+
   void searchPlans(String value) =>
       plansFilter.onSearchChanged(value, refreshPlans);
   void searchSubscriptions(String value) =>
@@ -314,19 +369,20 @@ class BillingController extends GetxController {
   void setRefundStatus(String? value) =>
       unawaited(refundsFilter.onStatusChanged(value, refreshRefunds));
 
-  Future<void> refreshPlans() => _refreshCollection(
+  Future<void> refreshPlans() => _refreshEntityCollection<BillingPlanEntity>(
     page: plansPage,
     filter: plansFilter,
     fetchPage: (query) => useCases.plans(selectedAccountId.value!, query),
     fallback: 'تعذر تحديث الخطط المطابقة.',
   );
-  Future<void> refreshSubscriptions() => _refreshCollection(
-    page: subscriptionsPage,
-    filter: subscriptionsFilter,
-    fetchPage: (query) =>
-        useCases.subscriptions(selectedAccountId.value!, query),
-    fallback: 'تعذر تحديث الاشتراكات المطابقة.',
-  );
+  Future<void> refreshSubscriptions() =>
+      _refreshEntityCollection<BillingSubscriptionEntity>(
+        page: subscriptionsPage,
+        filter: subscriptionsFilter,
+        fetchPage: (query) =>
+            useCases.subscriptions(selectedAccountId.value!, query),
+        fallback: 'تعذر تحديث الاشتراكات المطابقة.',
+      );
   BillingInvoiceQueryEntity _invoiceQuery({String? cursor}) =>
       BillingInvoiceQueryEntity(
         perPage: 25,
@@ -873,13 +929,83 @@ class BillingController extends GetxController {
     }
   }
 
+  Future<void> _loadMoreEntityPage<T>({
+    required BillingEntityCursorPage<T> state,
+    required Future<BillingCursorPageEntity<T>> Function(
+      BillingCollectionQueryEntity query,
+    ) fetchPage,
+    required String fallback,
+    int perPage = 25,
+    bool Function()? additionalGuard,
+  }) async {
+    final accountId = selectedAccountId.value;
+    final requestNetworkId = networkId();
+    final cursor = state.nextCursor;
+    if (accountId == null ||
+        requestNetworkId == null ||
+        cursor == null ||
+        cursor.isEmpty ||
+        !state.hasMore ||
+        state.isLoadingMore.value ||
+        isLoading.value) {
+      return;
+    }
+
+    final controllerRevision = _revision;
+    final pageRevision = state.revision;
+    state.isLoadingMore.value = true;
+    state.loadMoreError.value = null;
+    final query = BillingCollectionQueryEntity(
+      perPage: perPage,
+      cursor: cursor,
+    );
+
+    try {
+      final page = await fetchPage(query);
+      if (controllerRevision != _revision ||
+          accountId != selectedAccountId.value ||
+          requestNetworkId != networkId() ||
+          pageRevision != state.revision ||
+          (additionalGuard != null && !additionalGuard())) {
+        return;
+      }
+      state.append(
+        page,
+        revision: pageRevision,
+        requestedCursor: cursor,
+      );
+    } catch (error) {
+      if (controllerRevision == _revision &&
+          accountId == selectedAccountId.value &&
+          requestNetworkId == networkId() &&
+          pageRevision == state.revision &&
+          (additionalGuard == null || additionalGuard())) {
+        state.loadMoreError.value = AppException.sanitizeMessage(
+          error,
+          fallback: fallback,
+        );
+      }
+    } finally {
+      if (controllerRevision == _revision && pageRevision == state.revision) {
+        state.isLoadingMore.value = false;
+      }
+    }
+  }
+
   Future<void> loadMorePlans() {
     final accountId = selectedAccountId.value;
     if (accountId == null) return Future<void>.value();
-    return _loadMorePage(
+    return _loadMoreEntityPage<BillingPlanEntity>(
       state: plansPage,
-      fetchPage: (query) =>
-          useCases.plans(accountId, {...plansFilter.queryParameters, ...query}),
+      fetchPage: (query) => useCases.plans(
+        accountId,
+        BillingCollectionQueryEntity(
+          perPage: query.perPage,
+          cursor: query.cursor,
+          search: plansFilter.search,
+          status: plansFilter.selectedStatus.value,
+        ),
+      ),
       fallback: 'تعذر تحميل بقية الخطط.',
     );
   }
@@ -887,12 +1013,17 @@ class BillingController extends GetxController {
   Future<void> loadMoreSubscriptions() {
     final accountId = selectedAccountId.value;
     if (accountId == null) return Future<void>.value();
-    return _loadMorePage(
+    return _loadMoreEntityPage<BillingSubscriptionEntity>(
       state: subscriptionsPage,
-      fetchPage: (query) => useCases.subscriptions(accountId, {
-        ...subscriptionsFilter.queryParameters,
-        ...query,
-      }),
+      fetchPage: (query) => useCases.subscriptions(
+        accountId,
+        BillingCollectionQueryEntity(
+          perPage: query.perPage,
+          cursor: query.cursor,
+          search: subscriptionsFilter.search,
+          status: subscriptionsFilter.selectedStatus.value,
+        ),
+      ),
       fallback: 'تعذر تحميل بقية الاشتراكات.',
     );
   }
@@ -1052,30 +1183,32 @@ class BillingController extends GetxController {
     subscriptionInvoices.clear();
     eventsPage.reset();
     usagePage.reset();
+    final requestNetworkId = networkId();
+
     try {
-      final values = await Future.wait([
+      final values = await Future.wait<Object>([
         useCases.subscription(id),
-        useCases.usage(id, const {'per_page': 30}),
+        useCases.usage(
+          id,
+          const BillingCollectionQueryEntity(perPage: 30),
+        ),
       ]);
-      if (detailsRevision != _detailsRevision || id != _detailsSubscriptionId) {
+      if (detailsRevision != _detailsRevision ||
+          id != _detailsSubscriptionId ||
+          requestNetworkId != networkId()) {
         return;
       }
 
-      final detail = _object(values[0]);
-      final rawSubscription = detail['subscription'];
-      subscriptionDetails.value = rawSubscription is Map
-          ? Map<String, dynamic>.from(rawSubscription)
-          : detail;
-      final rawEvents = detail['events'];
-      if (rawEvents is Map) {
-        eventsPage.replace(Map<String, dynamic>.from(rawEvents));
-      } else {
-        eventsPage.reset();
-      }
-      subscriptionInvoices.assignAll(_rowsFromValue(detail['invoices']));
-      usagePage.replace(_page(values[1]));
+      final detail = values[0] as BillingSubscriptionDetailsEntity;
+      final usage = values[1] as BillingCursorPageEntity<BillingUsageAggregateEntity>;
+      subscriptionDetails.value = detail;
+      subscriptionInvoices.assignAll(detail.invoices);
+      eventsPage.replace(detail.events, revision: eventsPage.revision);
+      usagePage.replace(usage, revision: usagePage.revision);
     } catch (error) {
-      if (detailsRevision == _detailsRevision) {
+      if (detailsRevision == _detailsRevision &&
+          id == _detailsSubscriptionId &&
+          requestNetworkId == networkId()) {
         errorMessage.value = AppException.sanitizeMessage(
           error,
           fallback: 'تعذر تحميل تفاصيل الاشتراك والاستخدام.',
@@ -1088,7 +1221,7 @@ class BillingController extends GetxController {
     final id = _detailsSubscriptionId;
     final detailsRevision = _detailsRevision;
     if (id == null) return Future<void>.value();
-    return _loadMorePage(
+    return _loadMoreEntityPage<BillingSubscriptionEventEntity>(
       state: eventsPage,
       perPage: 30,
       fetchPage: (query) => useCases.events(id, query),
@@ -1102,7 +1235,7 @@ class BillingController extends GetxController {
     final id = _detailsSubscriptionId;
     final detailsRevision = _detailsRevision;
     if (id == null) return Future<void>.value();
-    return _loadMorePage(
+    return _loadMoreEntityPage<BillingUsageAggregateEntity>(
       state: usagePage,
       perPage: 30,
       fetchPage: (query) => useCases.usage(id, query),
