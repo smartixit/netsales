@@ -41,9 +41,7 @@ class BillingPaymentModel extends BillingPaymentEntity {
       paymentMethod: method.isEmpty
           ? null
           : BillingPaymentMethodModel.fromJson(method),
-      externalReference: BillingModelValues.string(
-        json['external_reference'],
-      ),
+      externalReference: BillingModelValues.string(json['external_reference']),
       receivedAt: BillingModelValues.string(json['received_at']),
       verifiedAt: BillingModelValues.string(json['verified_at']),
       reviewNote: BillingModelValues.string(json['review_note']),
