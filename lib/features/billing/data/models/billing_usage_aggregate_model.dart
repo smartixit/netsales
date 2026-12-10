@@ -25,14 +25,22 @@ class BillingUsageAggregateModel extends BillingUsageAggregateEntity {
       usageAggregateId: BillingModelValues.integer(
         json['usage_aggregate_id'],
       ),
-      meterKey: BillingModelValues.requiredString(meter['meter_key']),
-      meterName: BillingModelValues.requiredString(meter['name']),
+      meterKey: BillingModelValues.requiredString(
+        meter['meter_key'] ?? json['meter_key'],
+      ),
+      meterName: BillingModelValues.requiredString(
+        meter['name'] ?? json['meter_name'] ?? json['meter_key'],
+      ),
       periodStart: BillingModelValues.requiredString(json['period_start']),
       periodEnd: BillingModelValues.requiredString(json['period_end']),
       quantity: BillingModelValues.requiredString(json['quantity']),
-      unit: BillingModelValues.string(meter['unit']),
-      aggregation: BillingModelValues.string(meter['aggregation']),
-      resetPeriod: BillingModelValues.string(meter['reset_period']),
+      unit: BillingModelValues.string(meter['unit'] ?? json['unit']),
+      aggregation: BillingModelValues.string(
+        meter['aggregation'] ?? json['aggregation'],
+      ),
+      resetPeriod: BillingModelValues.string(
+        meter['reset_period'] ?? json['reset_period'],
+      ),
       amountMinor: BillingModelValues.integer(json['amount_minor']),
       currency: currency.isEmpty
           ? null
