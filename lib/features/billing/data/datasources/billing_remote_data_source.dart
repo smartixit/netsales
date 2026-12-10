@@ -2,6 +2,7 @@ import 'dart:typed_data';
 
 import 'package:netsales/core/models/api_response.dart';
 import 'package:netsales/features/billing/data/models/billing_invoice_query_model.dart';
+import 'package:netsales/features/billing/data/models/billing_collection_query_model.dart';
 
 abstract interface class BillingRemoteDataSource {
   Future<ApiResponse<Map<String, dynamic>>> getCurrencies();
@@ -30,7 +31,7 @@ abstract interface class BillingRemoteDataSource {
   );
   Future<ApiResponse<Map<String, dynamic>>> getPlans(
     int accountId,
-    Map<String, dynamic> query,
+    BillingCollectionQueryModel query,
   );
   Future<ApiResponse<Map<String, dynamic>>> getEntitlements(int accountId);
   Future<ApiResponse<Map<String, dynamic>>> getReportsCatalog(int networkId);
@@ -59,16 +60,16 @@ abstract interface class BillingRemoteDataSource {
   );
   Future<ApiResponse<Map<String, dynamic>>> getSubscriptions(
     int accountId,
-    Map<String, dynamic> query,
+    BillingCollectionQueryModel query,
   );
   Future<ApiResponse<Map<String, dynamic>>> getSubscription(int subscriptionId);
   Future<ApiResponse<Map<String, dynamic>>> getSubscriptionEvents(
     int subscriptionId,
-    Map<String, dynamic> query,
+    BillingCollectionQueryModel query,
   );
   Future<ApiResponse<Map<String, dynamic>>> getUsage(
     int subscriptionId,
-    Map<String, dynamic> query,
+    BillingCollectionQueryModel query,
   );
   Future<ApiResponse<Map<String, dynamic>>> cancelSubscription(
     int subscriptionId,
