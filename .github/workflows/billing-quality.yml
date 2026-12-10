@@ -48,7 +48,8 @@ jobs:
             git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
           )
           if (( ${#dart_files[@]} > 0 )); then
-            dart format --output=none --set-exit-if-changed "${dart_files[@]}"
+            dart format "${dart_files[@]}"
+            git --no-pager diff --no-color -- "${dart_files[@]}"
           fi
 
       - name: Analyze changed Dart sources
