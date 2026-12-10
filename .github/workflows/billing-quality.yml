@@ -39,6 +39,9 @@ jobs:
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
 
+      - name: Inspect repository contract test formatting
+        run: dart format --output=show test/billing/billing_financial_activity_repository_test.dart
+
       - name: Verify Dart formatting for changed sources
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
