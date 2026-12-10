@@ -1,53 +1,61 @@
+import 'package:netsales/core/enums/billing_trial_adjustment_type.dart';
+import 'package:netsales/core/enums/billing_trial_duration_unit.dart';
+import 'package:netsales/core/enums/billing_trial_end_behavior.dart';
+import 'package:netsales/core/enums/billing_trial_eligibility_mode.dart';
+import 'package:netsales/core/enums/billing_trial_redemption_scope.dart';
+import 'package:netsales/core/enums/billing_trial_start_trigger.dart';
+import 'package:netsales/features/billing/domain/entities/billing_trial_policy_entity.dart';
+
 class BillingTrialPolicyFormatter {
   const BillingTrialPolicyFormatter._();
 
-  static String durationLabel(Map<String, dynamic> trial) {
-    final value = (trial['duration_value'] as num?)?.toInt();
-    final unit = trial['duration_unit']?.toString().toUpperCase();
-    if (value == null || unit == null) return 'غير محددة';
-    final label = switch (unit) {
-      'HOUR' || 'HOURS' => 'ساعة',
-      'DAY' || 'DAYS' => 'يوم',
-      'WEEK' || 'WEEKS' => 'أسبوع',
-      'MONTH' || 'MONTHS' => 'شهر',
-      _ => unit,
+  static String durationLabel(BillingTrialPolicyEntity trial) {
+    final value = trial.durationValue;
+    if (value == null) return 'غير محددة';
+    final unit = switch (trial.durationUnit) {
+      BillingTrialDurationUnit.hour => 'ساعة',
+      BillingTrialDurationUnit.day => 'يوم',
+      BillingTrialDurationUnit.week => 'أسبوع',
+      BillingTrialDurationUnit.month => 'شهر',
+      BillingTrialDurationUnit.unknown => 'وحدة غير محددة',
     };
-    return '$value $label';
+    return '$value $unit';
   }
 
-  static String startTriggerLabel(Map<String, dynamic> trial) =>
-      switch (trial['start_trigger']?.toString().toUpperCase()) {
-        'PURCHASE' => 'عند إتمام الشراء',
-        'FIRST_ACTIVATION' => 'عند أول تفعيل تشغيلي',
-        _ => 'حسب سياسة الخادم',
+  static String startTriggerLabel(BillingTrialPolicyEntity trial) =>
+      switch (trial.startTrigger) {
+        BillingTrialStartTrigger.purchase => 'عند إتمام الشراء',
+        BillingTrialStartTrigger.firstActivation => 'عند أول تفعيل تشغيلي',
+        BillingTrialStartTrigger.unknown => 'حسب سياسة الخادم',
       };
 
-  static String scopeLabel(Map<String, dynamic> trial) =>
-      switch (trial['redemption_scope']?.toString().toUpperCase()) {
-        'NETWORK' => 'مرة واحدة للشبكة',
-        'BILLING_ACCOUNT' => 'مرة واحدة لحساب الفوترة',
-        'PRODUCT' => 'مرة واحدة لكل منتج',
-        _ => 'حسب سياسة الخادم',
+  static String scopeLabel(BillingTrialPolicyEntity trial) =>
+      switch (trial.redemptionScope) {
+        BillingTrialRedemptionScope.network => 'مرة واحدة للشبكة',
+        BillingTrialRedemptionScope.billingAccount => 'مرة واحدة لحساب الفوترة',
+        BillingTrialRedemptionScope.product => 'مرة واحدة لكل منتج',
+        BillingTrialRedemptionScope.unknown => 'حسب سياسة الخادم',
       };
 
-  static String eligibilityLabel(Map<String, dynamic> trial) =>
-      switch (trial['eligibility_mode']?.toString().toUpperCase()) {
-        'ALL' => 'جميع الحسابات المؤهلة',
-        'NEW_NETWORK' => 'الشبكات الجديدة فقط',
-        'NEW_BILLING_ACCOUNT' => 'حسابات الفوترة الجديدة فقط',
-        _ => 'وفق تحقق الخادم',
+  static String eligibilityLabel(BillingTrialPolicyEntity trial) =>
+      switch (trial.eligibilityMode) {
+        BillingTrialEligibilityMode.all => 'جميع الحسابات المؤهلة',
+        BillingTrialEligibilityMode.newNetwork => 'الشبكات الجديدة فقط',
+        BillingTrialEligibilityMode.newBillingAccount =>
+          'حسابات الفوترة الجديدة فقط',
+        BillingTrialEligibilityMode.unknown => 'وفق تحقق الخادم',
       };
 
-  static String endBehaviorLabel(Map<String, dynamic> trial) =>
-      switch (trial['end_behavior']?.toString().toUpperCase()) {
-        'CREATE_INVOICE' => 'إصدار فاتورة للدورة المدفوعة',
-        'EXPIRE' => 'إنهاء الاشتراك دون تحويل مدفوع',
-        _ => 'حسب سياسة الخادم',
+  static String endBehaviorLabel(BillingTrialPolicyEntity trial) =>
+      switch (trial.endBehavior) {
+        BillingTrialEndBehavior.createInvoice => 'إصدار فاتورة للدورة المدفوعة',
+        BillingTrialEndBehavior.expire => 'إنهاء الاشتراك دون تحويل مدفوع',
+        BillingTrialEndBehavior.unknown => 'حسب سياسة الخادم',
       };
 
-  static String remainingLabel(Map<String, dynamic> trial) {
-    final end = DateTime.tryParse(trial['end_at']?.toString() ?? '');
-    final now = DateTime.tryParse(trial['server_now']?.toString() ?? '');
+  static String remainingLabel(BillingTrialPolicyEntity trial) {
+    final end = trial.endAt ?? trial.end;
+    final now = trial.serverNow;
     if (end == null || now == null) return 'غير متاح من الخادم';
 
     final difference = end.difference(now);
@@ -64,17 +72,16 @@ class BillingTrialPolicyFormatter {
     return '$minutes دقيقة';
   }
 
-  static String dateTimeLabel(Object? value) {
-    if (value == null || value.toString().isEmpty) return '—';
+  static String dateTimeLabel(DateTime? value) {
+    if (value == null) return '—';
     return value.toString().replaceFirst('T', ' ');
   }
 
-  static String adjustmentTypeLabel(String? value) => switch (
-    value?.toUpperCase()
-  ) {
-    'EXTEND' => 'تمديد مدة التجربة',
-    'SHORTEN' => 'تقليص مدة التجربة',
-    'TERMINATE' => 'إنهاء التجربة',
-    _ => value ?? 'تعديل',
-  };
+  static String adjustmentTypeLabel(BillingTrialAdjustmentType type) =>
+      switch (type) {
+        BillingTrialAdjustmentType.extend => 'تمديد مدة التجربة',
+        BillingTrialAdjustmentType.shorten => 'تقليص مدة التجربة',
+        BillingTrialAdjustmentType.terminate => 'إنهاء التجربة',
+        BillingTrialAdjustmentType.unknown => 'تعديل',
+      };
 }
