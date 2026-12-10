@@ -126,7 +126,8 @@ class BillingController extends GetxController {
   ];
 
   RxList<BillingPlanEntity> get plans => plansPage.items;
-  RxList<BillingSubscriptionEntity> get subscriptions => subscriptionsPage.items;
+  RxList<BillingSubscriptionEntity> get subscriptions =>
+      subscriptionsPage.items;
   RxList<BillingInvoiceEntity> get invoices => invoicesPage.items;
   RxList<Map<String, dynamic>> get payments => paymentsPage.items;
   RxList<Map<String, dynamic>> get creditNotes => creditNotesPage.items;
@@ -296,7 +297,8 @@ class BillingController extends GetxController {
     required CustomCollectionFilterState filter,
     required Future<BillingCursorPageEntity<T>> Function(
       BillingCollectionQueryEntity query,
-    ) fetchPage,
+    )
+    fetchPage,
     required String fallback,
   }) async {
     final accountId = selectedAccountId.value;
@@ -923,7 +925,8 @@ class BillingController extends GetxController {
     required BillingEntityCursorPage<T> state,
     required Future<BillingCursorPageEntity<T>> Function(
       BillingCollectionQueryEntity query,
-    ) fetchPage,
+    )
+    fetchPage,
     required String fallback,
     int perPage = 25,
     bool Function()? additionalGuard,
@@ -959,11 +962,7 @@ class BillingController extends GetxController {
           (additionalGuard != null && !additionalGuard())) {
         return;
       }
-      state.append(
-        page,
-        revision: pageRevision,
-        requestedCursor: cursor,
-      );
+      state.append(page, revision: pageRevision, requestedCursor: cursor);
     } catch (error) {
       if (controllerRevision == _revision &&
           accountId == selectedAccountId.value &&
@@ -1178,10 +1177,7 @@ class BillingController extends GetxController {
     try {
       final values = await Future.wait<Object>([
         useCases.subscription(id),
-        useCases.usage(
-          id,
-          const BillingCollectionQueryEntity(perPage: 30),
-        ),
+        useCases.usage(id, const BillingCollectionQueryEntity(perPage: 30)),
       ]);
       if (detailsRevision != _detailsRevision ||
           id != _detailsSubscriptionId ||
@@ -1190,7 +1186,8 @@ class BillingController extends GetxController {
       }
 
       final detail = values[0] as BillingSubscriptionDetailsEntity;
-      final usage = values[1] as BillingCursorPageEntity<BillingUsageAggregateEntity>;
+      final usage =
+          values[1] as BillingCursorPageEntity<BillingUsageAggregateEntity>;
       subscriptionDetails.value = detail;
       subscriptionInvoices.assignAll(detail.invoices);
       eventsPage.replace(detail.events, revision: eventsPage.revision);
