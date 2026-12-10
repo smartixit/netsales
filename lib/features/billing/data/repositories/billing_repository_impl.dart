@@ -379,7 +379,10 @@ class BillingRepositoryImpl implements BillingRepository {
     int id,
     BillingCollectionQueryEntity query,
   ) async => _typedPage(
-    await remote.getCreditNotes(id, BillingCollectionQueryModel.fromEntity(query).toQueryParameters()),
+    await remote.getCreditNotes(
+      id,
+      BillingCollectionQueryModel.fromEntity(query).toQueryParameters(),
+    ),
     BillingCreditNoteModel.fromJson,
     fallback: 'استجابة قائمة الإشعارات الدائنة غير صالحة.',
     code: 'BILLING_CREDIT_NOTES_PAGE_INVALID',
@@ -389,7 +392,10 @@ class BillingRepositoryImpl implements BillingRepository {
     int id,
     BillingCollectionQueryEntity query,
   ) async => _typedPage(
-    await remote.getRefunds(id, BillingCollectionQueryModel.fromEntity(query).toQueryParameters()),
+    await remote.getRefunds(
+      id,
+      BillingCollectionQueryModel.fromEntity(query).toQueryParameters(),
+    ),
     BillingRefundModel.fromJson,
     fallback: 'استجابة قائمة الاستردادات غير صالحة.',
     code: 'BILLING_REFUNDS_PAGE_INVALID',
@@ -442,7 +448,10 @@ class BillingRepositoryImpl implements BillingRepository {
     int id,
     BillingCollectionQueryEntity query,
   ) async => _typedPage(
-    await remote.getPayments(id, BillingCollectionQueryModel.fromEntity(query).toQueryParameters()),
+    await remote.getPayments(
+      id,
+      BillingCollectionQueryModel.fromEntity(query).toQueryParameters(),
+    ),
     BillingPaymentModel.fromJson,
     fallback: 'استجابة قائمة المدفوعات غير صالحة.',
     code: 'BILLING_PAYMENTS_PAGE_INVALID',
