@@ -45,78 +45,126 @@ void main() {
       );
     });
 
-    test('maps plan list, price, currency and features into typed records', () async {
-      final remote = _BillingRemoteDataSource(
-        plansResponse: _success({
-          'data': [
-            {
-              'plan_id': 4,
-              'plan_key': 'growth',
-              'name': 'Growth',
-              'description': 'Advanced plan',
-              'is_public': true,
-              'is_active': true,
-              'current_version': {
-                'version_number': 3,
-                'features': [
-                  {
-                    'feature_key': 'max_pos',
-                    'name': 'نقاط البيع',
-                    'feature_type': 'QUOTA',
-                    'value': 5,
-                    'unit': 'POS',
-                    'aggregation': 'COUNT',
-                    'reset_period': 'MONTH',
-                  },
-                ],
-                'prices': [
-                  {
-                    'price_id': 13,
-                    'unit_amount': '66000.00',
-                    'unit_amount_minor': 6600000,
-                    'billing_interval': 'MONTH',
-                    'billing_interval_label': 'شهري',
-                    'interval_count': 1,
-                    'is_active': true,
-                    'currency': {
-                      'currency_id': 3,
-                      'code': 'YER',
-                      'name': 'الريال اليمني',
-                      'decimal_places': 2,
+    test(
+      'maps plan list, price, currency and features into typed records',
+      () async {
+        final remote = _BillingRemoteDataSource(
+          plansResponse: _success({
+            'data': [
+              {
+                'plan_id': 4,
+                'plan_key': 'growth',
+                'name': 'Growth',
+                'description': 'Advanced plan',
+                'is_public': true,
+                'is_active': true,
+                'current_version': {
+                  'version_number': 3,
+                  'features': [
+                    {
+                      'feature_key': 'max_pos',
+                      'name': 'نقاط البيع',
+                      'feature_type': 'QUOTA',
+                      'value': 5,
+                      'unit': 'POS',
+                      'aggregation': 'COUNT',
+                      'reset_period': 'MONTH',
                     },
-                  },
-                ],
+                  ],
+                  'prices': [
+                    {
+                      'price_id': 13,
+                      'unit_amount': '66000.00',
+                      'unit_amount_minor': 6600000,
+                      'billing_interval': 'MONTH',
+                      'billing_interval_label': 'شهري',
+                      'interval_count': 1,
+                      'is_active': true,
+                      'currency': {
+                        'currency_id': 3,
+                        'code': 'YER',
+                        'name': 'الريال اليمني',
+                        'decimal_places': 2,
+                      },
+                    },
+                  ],
+                },
               },
-            },
-          ],
-          'next_cursor': 'plans-next',
-        }),
-      );
+            ],
+            'next_cursor': 'plans-next',
+          }),
+        );
 
-      final page = await BillingRepositoryImpl(remote).getPlans(
-        8,
-        const BillingCollectionQueryEntity(perPage: 20, search: 'Growth'),
-      );
+        final page = await BillingRepositoryImpl(remote).getPlans(
+          8,
+          const BillingCollectionQueryEntity(perPage: 20, search: 'Growth'),
+        );
 
-      expect(page.items, hasLength(1));
-      expect(page.items.single, isA<BillingPlanEntity>());
-      expect(page.items.single.planId, 4);
-      expect(page.items.single.versionNumber, 3);
-      expect(page.items.single.features.single.featureKey, 'max_pos');
-      expect(page.items.single.prices.single.priceId, 13);
-      expect(page.items.single.prices.single.currency.code, 'YER');
-      expect(page.nextCursor, 'plans-next');
-      expect(remote.planQuery?.toQueryParameters(), {
-        'per_page': 20,
-        'search': 'Growth',
-      });
-    });
+        expect(page.items, hasLength(1));
+        expect(page.items.single, isA<BillingPlanEntity>());
+        expect(page.items.single.planId, 4);
+        expect(page.items.single.versionNumber, 3);
+        expect(page.items.single.features.single.featureKey, 'max_pos');
+        expect(page.items.single.prices.single.priceId, 13);
+        expect(page.items.single.prices.single.currency.code, 'YER');
+        expect(page.nextCursor, 'plans-next');
+        expect(remote.planQuery?.toQueryParameters(), {
+          'per_page': 20,
+          'search': 'Growth',
+        });
+      },
+    );
 
-    test('maps subscription collection into typed subscription entities', () async {
-      final remote = _BillingRemoteDataSource(
-        subscriptionsResponse: _success({
-          'data': [
-            {
+    test(
+      'maps subscription collection into typed subscription entities',
+      () async {
+        final remote = _BillingRemoteDataSource(
+          subscriptionsResponse: _success({
+            'data': [
+              {
+                'billing_subscription_id': 74,
+                'billing_account_id': 8,
+                'plan_id': 4,
+                'price_id': 13,
+                'status': 'TRIALING',
+                'status_label': 'تجريبي',
+                'plan': {'name': 'Growth', 'plan_key': 'growth'},
+                'current_period_start': '2026-12-01',
+                'current_period_end': '2027-01-01',
+                'trial_end': '2026-12-15',
+                'server_now': '2026-12-10T10:00:00Z',
+                'cancel_at_period_end': false,
+              },
+            ],
+            'next_cursor': 'subscriptions-next',
+          }),
+        );
+
+        final page = await BillingRepositoryImpl(remote).getSubscriptions(
+          8,
+          const BillingCollectionQueryEntity(perPage: 25, status: 'TRIALING'),
+        );
+
+        expect(page.items, hasLength(1));
+        expect(page.items.single, isA<BillingSubscriptionEntity>());
+        expect(page.items.single.billingSubscriptionId, 74);
+        expect(page.items.single.planName, 'Growth');
+        expect(page.items.single.planKey, 'growth');
+        expect(page.items.single.status, 'TRIALING');
+        expect(page.nextCursor, 'subscriptions-next');
+        expect(remote.subscriptionQuery?.toQueryParameters(), {
+          'per_page': 25,
+          'status': 'TRIALING',
+        });
+      },
+    );
+
+    test(
+      'maps subscription details, trial policy, invoices and lifecycle events',
+      () async {
+        final remote = _BillingRemoteDataSource(
+          subscriptionResponse: _success({
+            'subscription': {
               'billing_subscription_id': 74,
               'billing_account_id': 8,
               'plan_id': 4,
@@ -124,51 +172,30 @@ void main() {
               'status': 'TRIALING',
               'status_label': 'تجريبي',
               'plan': {'name': 'Growth', 'plan_key': 'growth'},
-              'current_period_start': '2026-12-01',
-              'current_period_end': '2027-01-01',
-              'trial_end': '2026-12-15',
-              'server_now': '2026-12-10T10:00:00Z',
-              'cancel_at_period_end': false,
             },
-          ],
-          'next_cursor': 'subscriptions-next',
-        }),
-      );
-
-      final page = await BillingRepositoryImpl(remote).getSubscriptions(
-        8,
-        const BillingCollectionQueryEntity(perPage: 25, status: 'TRIALING'),
-      );
-
-      expect(page.items, hasLength(1));
-      expect(page.items.single, isA<BillingSubscriptionEntity>());
-      expect(page.items.single.billingSubscriptionId, 74);
-      expect(page.items.single.planName, 'Growth');
-      expect(page.items.single.planKey, 'growth');
-      expect(page.items.single.status, 'TRIALING');
-      expect(page.nextCursor, 'subscriptions-next');
-      expect(remote.subscriptionQuery?.toQueryParameters(), {
-        'per_page': 25,
-        'status': 'TRIALING',
-      });
-    });
-
-    test('maps subscription details, trial policy, invoices and lifecycle events', () async {
-      final remote = _BillingRemoteDataSource(
-        subscriptionResponse: _success({
-          'subscription': {
-            'billing_subscription_id': 74,
-            'billing_account_id': 8,
-            'plan_id': 4,
-            'price_id': 13,
-            'status': 'TRIALING',
-            'status_label': 'تجريبي',
-            'plan': {'name': 'Growth', 'plan_key': 'growth'},
-          },
-          'trial_redemption': {
-            'status': 'TRIALING',
-            'redemption_scope': 'NETWORK',
-            'policy_version': {
+            'trial_redemption': {
+              'status': 'TRIALING',
+              'redemption_scope': 'NETWORK',
+              'policy_version': {
+                'duration_value': 14,
+                'duration_unit': 'DAY',
+                'start_trigger': 'FIRST_ACTIVATION',
+                'eligibility_mode': 'NEW_NETWORK',
+                'requires_manual_approval': false,
+                'end_behavior': 'CREATE_INVOICE',
+                'entitlement_mode': 'RESTRICTED',
+              },
+              'adjustments': [
+                {
+                  'adjustment_type': 'EXTEND',
+                  'previous_trial_end': '2026-12-15T00:00:00Z',
+                  'new_trial_end': '2026-12-17T00:00:00Z',
+                  'reason': 'Approved extension',
+                  'occurred_at': '2026-12-09T10:00:00Z',
+                },
+              ],
+            },
+            'trial_policy_snapshot': {
               'duration_value': 14,
               'duration_unit': 'DAY',
               'start_trigger': 'FIRST_ACTIVATION',
@@ -176,84 +203,69 @@ void main() {
               'requires_manual_approval': false,
               'end_behavior': 'CREATE_INVOICE',
               'entitlement_mode': 'RESTRICTED',
+              'redemption_scope': 'NETWORK',
+              'entitlement_config': {
+                'allowed_features': ['max_pos', 'max_members'],
+              },
             },
-            'adjustments': [
+            'trial_start': '2026-12-01T00:00:00Z',
+            'trial_end': '2026-12-17T00:00:00Z',
+            'trial_start_at': '2026-12-01T00:00:00Z',
+            'trial_end_at': '2026-12-17T00:00:00Z',
+            'server_now': '2026-12-10T10:00:00Z',
+            'invoices': [
               {
-                'adjustment_type': 'EXTEND',
-                'previous_trial_end': '2026-12-15T00:00:00Z',
-                'new_trial_end': '2026-12-17T00:00:00Z',
-                'reason': 'Approved extension',
-                'occurred_at': '2026-12-09T10:00:00Z',
+                'invoice_id': 42,
+                'invoice_number': 'INV-0042',
+                'billing_account_id': 8,
+                'billing_subscription_id': 74,
+                'status': 'OPEN',
+                'status_label': 'مستحقة',
+                'currency': {
+                  'currency_id': 3,
+                  'code': 'YER',
+                  'name': 'الريال اليمني',
+                  'decimal_places': 2,
+                },
+                'total_minor': 6600000,
+                'paid_minor': 0,
+                'credited_minor': 0,
+                'remaining_minor': 6600000,
+                'remaining': '66000.00',
               },
             ],
-          },
-          'trial_policy_snapshot': {
-            'duration_value': 14,
-            'duration_unit': 'DAY',
-            'start_trigger': 'FIRST_ACTIVATION',
-            'eligibility_mode': 'NEW_NETWORK',
-            'requires_manual_approval': false,
-            'end_behavior': 'CREATE_INVOICE',
-            'entitlement_mode': 'RESTRICTED',
-            'redemption_scope': 'NETWORK',
-            'entitlement_config': {
-              'allowed_features': ['max_pos', 'max_members'],
+            'events': {
+              'data': [
+                {
+                  'event_id': 3,
+                  'event_type': 'TRIAL_STARTED',
+                  'event_type_label': 'بدء التجربة',
+                  'to_status': 'TRIALING',
+                  'occurred_at': '2026-12-01T00:00:00Z',
+                },
+              ],
+              'next_cursor': 'events-next',
             },
-          },
-          'trial_start': '2026-12-01T00:00:00Z',
-          'trial_end': '2026-12-17T00:00:00Z',
-          'trial_start_at': '2026-12-01T00:00:00Z',
-          'trial_end_at': '2026-12-17T00:00:00Z',
-          'server_now': '2026-12-10T10:00:00Z',
-          'invoices': [
-            {
-              'invoice_id': 42,
-              'invoice_number': 'INV-0042',
-              'billing_account_id': 8,
-              'billing_subscription_id': 74,
-              'status': 'OPEN',
-              'status_label': 'مستحقة',
-              'currency': {
-                'currency_id': 3,
-                'code': 'YER',
-                'name': 'الريال اليمني',
-                'decimal_places': 2,
-              },
-              'total_minor': 6600000,
-              'paid_minor': 0,
-              'credited_minor': 0,
-              'remaining_minor': 6600000,
-              'remaining': '66000.00',
-            },
-          ],
-          'events': {
-            'data': [
-              {
-                'event_id': 3,
-                'event_type': 'TRIAL_STARTED',
-                'event_type_label': 'بدء التجربة',
-                'to_status': 'TRIALING',
-                'occurred_at': '2026-12-01T00:00:00Z',
-              },
-            ],
-            'next_cursor': 'events-next',
-          },
-        }),
-      );
+          }),
+        );
 
-      final detail = await BillingRepositoryImpl(remote).getSubscription(74);
+        final detail = await BillingRepositoryImpl(remote).getSubscription(74);
 
-      expect(detail.subscription.billingSubscriptionId, 74);
-      expect(detail.subscription.planName, 'Growth');
-      expect(detail.trialPolicy?.durationValue, 14);
-      expect(detail.trialPolicy?.allowedFeatures, ['max_pos', 'max_members']);
-      expect(detail.trialPolicy?.awaitingFirstActivation, isFalse);
-      expect(detail.trialPolicy?.adjustments.single.reason, 'Approved extension');
-      expect(detail.invoices.single.invoiceId, 42);
-      expect(detail.invoices.single.currency.code, 'YER');
-      expect(detail.events.items.single.eventType, 'TRIAL_STARTED');
-      expect(detail.events.nextCursor, 'events-next');
-    });
+        expect(detail.subscription.billingSubscriptionId, 74);
+        expect(detail.subscription.planName, 'Growth');
+        expect(detail.trialPolicy?.durationValue, 14);
+        expect(detail.trialPolicy?.allowedFeatures, ['max_pos', 'max_members']);
+        expect(detail.trialPolicy?.awaitingFirstActivation, isFalse);
+        expect(
+          detail.trialPolicy?.adjustments.single.reason,
+          'Approved extension',
+        );
+        expect(detail.invoices.single.invoiceId, 42);
+        expect(detail.invoices.single.currency.code, 'YER');
+        expect(detail.events.items.single.eventType, 'TRIAL_STARTED');
+        expect(detail.events.nextCursor, 'events-next');
+      },
+    );
 
     test('maps usage and event pages using domain entities', () async {
       final remote = _BillingRemoteDataSource(
@@ -309,9 +321,7 @@ void main() {
 
     test('rejects malformed subscription collection envelopes', () async {
       final repository = BillingRepositoryImpl(
-        _BillingRemoteDataSource(
-          plansResponse: _success({'unexpected': true}),
-        ),
+        _BillingRemoteDataSource(plansResponse: _success({'unexpected': true})),
       );
 
       await expectLater(
@@ -381,15 +391,13 @@ class _BillingRemoteDataSource implements BillingRemoteDataSource {
   Future<ApiResponse<Map<String, dynamic>>> getSubscriptionEvents(
     int subscriptionId,
     BillingCollectionQueryModel query,
-  ) async =>
-      eventsResponse ?? _success({'data': <Object>[]});
+  ) async => eventsResponse ?? _success({'data': <Object>[]});
 
   @override
   Future<ApiResponse<Map<String, dynamic>>> getUsage(
     int subscriptionId,
     BillingCollectionQueryModel query,
-  ) async =>
-      usageResponse ?? _success({'data': <Object>[]});
+  ) async => usageResponse ?? _success({'data': <Object>[]});
 
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
