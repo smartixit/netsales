@@ -105,26 +105,23 @@ void main() {
     });
 
     test('maps Laravel cursor envelope into a typed payment page', () {
-      final page = BillingCursorPageModel.fromJson(
-        {
-          'data': {
-            'data': [
-              {
-                'payment_id': 11,
-                'payment_reference': 'PAY-0011',
-                'invoice_id': 21,
-                'billing_account_id': 3,
-                'currency': currency,
-                'amount_minor': 12500,
-                'amount': '125.00',
-                'status': 'verified',
-              },
-            ],
-            'next_cursor': 'payment-cursor-2',
-          },
+      final page = BillingCursorPageModel.fromJson({
+        'data': {
+          'data': [
+            {
+              'payment_id': 11,
+              'payment_reference': 'PAY-0011',
+              'invoice_id': 21,
+              'billing_account_id': 3,
+              'currency': currency,
+              'amount_minor': 12500,
+              'amount': '125.00',
+              'status': 'verified',
+            },
+          ],
+          'next_cursor': 'payment-cursor-2',
         },
-        mapItem: BillingPaymentModel.fromJson,
-      );
+      }, mapItem: BillingPaymentModel.fromJson);
 
       expect(page.items, hasLength(1));
       expect(page.items.single, isA<BillingPaymentModel>());
