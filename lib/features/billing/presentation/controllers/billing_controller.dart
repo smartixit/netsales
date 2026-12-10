@@ -22,6 +22,9 @@ import 'package:netsales/features/billing/domain/entities/billing_entitlements_e
 import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_invoice_query_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payment_method_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_payment_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_credit_note_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_refund_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
@@ -90,9 +93,9 @@ class BillingController extends GetxController {
   final invoicesPage = BillingEntityCursorPage<BillingInvoiceEntity>(
     identityOf: (invoice) => invoice.invoiceId,
   );
-  final paymentsPage = BillingCursorPageState(identityKey: 'payment_id');
-  final creditNotesPage = BillingCursorPageState(identityKey: 'credit_note_id');
-  final refundsPage = BillingCursorPageState(identityKey: 'refund_id');
+  final paymentsPage = BillingEntityCursorPage<BillingPaymentEntity>(identityOf: (item) => item.paymentId);
+  final creditNotesPage = BillingEntityCursorPage<BillingCreditNoteEntity>(identityOf: (item) => item.creditNoteId);
+  final refundsPage = BillingEntityCursorPage<BillingRefundEntity>(identityOf: (item) => item.refundId);
 
   final plansFilter = CustomCollectionFilterState();
   final subscriptionsFilter = CustomCollectionFilterState(
@@ -156,9 +159,9 @@ class BillingController extends GetxController {
   RxList<BillingSubscriptionEntity> get subscriptions =>
       subscriptionsPage.items;
   RxList<BillingInvoiceEntity> get invoices => invoicesPage.items;
-  RxList<Map<String, dynamic>> get payments => paymentsPage.items;
-  RxList<Map<String, dynamic>> get creditNotes => creditNotesPage.items;
-  RxList<Map<String, dynamic>> get refunds => refundsPage.items;
+  RxList<BillingPaymentEntity> get payments => paymentsPage.items;
+  RxList<BillingCreditNoteEntity> get creditNotes => creditNotesPage.items;
+  RxList<BillingRefundEntity> get refunds => refundsPage.items;
   List<BillingSubscriptionEventEntity> get chronologicalEventRows =>
       eventRows.reversed.toList(growable: false);
 
@@ -240,12 +243,6 @@ class BillingController extends GetxController {
   int _detailsRevision = 0;
   int? _detailsSubscriptionId;
 
-  List<BillingCursorPageState> get _accountPages => [
-    paymentsPage,
-    creditNotesPage,
-    refundsPage,
-  ];
-
   Map<String, dynamic> _object(BillingPayload payload) {
     final value = payload.data['data'] ?? payload.data;
     return value is Map<dynamic, dynamic>
@@ -256,7 +253,7 @@ class BillingController extends GetxController {
   Map<String, dynamic> _page(BillingPayload payload) => _object(payload);
 
   void _invalidateAccountPages({required bool clearItems}) {
-    for (final page in _accountPages) {
+    for (final page in [paymentsPage, creditNotesPage, refundsPage]) {
       if (clearItems) {
         page.reset();
       } else {
