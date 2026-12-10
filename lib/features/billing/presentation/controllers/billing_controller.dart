@@ -877,6 +877,7 @@ class BillingController extends GetxController {
         cursor.isEmpty ||
         !state.hasMore ||
         state.isLoadingMore.value ||
+        state.isLoadingFirstPage.value ||
         isLoading.value) {
       return;
     }
