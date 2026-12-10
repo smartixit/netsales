@@ -20,9 +20,7 @@ class BillingSubscriptionDetailsModel extends BillingSubscriptionDetailsEntity {
     Map<String, dynamic>? eventsMeta,
   }) {
     final subscriptionJson = BillingModelValues.map(json['subscription']);
-    final subscription = subscriptionJson.isEmpty
-        ? json
-        : subscriptionJson;
+    final subscription = subscriptionJson.isEmpty ? json : subscriptionJson;
     final invoicesJson = _invoiceRows(json['invoices']);
     final rawEvents = BillingModelValues.map(json['events']);
     final policy = _trialPolicy(json, subscription);
@@ -34,7 +32,9 @@ class BillingSubscriptionDetailsModel extends BillingSubscriptionDetailsEntity {
           .map(BillingInvoiceModel.fromJson)
           .toList(growable: false),
       events: BillingCursorPageModel<BillingSubscriptionEventModel>.fromJson(
-        rawEvents.isEmpty ? const <String, dynamic>{'data': <Object?>[]} : rawEvents,
+        rawEvents.isEmpty
+            ? const <String, dynamic>{'data': <Object?>[]}
+            : rawEvents,
         mapItem: BillingSubscriptionEventModel.fromJson,
         responseNextCursor: eventsNextCursor,
         responseMeta: eventsMeta,
@@ -62,8 +62,7 @@ class BillingSubscriptionDetailsModel extends BillingSubscriptionDetailsEntity {
     final entitlementConfig = BillingModelValues.map(
       policy['entitlement_config'] ?? version['entitlement_config'],
     );
-    final startTrigger =
-        policy['start_trigger'] ?? version['start_trigger'];
+    final startTrigger = policy['start_trigger'] ?? version['start_trigger'];
     return BillingTrialPolicyModel.fromJson({
       'status': redemption['status'] ?? subscription['status'],
       'redemption_scope':
@@ -85,10 +84,8 @@ class BillingSubscriptionDetailsModel extends BillingSubscriptionDetailsEntity {
           detail['trial_end'] ??
           subscription['trial_end'],
       'server_now': detail['server_now'] ?? subscription['server_now'],
-      'duration_value':
-          policy['duration_value'] ?? version['duration_value'],
-      'duration_unit':
-          policy['duration_unit'] ?? version['duration_unit'],
+      'duration_value': policy['duration_value'] ?? version['duration_value'],
+      'duration_unit': policy['duration_unit'] ?? version['duration_unit'],
       'start_trigger': startTrigger,
       'eligibility_mode':
           policy['eligibility_mode'] ?? version['eligibility_mode'],
@@ -98,7 +95,9 @@ class BillingSubscriptionDetailsModel extends BillingSubscriptionDetailsEntity {
           false,
       'end_behavior': policy['end_behavior'] ?? version['end_behavior'],
       'entitlement_mode':
-          policy['entitlement_mode'] ?? version['entitlement_mode'] ?? 'FULL_PLAN',
+          policy['entitlement_mode'] ??
+          version['entitlement_mode'] ??
+          'FULL_PLAN',
       'allowed_features':
           entitlementConfig['allowed_features'] ??
           policy['allowed_features'] ??
