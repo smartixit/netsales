@@ -193,6 +193,5 @@ class _FinancialActivityRemoteDataSource implements BillingRemoteDataSource {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) =>
-      super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
