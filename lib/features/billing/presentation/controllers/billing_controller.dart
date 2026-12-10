@@ -437,24 +437,9 @@ class BillingController extends GetxController {
     }
   }
 
-  Future<void> refreshPayments() => _refreshCollection(
-    page: paymentsPage,
-    filter: paymentsFilter,
-    fetchPage: (query) => useCases.payments(selectedAccountId.value!, query),
-    fallback: 'تعذر تحديث المدفوعات المطابقة.',
-  );
-  Future<void> refreshCreditNotes() => _refreshCollection(
-    page: creditNotesPage,
-    filter: creditNotesFilter,
-    fetchPage: (query) => useCases.creditNotes(selectedAccountId.value!, query),
-    fallback: 'تعذر تحديث الإشعارات الدائنة المطابقة.',
-  );
-  Future<void> refreshRefunds() => _refreshCollection(
-    page: refundsPage,
-    filter: refundsFilter,
-    fetchPage: (query) => useCases.refunds(selectedAccountId.value!, query),
-    fallback: 'تعذر تحديث الاستردادات المطابقة.',
-  );
+  Future<void> refreshPayments() => _refreshEntityCollection<BillingPaymentEntity>(page: paymentsPage, filter: paymentsFilter, fetchPage: (query) => useCases.payments(selectedAccountId.value!, query), fallback: 'تعذر تحديث المدفوعات المطابقة.');
+  Future<void> refreshCreditNotes() => _refreshEntityCollection<BillingCreditNoteEntity>(page: creditNotesPage, filter: creditNotesFilter, fetchPage: (query) => useCases.creditNotes(selectedAccountId.value!, query), fallback: 'تعذر تحديث الإشعارات الدائنة المطابقة.');
+  Future<void> refreshRefunds() => _refreshEntityCollection<BillingRefundEntity>(page: refundsPage, filter: refundsFilter, fetchPage: (query) => useCases.refunds(selectedAccountId.value!, query), fallback: 'تعذر تحديث الاستردادات المطابقة.');
 
   void _clearSubscriptionDetails() {
     _detailsRevision++;
@@ -1094,40 +1079,31 @@ class BillingController extends GetxController {
   }
 
   Future<void> loadMorePayments() {
-    final accountId = selectedAccountId.value;
-    if (accountId == null) return Future<void>.value();
-    return _loadMorePage(
+    final id = selectedAccountId.value;
+    if (id == null) return Future<void>.value();
+    return _loadMoreEntityPage<BillingPaymentEntity>(
       state: paymentsPage,
-      fetchPage: (query) => useCases.payments(accountId, {
-        ...paymentsFilter.queryParameters,
-        ...query,
-      }),
+      fetchPage: (query) => useCases.payments(id, query),
       fallback: 'تعذر تحميل بقية المدفوعات.',
     );
   }
 
   Future<void> loadMoreCreditNotes() {
-    final accountId = selectedAccountId.value;
-    if (accountId == null) return Future<void>.value();
-    return _loadMorePage(
+    final id = selectedAccountId.value;
+    if (id == null) return Future<void>.value();
+    return _loadMoreEntityPage<BillingCreditNoteEntity>(
       state: creditNotesPage,
-      fetchPage: (query) => useCases.creditNotes(accountId, {
-        ...creditNotesFilter.queryParameters,
-        ...query,
-      }),
+      fetchPage: (query) => useCases.creditNotes(id, query),
       fallback: 'تعذر تحميل بقية الإشعارات الدائنة.',
     );
   }
 
   Future<void> loadMoreRefunds() {
-    final accountId = selectedAccountId.value;
-    if (accountId == null) return Future<void>.value();
-    return _loadMorePage(
+    final id = selectedAccountId.value;
+    if (id == null) return Future<void>.value();
+    return _loadMoreEntityPage<BillingRefundEntity>(
       state: refundsPage,
-      fetchPage: (query) => useCases.refunds(accountId, {
-        ...refundsFilter.queryParameters,
-        ...query,
-      }),
+      fetchPage: (query) => useCases.refunds(id, query),
       fallback: 'تعذر تحميل بقية الاستردادات.',
     );
   }
