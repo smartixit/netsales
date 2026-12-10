@@ -12,6 +12,14 @@ import 'package:netsales/features/billing/data/models/billing_invoice_model.dart
 import 'package:netsales/features/billing/data/models/billing_invoice_page_model.dart';
 import 'package:netsales/features/billing/data/models/billing_invoice_query_model.dart';
 import 'package:netsales/features/billing/data/models/billing_payment_method_model.dart';
+import 'package:netsales/features/billing/data/models/billing_collection_query_model.dart';
+import 'package:netsales/features/billing/data/models/billing_cursor_page_model.dart';
+import 'package:netsales/features/billing/data/models/billing_plan_model.dart';
+import 'package:netsales/features/billing/data/models/billing_subscription_model.dart';
+import 'package:netsales/features/billing/data/models/billing_subscription_event_model.dart';
+import 'package:netsales/features/billing/data/models/billing_subscription_details_model.dart';
+import 'package:netsales/features/billing/data/models/billing_usage_aggregate_model.dart';
+
 import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
@@ -76,6 +84,29 @@ class BillingRepositoryImpl implements BillingRepository {
           : Map<String, dynamic>.from(response.data!),
       message: response.message,
     );
+  }
+
+  BillingCursorPageEntity<T> _typedPage<T>(
+    ApiResponse<Map<String, dynamic>> response,
+    T Function(Map<String, dynamic>) mapItem, {
+    required String fallback,
+    required String code,
+  }) {
+    _ensureResponseData(response);
+    try {
+      return BillingCursorPageModel<T>.fromJson(
+        response.data!,
+        mapItem: mapItem,
+        responseNextCursor: response.nextCursor,
+        responseMeta: response.meta,
+      );
+    } on FormatException catch (error) {
+      throw AppException(
+        fallback,
+        code: code,
+        details: error.message,
+      );
+    }
   }
 
   @override
@@ -161,8 +192,21 @@ class BillingRepositoryImpl implements BillingRepository {
   Future<BillingPayload> deleteContact(int id, int contactId) async =>
       _unwrap(await remote.deleteContact(id, contactId), allowEmptyData: true);
   @override
-  Future<BillingPayload> getPlans(int id, Map<String, dynamic> query) async =>
-      _unwrap(await remote.getPlans(id, query));
+  Future<BillingCursorPageEntity<BillingPlanEntity>> getPlans(
+    int id,
+    BillingCollectionQueryEntity query,
+  ) async {
+    final response = await remote.getPlans(
+      id,
+      BillingCollectionQueryModel.fromEntity(query),
+    );
+    return _typedPage(
+      response,
+      BillingPlanModel.fromJson,
+      fallback: 'استجابة قائمة الخطط غير صالحة.',
+      code: 'BILLING_PLANS_PAGE_INVALID',
+    );
+  }
   @override
   Future<BillingEntitlementsEntity> getEntitlements(int id) async {
     final response = await remote.getEntitlements(id);
@@ -210,21 +254,77 @@ class BillingRepositoryImpl implements BillingRepository {
   Future<BillingPayload> purchase(int id, int priceId) async =>
       _unwrap(await remote.purchase(id, priceId));
   @override
-  Future<BillingPayload> getSubscriptions(
+  Future<BillingCursorPageEntity<BillingSubscriptionEntity>> getSubscriptions(
     int id,
-    Map<String, dynamic> query,
-  ) async => _unwrap(await remote.getSubscriptions(id, query));
+    BillingCollectionQueryEntity query,
+  ) async {
+    final response = await remote.getSubscriptions(
+      id,
+      BillingCollectionQueryModel.fromEntity(query),
+    );
+    return _typedPage(
+      response,
+      BillingSubscriptionModel.fromJson,
+      fallback: 'استجابة قائمة الاشتراكات غير صالحة.',
+      code: 'BILLING_SUBSCRIPTIONS_PAGE_INVALID',
+    );
+  }
+
   @override
-  Future<BillingPayload> getSubscription(int id) async =>
-      _unwrap(await remote.getSubscription(id));
+  Future<BillingSubscriptionDetailsEntity> getSubscription(int id) async {
+    final response = await remote.getSubscription(id);
+    _ensureResponseData(response);
+    final raw = BillingModelValues.map(
+      response.data!['data'] ?? response.data,
+    );
+    try {
+      return BillingSubscriptionDetailsModel.fromJson(
+        raw,
+        eventsNextCursor: response.nextCursor,
+        eventsMeta: response.meta,
+      );
+    } on FormatException catch (error) {
+      throw AppException(
+        'استجابة تفاصيل الاشتراك غير صالحة.',
+        code: 'BILLING_SUBSCRIPTION_DETAILS_INVALID',
+        details: error.message,
+      );
+    }
+  }
+
   @override
-  Future<BillingPayload> getSubscriptionEvents(
+  Future<BillingCursorPageEntity<BillingSubscriptionEventEntity>> getSubscriptionEvents(
     int id,
-    Map<String, dynamic> query,
-  ) async => _unwrap(await remote.getSubscriptionEvents(id, query));
+    BillingCollectionQueryEntity query,
+  ) async {
+    final response = await remote.getSubscriptionEvents(
+      id,
+      BillingCollectionQueryModel.fromEntity(query),
+    );
+    return _typedPage(
+      response,
+      BillingSubscriptionEventModel.fromJson,
+      fallback: 'استجابة أحداث الاشتراك غير صالحة.',
+      code: 'BILLING_SUBSCRIPTION_EVENTS_INVALID',
+    );
+  }
+
   @override
-  Future<BillingPayload> getUsage(int id, Map<String, dynamic> query) async =>
-      _unwrap(await remote.getUsage(id, query));
+  Future<BillingCursorPageEntity<BillingUsageAggregateEntity>> getUsage(
+    int id,
+    BillingCollectionQueryEntity query,
+  ) async {
+    final response = await remote.getUsage(
+      id,
+      BillingCollectionQueryModel.fromEntity(query),
+    );
+    return _typedPage(
+      response,
+      BillingUsageAggregateModel.fromJson,
+      fallback: 'استجابة سجلات الاستخدام غير صالحة.',
+      code: 'BILLING_USAGE_PAGE_INVALID',
+    );
+  }
   @override
   Future<BillingPayload> cancelSubscription(int id, bool atPeriodEnd) async =>
       _unwrap(await remote.cancelSubscription(id, atPeriodEnd));
