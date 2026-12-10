@@ -10,6 +10,7 @@ import 'package:netsales/features/billing/domain/entities/billing_account_contac
 import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/domain/entities/billing_amount_parser.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_trial_policy_summary.dart';
@@ -90,9 +91,7 @@ class BillingDialogs {
         await controller.updateAccount(
           BillingAccountUpdateEntity(
             legalName: legal.text.trim(),
-            billingEmail: email.text.trim().isEmpty
-                ? null
-                : email.text.trim(),
+            billingEmail: email.text.trim().isEmpty ? null : email.text.trim(),
             taxNumber: tax.text.trim().isEmpty ? null : tax.text.trim(),
             billingAddress: address.text.trim().isEmpty
                 ? null
@@ -230,7 +229,8 @@ class BillingDialogs {
       await CustomDialog.show(
         type: DialogType.error,
         title: 'تعذر تحميل تفاصيل الفاتورة',
-        message: controller.invoiceDetailsError.value ??
+        message:
+            controller.invoiceDetailsError.value ??
             'لم يتمكن الخادم من إرجاع بيانات الفاتورة.',
         confirmLabel: 'حسناً',
       );
@@ -250,23 +250,15 @@ class BillingDialogs {
 
   static Future<void> payInvoice(
     BillingController controller,
-    Map<String, dynamic> invoice,
+    BillingInvoiceEntity invoice,
   ) async {
-    final invoiceId = (invoice['invoice_id'] as num?)?.toInt();
-    final availableMinor =
-        int.tryParse(invoice['available_to_submit_minor']?.toString() ?? '0') ??
-        0;
-    final availableAmount = invoice['available_to_submit']?.toString() ?? '';
-    final rawCurrency = invoice['currency'];
-    final currency = rawCurrency is Map
-        ? Map<String, dynamic>.from(rawCurrency)
-        : const <String, dynamic>{};
-    final currencyCode = currency['code']?.toString() ?? '';
-    final decimalPlaces = (currency['decimal_places'] as num?)?.toInt() ?? 2;
+    final invoiceId = invoice.invoiceId;
+    final availableMinor = invoice.availableToSubmitMinor ?? 0;
+    final availableAmount = invoice.availableToSubmit ?? '';
+    final currencyCode = invoice.currency.code;
+    final decimalPlaces = invoice.currency.decimalPlaces;
 
-    if (invoiceId == null ||
-        invoice['can_submit_payment'] != true ||
-        availableMinor <= 0) {
+    if (!invoice.canSubmitPayment || availableMinor <= 0) {
       return;
     }
     if (controller.paymentMethods.isEmpty) {
@@ -303,12 +295,8 @@ class BillingDialogs {
                   items: controller.paymentMethods
                       .map(
                         (method) => DropdownItem<int>(
-                          value: (method['payment_method_id'] as num).toInt(),
-                          child: Text(
-                            method['name']?.toString() ??
-                                method['method_key']?.toString() ??
-                                'وسيلة دفع',
-                          ),
+                          value: method.paymentMethodId,
+                          child: Text(method.name),
                         ),
                       )
                       .toList(),
@@ -337,16 +325,16 @@ class BillingDialogs {
               const SizedBox(height: 8),
               Obx(() {
                 final selectedId = controller.selectedPaymentMethodId.value;
-                final selectedMethod = controller.paymentMethods.firstWhereOrNull(
-                  (method) =>
-                      (method['payment_method_id'] as num?)?.toInt() ==
-                      selectedId,
-                );
-                final requiresProof = selectedMethod?['requires_proof'] == true;
-                final rawInstructions =
-                    selectedMethod?['instructions']?.toString().trim();
-                final instructions = rawInstructions == null ||
-                        rawInstructions.isEmpty
+                final selectedMethod = controller.paymentMethods
+                    .firstWhereOrNull(
+                      (method) => method.paymentMethodId == selectedId,
+                    );
+                final requiresProof = selectedMethod?.requiresProof == true;
+                final rawInstructions = selectedMethod?.instructions
+                    .where((instruction) => instruction.trim().isNotEmpty)
+                    .join('\n');
+                final instructions =
+                    rawInstructions == null || rawInstructions.isEmpty
                     ? null
                     : rawInstructions;
 
@@ -409,10 +397,9 @@ class BillingDialogs {
       );
       final methodId = controller.selectedPaymentMethodId.value;
       final selectedMethod = controller.paymentMethods.firstWhereOrNull(
-        (method) =>
-            (method['payment_method_id'] as num?)?.toInt() == methodId,
+        (method) => method.paymentMethodId == methodId,
       );
-      final requiresProof = selectedMethod?['requires_proof'] == true;
+      final requiresProof = selectedMethod?.requiresProof == true;
       final proofPath = controller.paymentProof.value?.path;
 
       if (accepted != true) return;
@@ -587,8 +574,8 @@ class BillingDialogs {
                               const SizedBox(height: 5),
                               BillingStatusBadge(
                                 status: invoice['status']?.toString(),
-                                serverLabel:
-                                    invoice['status_label']?.toString(),
+                                serverLabel: invoice['status_label']
+                                    ?.toString(),
                               ),
                             ],
                           ),
@@ -665,14 +652,15 @@ class BillingDialogs {
               const SizedBox(height: 16),
               CustomDocumentTimeline(
                 title: 'تاريخ الاشتراك والأحداث',
-                nodes: List.generate(controller.chronologicalEventRows.length, (index) {
+                nodes: List.generate(controller.chronologicalEventRows.length, (
+                  index,
+                ) {
                   final event = controller.chronologicalEventRows[index];
-                  final eventType =
-                      event['event_type']?.toString() ?? '';
-                  final eventKind =
-                      BillingSubscriptionEventType.fromWire(eventType);
-                  final fromStatus =
-                      event['from_status']?.toString().trim();
+                  final eventType = event['event_type']?.toString() ?? '';
+                  final eventKind = BillingSubscriptionEventType.fromWire(
+                    eventType,
+                  );
+                  final fromStatus = event['from_status']?.toString().trim();
                   final toStatus = event['to_status']?.toString().trim();
                   final fromStatusLabel =
                       fromStatus == null || fromStatus.isEmpty
@@ -680,8 +668,7 @@ class BillingDialogs {
                       : EnumPresentationRegistry.resolveBillingStatus(
                           BillingStatus.fromWire(fromStatus),
                         ).label;
-                  final toStatusLabel =
-                      toStatus == null || toStatus.isEmpty
+                  final toStatusLabel = toStatus == null || toStatus.isEmpty
                       ? null
                       : EnumPresentationRegistry.resolveBillingStatus(
                           BillingStatus.fromWire(toStatus),
@@ -691,27 +678,32 @@ class BillingDialogs {
                     ?toStatusLabel,
                   ].join('  ←  ');
                   final isCancellation =
-                      eventKind == BillingSubscriptionEventType.cancellationScheduled ||
-                      eventKind == BillingSubscriptionEventType.subscriptionCanceled ||
                       eventKind ==
-                          BillingSubscriptionEventType.subscriptionCanceledAtPeriodEnd;
-                  final isActivation = toStatus == 'ACTIVE' ||
-                      toStatus == 'TRIALING';
+                          BillingSubscriptionEventType.cancellationScheduled ||
+                      eventKind ==
+                          BillingSubscriptionEventType.subscriptionCanceled ||
+                      eventKind ==
+                          BillingSubscriptionEventType
+                              .subscriptionCanceledAtPeriodEnd;
+                  final isActivation =
+                      toStatus == 'ACTIVE' || toStatus == 'TRIALING';
 
                   return DocumentTimelineNodeData(
-                    title: EnumPresentationRegistry.resolveBillingSubscriptionEventType(
-                      eventKind,
-                      rawValue: eventType,
-                    ).label,
+                    title:
+                        EnumPresentationRegistry.resolveBillingSubscriptionEventType(
+                          eventKind,
+                          rawValue: eventType,
+                        ).label,
                     subtitle: transition,
                     timestamp: event['occurred_at']?.toString(),
                     icon: isCancellation
                         ? Icons.event_busy_outlined
                         : isActivation
-                            ? Icons.verified_outlined
-                            : Icons.history_rounded,
+                        ? Icons.verified_outlined
+                        : Icons.history_rounded,
                     isCompleted: true,
-                    isLast: index == controller.chronologicalEventRows.length - 1,
+                    isLast:
+                        index == controller.chronologicalEventRows.length - 1,
                   );
                 }),
               ),
@@ -743,9 +735,7 @@ class BillingDialogs {
     final ready = eligibility.purchaseReady;
     final trialEligible = eligibility.trialEligible;
     final trialPolicy = eligibility.trial;
-    final blockers = eligibility.blockers
-        .map(_purchaseBlockerLabel)
-        .join('، ');
+    final blockers = eligibility.blockers.map(_purchaseBlockerLabel).join('، ');
     final accepted = await CustomDialog.show(
       type: ready ? DialogType.confirmation : DialogType.warning,
       title: 'تأكيد الاشتراك',
@@ -766,7 +756,10 @@ class BillingDialogs {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('شروط التجربة لهذا السعر', style: AppTypography.titleSmall),
+                  Text(
+                    'شروط التجربة لهذا السعر',
+                    style: AppTypography.titleSmall,
+                  ),
                   const SizedBox(height: 8),
                   CustomStatusBadge.fromPresentation(
                     EnumPresentationRegistry.resolveBillingTrialEntitlementMode(
@@ -820,8 +813,8 @@ class BillingDialogs {
       message: alreadyScheduled
           ? 'الإلغاء مجدول بالفعل عند نهاية الفترة الحالية. تأكيد هذا الإجراء ينهي الاشتراك الآن وفق سياسة الخادم.'
           : allowPeriodEnd
-              ? 'اختر توقيت الإلغاء. الإلغاء الفوري ينهي الاستحقاقات وفق سياسة الخادم ولا يمكن التراجع عنه من هذه الشاشة.'
-              : 'هذه الحالة لا تسمح بجدولة الإلغاء لنهاية الفترة. سيؤدي التأكيد إلى الإلغاء الفوري وإنهاء الاستحقاقات وفق سياسة الخادم.',
+          ? 'اختر توقيت الإلغاء. الإلغاء الفوري ينهي الاستحقاقات وفق سياسة الخادم ولا يمكن التراجع عنه من هذه الشاشة.'
+          : 'هذه الحالة لا تسمح بجدولة الإلغاء لنهاية الفترة. سيؤدي التأكيد إلى الإلغاء الفوري وإنهاء الاستحقاقات وفق سياسة الخادم.',
       confirmLabel: alreadyScheduled ? 'إنهاء الآن' : 'إلغاء فوري',
       cancelLabel: 'رجوع',
       secondaryActionLabel: allowPeriodEnd ? 'نهاية الفترة' : null,

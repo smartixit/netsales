@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
@@ -23,7 +24,7 @@ class BillingOverviewDueInvoiceCard extends StatelessWidget {
     super.key,
   });
 
-  final Map<String, dynamic>? invoice;
+  final BillingInvoiceEntity? invoice;
   final String currencyCode;
   final int decimalPlaces;
   final bool canSubmitPayment;
@@ -54,14 +55,14 @@ class BillingOverviewDueInvoiceCard extends StatelessWidget {
       );
     }
 
-    final invoiceNumber =
-        currentInvoice['invoice_number']?.toString() ?? 'فاتورة';
-    final dueOn = currentInvoice['due_on']?.toString();
-    final remaining = currentInvoice['remaining'] ?? '—';
-    final paid = currentInvoice['paid'] ?? '—';
-    final pendingPayment = currentInvoice['pending_payment'] ?? '—';
-    final availableToSubmit = currentInvoice['available_to_submit'];
-    final hasAvailableToSubmit = availableToSubmit != null &&
+    final invoiceNumber = currentInvoice.invoiceNumber;
+    final dueOn = currentInvoice.dueOn;
+    final remaining = currentInvoice.remaining ?? '—';
+    final paid = currentInvoice.paid ?? '—';
+    final pendingPayment = currentInvoice.pendingPayment ?? '—';
+    final availableToSubmit = currentInvoice.availableToSubmit;
+    final hasAvailableToSubmit =
+        availableToSubmit != null &&
         availableToSubmit.toString().trim().isNotEmpty;
 
     return CustomSurfaceCard(
@@ -89,8 +90,8 @@ class BillingOverviewDueInvoiceCard extends StatelessWidget {
                 ),
               ),
               BillingStatusBadge(
-                status: currentInvoice['status']?.toString(),
-                serverLabel: currentInvoice['status_label']?.toString(),
+                status: currentInvoice.status,
+                serverLabel: currentInvoice.statusLabel,
                 compact: true,
               ),
             ],

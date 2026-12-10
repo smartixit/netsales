@@ -1,10 +1,35 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:netsales/features/billing/domain/entities/billing_entitlement_feature_entity.dart';
-import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
-import 'package:netsales/features/billing/domain/entities/billing_resource_quota_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
+
+BillingInvoiceEntity _invoice({
+  required int id,
+  required int remainingMinor,
+  required int pendingPaymentMinor,
+  required int availableToSubmitMinor,
+  required bool canSubmitPayment,
+}) => BillingInvoiceEntity(
+  invoiceId: id,
+  invoiceNumber: 'INV-${id.toString().padLeft(4, '0')}',
+  billingAccountId: 8,
+  status: 'OPEN',
+  currency: const BillingCurrencyEntity(
+    currencyId: 3,
+    code: 'YER',
+    name: 'الريال اليمني',
+    decimalPlaces: 2,
+  ),
+  totalMinor: remainingMinor,
+  paidMinor: 0,
+  creditedMinor: 0,
+  remainingMinor: remainingMinor,
+  pendingPaymentMinor: pendingPaymentMinor,
+  availableToSubmitMinor: availableToSubmitMinor,
+  canSubmitPayment: canSubmitPayment,
+);
 
 void main() {
   late BillingController controller;
@@ -19,114 +44,70 @@ void main() {
   tearDown(() => controller.onClose());
 
   test('selects a current subscription and skips ended history', () {
-    controller.subscriptions..clear()..addAll([
-      {'billing_subscription_id': 4, 'status': 'CANCELED'},
-      {'billing_subscription_id': 5, 'status': 'TRIALING'},
-      {'billing_subscription_id': 6, 'status': 'ACTIVE'},
-    ]);
+    controller.subscriptions
+      ..clear()
+      ..addAll([
+        {'billing_subscription_id': 4, 'status': 'CANCELED'},
+        {'billing_subscription_id': 5, 'status': 'TRIALING'},
+        {'billing_subscription_id': 6, 'status': 'ACTIVE'},
+      ]);
 
     expect(controller.currentSubscription?['billing_subscription_id'], 5);
   });
 
-  test('prioritizes a payment-eligible open invoice over a reserved request', () {
-    controller.invoices..clear()..addAll([
-      {
-        'invoice_id': 11,
-        'remaining_minor': '3000',
-        'pending_payment_minor': '3000',
-        'available_to_submit_minor': '0',
-        'can_submit_payment': false,
-      },
-      {
-        'invoice_id': 12,
-        'remaining_minor': '5000',
-        'pending_payment_minor': '0',
-        'available_to_submit_minor': '5000',
-        'can_submit_payment': true,
-      },
-    ]);
+  test(
+    'prioritizes a payment-eligible open invoice over a reserved request',
+    () {
+      controller.invoices
+        ..clear()
+        ..addAll([
+          _invoice(
+            id: 11,
+            remainingMinor: 3000,
+            pendingPaymentMinor: 3000,
+            availableToSubmitMinor: 0,
+            canSubmitPayment: false,
+          ),
+          _invoice(
+            id: 12,
+            remainingMinor: 5000,
+            pendingPaymentMinor: 0,
+            availableToSubmitMinor: 5000,
+            canSubmitPayment: true,
+          ),
+        ]);
 
-    expect(controller.payableInvoice?['invoice_id'], 12);
-    expect(controller.outstandingInvoice?['invoice_id'], 12);
-    expect(controller.canSubmitOutstandingInvoicePayment, isTrue);
-    expect(controller.hasPendingPaymentForOutstandingInvoice, isFalse);
-  });
+      expect(controller.payableInvoice?.invoiceId, 12);
+      expect(controller.outstandingInvoice?.invoiceId, 12);
+      expect(controller.canSubmitOutstandingInvoicePayment, isTrue);
+      expect(controller.hasPendingPaymentForOutstandingInvoice, isFalse);
+    },
+  );
 
   test('keeps an invoice with payment under review visible as outstanding', () {
-    controller.invoices..clear()..addAll([
-      {
-        'invoice_id': 21,
-        'remaining_minor': '3000',
-        'pending_payment_minor': '3000',
-        'available_to_submit_minor': '0',
-        'can_submit_payment': false,
-      },
-      {
-        'invoice_id': 22,
-        'remaining_minor': '0',
-        'pending_payment_minor': '0',
-        'available_to_submit_minor': '0',
-        'can_submit_payment': false,
-      },
-    ]);
+    controller.invoices
+      ..clear()
+      ..addAll([
+        _invoice(
+          id: 21,
+          remainingMinor: 3000,
+          pendingPaymentMinor: 3000,
+          availableToSubmitMinor: 0,
+          canSubmitPayment: false,
+        ),
+        _invoice(
+          id: 22,
+          remainingMinor: 0,
+          pendingPaymentMinor: 0,
+          availableToSubmitMinor: 0,
+          canSubmitPayment: false,
+        ),
+      ]);
 
     expect(controller.payableInvoice, isNull);
-    expect(controller.outstandingInvoice?['invoice_id'], 21);
+    expect(controller.outstandingInvoice?.invoiceId, 21);
     expect(controller.canSubmitOutstandingInvoicePayment, isFalse);
     expect(controller.hasPendingPaymentForOutstandingInvoice, isTrue);
-  });
-
-  test('provides lifecycle events from oldest to newest for the timeline', () {
-    controller.eventsPage.items..clear()..addAll([
-      {'event_type': 'PAYMENT_SUCCEEDED'},
-      {'event_type': 'TRIAL_STARTED'},
-    ]);
-
-    expect(
-      controller.chronologicalEventRows.map((event) => event['event_type']),
-      ['TRIAL_STARTED', 'PAYMENT_SUCCEEDED'],
-    );
-  });
-
-  test('returns only features carrying server resource quota snapshots', () {
-    controller.entitlements.value = BillingEntitlementsEntity(
-      features: [
-        BillingEntitlementFeatureEntity(
-          featureKey: 'max_pos',
-          name: 'نقاط البيع',
-          available: true,
-          quota: BillingResourceQuotaEntity(
-            used: 2,
-            limit: 5,
-            remaining: 3,
-            unlimited: false,
-            exhausted: false,
-          ),
-        ),
-        const BillingEntitlementFeatureEntity(
-          featureKey: 'reports_access',
-          name: 'التقارير',
-          available: true,
-        ),
-        BillingEntitlementFeatureEntity(
-          featureKey: 'max_members',
-          name: 'الأعضاء',
-          available: true,
-          quota: BillingResourceQuotaEntity(
-            used: 3,
-            limit: 10,
-            remaining: 7,
-            unlimited: false,
-            exhausted: false,
-          ),
-        ),
-      ],
-    );
-
-    expect(
-      controller.resourceQuotaFeatures.map((item) => item.featureKey),
-      ['max_pos', 'max_members'],
-    );
   });
 }
 

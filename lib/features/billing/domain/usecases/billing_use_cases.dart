@@ -4,6 +4,10 @@ import 'package:netsales/features/billing/domain/entities/billing_account_contac
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_cursor_page_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_query_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_payment_method_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
@@ -68,9 +72,11 @@ class BillingUseCases {
       repository.getUsage(id, query);
   Future<BillingPayload> cancel(int id, bool atPeriodEnd) =>
       repository.cancelSubscription(id, atPeriodEnd);
-  Future<BillingPayload> invoice(int id) => repository.getInvoice(id);
-  Future<BillingPayload> invoices(int id, Map<String, dynamic> query) =>
-      repository.getInvoices(id, query);
+  Future<BillingInvoiceEntity> invoice(int id) => repository.getInvoice(id);
+  Future<BillingCursorPageEntity<BillingInvoiceEntity>> invoices(
+    int id,
+    BillingInvoiceQueryEntity query,
+  ) => repository.getInvoices(id, query);
   Future<BillingPayload> statement(int id, Map<String, dynamic> query) =>
       repository.getStatement(id, query);
   Future<BillingPayload> payments(int id, Map<String, dynamic> query) =>
@@ -79,7 +85,7 @@ class BillingUseCases {
       repository.getCreditNotes(id, query);
   Future<BillingPayload> refunds(int id, Map<String, dynamic> query) =>
       repository.getRefunds(id, query);
-  Future<BillingPayload> paymentMethods(int id) =>
+  Future<List<BillingPaymentMethodEntity>> paymentMethods(int id) =>
       repository.getPaymentMethods(id);
   Future<BillingPayload> recordPayment(
     int invoiceId,

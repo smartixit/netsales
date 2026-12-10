@@ -7,6 +7,7 @@ import 'package:netsales/features/billing/domain/entities/billing_account_entity
 import 'package:netsales/features/billing/domain/entities/billing_entitlement_feature_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_resource_quota_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
@@ -17,10 +18,7 @@ import 'package:netsales/features/billing/presentation/widgets/billing_overview_
 import 'package:netsales/features/billing/presentation/widgets/billing_plan_card.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_statement_currency_card.dart';
 
-Widget _harness({
-  required double width,
-  required Widget child,
-}) {
+Widget _harness({required double width, required Widget child}) {
   return ScreenUtilInit(
     designSize: const Size(375, 812),
     minTextAdapt: true,
@@ -32,10 +30,7 @@ Widget _harness({
           child: SizedBox(
             width: width,
             child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: child,
-              ),
+              child: Padding(padding: const EdgeInsets.all(12), child: child),
             ),
           ),
         ),
@@ -121,22 +116,25 @@ void main() {
               ),
               const SizedBox(height: 12),
               BillingOverviewDueInvoiceCard(
-                invoice: {
-                  'invoice_id': 42,
-                  'invoice_number': 'INV-0042',
-                  'status': 'OPEN',
-                  'status_label': 'مستحقة',
-                  'remaining': '66000.00',
-                  'paid': '10000.00',
-                  'pending_payment': '12000.00',
-                  'available_to_submit': '54000.00',
-                  'can_submit_payment': true,
-                  'currency': {
-                    'currency_id': 3,
-                    'code': 'YER',
-                    'decimal_places': 2,
-                  },
-                },
+                invoice: BillingInvoiceEntity(
+                  invoiceId: 42,
+                  invoiceNumber: 'INV-0042',
+                  billingAccountId: 8,
+                  status: 'OPEN',
+                  statusLabel: 'مستحقة',
+                  currency: currency,
+                  totalMinor: 7800000,
+                  paidMinor: 1000000,
+                  creditedMinor: 0,
+                  remainingMinor: 6600000,
+                  pendingPaymentMinor: 1200000,
+                  pendingPayment: '12000.00',
+                  availableToSubmitMinor: 5400000,
+                  availableToSubmit: '54000.00',
+                  canSubmitPayment: true,
+                  remaining: '66000.00',
+                  paid: '10000.00',
+                ),
                 currencyCode: 'YER',
                 decimalPlaces: 2,
                 canSubmitPayment: true,
@@ -266,14 +264,8 @@ void main() {
                   'current_version': {
                     'version_number': 2,
                     'features': [
-                      {
-                        'feature_key': 'max_pos',
-                        'name': 'نقاط البيع',
-                      },
-                      {
-                        'feature_key': 'max_members',
-                        'name': 'أعضاء الشبكة',
-                      },
+                      {'feature_key': 'max_pos', 'name': 'نقاط البيع'},
+                      {'feature_key': 'max_members', 'name': 'أعضاء الشبكة'},
                     ],
                     'prices': [
                       {

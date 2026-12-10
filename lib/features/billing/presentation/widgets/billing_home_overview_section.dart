@@ -27,19 +27,16 @@ class BillingHomeOverviewSection extends StatelessWidget {
     return Obx(() {
       final subscription = controller.currentSubscription;
       final invoice = controller.outstandingInvoice;
-      final rawInvoiceCurrency = invoice?['currency'];
-      final invoiceCurrency = rawInvoiceCurrency is Map
-          ? Map<String, dynamic>.from(rawInvoiceCurrency)
-          : const <String, dynamic>{};
       final invoiceCurrencyCode =
-          invoiceCurrency['code']?.toString() ?? account.defaultCurrency.code;
+          invoice?.currency.code ?? account.defaultCurrency.code;
       final invoiceDecimalPlaces =
-          (invoiceCurrency['decimal_places'] as num?)?.toInt() ??
+          invoice?.currency.decimalPlaces ??
           account.defaultCurrency.decimalPlaces;
-      final invoiceId = (invoice?['invoice_id'] as num?)?.toInt();
+      final invoiceId = invoice?.invoiceId;
       final quotaFeatures = controller.resourceQuotaFeatures;
-      final recentInvoices = controller.invoicesPage.items
-          .toList(growable: false);
+      final recentInvoices = controller.invoicesPage.items.toList(
+        growable: false,
+      );
 
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -48,25 +45,21 @@ class BillingHomeOverviewSection extends StatelessWidget {
             builder: (context, constraints) {
               final subscriptionCard = BillingOverviewSubscriptionCard(
                 subscription: subscription,
-                onOpenSubscription: () =>
-                    controller.selectWorkspaceTab(1),
+                onOpenSubscription: () => controller.selectWorkspaceTab(1),
               );
               final dueInvoiceCard = BillingOverviewDueInvoiceCard(
                 invoice: invoice,
                 currencyCode: invoiceCurrencyCode,
                 decimalPlaces: invoiceDecimalPlaces,
-                canSubmitPayment:
-                    controller.canSubmitOutstandingInvoicePayment,
+                canSubmitPayment: controller.canSubmitOutstandingInvoicePayment,
                 hasPendingPayment:
                     controller.hasPendingPaymentForOutstandingInvoice,
                 hasPaymentMethods: controller.paymentMethods.isNotEmpty,
                 isMutating: controller.isMutating.value,
                 onDetails: invoiceId == null
                     ? null
-                    : () => BillingDialogs.invoiceDetails(
-                        controller,
-                        invoiceId,
-                      ),
+                    : () =>
+                          BillingDialogs.invoiceDetails(controller, invoiceId),
                 onPay: invoice == null
                     ? null
                     : () => BillingDialogs.payInvoice(controller, invoice),
@@ -85,11 +78,7 @@ class BillingHomeOverviewSection extends StatelessWidget {
 
               return Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  subscriptionCard,
-                  AppSpacing.vMd,
-                  dueInvoiceCard,
-                ],
+                children: [subscriptionCard, AppSpacing.vMd, dueInvoiceCard],
               );
             },
           ),
@@ -103,13 +92,10 @@ class BillingHomeOverviewSection extends StatelessWidget {
                 invoices: recentInvoices,
               );
               final quickAccessSection = BillingOverviewQuickAccess(
-                onOpenSubscriptions: () =>
-                    controller.selectWorkspaceTab(1),
+                onOpenSubscriptions: () => controller.selectWorkspaceTab(1),
                 onOpenInvoices: () => controller.selectWorkspaceTab(2),
-                onOpenFinancialActivity: () =>
-                    controller.selectWorkspaceTab(3),
-                onOpenBillingAccount: () =>
-                    controller.selectWorkspaceTab(4),
+                onOpenFinancialActivity: () => controller.selectWorkspaceTab(3),
+                onOpenBillingAccount: () => controller.selectWorkspaceTab(4),
               );
 
               if (constraints.maxWidth >= AppBreakpoints.tabletMax) {

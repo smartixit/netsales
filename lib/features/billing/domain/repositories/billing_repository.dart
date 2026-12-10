@@ -4,6 +4,10 @@ import 'package:netsales/features/billing/domain/entities/billing_account_contac
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_cursor_page_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_invoice_query_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_payment_method_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
@@ -45,7 +49,10 @@ abstract interface class BillingRepository {
     String type,
     Map<String, dynamic> query,
   );
-  Future<BillingTrialEligibilityEntity> getTrialEligibility(int accountId, int priceId);
+  Future<BillingTrialEligibilityEntity> getTrialEligibility(
+    int accountId,
+    int priceId,
+  );
   Future<BillingPayload> purchase(int accountId, int priceId);
   Future<BillingPayload> getSubscriptions(
     int accountId,
@@ -64,8 +71,11 @@ abstract interface class BillingRepository {
     int subscriptionId,
     bool atPeriodEnd,
   );
-  Future<BillingPayload> getInvoice(int invoiceId);
-  Future<BillingPayload> getInvoices(int accountId, Map<String, dynamic> query);
+  Future<BillingInvoiceEntity> getInvoice(int invoiceId);
+  Future<BillingCursorPageEntity<BillingInvoiceEntity>> getInvoices(
+    int accountId,
+    BillingInvoiceQueryEntity query,
+  );
   Future<BillingPayload> getStatement(
     int accountId,
     Map<String, dynamic> query,
@@ -76,7 +86,7 @@ abstract interface class BillingRepository {
     Map<String, dynamic> query,
   );
   Future<BillingPayload> getRefunds(int accountId, Map<String, dynamic> query);
-  Future<BillingPayload> getPaymentMethods(int accountId);
+  Future<List<BillingPaymentMethodEntity>> getPaymentMethods(int accountId);
   Future<BillingPayload> recordPayment(
     int invoiceId,
     int paymentMethodId,

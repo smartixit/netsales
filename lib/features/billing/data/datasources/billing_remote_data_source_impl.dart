@@ -5,6 +5,7 @@ import 'package:netsales/core/constants/api_constants.dart';
 import 'package:netsales/core/models/api_response.dart';
 import 'package:netsales/core/services/api_service.dart';
 import 'package:netsales/features/billing/data/datasources/billing_remote_data_source.dart';
+import 'package:netsales/features/billing/data/models/billing_invoice_query_model.dart';
 
 class BillingRemoteDataSourceImpl implements BillingRemoteDataSource {
   const BillingRemoteDataSourceImpl();
@@ -237,10 +238,10 @@ class BillingRemoteDataSourceImpl implements BillingRemoteDataSource {
   @override
   Future<ApiResponse<Map<String, dynamic>>> getInvoices(
     int accountId,
-    Map<String, dynamic> query,
+    BillingInvoiceQueryModel query,
   ) => ApiService.instance.get(
     ApiConstants.billingAccountInvoices(accountId),
-    queryParameters: query,
+    queryParameters: query.toQueryParameters(),
     fromJson: _map,
   );
 

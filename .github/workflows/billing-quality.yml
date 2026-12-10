@@ -1,0 +1,76 @@
+name: Billing Center Quality Gate
+
+on:
+  pull_request:
+    branches:
+      - main
+    paths:
+      - 'lib/features/billing/**'
+      - 'test/billing/**'
+      - '.github/workflows/billing-quality.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: billing-quality-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  billing-quality:
+    name: Format, analyze and test billing workflows
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - name: Checkout pull request source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+          fetch-depth: 0
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.47.9'
+          cache: true
+
+      - name: Resolve locked dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Verify Dart formatting for changed sources
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          mapfile -t dart_files < <(
+            git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
+          )
+          if (( ${#dart_files[@]} > 0 )); then
+            dart format --output=none --set-exit-if-changed "${dart_files[@]}"
+          fi
+
+      - name: Analyze changed Dart sources
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          mapfile -t dart_files < <(
+            git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
+          )
+          if (( ${#dart_files[@]} > 0 )); then
+            flutter analyze --no-pub "${dart_files[@]}"
+          fi
+
+      - name: Test typed billing cursor page state
+        run: flutter test --no-pub test/billing/billing_entity_cursor_page_state_test.dart
+
+      - name: Test invoice and payment-method repository contracts
+        run: flutter test --no-pub test/billing/billing_invoice_repository_test.dart
+
+      - name: Test invoice selection invariants
+        run: flutter test --no-pub test/billing/billing_overview_selection_test.dart
+
+      - name: Test invoice overview responsiveness
+        run: flutter test --no-pub test/billing/billing_overview_responsiveness_test.dart --plain-name 'Billing overview cards fit'

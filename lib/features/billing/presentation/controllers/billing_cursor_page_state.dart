@@ -1,20 +1,37 @@
 import 'package:get/get.dart';
 
+/// Observable contract shared by legacy and typed billing collections.
+abstract interface class BillingCollectionPage<T> {
+  RxList<T> get items;
+  RxBool get isLoadingMore;
+  RxnString get loadMoreError;
+  RxBool get isLoadingFirstPage;
+  RxnString get firstPageError;
+  bool get hasMore;
+}
+
 /// Cursor-backed state for one independently pageable billing collection.
-class BillingCursorPageState {
+class BillingCursorPageState
+    implements BillingCollectionPage<Map<String, dynamic>> {
   BillingCursorPageState({required this.identityKey});
 
   final String identityKey;
+  @override
   final RxList<Map<String, dynamic>> items = <Map<String, dynamic>>[].obs;
+  @override
   final RxBool isLoadingMore = false.obs;
+  @override
   final RxnString loadMoreError = RxnString();
+  @override
   final RxBool isLoadingFirstPage = false.obs;
+  @override
   final RxnString firstPageError = RxnString();
   String? nextCursor;
   int _revision = 0;
   bool _hasLoadedFirstPage = false;
   final Set<String> _seenCursors = <String>{};
 
+  @override
   bool get hasMore => nextCursor != null && nextCursor!.isNotEmpty;
 
   bool get hasLoadedFirstPage => _hasLoadedFirstPage;
