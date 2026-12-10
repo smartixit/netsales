@@ -64,9 +64,18 @@ class BillingUseCases {
   ) => repository.getInvoices(id, query);
   Future<BillingPayload> statement(int id, Map<String, dynamic> query) =>
       repository.getStatement(id, query);
-  Future<BillingCursorPageEntity<BillingPaymentEntity>> payments(int id, BillingCollectionQueryEntity query) => repository.getPayments(id, query);
-  Future<BillingCursorPageEntity<BillingCreditNoteEntity>> creditNotes(int id, BillingCollectionQueryEntity query) => repository.getCreditNotes(id, query);
-  Future<BillingCursorPageEntity<BillingRefundEntity>> refunds(int id, BillingCollectionQueryEntity query) => repository.getRefunds(id, query);
+  Future<BillingCursorPageEntity<BillingPaymentEntity>> payments(
+    int id,
+    BillingCollectionQueryEntity query,
+  ) => repository.getPayments(id, query);
+  Future<BillingCursorPageEntity<BillingCreditNoteEntity>> creditNotes(
+    int id,
+    BillingCollectionQueryEntity query,
+  ) => repository.getCreditNotes(id, query);
+  Future<BillingCursorPageEntity<BillingRefundEntity>> refunds(
+    int id,
+    BillingCollectionQueryEntity query,
+  ) => repository.getRefunds(id, query);
   Future<List<BillingPaymentMethodEntity>> paymentMethods(int id) =>
       repository.getPaymentMethods(id);
   Future<BillingPayload> recordPayment(
