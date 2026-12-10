@@ -9,45 +9,46 @@ void main() {
     test(
       'maps payment resources and serializes typed collection query',
       () async {
-      final remote = _FinancialActivityRemoteDataSource(
-        paymentsResponse: _pageResponse([
-          {
-            'payment_id': 11,
-            'payment_reference': 'PAY-0011',
-            'invoice_id': 21,
-            'billing_account_id': 3,
-            'currency': _currency(),
-            'amount_minor': 12500,
-            'amount': '125.00',
-            'status': 'verified',
-            'status_label': 'تم الاعتماد',
-          },
-        ]),
-      );
+        final remote = _FinancialActivityRemoteDataSource(
+          paymentsResponse: _pageResponse([
+            {
+              'payment_id': 11,
+              'payment_reference': 'PAY-0011',
+              'invoice_id': 21,
+              'billing_account_id': 3,
+              'currency': _currency(),
+              'amount_minor': 12500,
+              'amount': '125.00',
+              'status': 'verified',
+              'status_label': 'تم الاعتماد',
+            },
+          ]),
+        );
 
-      final page = await BillingRepositoryImpl(remote).getPayments(
-        3,
-        const BillingCollectionQueryEntity(
-          perPage: 40,
-          cursor: 'payments-next',
-          search: 'PAY-0011',
-          status: 'verified',
-        ),
-      );
+        final page = await BillingRepositoryImpl(remote).getPayments(
+          3,
+          const BillingCollectionQueryEntity(
+            perPage: 40,
+            cursor: 'payments-next',
+            search: 'PAY-0011',
+            status: 'verified',
+          ),
+        );
 
-      expect(remote.paymentsAccountId, 3);
-      expect(remote.paymentsQuery, {
-        'per_page': 40,
-        'cursor': 'payments-next',
-        'search': 'PAY-0011',
-        'status': 'verified',
-      });
-      expect(page.items, hasLength(1));
-      expect(page.items.single.paymentId, 11);
-      expect(page.items.single.statusLabel, 'تم الاعتماد');
-      expect(page.items.single.currency.code, 'YER');
-      expect(page.nextCursor, 'payments-cursor-2');
-    });
+        expect(remote.paymentsAccountId, 3);
+        expect(remote.paymentsQuery, {
+          'per_page': 40,
+          'cursor': 'payments-next',
+          'search': 'PAY-0011',
+          'status': 'verified',
+        });
+        expect(page.items, hasLength(1));
+        expect(page.items.single.paymentId, 11);
+        expect(page.items.single.statusLabel, 'تم الاعتماد');
+        expect(page.items.single.currency.code, 'YER');
+        expect(page.nextCursor, 'payments-cursor-2');
+      },
+    );
 
     test('maps credit note resources into typed domain records', () async {
       final remote = _FinancialActivityRemoteDataSource(
@@ -75,10 +76,7 @@ void main() {
         const BillingCollectionQueryEntity(search: 'CN-0031'),
       );
 
-      expect(remote.creditNotesQuery, {
-        'per_page': 25,
-        'search': 'CN-0031',
-      });
+      expect(remote.creditNotesQuery, {'per_page': 25, 'search': 'CN-0031'});
       expect(page.items, hasLength(1));
       expect(page.items.single.creditNoteId, 31);
       expect(page.items.single.total, '250.00');
@@ -111,10 +109,7 @@ void main() {
         remote,
       ).getRefunds(3, const BillingCollectionQueryEntity(status: 'COMPLETED'));
 
-      expect(remote.refundsQuery, {
-        'per_page': 25,
-        'status': 'COMPLETED',
-      });
+      expect(remote.refundsQuery, {'per_page': 25, 'status': 'COMPLETED'});
       expect(page.items, hasLength(1));
       expect(page.items.single.refundId, 41);
       expect(page.items.single.paymentReference, 'PAY-0011');
