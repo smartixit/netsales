@@ -22,9 +22,7 @@ class BillingUsageAggregateModel extends BillingUsageAggregateEntity {
     final meter = BillingModelValues.map(json['meter']);
     final currency = BillingModelValues.map(json['currency']);
     return BillingUsageAggregateModel(
-      usageAggregateId: BillingModelValues.integer(
-        json['usage_aggregate_id'],
-      ),
+      usageAggregateId: BillingModelValues.integer(json['usage_aggregate_id']),
       meterKey: BillingModelValues.requiredString(
         meter['meter_key'] ?? json['meter_key'],
       ),
