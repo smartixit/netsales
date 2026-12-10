@@ -8,6 +8,10 @@ import 'package:netsales/features/billing/domain/entities/billing_entitlement_fe
 import 'package:netsales/features/billing/domain/entities/billing_resource_quota_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_subscription_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_plan_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_plan_price_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_plan_feature_entity.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
@@ -104,14 +108,18 @@ void main() {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               BillingOverviewSubscriptionCard(
-                subscription: {
-                  'billing_subscription_id': 74,
-                  'status': 'ACTIVE',
-                  'status_label': 'نشط',
-                  'current_period_start': '2026-12-01',
-                  'current_period_end': '2027-01-01',
-                  'plan': {'name': 'Growth', 'plan_key': 'growth'},
-                },
+                subscription: BillingSubscriptionEntity(
+                  billingSubscriptionId: 74,
+                  billingAccountId: 8,
+                  planId: 4,
+                  priceId: 13,
+                  status: 'ACTIVE',
+                  statusLabel: 'نشط',
+                  currentPeriodStart: '2026-12-01',
+                  currentPeriodEnd: '2027-01-01',
+                  planName: 'Growth',
+                  planKey: 'growth',
+                ),
                 onOpenSubscription: () {},
               ),
               const SizedBox(height: 12),
@@ -255,48 +263,51 @@ void main() {
               ),
               const SizedBox(height: 16),
               BillingPlanCard(
-                plan: {
-                  'plan_id': 4,
-                  'plan_key': 'growth',
-                  'name': 'Growth',
-                  'description': 'خطة تشغيلية متقدمة للشبكات.',
-                  'is_active': true,
-                  'current_version': {
-                    'version_number': 2,
-                    'features': [
-                      {'feature_key': 'max_pos', 'name': 'نقاط البيع'},
-                      {'feature_key': 'max_members', 'name': 'أعضاء الشبكة'},
-                    ],
-                    'prices': [
-                      {
-                        'price_id': 13,
-                        'unit_amount': '66000.00',
-                        'unit_amount_minor': 6600000,
-                        'billing_interval': 'MONTH',
-                        'billing_interval_label': 'شهري',
-                        'is_active': true,
-                        'currency': {
-                          'currency_id': 3,
-                          'code': 'YER',
-                          'decimal_places': 2,
-                        },
-                      },
-                      {
-                        'price_id': 14,
-                        'unit_amount': '66.00',
-                        'unit_amount_minor': 6600,
-                        'billing_interval': 'MONTH',
-                        'billing_interval_label': 'Monthly',
-                        'is_active': true,
-                        'currency': {
-                          'currency_id': 4,
-                          'code': 'USD',
-                          'decimal_places': 2,
-                        },
-                      },
-                    ],
-                  },
-                },
+                plan: BillingPlanEntity(
+                  planId: 4,
+                  planKey: 'growth',
+                  name: 'Growth',
+                  description: 'خطة تشغيلية متقدمة للشبكات.',
+                  isActive: true,
+                  versionNumber: 2,
+                  features: const [
+                    BillingPlanFeatureEntity(
+                      featureKey: 'max_pos',
+                      name: 'نقاط البيع',
+                      featureType: 'QUOTA',
+                    ),
+                    BillingPlanFeatureEntity(
+                      featureKey: 'max_members',
+                      name: 'أعضاء الشبكة',
+                      featureType: 'QUOTA',
+                    ),
+                  ],
+                  prices: [
+                    BillingPlanPriceEntity(
+                      priceId: 13,
+                      currency: currency,
+                      unitAmount: '66000.00',
+                      unitAmountMinor: 6600000,
+                      billingInterval: 'MONTH',
+                      billingIntervalLabel: 'شهري',
+                      isActive: true,
+                    ),
+                    BillingPlanPriceEntity(
+                      priceId: 14,
+                      currency: const BillingCurrencyEntity(
+                        currencyId: 4,
+                        code: 'USD',
+                        name: 'US Dollar',
+                        decimalPlaces: 2,
+                      ),
+                      unitAmount: '66.00',
+                      unitAmountMinor: 6600,
+                      billingInterval: 'MONTH',
+                      billingIntervalLabel: 'Monthly',
+                      isActive: true,
+                    ),
+                  ],
+                ),
                 currencyId: 3,
                 isMutating: false,
                 onSelectPrice: (_) {},
