@@ -107,10 +107,9 @@ void main() {
         ]),
       );
 
-      final page = await BillingRepositoryImpl(remote).getRefunds(
-        3,
-        const BillingCollectionQueryEntity(status: 'COMPLETED'),
-      );
+      final page = await BillingRepositoryImpl(
+        remote,
+      ).getRefunds(3, const BillingCollectionQueryEntity(status: 'COMPLETED'));
 
       expect(remote.refundsQuery, {
         'per_page': 25,
@@ -128,19 +127,18 @@ void main() {
 
 ApiResponse<Map<String, dynamic>> _pageResponse(
   List<Map<String, dynamic>> rows,
-) =>
-    ApiResponse<Map<String, dynamic>>(
-      success: true,
-      message: 'تم تحميل السجلات.',
-      data: {
-        'data': {
-          'data': rows,
-          'links': {
-            'next': '/api/v1/billing/financial-activity?cursor=payments-cursor-2',
-          },
-        },
+) => ApiResponse<Map<String, dynamic>>(
+  success: true,
+  message: 'تم تحميل السجلات.',
+  data: {
+    'data': {
+      'data': rows,
+      'links': {
+        'next': '/api/v1/billing/financial-activity?cursor=payments-cursor-2',
       },
-    );
+    },
+  },
+);
 
 Map<String, dynamic> _currency() => {
   'currency_id': 1,
@@ -195,5 +193,6 @@ class _FinancialActivityRemoteDataSource implements BillingRemoteDataSource {
   }
 
   @override
-  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+  dynamic noSuchMethod(Invocation invocation) =>
+      super.noSuchMethod(invocation);
 }
