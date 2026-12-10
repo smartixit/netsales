@@ -31,13 +31,13 @@ class BillingPlanCard extends StatelessWidget {
     final colors = AppColors.of(context);
     final List<BillingPlanPriceEntity> prices = plan.isActive
         ? plan.prices
-            .where(
-              (price) =>
-                  price.isActive &&
-                  currencyId != null &&
-                  price.currency.currencyId == currencyId,
-            )
-            .toList(growable: false)
+              .where(
+                (price) =>
+                    price.isActive &&
+                    currencyId != null &&
+                    price.currency.currencyId == currencyId,
+              )
+              .toList(growable: false)
         : const <BillingPlanPriceEntity>[];
     final features = plan.features;
 
@@ -55,10 +55,7 @@ class BillingPlanCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Text(
-                        plan.name,
-                        style: AppTypography.titleMedium,
-                      ),
+                      child: Text(plan.name, style: AppTypography.titleMedium),
                     ),
                     CustomStatusBadge(
                       label: plan.isActive ? 'منشورة' : 'غير نشطة',
