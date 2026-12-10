@@ -479,12 +479,8 @@ class BillingDialogs {
               Text(
                 'الحالة: ${subscription.statusLabel ?? subscription.status}',
               ),
-              Text(
-                'بداية الفترة: ${subscription.currentPeriodStart ?? '—'}',
-              ),
-              Text(
-                'نهاية الفترة: ${subscription.currentPeriodEnd ?? '—'}',
-              ),
+              Text('بداية الفترة: ${subscription.currentPeriodStart ?? '—'}'),
+              Text('نهاية الفترة: ${subscription.currentPeriodEnd ?? '—'}'),
               if (detail.trialPolicy != null) ...[
                 const SizedBox(height: 8),
                 BillingTrialPolicySummary(trial: detail.trialPolicy!),
@@ -576,62 +572,57 @@ class BillingDialogs {
               const SizedBox(height: 16),
               CustomDocumentTimeline(
                 title: 'تاريخ الاشتراك والأحداث',
-                nodes: List.generate(
-                  controller.chronologicalEventRows.length,
-                  (index) {
-                    final event = controller.chronologicalEventRows[index];
-                    final eventKind = event.typedEventType;
-                    final fromStatus = event.fromStatus?.trim();
-                    final toStatus = event.toStatus?.trim();
-                    final fromStatusLabel =
-                        fromStatus == null || fromStatus.isEmpty
-                        ? null
-                        : EnumPresentationRegistry.resolveBillingStatus(
-                            BillingStatus.fromWire(fromStatus),
-                          ).label;
-                    final toStatusLabel =
-                        toStatus == null || toStatus.isEmpty
-                        ? null
-                        : EnumPresentationRegistry.resolveBillingStatus(
-                            BillingStatus.fromWire(toStatus),
-                          ).label;
-                    final transition = [
-                      ?fromStatusLabel,
-                      ?toStatusLabel,
-                    ].join('  ←  ');
-                    final isCancellation =
-                        eventKind ==
-                            BillingSubscriptionEventType.cancellationScheduled ||
-                        eventKind ==
-                            BillingSubscriptionEventType.subscriptionCanceled ||
-                        eventKind ==
-                            BillingSubscriptionEventType
-                                .subscriptionCanceledAtPeriodEnd;
-                    final isActivation =
-                        toStatus == 'ACTIVE' || toStatus == 'TRIALING';
+                nodes: List.generate(controller.chronologicalEventRows.length, (
+                  index,
+                ) {
+                  final event = controller.chronologicalEventRows[index];
+                  final eventKind = event.typedEventType;
+                  final fromStatus = event.fromStatus?.trim();
+                  final toStatus = event.toStatus?.trim();
+                  final fromStatusLabel =
+                      fromStatus == null || fromStatus.isEmpty
+                      ? null
+                      : EnumPresentationRegistry.resolveBillingStatus(
+                          BillingStatus.fromWire(fromStatus),
+                        ).label;
+                  final toStatusLabel = toStatus == null || toStatus.isEmpty
+                      ? null
+                      : EnumPresentationRegistry.resolveBillingStatus(
+                          BillingStatus.fromWire(toStatus),
+                        ).label;
+                  final transition = [
+                    ?fromStatusLabel,
+                    ?toStatusLabel,
+                  ].join('  ←  ');
+                  final isCancellation =
+                      eventKind ==
+                          BillingSubscriptionEventType.cancellationScheduled ||
+                      eventKind ==
+                          BillingSubscriptionEventType.subscriptionCanceled ||
+                      eventKind ==
+                          BillingSubscriptionEventType
+                              .subscriptionCanceledAtPeriodEnd;
+                  final isActivation =
+                      toStatus == 'ACTIVE' || toStatus == 'TRIALING';
 
-                    return DocumentTimelineNodeData(
-                      title:
-                          EnumPresentationRegistry
-                              .resolveBillingSubscriptionEventType(
-                                eventKind,
-                                rawValue: event.eventType,
-                              )
-                              .label,
-                      subtitle: transition,
-                      timestamp: event.occurredAt,
-                      icon: isCancellation
-                          ? Icons.event_busy_outlined
-                          : isActivation
-                          ? Icons.verified_outlined
-                          : Icons.history_rounded,
-                      isCompleted: true,
-                      isLast:
-                          index ==
-                          controller.chronologicalEventRows.length - 1,
-                    );
-                  },
-                ),
+                  return DocumentTimelineNodeData(
+                    title:
+                        EnumPresentationRegistry.resolveBillingSubscriptionEventType(
+                          eventKind,
+                          rawValue: event.eventType,
+                        ).label,
+                    subtitle: transition,
+                    timestamp: event.occurredAt,
+                    icon: isCancellation
+                        ? Icons.event_busy_outlined
+                        : isActivation
+                        ? Icons.verified_outlined
+                        : Icons.history_rounded,
+                    isCompleted: true,
+                    isLast:
+                        index == controller.chronologicalEventRows.length - 1,
+                  );
+                }),
               ),
               if (controller.eventRows.isEmpty)
                 const Padding(
