@@ -10,6 +10,10 @@ import 'package:netsales/features/billing/domain/usecases/get_billing_subscripti
 import 'package:netsales/features/billing/domain/usecases/get_billing_subscription_details_use_case.dart';
 import 'package:netsales/features/billing/domain/usecases/get_billing_subscription_events_use_case.dart';
 import 'package:netsales/features/billing/domain/usecases/get_billing_usage_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_entitlements_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_trial_eligibility_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/purchase_billing_subscription_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/cancel_billing_subscription_use_case.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 
 BillingInvoiceEntity _invoice({
@@ -50,6 +54,10 @@ void main() {
       getSubscriptionDetails: GetBillingSubscriptionDetailsUseCase(repository),
       getSubscriptionEvents: GetBillingSubscriptionEventsUseCase(repository),
       getUsage: GetBillingUsageUseCase(repository),
+      getEntitlements: GetBillingEntitlementsUseCase(repository),
+      getTrialEligibility: GetBillingTrialEligibilityUseCase(repository),
+      purchaseSubscription: PurchaseBillingSubscriptionUseCase(repository),
+      cancelSubscription: CancelBillingSubscriptionUseCase(repository),
       networkId: () => 5,
     );
   });
