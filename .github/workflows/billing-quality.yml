@@ -69,8 +69,14 @@ jobs:
       - name: Test invoice and payment-method repository contracts
         run: flutter test --no-pub test/billing/billing_invoice_repository_test.dart
 
+      - name: Test subscription and plan repository contracts
+        run: flutter test --no-pub test/billing/billing_subscription_plan_repository_test.dart
+
       - name: Test invoice selection invariants
         run: flutter test --no-pub test/billing/billing_overview_selection_test.dart
 
       - name: Test invoice overview responsiveness
         run: flutter test --no-pub test/billing/billing_overview_responsiveness_test.dart --plain-name 'Billing overview cards fit'
+
+      - name: Test plan card responsiveness
+        run: flutter test --no-pub test/billing/billing_overview_responsiveness_test.dart --plain-name 'Account profile and plan cards fit'
