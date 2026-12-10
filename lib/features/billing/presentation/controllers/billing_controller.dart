@@ -25,6 +25,11 @@ import 'package:netsales/features/billing/domain/entities/billing_payment_method
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_plans_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_subscriptions_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_subscription_details_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_subscription_events_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_usage_use_case.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_cursor_page_state.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_entity_cursor_page_state.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
@@ -34,11 +39,21 @@ import 'package:netsales/widgets/toasts/custom_snackbar.dart';
 class BillingController extends GetxController {
   BillingController({
     required this.useCases,
+    required this.getPlans,
+    required this.getSubscriptions,
+    required this.getSubscriptionDetails,
+    required this.getSubscriptionEvents,
+    required this.getUsage,
     required this.networkId,
     this.networkIdSignal,
   });
 
   final BillingUseCases useCases;
+  final GetBillingPlansUseCase getPlans;
+  final GetBillingSubscriptionsUseCase getSubscriptions;
+  final GetBillingSubscriptionDetailsUseCase getSubscriptionDetails;
+  final GetBillingSubscriptionEventsUseCase getSubscriptionEvents;
+  final GetBillingUsageUseCase getUsage;
   final int? Function() networkId;
   final RxnInt? networkIdSignal;
   Worker? _networkWorker;
@@ -363,7 +378,7 @@ class BillingController extends GetxController {
   Future<void> refreshPlans() => _refreshEntityCollection<BillingPlanEntity>(
     page: plansPage,
     filter: plansFilter,
-    fetchPage: (query) => useCases.plans(selectedAccountId.value!, query),
+    fetchPage: (query) => getPlans(selectedAccountId.value!, query),
     fallback: 'تعذر تحديث الخطط المطابقة.',
   );
   Future<void> refreshSubscriptions() =>
@@ -371,7 +386,7 @@ class BillingController extends GetxController {
         page: subscriptionsPage,
         filter: subscriptionsFilter,
         fetchPage: (query) =>
-            useCases.subscriptions(selectedAccountId.value!, query),
+            getSubscriptions(selectedAccountId.value!, query),
         fallback: 'تعذر تحديث الاشتراكات المطابقة.',
       );
   BillingInvoiceQueryEntity _invoiceQuery({String? cursor}) =>
@@ -986,7 +1001,7 @@ class BillingController extends GetxController {
     if (accountId == null) return Future<void>.value();
     return _loadMoreEntityPage<BillingPlanEntity>(
       state: plansPage,
-      fetchPage: (query) => useCases.plans(
+      fetchPage: (query) => getPlans(
         accountId,
         BillingCollectionQueryEntity(
           perPage: query.perPage,
@@ -1004,7 +1019,7 @@ class BillingController extends GetxController {
     if (accountId == null) return Future<void>.value();
     return _loadMoreEntityPage<BillingSubscriptionEntity>(
       state: subscriptionsPage,
-      fetchPage: (query) => useCases.subscriptions(
+      fetchPage: (query) => getSubscriptions(
         accountId,
         BillingCollectionQueryEntity(
           perPage: query.perPage,
@@ -1176,8 +1191,8 @@ class BillingController extends GetxController {
 
     try {
       final values = await Future.wait<Object>([
-        useCases.subscription(id),
-        useCases.usage(id, const BillingCollectionQueryEntity(perPage: 30)),
+        getSubscriptionDetails(id),
+        getUsage(id, const BillingCollectionQueryEntity(perPage: 30)),
       ]);
       if (detailsRevision != _detailsRevision ||
           id != _detailsSubscriptionId ||
@@ -1211,7 +1226,7 @@ class BillingController extends GetxController {
     return _loadMoreEntityPage<BillingSubscriptionEventEntity>(
       state: eventsPage,
       perPage: 30,
-      fetchPage: (query) => useCases.events(id, query),
+      fetchPage: (query) => getSubscriptionEvents(id, query),
       fallback: 'تعذر تحميل بقية أحداث الاشتراك.',
       additionalGuard: () =>
           detailsRevision == _detailsRevision && id == _detailsSubscriptionId,
@@ -1225,7 +1240,7 @@ class BillingController extends GetxController {
     return _loadMoreEntityPage<BillingUsageAggregateEntity>(
       state: usagePage,
       perPage: 30,
-      fetchPage: (query) => useCases.usage(id, query),
+      fetchPage: (query) => getUsage(id, query),
       fallback: 'تعذر تحميل بقية سجلات الاستخدام.',
       additionalGuard: () =>
           detailsRevision == _detailsRevision && id == _detailsSubscriptionId,
