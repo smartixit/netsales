@@ -5,6 +5,7 @@ import 'package:netsales/core/presentation/enums/semantic_tone.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
 import 'package:netsales/features/billing/domain/entities/billing_plan_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_plan_price_entity.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_plan_price_option_tile.dart';
 import 'package:netsales/widgets/badges/custom_status_badge.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
@@ -28,7 +29,7 @@ class BillingPlanCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final prices = plan.isActive
+    final List<BillingPlanPriceEntity> prices = plan.isActive
         ? plan.prices
             .where(
               (price) =>
@@ -37,7 +38,7 @@ class BillingPlanCard extends StatelessWidget {
                   price.currency.currencyId == currencyId,
             )
             .toList(growable: false)
-        : const [];
+        : const <BillingPlanPriceEntity>[];
     final features = plan.features;
 
     return CustomSurfaceCard(
