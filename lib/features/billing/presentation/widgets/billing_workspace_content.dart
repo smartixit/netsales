@@ -85,26 +85,18 @@ class BillingWorkspaceContent extends StatelessWidget {
                       padding: EdgeInsets.only(bottom: AppSpacing.xxl),
                       children: [
                         if (account == null)
-                          BillingAccountCreationSection(
-                            controller: controller,
-                          )
+                          BillingAccountCreationSection(controller: controller)
                         else if (selectedTab == 0)
                           BillingHomeOverviewSection(
                             controller: controller,
                             account: account,
                           )
                         else if (selectedTab == 1) ...[
-                          BillingSubscriptionSection(
-                            controller: controller,
-                          ),
+                          BillingSubscriptionSection(controller: controller),
                           AppSpacing.vSm,
-                          BillingEntitlementsSection(
-                            controller: controller,
-                          ),
+                          BillingEntitlementsSection(controller: controller),
                           AppSpacing.vSm,
-                          BillingPlanSection(
-                            controller: controller,
-                          ),
+                          BillingPlanSection(controller: controller),
                         ] else if (selectedTab == 2)
                           BillingInvoiceSection(controller: controller)
                         else if (selectedTab == 3) ...[
