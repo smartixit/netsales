@@ -253,12 +253,14 @@ class BillingController extends GetxController {
   Map<String, dynamic> _page(BillingPayload payload) => _object(payload);
 
   void _invalidateAccountPages({required bool clearItems}) {
-    for (final page in [paymentsPage, creditNotesPage, refundsPage]) {
-      if (clearItems) {
-        page.reset();
-      } else {
-        page.beginRefresh();
-      }
+    if (clearItems) {
+      paymentsPage.reset();
+      creditNotesPage.reset();
+      refundsPage.reset();
+    } else {
+      paymentsPage.beginRefresh();
+      creditNotesPage.beginRefresh();
+      refundsPage.beginRefresh();
     }
     if (clearItems) {
       plansPage.reset();
