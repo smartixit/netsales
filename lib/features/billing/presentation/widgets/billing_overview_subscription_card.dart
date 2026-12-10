@@ -3,6 +3,7 @@ import 'package:netsales/core/constants/app_radius.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_subscription_entity.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_status_badge.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/cards/custom_surface_card.dart';
@@ -14,22 +15,18 @@ class BillingOverviewSubscriptionCard extends StatelessWidget {
     super.key,
   });
 
-  final Map<String, dynamic>? subscription;
+  final BillingSubscriptionEntity? subscription;
   final VoidCallback onOpenSubscription;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final rawPlan = subscription?['plan'];
-    final plan = rawPlan is Map
-        ? Map<String, dynamic>.from(rawPlan)
-        : const <String, dynamic>{};
-    final planName = plan['name']?.toString() ?? 'اشتراك NetSales';
-    final planKey = plan['plan_key']?.toString();
-    final periodStart = subscription?['current_period_start']?.toString();
-    final periodEnd = subscription?['current_period_end']?.toString();
+    final planName = subscription?.planName ?? 'اشتراك NetSales';
+    final planKey = subscription?.planKey;
+    final periodStart = subscription?.currentPeriodStart;
+    final periodEnd = subscription?.currentPeriodEnd;
     final subscriptionNumber =
-        subscription?['billing_subscription_id']?.toString();
+        subscription?.billingSubscriptionId.toString();
 
     return CustomSurfaceCard(
       padding: EdgeInsets.zero,
@@ -90,9 +87,8 @@ class BillingOverviewSubscriptionCard extends StatelessWidget {
                       ),
                       if (subscription != null)
                         BillingStatusBadge(
-                          status: subscription?['status']?.toString(),
-                          serverLabel:
-                              subscription?['status_label']?.toString(),
+                          status: subscription!.status,
+                          serverLabel: subscription!.statusLabel,
                           compact: true,
                         )
                       else
@@ -154,103 +150,39 @@ class BillingOverviewSubscriptionCard extends StatelessWidget {
                       spacing: AppSpacing.xxl,
                       runSpacing: AppSpacing.md,
                       children: [
-                        SizedBox(
-                          width: 132,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'بداية الفترة الحالية',
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.62),
-                                ),
-                              ),
-                              AppSpacing.vXxs,
-                              Text(
-                                periodStart?.isNotEmpty == true
-                                    ? periodStart!
-                                    : '—',
-                                textDirection: TextDirection.ltr,
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
+                        _SubscriptionValue(
+                          label: 'بداية الفترة الحالية',
+                          value: periodStart,
                         ),
-                        SizedBox(
-                          width: 132,
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'نهاية الفترة الحالية',
-                                style: AppTypography.labelSmall.copyWith(
-                                  color: Colors.white.withValues(alpha: 0.62),
-                                ),
-                              ),
-                              AppSpacing.vXxs,
-                              Text(
-                                periodEnd?.isNotEmpty == true ? periodEnd! : '—',
-                                textDirection: TextDirection.ltr,
-                                style: AppTypography.bodySmall.copyWith(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
+                        _SubscriptionValue(
+                          label: 'نهاية الفترة الحالية',
+                          value: periodEnd,
                         ),
                         if (subscriptionNumber != null)
-                          SizedBox(
-                            width: 132,
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'رقم الاشتراك',
-                                  style: AppTypography.labelSmall.copyWith(
-                                    color: Colors.white.withValues(alpha: 0.62),
-                                  ),
-                                ),
-                                AppSpacing.vXxs,
-                                Text(
-                                  subscriptionNumber,
-                                  textDirection: TextDirection.ltr,
-                                  style: AppTypography.bodySmall.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
+                          _SubscriptionValue(
+                            label: 'رقم الاشتراك',
+                            value: subscriptionNumber,
                           ),
                       ],
                     ),
-                  if (subscription?['trial_end'] != null ||
-                      subscription?['grace_period_ends_at'] != null ||
-                      subscription?['cancel_at_period_end'] == true) ...[
+                  if (subscription?.trialEnd != null ||
+                      subscription?.gracePeriodEndsAt != null ||
+                      subscription?.cancelAtPeriodEnd == true) ...[
                     AppSpacing.vMd,
                     Wrap(
                       spacing: AppSpacing.md,
                       runSpacing: AppSpacing.xs,
                       children: [
-                        if (subscription?['trial_end'] != null)
-                          Text(
-                            'نهاية التجربة: ${subscription?['trial_end']}',
-                            style: AppTypography.caption.copyWith(
-                              color: Colors.white.withValues(alpha: 0.82),
-                            ),
+                        if (subscription?.trialEnd != null)
+                          _LifecycleLabel(
+                            text: 'نهاية التجربة: ${subscription!.trialEnd}',
                           ),
-                        if (subscription?['grace_period_ends_at'] != null)
-                          Text(
-                            'نهاية مهلة السماح: ${subscription?['grace_period_ends_at']}',
-                            style: AppTypography.caption.copyWith(
-                              color: Colors.white.withValues(alpha: 0.82),
-                            ),
+                        if (subscription?.gracePeriodEndsAt != null)
+                          _LifecycleLabel(
+                            text:
+                                'نهاية مهلة السماح: ${subscription!.gracePeriodEndsAt}',
                           ),
-                        if (subscription?['cancel_at_period_end'] == true)
+                        if (subscription?.cancelAtPeriodEnd == true)
                           Text(
                             'الإلغاء مجدول عند نهاية الفترة الحالية',
                             style: AppTypography.caption.copyWith(
@@ -282,4 +214,52 @@ class BillingOverviewSubscriptionCard extends StatelessWidget {
       ),
     );
   }
+}
+
+class _SubscriptionValue extends StatelessWidget {
+  const _SubscriptionValue({required this.label, required this.value});
+
+  final String label;
+  final String? value;
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      width: 132,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: AppTypography.labelSmall.copyWith(
+              color: Colors.white.withValues(alpha: 0.62),
+            ),
+          ),
+          AppSpacing.vXxs,
+          Text(
+            value?.isNotEmpty == true ? value! : '—',
+            textDirection: TextDirection.ltr,
+            style: AppTypography.bodySmall.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _LifecycleLabel extends StatelessWidget {
+  const _LifecycleLabel({required this.text});
+
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: AppTypography.caption.copyWith(
+      color: Colors.white.withValues(alpha: 0.82),
+    ),
+  );
 }
