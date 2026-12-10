@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
-import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
+import 'package:netsales/core/themes/app_breakpoints.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_account_creation_section.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_account_profile_section.dart';
@@ -26,8 +26,6 @@ class BillingWorkspaceContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-
     return Obx(() {
       if (controller.isLoading.value && controller.account.value == null) {
         return const CustomStateView.loading(
