@@ -92,9 +92,15 @@ class BillingController extends GetxController {
   final invoicesPage = BillingEntityCursorPage<BillingInvoiceEntity>(
     identityOf: (invoice) => invoice.invoiceId,
   );
-  final paymentsPage = BillingEntityCursorPage<BillingPaymentEntity>(identityOf: (item) => item.paymentId);
-  final creditNotesPage = BillingEntityCursorPage<BillingCreditNoteEntity>(identityOf: (item) => item.creditNoteId);
-  final refundsPage = BillingEntityCursorPage<BillingRefundEntity>(identityOf: (item) => item.refundId);
+  final paymentsPage = BillingEntityCursorPage<BillingPaymentEntity>(
+    identityOf: (item) => item.paymentId,
+  );
+  final creditNotesPage = BillingEntityCursorPage<BillingCreditNoteEntity>(
+    identityOf: (item) => item.creditNoteId,
+  );
+  final refundsPage = BillingEntityCursorPage<BillingRefundEntity>(
+    identityOf: (item) => item.refundId,
+  );
 
   final plansFilter = CustomCollectionFilterState();
   final subscriptionsFilter = CustomCollectionFilterState(
@@ -397,9 +403,27 @@ class BillingController extends GetxController {
     }
   }
 
-  Future<void> refreshPayments() => _refreshEntityCollection<BillingPaymentEntity>(page: paymentsPage, filter: paymentsFilter, fetchPage: (query) => useCases.payments(selectedAccountId.value!, query), fallback: 'تعذر تحديث المدفوعات المطابقة.');
-  Future<void> refreshCreditNotes() => _refreshEntityCollection<BillingCreditNoteEntity>(page: creditNotesPage, filter: creditNotesFilter, fetchPage: (query) => useCases.creditNotes(selectedAccountId.value!, query), fallback: 'تعذر تحديث الإشعارات الدائنة المطابقة.');
-  Future<void> refreshRefunds() => _refreshEntityCollection<BillingRefundEntity>(page: refundsPage, filter: refundsFilter, fetchPage: (query) => useCases.refunds(selectedAccountId.value!, query), fallback: 'تعذر تحديث الاستردادات المطابقة.');
+  Future<void> refreshPayments() =>
+      _refreshEntityCollection<BillingPaymentEntity>(
+        page: paymentsPage,
+        filter: paymentsFilter,
+        fetchPage: (query) => useCases.payments(selectedAccountId.value!, query),
+        fallback: 'تعذر تحديث المدفوعات المطابقة.',
+      );
+  Future<void> refreshCreditNotes() =>
+      _refreshEntityCollection<BillingCreditNoteEntity>(
+        page: creditNotesPage,
+        filter: creditNotesFilter,
+        fetchPage: (query) => useCases.creditNotes(selectedAccountId.value!, query),
+        fallback: 'تعذر تحديث الإشعارات الدائنة المطابقة.',
+      );
+  Future<void> refreshRefunds() =>
+      _refreshEntityCollection<BillingRefundEntity>(
+        page: refundsPage,
+        filter: refundsFilter,
+        fetchPage: (query) => useCases.refunds(selectedAccountId.value!, query),
+        fallback: 'تعذر تحديث الاستردادات المطابقة.',
+      );
 
   void _clearSubscriptionDetails() {
     _detailsRevision++;
