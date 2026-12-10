@@ -218,17 +218,6 @@ class BillingController extends GetxController {
     refundsPage,
   ];
 
-  List<Map<String, dynamic>> _rowsFromValue(dynamic value) {
-    if (value is Map<dynamic, dynamic>) {
-      value = value['data'] ?? value['items'];
-    }
-    if (value is! List) return const [];
-    return value
-        .whereType<Map<dynamic, dynamic>>()
-        .map((row) => Map<String, dynamic>.from(row))
-        .toList(growable: false);
-  }
-
   Map<String, dynamic> _object(BillingPayload payload) {
     final value = payload.data['data'] ?? payload.data;
     return value is Map<dynamic, dynamic>
