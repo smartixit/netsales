@@ -42,8 +42,15 @@ class BillingFinancialActivityCard extends StatelessWidget {
                 Container(
                   width: 38,
                   height: 38,
-                  decoration: BoxDecoration(color: colors.surfaceContainerHigh, borderRadius: AppRadius.mdRadius),
-                  child: Icon(Icons.receipt_outlined, size: 18, color: colors.onSurfaceVariant),
+                  decoration: BoxDecoration(
+                    color: colors.surfaceContainerHigh,
+                    borderRadius: AppRadius.mdRadius,
+                  ),
+                  child: Icon(
+                    Icons.receipt_outlined,
+                    size: 18,
+                    color: colors.onSurfaceVariant,
+                  ),
                 ),
                 AppSpacing.hSm,
                 Expanded(
@@ -53,7 +60,12 @@ class BillingFinancialActivityCard extends StatelessWidget {
                       Text(reference, style: AppTypography.titleSmall),
                       if (metadata.isNotEmpty) ...[
                         AppSpacing.vXs,
-                        Text(metadata.join(' · '), style: AppTypography.bodySmall.copyWith(color: colors.onSurfaceVariant)),
+                        Text(
+                          metadata.join(' · '),
+                          style: AppTypography.bodySmall.copyWith(
+                            color: colors.onSurfaceVariant,
+                          ),
+                        ),
                       ],
                     ],
                   ),
@@ -65,11 +77,29 @@ class BillingFinancialActivityCard extends StatelessWidget {
           ),
           const CustomDivider(extent: 1),
           Padding(
-            padding: EdgeInsetsDirectional.fromSTEB(AppSpacing.lg, AppSpacing.sm, AppSpacing.lg, AppSpacing.sm),
+            padding: EdgeInsetsDirectional.fromSTEB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.lg,
+              AppSpacing.sm,
+            ),
             child: Row(
               children: [
-                Expanded(child: Text('المبلغ', style: AppTypography.labelSmall.copyWith(color: colors.onSurfaceVariant))),
-                CustomInteractiveAmountText(amount: amount, currencyCode: currencyCode, decimalPlaces: decimalPlaces, enableTooltip: false, trailingText: currencyCode),
+                Expanded(
+                  child: Text(
+                    'المبلغ',
+                    style: AppTypography.labelSmall.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
+                  ),
+                ),
+                CustomInteractiveAmountText(
+                  amount: amount,
+                  currencyCode: currencyCode,
+                  decimalPlaces: decimalPlaces,
+                  enableTooltip: false,
+                  trailingText: currencyCode,
+                ),
               ],
             ),
           ),
