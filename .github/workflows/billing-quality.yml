@@ -48,7 +48,6 @@ jobs:
             git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
           )
           if (( ${#dart_files[@]} > 0 )); then
-            dart format --output=show "${dart_files[@]}"
             dart format --output=none --set-exit-if-changed "${dart_files[@]}"
           fi
 
