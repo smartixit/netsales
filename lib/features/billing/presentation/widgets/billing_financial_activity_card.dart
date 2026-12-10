@@ -12,6 +12,7 @@ class BillingFinancialActivityCard extends StatelessWidget {
   const BillingFinancialActivityCard({
     required this.reference,
     required this.status,
+    this.statusLabel,
     required this.amount,
     required this.currencyCode,
     required this.decimalPlaces,
@@ -21,6 +22,7 @@ class BillingFinancialActivityCard extends StatelessWidget {
 
   final String reference;
   final String status;
+  final String? statusLabel;
   final String amount;
   final String? currencyCode;
   final int decimalPlaces;
@@ -71,7 +73,11 @@ class BillingFinancialActivityCard extends StatelessWidget {
                   ),
                 ),
                 AppSpacing.hSm,
-                BillingStatusBadge(status: status, compact: true),
+                BillingStatusBadge(
+                  status: status,
+                  serverLabel: statusLabel,
+                  compact: true,
+                ),
               ],
             ),
           ),
