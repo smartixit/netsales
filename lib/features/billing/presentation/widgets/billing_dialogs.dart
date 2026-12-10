@@ -11,7 +11,6 @@ import 'package:netsales/features/billing/domain/entities/billing_account_contac
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_update_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
-import 'package:netsales/features/billing/domain/entities/billing_subscription_details_entity.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/domain/entities/billing_amount_parser.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_trial_policy_summary.dart';
