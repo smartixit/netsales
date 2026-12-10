@@ -92,7 +92,8 @@ class BillingBinding extends Bindings {
         useCases: Get.find<BillingUseCases>(),
         getPlans: Get.find<GetBillingPlansUseCase>(),
         getSubscriptions: Get.find<GetBillingSubscriptionsUseCase>(),
-        getSubscriptionDetails: Get.find<GetBillingSubscriptionDetailsUseCase>(),
+        getSubscriptionDetails:
+            Get.find<GetBillingSubscriptionDetailsUseCase>(),
         getSubscriptionEvents: Get.find<GetBillingSubscriptionEventsUseCase>(),
         getUsage: Get.find<GetBillingUsageUseCase>(),
         getEntitlements: Get.find<GetBillingEntitlementsUseCase>(),
