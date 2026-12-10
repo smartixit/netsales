@@ -257,8 +257,15 @@ class NetworkWorkspaceController extends GetxController {
   }
 
   void openProfile() => onNavItemSelected(3);
-  void openNetworkEntityDirectory() =>
-      Get.toNamed<void>(AppRoutes.networkEntityDirectory);
+  void openActiveNetworkDetails() {
+    final networkId = selectedNetwork?.networkId;
+    if (networkId == null || networkId <= 0) return;
+
+    Get.toNamed<bool?>(
+      AppRoutes.networkEntityDetails.replaceFirst(':id', networkId.toString()),
+    );
+  }
+
   void openWholesaleInvoices() => onNavItemSelected(5);
   void openOperatingExpenses() => onNavItemSelected(6);
 

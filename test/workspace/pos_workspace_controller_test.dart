@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
 import 'package:netsales/core/enums/role_scope.dart';
 import 'package:netsales/core/exceptions/app_exception.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/services/permission_service.dart';
 import 'package:netsales/features/commercial/domain/entities/network_pos_link_entity.dart';
 import 'package:netsales/features/commercial/domain/entities/pos_entity.dart';
@@ -84,6 +87,77 @@ NetworkPosLinkEntity _link({required int posId}) => NetworkPosLinkEntity(
 );
 
 void main() {
+  testWidgets('opens details for the active POS id', (tester) async {
+    Get.testMode = true;
+    addTearDown(() => Get.testMode = false);
+
+    final controller = _buildController(_FakeCommercialRepository())
+      ..activePos.value = _pos(20);
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        getPages: [
+          GetPage<bool?>(
+            name: AppRoutes.posEntityDetails,
+            page: () =>
+                Scaffold(body: Text('POS details: ${Get.parameters['id']}')),
+          ),
+        ],
+        home: Builder(
+          builder: (_) => Scaffold(
+            body: TextButton(
+              onPressed: controller.openActivePosDetails,
+              child: const Text('open POS'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('open POS'));
+    await tester.pumpAndSettle();
+
+    expect(Get.currentRoute, '/pos/entities/20');
+    expect(find.text('POS details: 20'), findsOneWidget);
+  });
+
+  testWidgets('does not open POS details without a valid active id', (
+    tester,
+  ) async {
+    Get.testMode = true;
+    addTearDown(() => Get.testMode = false);
+
+    final controller = _buildController(_FakeCommercialRepository())
+      ..activePos.value = _pos(0);
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        getPages: [
+          GetPage<bool?>(
+            name: AppRoutes.posEntityDetails,
+            page: () => const Scaffold(body: Text('POS details')),
+          ),
+        ],
+        home: Builder(
+          builder: (_) => Scaffold(
+            body: TextButton(
+              onPressed: controller.openActivePosDetails,
+              child: const Text('open POS'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('open POS'));
+    await tester.pumpAndSettle();
+
+    expect(Get.currentRoute, '/');
+    expect(find.text('POS details'), findsNothing);
+  });
+
   test(
     'routes POS shortcuts correctly with and without the optional Team tab',
     () {

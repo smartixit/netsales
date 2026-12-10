@@ -812,7 +812,14 @@ class PosWorkspaceController extends GetxController {
   }
 
   void openProfile() => onNavItemSelected(3);
-  void openPosEntityDirectory() => Get.toNamed<void>(AppRoutes.posEntityDirectory);
+  void openActivePosDetails() {
+    final posId = activePos.value?.posId;
+    if (posId == null || posId <= 0) return;
+
+    Get.toNamed<bool?>(
+      AppRoutes.posEntityDetails.replaceFirst(':id', posId.toString()),
+    );
+  }
 
   void openTeamManagement() {
     if (canViewMembers) onNavItemSelected(4);

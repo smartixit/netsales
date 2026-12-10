@@ -214,7 +214,7 @@ void main() {
             child: WorkspaceAppBar(
               title: 'شبكة يمن واي فاي',
               workspace: AppWorkspace.network,
-              onProfileTap: () {},
+              onEntityTap: () {},
               onEntityPickerTap: () {},
               entityInitials: 'شي',
               entityLogo: null,
@@ -230,6 +230,37 @@ void main() {
       },
     );
 
+    testWidgets('Entity logo and workspace title invoke separate callbacks', (
+      tester,
+    ) async {
+      var entityTapped = false;
+      var pickerTapped = false;
+
+      await tester.pumpWidget(
+        buildHarness(
+          child: WorkspaceAppBar(
+            title: 'شبكة يمن واي فاي',
+            workspace: AppWorkspace.network,
+            onEntityTap: () => entityTapped = true,
+            onEntityPickerTap: () => pickerTapped = true,
+            entityInitials: 'شي',
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byType(CustomAvatarBadge));
+      await tester.pumpAndSettle();
+
+      expect(entityTapped, isTrue);
+      expect(pickerTapped, isFalse);
+
+      await tester.tap(find.text('شبكة يمن واي فاي'));
+      await tester.pumpAndSettle();
+
+      expect(pickerTapped, isTrue);
+    });
+
     testWidgets(
       'Uses the shared theme toggle instead of the legacy sheet trigger',
       (tester) async {
@@ -238,7 +269,7 @@ void main() {
             child: WorkspaceAppBar(
               title: 'مساحة العمل',
               workspace: AppWorkspace.network,
-              onProfileTap: () {},
+              onEntityTap: () {},
               onEntityPickerTap: () {},
             ),
           ),
@@ -258,7 +289,7 @@ void main() {
             child: WorkspaceAppBar(
               title: 'نقطة بيع الأمل',
               workspace: AppWorkspace.pos,
-              onProfileTap: () {},
+              onEntityTap: () {},
               onEntityPickerTap: () {},
             ),
           ),

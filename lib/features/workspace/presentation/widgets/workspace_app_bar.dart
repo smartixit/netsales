@@ -30,7 +30,7 @@ class WorkspaceAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String? entityInitials;
   final String? userProfileLogo;
   final String? userInitials;
-  final VoidCallback onProfileTap;
+  final VoidCallback onEntityTap;
   final VoidCallback onEntityPickerTap;
   final List<Widget>? actions;
 
@@ -44,7 +44,7 @@ class WorkspaceAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.entityInitials,
     this.userProfileLogo,
     this.userInitials,
-    required this.onProfileTap,
+    required this.onEntityTap,
     required this.onEntityPickerTap,
     this.actions,
   });
@@ -111,7 +111,7 @@ class WorkspaceAppBar extends StatelessWidget implements PreferredSizeWidget {
                       initials: effectiveInitials,
                       hasPulse: true,
                       customDimension: 45.r,
-                      onTap: onProfileTap,
+                      onTap: onEntityTap,
                       pulseColor: colors.emeraldGlow,
                     ),
                   AppSpacing.hSm,

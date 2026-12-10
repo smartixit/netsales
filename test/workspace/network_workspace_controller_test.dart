@@ -1,6 +1,8 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:netsales/core/constants/app_permissions.dart';
+import 'package:netsales/core/routing/app_routes.dart';
 import 'package:netsales/core/models/user_model.dart';
 import 'package:netsales/core/enums/app_workspace.dart';
 import 'package:netsales/core/enums/role_scope.dart';
@@ -232,6 +234,104 @@ void main() {
 
     expect(controller.selectedNetworkId.value, 20);
     expect(controller.overview.value?.networkId, 20);
+  });
+
+  testWidgets('opens details for the active Network id', (tester) async {
+    Get.testMode = true;
+    addTearDown(() => Get.testMode = false);
+
+    final controller = NetworkWorkspaceController(
+      getMyNetworksUseCase: GetMyNetworksUseCase(_MultipleNetworksRepository()),
+      getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
+        _NetworkOverviewRepository(),
+      ),
+    );
+    controller.networks.assignAll([
+      const NetworkEntity(
+        networkId: 20,
+        ownerId: 1,
+        networkName: 'الشبكة الثانية',
+        networkPhoneNumber: '700000020',
+      ),
+    ]);
+    controller.selectedNetworkId.value = 20;
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        getPages: [
+          GetPage<bool?>(
+            name: AppRoutes.networkEntityDetails,
+            page: () => Scaffold(
+              body: Text('network details: ${Get.parameters['id']}'),
+            ),
+          ),
+        ],
+        home: Builder(
+          builder: (_) => Scaffold(
+            body: TextButton(
+              onPressed: controller.openActiveNetworkDetails,
+              child: const Text('open network'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('open network'));
+    await tester.pumpAndSettle();
+
+    expect(Get.currentRoute, '/network/entities/20');
+    expect(find.text('network details: 20'), findsOneWidget);
+  });
+
+  testWidgets('does not open Network details without a valid active id', (
+    tester,
+  ) async {
+    Get.testMode = true;
+    addTearDown(() => Get.testMode = false);
+
+    final controller = NetworkWorkspaceController(
+      getMyNetworksUseCase: GetMyNetworksUseCase(_MultipleNetworksRepository()),
+      getOverviewUseCase: GetNetworkWorkspaceOverviewUseCase(
+        _NetworkOverviewRepository(),
+      ),
+    );
+    controller.networks.assignAll([
+      const NetworkEntity(
+        networkId: 0,
+        ownerId: 1,
+        networkName: 'شبكة غير صالحة',
+        networkPhoneNumber: '700000000',
+      ),
+    ]);
+    controller.selectedNetworkId.value = 0;
+
+    await tester.pumpWidget(
+      GetMaterialApp(
+        getPages: [
+          GetPage<bool?>(
+            name: AppRoutes.networkEntityDetails,
+            page: () => const Scaffold(body: Text('network details')),
+          ),
+        ],
+        home: Builder(
+          builder: (_) => Scaffold(
+            body: TextButton(
+              onPressed: controller.openActiveNetworkDetails,
+              child: const Text('open network'),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('open network'));
+    await tester.pumpAndSettle();
+
+    expect(Get.currentRoute, '/');
+    expect(find.text('network details'), findsNothing);
   });
 
   group('Workspace entity picker directory permissions', () {

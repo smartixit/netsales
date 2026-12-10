@@ -56,7 +56,7 @@ void main() {
           appBar: WorkspaceAppBar(
             title: 'مساحة العمل',
             workspace: AppWorkspace.network,
-            onProfileTap: () {},
+            onEntityTap: () {},
             onEntityPickerTap: () {},
           ),
           items: items,
@@ -87,17 +87,18 @@ void main() {
     expect(find.text('3'), findsOneWidget);
   });
 
-  testWidgets('narrow 320dp phone keeps all four destinations without overflow', (
-    tester,
-  ) async {
-    await pumpAt(tester, const Size(320, 740));
+  testWidgets(
+    'narrow 320dp phone keeps all four destinations without overflow',
+    (tester) async {
+      await pumpAt(tester, const Size(320, 740));
 
-    expect(find.byType(CustomFloatingBottomNavBar), findsOneWidget);
-    for (var index = 0; index < 4; index++) {
-      expect(find.byKey(ValueKey('nav_item_$index')), findsOneWidget);
-    }
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.byType(CustomFloatingBottomNavBar), findsOneWidget);
+      for (var index = 0; index < 4; index++) {
+        expect(find.byKey(ValueKey('nav_item_$index')), findsOneWidget);
+      }
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('compact phone and tablet use NavigationRail', (tester) async {
     await pumpAt(tester, const Size(375, 450));
