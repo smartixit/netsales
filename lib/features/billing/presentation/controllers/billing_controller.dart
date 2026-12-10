@@ -407,14 +407,16 @@ class BillingController extends GetxController {
       _refreshEntityCollection<BillingPaymentEntity>(
         page: paymentsPage,
         filter: paymentsFilter,
-        fetchPage: (query) => useCases.payments(selectedAccountId.value!, query),
+        fetchPage: (query) =>
+            useCases.payments(selectedAccountId.value!, query),
         fallback: 'تعذر تحديث المدفوعات المطابقة.',
       );
   Future<void> refreshCreditNotes() =>
       _refreshEntityCollection<BillingCreditNoteEntity>(
         page: creditNotesPage,
         filter: creditNotesFilter,
-        fetchPage: (query) => useCases.creditNotes(selectedAccountId.value!, query),
+        fetchPage: (query) =>
+            useCases.creditNotes(selectedAccountId.value!, query),
         fallback: 'تعذر تحديث الإشعارات الدائنة المطابقة.',
       );
   Future<void> refreshRefunds() =>
