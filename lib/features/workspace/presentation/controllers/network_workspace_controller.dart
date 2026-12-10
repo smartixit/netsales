@@ -262,12 +262,10 @@ class NetworkWorkspaceController extends GetxController {
     if (networkId == null || networkId <= 0) return;
 
     Get.toNamed<bool?>(
-      AppRoutes.networkEntityDetails.replaceFirst(
-        ':id',
-        networkId.toString(),
-      ),
+      AppRoutes.networkEntityDetails.replaceFirst(':id', networkId.toString()),
     );
   }
+
   void openWholesaleInvoices() => onNavItemSelected(5);
   void openOperatingExpenses() => onNavItemSelected(6);
 

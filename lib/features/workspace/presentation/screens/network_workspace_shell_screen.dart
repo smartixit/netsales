@@ -103,7 +103,8 @@ class NetworkWorkspaceShell extends GetView<NetworkWorkspaceController> {
           entityLogo: controller.entityLogo,
           entityInitials: controller.entityInitials,
           onEntityTap: controller.openActiveNetworkDetails,
-          onEntityPickerTap: () => const WorkspaceEntityPickerCoordinator().open(context, AppWorkspace.network),
+          onEntityPickerTap: () => const WorkspaceEntityPickerCoordinator()
+              .open(context, AppWorkspace.network),
         ),
         items: items,
         mobileItems: items.take(4).toList(growable: false),

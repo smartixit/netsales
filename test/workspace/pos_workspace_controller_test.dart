@@ -99,9 +99,8 @@ void main() {
         getPages: [
           GetPage<bool?>(
             name: AppRoutes.posEntityDetails,
-            page: () => Scaffold(
-              body: Text('POS details: ${Get.parameters['id']}'),
-            ),
+            page: () =>
+                Scaffold(body: Text('POS details: ${Get.parameters['id']}')),
           ),
         ],
         home: Builder(

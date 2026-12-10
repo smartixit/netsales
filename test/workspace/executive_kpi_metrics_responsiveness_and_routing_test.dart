@@ -230,37 +230,36 @@ void main() {
       },
     );
 
-    testWidgets(
-      'Entity logo and workspace title invoke separate callbacks',
-      (tester) async {
-        var entityTapped = false;
-        var pickerTapped = false;
+    testWidgets('Entity logo and workspace title invoke separate callbacks', (
+      tester,
+    ) async {
+      var entityTapped = false;
+      var pickerTapped = false;
 
-        await tester.pumpWidget(
-          buildHarness(
-            child: WorkspaceAppBar(
-              title: 'شبكة يمن واي فاي',
-              workspace: AppWorkspace.network,
-              onEntityTap: () => entityTapped = true,
-              onEntityPickerTap: () => pickerTapped = true,
-              entityInitials: 'شي',
-            ),
+      await tester.pumpWidget(
+        buildHarness(
+          child: WorkspaceAppBar(
+            title: 'شبكة يمن واي فاي',
+            workspace: AppWorkspace.network,
+            onEntityTap: () => entityTapped = true,
+            onEntityPickerTap: () => pickerTapped = true,
+            entityInitials: 'شي',
           ),
-        );
-        await tester.pumpAndSettle();
+        ),
+      );
+      await tester.pumpAndSettle();
 
-        await tester.tap(find.byType(CustomAvatarBadge));
-        await tester.pumpAndSettle();
+      await tester.tap(find.byType(CustomAvatarBadge));
+      await tester.pumpAndSettle();
 
-        expect(entityTapped, isTrue);
-        expect(pickerTapped, isFalse);
+      expect(entityTapped, isTrue);
+      expect(pickerTapped, isFalse);
 
-        await tester.tap(find.text('شبكة يمن واي فاي'));
-        await tester.pumpAndSettle();
+      await tester.tap(find.text('شبكة يمن واي فاي'));
+      await tester.pumpAndSettle();
 
-        expect(pickerTapped, isTrue);
-      },
-    );
+      expect(pickerTapped, isTrue);
+    });
 
     testWidgets(
       'Uses the shared theme toggle instead of the legacy sheet trigger',
