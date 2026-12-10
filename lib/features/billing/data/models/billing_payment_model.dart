@@ -31,14 +31,9 @@ class BillingPaymentModel extends BillingPaymentEntity {
         json['payment_reference'],
       ),
       invoiceId: BillingModelValues.integer(json['invoice_id']),
-      billingAccountId: BillingModelValues.integer(
-        json['billing_account_id'],
-      ),
+      billingAccountId: BillingModelValues.integer(json['billing_account_id']),
       amountMinor: BillingModelValues.integer(json['amount_minor']),
-      amount: BillingModelValues.requiredString(
-        json['amount'],
-        fallback: '0',
-      ),
+      amount: BillingModelValues.requiredString(json['amount'], fallback: '0'),
       status: BillingModelValues.requiredString(json['status']),
       currency: BillingCurrencyModel.fromJson(currency),
       invoiceNumber: BillingModelValues.string(json['invoice_number']),
