@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:netsales/core/enums/billing_status.dart';
+import 'package:netsales/features/billing/domain/entities/billing_subscription_entity.dart';
 import 'package:netsales/features/billing/domain/services/billing_subscription_cancellation_policy.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 import 'package:netsales/features/billing/presentation/widgets/billing_collection_status_options.dart';
@@ -19,23 +20,19 @@ class BillingSubscriptionSection extends StatelessWidget {
       emptyTitle: 'لا يوجد اشتراك مسجل حالياً',
       page: controller.subscriptionsPage,
       itemBuilder: (subscription) {
-        final id =
-            (subscription['billing_subscription_id'] as num?)?.toInt();
-        final status = BillingStatus.fromWire(
-          subscription['status']?.toString(),
-        );
-        final cancellationScheduled =
-            subscription['cancel_at_period_end'] == true;
+        final BillingSubscriptionEntity typedSubscription = subscription;
+        final id = typedSubscription.billingSubscriptionId;
+        final status = BillingStatus.fromWire(typedSubscription.status);
+        final cancellationScheduled = typedSubscription.cancelAtPeriodEnd;
         final canSchedulePeriodEnd =
             BillingSubscriptionCancellationPolicy.canScheduleAtPeriodEnd(
               status: status,
-              currentPeriodEnd:
-                  subscription['current_period_end']?.toString(),
-              serverNow: subscription['server_now']?.toString(),
+              currentPeriodEnd: typedSubscription.currentPeriodEnd,
+              serverNow: typedSubscription.serverNow,
             );
 
         return BillingSubscriptionHistoryCard(
-          subscription: subscription,
+          subscription: typedSubscription,
           onDetails: id == null
               ? null
               : () => BillingDialogs.subscriptionDetails(controller, id),
