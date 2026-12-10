@@ -5,6 +5,11 @@ import 'package:netsales/features/billing/domain/entities/billing_subscription_e
 import 'package:netsales/features/billing/domain/entities/billing_subscription_event_entity.dart';
 import 'package:netsales/features/billing/domain/repositories/billing_repository.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_plans_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_subscriptions_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_subscription_details_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_subscription_events_use_case.dart';
+import 'package:netsales/features/billing/domain/usecases/get_billing_usage_use_case.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_controller.dart';
 
 BillingInvoiceEntity _invoice({
@@ -37,8 +42,14 @@ void main() {
   late BillingController controller;
 
   setUp(() {
+    final repository = _UnusedBillingRepository();
     controller = BillingController(
-      useCases: BillingUseCases(_UnusedBillingRepository()),
+      useCases: BillingUseCases(repository),
+      getPlans: GetBillingPlansUseCase(repository),
+      getSubscriptions: GetBillingSubscriptionsUseCase(repository),
+      getSubscriptionDetails: GetBillingSubscriptionDetailsUseCase(repository),
+      getSubscriptionEvents: GetBillingSubscriptionEventsUseCase(repository),
+      getUsage: GetBillingUsageUseCase(repository),
       networkId: () => 5,
     );
   });
