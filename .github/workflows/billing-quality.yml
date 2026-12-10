@@ -39,9 +39,6 @@ jobs:
       - name: Resolve locked dependencies
         run: flutter pub get --enforce-lockfile
 
-      - name: Inspect formatted workspace content
-        run: dart format --output=show lib/features/billing/presentation/widgets/billing_workspace_content.dart
-
       - name: Verify Dart formatting for changed sources
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
