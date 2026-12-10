@@ -33,11 +33,7 @@ class BillingWorkspaceNavigation extends StatelessWidget {
           borderColor: colors.info.withValues(alpha: 0.14),
           child: Row(
             children: [
-              Icon(
-                Icons.info_outline_rounded,
-                size: 17,
-                color: colors.info,
-              ),
+              Icon(Icons.info_outline_rounded, size: 17, color: colors.info),
               AppSpacing.hSm,
               Expanded(
                 child: Text(
@@ -56,10 +52,7 @@ class BillingWorkspaceNavigation extends StatelessWidget {
           onSegmentChanged: controller.selectWorkspaceTab,
           compact: true,
           items: const [
-            CustomSegmentItem(
-              label: 'الرئيسية',
-              icon: Icons.grid_view_rounded,
-            ),
+            CustomSegmentItem(label: 'الرئيسية', icon: Icons.grid_view_rounded),
             CustomSegmentItem(
               label: 'اشتراكي',
               icon: Icons.workspace_premium_outlined,
@@ -72,10 +65,7 @@ class BillingWorkspaceNavigation extends StatelessWidget {
               label: 'النشاط',
               icon: Icons.account_balance_wallet_outlined,
             ),
-            CustomSegmentItem(
-              label: 'حسابي',
-              icon: Icons.business_outlined,
-            ),
+            CustomSegmentItem(label: 'حسابي', icon: Icons.business_outlined),
           ],
         ),
       ],
