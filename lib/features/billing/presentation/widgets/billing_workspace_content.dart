@@ -119,7 +119,8 @@ class BillingWorkspaceContent extends StatelessWidget {
                               metadata: [
                                 if (payment.invoiceNumber != null)
                                   'الفاتورة: ${payment.invoiceNumber}',
-                                if (payment.paymentMethod != null) payment.paymentMethod!.name,
+                                if (payment.paymentMethod != null)
+                                  payment.paymentMethod!.name,
                                 if (payment.externalReference?.isNotEmpty == true)
                                   'مرجع التحويل: ${payment.externalReference}',
                                 if (payment.receivedAt != null)
