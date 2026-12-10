@@ -66,6 +66,9 @@ jobs:
       - name: Test financial activity resource mapping
         run: flutter test --no-pub test/billing/billing_financial_activity_models_test.dart
 
+      - name: Test financial activity repository contracts
+        run: flutter test --no-pub test/billing/billing_financial_activity_repository_test.dart
+
       - name: Test typed billing cursor page state
         run: flutter test --no-pub test/billing/billing_entity_cursor_page_state_test.dart
 
