@@ -6,7 +6,9 @@ import 'package:netsales/features/billing/domain/entities/billing_collection_que
 
 void main() {
   group('Billing financial activity repository', () {
-    test('maps payment resources and serializes typed collection query', () async {
+    test(
+      'maps payment resources and serializes typed collection query',
+      () async {
       final remote = _FinancialActivityRemoteDataSource(
         paymentsResponse: _pageResponse([
           {
@@ -124,14 +126,18 @@ void main() {
   });
 }
 
-ApiResponse<Map<String, dynamic>> _pageResponse(List<Map<String, dynamic>> rows) =>
+ApiResponse<Map<String, dynamic>> _pageResponse(
+  List<Map<String, dynamic>> rows,
+) =>
     ApiResponse<Map<String, dynamic>>(
       success: true,
       message: 'تم تحميل السجلات.',
       data: {
         'data': {
           'data': rows,
-          'links': {'next': '/api/v1/billing/financial-activity?cursor=payments-cursor-2'},
+          'links': {
+            'next': '/api/v1/billing/financial-activity?cursor=payments-cursor-2',
+          },
         },
       },
     );
