@@ -20,10 +20,7 @@ Widget _harness({required double width, required Widget child}) {
           child: SizedBox(
             width: width,
             child: SingleChildScrollView(
-              child: Padding(
-                padding: const EdgeInsets.all(12),
-                child: child,
-              ),
+              child: Padding(padding: const EdgeInsets.all(12), child: child),
             ),
           ),
         ),
@@ -92,15 +89,7 @@ void main() {
     decimalPlaces: 2,
   );
 
-  for (final width in [
-    320.0,
-    360.0,
-    375.0,
-    430.0,
-    768.0,
-    1024.0,
-    1440.0,
-  ]) {
+  for (final width in [320.0, 360.0, 375.0, 430.0, 768.0, 1024.0, 1440.0]) {
     testWidgets('Billing plan card fits ${width.toInt()}dp', (tester) async {
       _setViewport(tester, width);
       addTearDown(tester.view.resetPhysicalSize);
