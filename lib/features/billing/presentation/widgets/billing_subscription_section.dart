@@ -34,7 +34,7 @@ class BillingSubscriptionSection extends StatelessWidget {
         return BillingSubscriptionHistoryCard(
           subscription: typedSubscription,
           onDetails: () => BillingDialogs.subscriptionDetails(controller, id),
-          onCancel: id == null || !status.canCancelSubscription
+          onCancel: !status.canCancelSubscription
               ? null
               : () => BillingDialogs.cancelSubscription(
                   controller,
