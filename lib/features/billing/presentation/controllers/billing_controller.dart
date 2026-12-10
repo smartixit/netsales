@@ -397,8 +397,7 @@ class BillingController extends GetxController {
       _refreshEntityCollection<BillingSubscriptionEntity>(
         page: subscriptionsPage,
         filter: subscriptionsFilter,
-        fetchPage: (query) =>
-            getSubscriptions(selectedAccountId.value!, query),
+        fetchPage: (query) => getSubscriptions(selectedAccountId.value!, query),
         fallback: 'تعذر تحديث الاشتراكات المطابقة.',
       );
   BillingInvoiceQueryEntity _invoiceQuery({String? cursor}) =>
