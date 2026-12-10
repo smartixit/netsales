@@ -23,7 +23,7 @@ class BillingSubscriptionDetailsModel extends BillingSubscriptionDetailsEntity {
     final subscription = subscriptionJson.isEmpty
         ? json
         : subscriptionJson;
-    final invoicesJson = BillingModelValues.maps(json['invoices']);
+    final invoicesJson = _invoiceRows(json['invoices']);
     final rawEvents = BillingModelValues.map(json['events']);
     final policy = _trialPolicy(json, subscription);
 
@@ -40,6 +40,14 @@ class BillingSubscriptionDetailsModel extends BillingSubscriptionDetailsEntity {
         responseMeta: eventsMeta,
       ),
     );
+  }
+
+  static List<Map<String, dynamic>> _invoiceRows(Object? value) {
+    if (value is Map) {
+      final page = BillingModelValues.map(value);
+      value = page['data'] ?? page['items'];
+    }
+    return BillingModelValues.maps(value);
   }
 
   static BillingTrialPolicyModel? _trialPolicy(
