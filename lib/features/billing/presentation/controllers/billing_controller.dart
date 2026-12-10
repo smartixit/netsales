@@ -37,7 +37,6 @@ import 'package:netsales/features/billing/domain/usecases/get_billing_entitlemen
 import 'package:netsales/features/billing/domain/usecases/get_billing_trial_eligibility_use_case.dart';
 import 'package:netsales/features/billing/domain/usecases/purchase_billing_subscription_use_case.dart';
 import 'package:netsales/features/billing/domain/usecases/cancel_billing_subscription_use_case.dart';
-import 'package:netsales/features/billing/presentation/controllers/billing_cursor_page_state.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_entity_cursor_page_state.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/lists/custom_collection_filter_state.dart';
@@ -250,8 +249,6 @@ class BillingController extends GetxController {
         : payload.data;
   }
 
-  Map<String, dynamic> _page(BillingPayload payload) => _object(payload);
-
   void _invalidateAccountPages({required bool clearItems}) {
     if (clearItems) {
       paymentsPage.reset();
@@ -276,45 +273,6 @@ class BillingController extends GetxController {
   void _resetCollectionFilters() {
     for (final filter in _collectionFilters) {
       filter.reset();
-    }
-  }
-
-  Map<String, dynamic> _firstPageQuery(CustomCollectionFilterState filter) => {
-    'per_page': 25,
-    ...filter.queryParameters,
-  };
-
-  Future<void> _refreshCollection({
-    required BillingCursorPageState page,
-    required CustomCollectionFilterState filter,
-    required Future<BillingPayload> Function(Map<String, dynamic>) fetchPage,
-    required String fallback,
-  }) async {
-    final accountId = selectedAccountId.value;
-    final requestNetworkId = networkId();
-    if (accountId == null || requestNetworkId == null) return;
-
-    final controllerRevision = _revision;
-    final pageRevision = page.beginRefresh();
-    try {
-      final payload = await fetchPage(_firstPageQuery(filter));
-      if (controllerRevision != _revision ||
-          accountId != selectedAccountId.value ||
-          requestNetworkId != networkId() ||
-          pageRevision != page.revision) {
-        return;
-      }
-      page.replace(_page(payload));
-    } catch (error) {
-      if (controllerRevision == _revision &&
-          accountId == selectedAccountId.value &&
-          requestNetworkId == networkId() &&
-          pageRevision == page.revision) {
-        page.failFirstPage(
-          AppException.sanitizeMessage(error, fallback: fallback),
-          revision: pageRevision,
-        );
-      }
     }
   }
 
@@ -869,65 +827,6 @@ class BillingController extends GetxController {
       }
     } finally {
       if (revision == _statementRevision) isStatementLoading.value = false;
-    }
-  }
-
-  Future<void> _loadMorePage({
-    required BillingCursorPageState state,
-    required Future<BillingPayload> Function(Map<String, dynamic> query)
-    fetchPage,
-    required String fallback,
-    int perPage = 25,
-    bool Function()? additionalGuard,
-  }) async {
-    final accountId = selectedAccountId.value;
-    final requestNetworkId = networkId();
-    final cursor = state.nextCursor;
-    if (accountId == null ||
-        requestNetworkId == null ||
-        cursor == null ||
-        cursor.isEmpty ||
-        !state.hasMore ||
-        state.isLoadingMore.value ||
-        state.isLoadingFirstPage.value ||
-        isLoading.value) {
-      return;
-    }
-
-    final controllerRevision = _revision;
-    final pageRevision = state.revision;
-    state.isLoadingMore.value = true;
-    state.loadMoreError.value = null;
-
-    try {
-      final payload = await fetchPage({'per_page': perPage, 'cursor': cursor});
-      if (controllerRevision != _revision ||
-          accountId != selectedAccountId.value ||
-          requestNetworkId != networkId() ||
-          pageRevision != state.revision ||
-          (additionalGuard != null && !additionalGuard())) {
-        return;
-      }
-      state.append(
-        _page(payload),
-        revision: pageRevision,
-        requestedCursor: cursor,
-      );
-    } catch (error) {
-      if (controllerRevision == _revision &&
-          accountId == selectedAccountId.value &&
-          requestNetworkId == networkId() &&
-          pageRevision == state.revision &&
-          (additionalGuard == null || additionalGuard())) {
-        state.loadMoreError.value = AppException.sanitizeMessage(
-          error,
-          fallback: fallback,
-        );
-      }
-    } finally {
-      if (controllerRevision == _revision && pageRevision == state.revision) {
-        state.isLoadingMore.value = false;
-      }
     }
   }
 
