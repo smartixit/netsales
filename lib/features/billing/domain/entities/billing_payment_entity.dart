@@ -12,6 +12,7 @@ class BillingPaymentEntity {
     required this.status,
     required this.currency,
     this.invoiceNumber,
+    this.statusLabel,
     this.paymentMethod,
     this.externalReference,
     this.receivedAt,
@@ -28,6 +29,7 @@ class BillingPaymentEntity {
   final String status;
   final BillingCurrencyEntity currency;
   final String? invoiceNumber;
+  final String? statusLabel;
   final BillingPaymentMethodEntity? paymentMethod;
   final String? externalReference;
   final String? receivedAt;

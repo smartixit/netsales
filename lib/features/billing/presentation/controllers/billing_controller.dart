@@ -22,6 +22,9 @@ import 'package:netsales/features/billing/domain/entities/billing_entitlements_e
 import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_invoice_query_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payment_method_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_payment_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_credit_note_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_refund_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
 import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/usecases/billing_use_cases.dart';
@@ -34,7 +37,6 @@ import 'package:netsales/features/billing/domain/usecases/get_billing_entitlemen
 import 'package:netsales/features/billing/domain/usecases/get_billing_trial_eligibility_use_case.dart';
 import 'package:netsales/features/billing/domain/usecases/purchase_billing_subscription_use_case.dart';
 import 'package:netsales/features/billing/domain/usecases/cancel_billing_subscription_use_case.dart';
-import 'package:netsales/features/billing/presentation/controllers/billing_cursor_page_state.dart';
 import 'package:netsales/features/billing/presentation/controllers/billing_entity_cursor_page_state.dart';
 import 'package:netsales/widgets/dialogs/custom_animation_overlay.dart';
 import 'package:netsales/widgets/lists/custom_collection_filter_state.dart';
@@ -90,9 +92,15 @@ class BillingController extends GetxController {
   final invoicesPage = BillingEntityCursorPage<BillingInvoiceEntity>(
     identityOf: (invoice) => invoice.invoiceId,
   );
-  final paymentsPage = BillingCursorPageState(identityKey: 'payment_id');
-  final creditNotesPage = BillingCursorPageState(identityKey: 'credit_note_id');
-  final refundsPage = BillingCursorPageState(identityKey: 'refund_id');
+  final paymentsPage = BillingEntityCursorPage<BillingPaymentEntity>(
+    identityOf: (item) => item.paymentId,
+  );
+  final creditNotesPage = BillingEntityCursorPage<BillingCreditNoteEntity>(
+    identityOf: (item) => item.creditNoteId,
+  );
+  final refundsPage = BillingEntityCursorPage<BillingRefundEntity>(
+    identityOf: (item) => item.refundId,
+  );
 
   final plansFilter = CustomCollectionFilterState();
   final subscriptionsFilter = CustomCollectionFilterState(
@@ -156,9 +164,9 @@ class BillingController extends GetxController {
   RxList<BillingSubscriptionEntity> get subscriptions =>
       subscriptionsPage.items;
   RxList<BillingInvoiceEntity> get invoices => invoicesPage.items;
-  RxList<Map<String, dynamic>> get payments => paymentsPage.items;
-  RxList<Map<String, dynamic>> get creditNotes => creditNotesPage.items;
-  RxList<Map<String, dynamic>> get refunds => refundsPage.items;
+  RxList<BillingPaymentEntity> get payments => paymentsPage.items;
+  RxList<BillingCreditNoteEntity> get creditNotes => creditNotesPage.items;
+  RxList<BillingRefundEntity> get refunds => refundsPage.items;
   List<BillingSubscriptionEventEntity> get chronologicalEventRows =>
       eventRows.reversed.toList(growable: false);
 
@@ -240,12 +248,6 @@ class BillingController extends GetxController {
   int _detailsRevision = 0;
   int? _detailsSubscriptionId;
 
-  List<BillingCursorPageState> get _accountPages => [
-    paymentsPage,
-    creditNotesPage,
-    refundsPage,
-  ];
-
   Map<String, dynamic> _object(BillingPayload payload) {
     final value = payload.data['data'] ?? payload.data;
     return value is Map<dynamic, dynamic>
@@ -253,15 +255,15 @@ class BillingController extends GetxController {
         : payload.data;
   }
 
-  Map<String, dynamic> _page(BillingPayload payload) => _object(payload);
-
   void _invalidateAccountPages({required bool clearItems}) {
-    for (final page in _accountPages) {
-      if (clearItems) {
-        page.reset();
-      } else {
-        page.beginRefresh();
-      }
+    if (clearItems) {
+      paymentsPage.reset();
+      creditNotesPage.reset();
+      refundsPage.reset();
+    } else {
+      paymentsPage.beginRefresh();
+      creditNotesPage.beginRefresh();
+      refundsPage.beginRefresh();
     }
     if (clearItems) {
       plansPage.reset();
@@ -277,45 +279,6 @@ class BillingController extends GetxController {
   void _resetCollectionFilters() {
     for (final filter in _collectionFilters) {
       filter.reset();
-    }
-  }
-
-  Map<String, dynamic> _firstPageQuery(CustomCollectionFilterState filter) => {
-    'per_page': 25,
-    ...filter.queryParameters,
-  };
-
-  Future<void> _refreshCollection({
-    required BillingCursorPageState page,
-    required CustomCollectionFilterState filter,
-    required Future<BillingPayload> Function(Map<String, dynamic>) fetchPage,
-    required String fallback,
-  }) async {
-    final accountId = selectedAccountId.value;
-    final requestNetworkId = networkId();
-    if (accountId == null || requestNetworkId == null) return;
-
-    final controllerRevision = _revision;
-    final pageRevision = page.beginRefresh();
-    try {
-      final payload = await fetchPage(_firstPageQuery(filter));
-      if (controllerRevision != _revision ||
-          accountId != selectedAccountId.value ||
-          requestNetworkId != networkId() ||
-          pageRevision != page.revision) {
-        return;
-      }
-      page.replace(_page(payload));
-    } catch (error) {
-      if (controllerRevision == _revision &&
-          accountId == selectedAccountId.value &&
-          requestNetworkId == networkId() &&
-          pageRevision == page.revision) {
-        page.failFirstPage(
-          AppException.sanitizeMessage(error, fallback: fallback),
-          revision: pageRevision,
-        );
-      }
     }
   }
 
@@ -440,24 +403,29 @@ class BillingController extends GetxController {
     }
   }
 
-  Future<void> refreshPayments() => _refreshCollection(
-    page: paymentsPage,
-    filter: paymentsFilter,
-    fetchPage: (query) => useCases.payments(selectedAccountId.value!, query),
-    fallback: 'تعذر تحديث المدفوعات المطابقة.',
-  );
-  Future<void> refreshCreditNotes() => _refreshCollection(
-    page: creditNotesPage,
-    filter: creditNotesFilter,
-    fetchPage: (query) => useCases.creditNotes(selectedAccountId.value!, query),
-    fallback: 'تعذر تحديث الإشعارات الدائنة المطابقة.',
-  );
-  Future<void> refreshRefunds() => _refreshCollection(
-    page: refundsPage,
-    filter: refundsFilter,
-    fetchPage: (query) => useCases.refunds(selectedAccountId.value!, query),
-    fallback: 'تعذر تحديث الاستردادات المطابقة.',
-  );
+  Future<void> refreshPayments() =>
+      _refreshEntityCollection<BillingPaymentEntity>(
+        page: paymentsPage,
+        filter: paymentsFilter,
+        fetchPage: (query) =>
+            useCases.payments(selectedAccountId.value!, query),
+        fallback: 'تعذر تحديث المدفوعات المطابقة.',
+      );
+  Future<void> refreshCreditNotes() =>
+      _refreshEntityCollection<BillingCreditNoteEntity>(
+        page: creditNotesPage,
+        filter: creditNotesFilter,
+        fetchPage: (query) =>
+            useCases.creditNotes(selectedAccountId.value!, query),
+        fallback: 'تعذر تحديث الإشعارات الدائنة المطابقة.',
+      );
+  Future<void> refreshRefunds() =>
+      _refreshEntityCollection<BillingRefundEntity>(
+        page: refundsPage,
+        filter: refundsFilter,
+        fetchPage: (query) => useCases.refunds(selectedAccountId.value!, query),
+        fallback: 'تعذر تحديث الاستردادات المطابقة.',
+      );
 
   void _clearSubscriptionDetails() {
     _detailsRevision++;
@@ -888,65 +856,6 @@ class BillingController extends GetxController {
     }
   }
 
-  Future<void> _loadMorePage({
-    required BillingCursorPageState state,
-    required Future<BillingPayload> Function(Map<String, dynamic> query)
-    fetchPage,
-    required String fallback,
-    int perPage = 25,
-    bool Function()? additionalGuard,
-  }) async {
-    final accountId = selectedAccountId.value;
-    final requestNetworkId = networkId();
-    final cursor = state.nextCursor;
-    if (accountId == null ||
-        requestNetworkId == null ||
-        cursor == null ||
-        cursor.isEmpty ||
-        !state.hasMore ||
-        state.isLoadingMore.value ||
-        state.isLoadingFirstPage.value ||
-        isLoading.value) {
-      return;
-    }
-
-    final controllerRevision = _revision;
-    final pageRevision = state.revision;
-    state.isLoadingMore.value = true;
-    state.loadMoreError.value = null;
-
-    try {
-      final payload = await fetchPage({'per_page': perPage, 'cursor': cursor});
-      if (controllerRevision != _revision ||
-          accountId != selectedAccountId.value ||
-          requestNetworkId != networkId() ||
-          pageRevision != state.revision ||
-          (additionalGuard != null && !additionalGuard())) {
-        return;
-      }
-      state.append(
-        _page(payload),
-        revision: pageRevision,
-        requestedCursor: cursor,
-      );
-    } catch (error) {
-      if (controllerRevision == _revision &&
-          accountId == selectedAccountId.value &&
-          requestNetworkId == networkId() &&
-          pageRevision == state.revision &&
-          (additionalGuard == null || additionalGuard())) {
-        state.loadMoreError.value = AppException.sanitizeMessage(
-          error,
-          fallback: fallback,
-        );
-      }
-    } finally {
-      if (controllerRevision == _revision && pageRevision == state.revision) {
-        state.isLoadingMore.value = false;
-      }
-    }
-  }
-
   Future<void> _loadMoreEntityPage<T>({
     required BillingEntityCursorPage<T> state,
     required Future<BillingCursorPageEntity<T>> Function(
@@ -954,6 +863,7 @@ class BillingController extends GetxController {
     )
     fetchPage,
     required String fallback,
+    CustomCollectionFilterState? filter,
     int perPage = 25,
     bool Function()? additionalGuard,
   }) async {
@@ -977,6 +887,8 @@ class BillingController extends GetxController {
     final query = BillingCollectionQueryEntity(
       perPage: perPage,
       cursor: cursor,
+      search: filter?.search,
+      status: filter?.selectedStatus.value,
     );
 
     try {
@@ -1097,40 +1009,34 @@ class BillingController extends GetxController {
   }
 
   Future<void> loadMorePayments() {
-    final accountId = selectedAccountId.value;
-    if (accountId == null) return Future<void>.value();
-    return _loadMorePage(
+    final id = selectedAccountId.value;
+    if (id == null) return Future<void>.value();
+    return _loadMoreEntityPage<BillingPaymentEntity>(
       state: paymentsPage,
-      fetchPage: (query) => useCases.payments(accountId, {
-        ...paymentsFilter.queryParameters,
-        ...query,
-      }),
+      filter: paymentsFilter,
+      fetchPage: (query) => useCases.payments(id, query),
       fallback: 'تعذر تحميل بقية المدفوعات.',
     );
   }
 
   Future<void> loadMoreCreditNotes() {
-    final accountId = selectedAccountId.value;
-    if (accountId == null) return Future<void>.value();
-    return _loadMorePage(
+    final id = selectedAccountId.value;
+    if (id == null) return Future<void>.value();
+    return _loadMoreEntityPage<BillingCreditNoteEntity>(
       state: creditNotesPage,
-      fetchPage: (query) => useCases.creditNotes(accountId, {
-        ...creditNotesFilter.queryParameters,
-        ...query,
-      }),
+      filter: creditNotesFilter,
+      fetchPage: (query) => useCases.creditNotes(id, query),
       fallback: 'تعذر تحميل بقية الإشعارات الدائنة.',
     );
   }
 
   Future<void> loadMoreRefunds() {
-    final accountId = selectedAccountId.value;
-    if (accountId == null) return Future<void>.value();
-    return _loadMorePage(
+    final id = selectedAccountId.value;
+    if (id == null) return Future<void>.value();
+    return _loadMoreEntityPage<BillingRefundEntity>(
       state: refundsPage,
-      fetchPage: (query) => useCases.refunds(accountId, {
-        ...refundsFilter.queryParameters,
-        ...query,
-      }),
+      filter: refundsFilter,
+      fetchPage: (query) => useCases.refunds(id, query),
       fallback: 'تعذر تحميل بقية الاستردادات.',
     );
   }

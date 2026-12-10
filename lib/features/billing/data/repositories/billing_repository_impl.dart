@@ -19,6 +19,9 @@ import 'package:netsales/features/billing/data/models/billing_subscription_model
 import 'package:netsales/features/billing/data/models/billing_subscription_event_model.dart';
 import 'package:netsales/features/billing/data/models/billing_subscription_details_model.dart';
 import 'package:netsales/features/billing/data/models/billing_usage_aggregate_model.dart';
+import 'package:netsales/features/billing/data/models/billing_payment_model.dart';
+import 'package:netsales/features/billing/data/models/billing_credit_note_model.dart';
+import 'package:netsales/features/billing/data/models/billing_refund_model.dart';
 
 import 'package:netsales/features/billing/domain/entities/billing_account_contact_input_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_account_entity.dart';
@@ -29,6 +32,9 @@ import 'package:netsales/features/billing/domain/entities/billing_subscription_d
 import 'package:netsales/features/billing/domain/entities/billing_subscription_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_subscription_event_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_usage_aggregate_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_payment_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_credit_note_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_refund_entity.dart';
 
 import 'package:netsales/features/billing/domain/entities/billing_currency_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_cursor_page_entity.dart';
@@ -369,13 +375,31 @@ class BillingRepositoryImpl implements BillingRepository {
   }
 
   @override
-  Future<BillingPayload> getCreditNotes(
+  Future<BillingCursorPageEntity<BillingCreditNoteEntity>> getCreditNotes(
     int id,
-    Map<String, dynamic> query,
-  ) async => _unwrap(await remote.getCreditNotes(id, query));
+    BillingCollectionQueryEntity query,
+  ) async => _typedPage(
+    await remote.getCreditNotes(
+      id,
+      BillingCollectionQueryModel.fromEntity(query).toQueryParameters(),
+    ),
+    BillingCreditNoteModel.fromJson,
+    fallback: 'استجابة قائمة الإشعارات الدائنة غير صالحة.',
+    code: 'BILLING_CREDIT_NOTES_PAGE_INVALID',
+  );
   @override
-  Future<BillingPayload> getRefunds(int id, Map<String, dynamic> query) async =>
-      _unwrap(await remote.getRefunds(id, query));
+  Future<BillingCursorPageEntity<BillingRefundEntity>> getRefunds(
+    int id,
+    BillingCollectionQueryEntity query,
+  ) async => _typedPage(
+    await remote.getRefunds(
+      id,
+      BillingCollectionQueryModel.fromEntity(query).toQueryParameters(),
+    ),
+    BillingRefundModel.fromJson,
+    fallback: 'استجابة قائمة الاستردادات غير صالحة.',
+    code: 'BILLING_REFUNDS_PAGE_INVALID',
+  );
   @override
   Future<List<BillingPaymentMethodEntity>> getPaymentMethods(int id) async {
     final response = await remote.getPaymentMethods(id);
@@ -420,8 +444,16 @@ class BillingRepositoryImpl implements BillingRepository {
     Map<String, dynamic> query,
   ) async => _unwrap(await remote.getStatement(id, query));
   @override
-  Future<BillingPayload> getPayments(
+  Future<BillingCursorPageEntity<BillingPaymentEntity>> getPayments(
     int id,
-    Map<String, dynamic> query,
-  ) async => _unwrap(await remote.getPayments(id, query));
+    BillingCollectionQueryEntity query,
+  ) async => _typedPage(
+    await remote.getPayments(
+      id,
+      BillingCollectionQueryModel.fromEntity(query).toQueryParameters(),
+    ),
+    BillingPaymentModel.fromJson,
+    fallback: 'استجابة قائمة المدفوعات غير صالحة.',
+    code: 'BILLING_PAYMENTS_PAGE_INVALID',
+  );
 }

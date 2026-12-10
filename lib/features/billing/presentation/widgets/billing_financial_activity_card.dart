@@ -10,52 +10,27 @@ import 'package:netsales/widgets/indicators/custom_interactive_amount_text.dart'
 
 class BillingFinancialActivityCard extends StatelessWidget {
   const BillingFinancialActivityCard({
-    required this.record,
-    required this.referenceKey,
-    required this.fallbackTitle,
-    required this.amountKey,
+    required this.reference,
+    required this.status,
+    this.statusLabel,
+    required this.amount,
+    required this.currencyCode,
+    required this.decimalPlaces,
+    this.metadata = const [],
     super.key,
   });
 
-  final Map<String, dynamic> record;
-  final String referenceKey;
-  final String fallbackTitle;
-  final String amountKey;
+  final String reference;
+  final String status;
+  final String? statusLabel;
+  final String amount;
+  final String? currencyCode;
+  final int decimalPlaces;
+  final List<String> metadata;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final rawCurrency = record['currency'];
-    final currency = rawCurrency is Map
-        ? Map<String, dynamic>.from(rawCurrency)
-        : const <String, dynamic>{};
-    final currencyCode = currency['code']?.toString();
-    final decimalPlaces = (currency['decimal_places'] as num?)?.toInt() ?? 2;
-    final rawPaymentMethod = record['payment_method'];
-    final paymentMethod = rawPaymentMethod is Map
-        ? Map<String, dynamic>.from(rawPaymentMethod)
-        : const <String, dynamic>{};
-    final reference = record[referenceKey]?.toString() ?? fallbackTitle;
-    final metadata = <String>[
-      if (record['invoice_number'] != null)
-        'الفاتورة: ${record['invoice_number']}',
-      if (paymentMethod['name'] != null)
-        paymentMethod['name'].toString(),
-      if (record['external_reference'] != null &&
-          record['external_reference'].toString().isNotEmpty)
-        'مرجع التحويل: ${record['external_reference']}',
-      if (record['reason'] != null && record['reason'].toString().isNotEmpty)
-        record['reason'].toString(),
-      if (record['received_at'] != null)
-        'تاريخ الاستلام: ${record['received_at']}',
-      if (record['issued_at'] != null)
-        'تاريخ الإصدار: ${record['issued_at']}',
-      if (record['processed_at'] != null)
-        'تاريخ المعالجة: ${record['processed_at']}',
-      if (record['verified_at'] != null)
-        'تاريخ الاعتماد: ${record['verified_at']}',
-    ];
-
     return CustomSurfaceCard(
       padding: EdgeInsets.zero,
       child: Column(
@@ -84,10 +59,7 @@ class BillingFinancialActivityCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        reference,
-                        style: AppTypography.titleSmall,
-                      ),
+                      Text(reference, style: AppTypography.titleSmall),
                       if (metadata.isNotEmpty) ...[
                         AppSpacing.vXs,
                         Text(
@@ -102,8 +74,8 @@ class BillingFinancialActivityCard extends StatelessWidget {
                 ),
                 AppSpacing.hSm,
                 BillingStatusBadge(
-                  status: record['status']?.toString(),
-                  serverLabel: record['status_label']?.toString(),
+                  status: status,
+                  serverLabel: statusLabel,
                   compact: true,
                 ),
               ],
@@ -128,7 +100,7 @@ class BillingFinancialActivityCard extends StatelessWidget {
                   ),
                 ),
                 CustomInteractiveAmountText(
-                  amount: record[amountKey] ?? '—',
+                  amount: amount,
                   currencyCode: currencyCode,
                   decimalPlaces: decimalPlaces,
                   enableTooltip: false,
