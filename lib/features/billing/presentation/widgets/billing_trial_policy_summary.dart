@@ -48,8 +48,7 @@ class BillingTrialPolicySummary extends StatelessWidget {
           CustomStatusBadge.fromPresentation(modePresentation),
           if (awaitingApproval)
             const BillingTrialPolicyNotice(
-              message:
-                  'طلب التجربة بانتظار موافقة المنصة؛ لا تُمنح المزايا التجريبية قبل الموافقة.',
+              message: 'طلب التجربة بانتظار موافقة المنصة؛ لا تُمنح المزايا التجريبية قبل الموافقة.',
               icon: Icons.hourglass_top_rounded,
             ),
           if (awaitingActivation)
