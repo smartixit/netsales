@@ -15,6 +15,9 @@ import 'package:netsales/features/billing/domain/entities/billing_cursor_page_en
 import 'package:netsales/features/billing/domain/entities/billing_invoice_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_invoice_query_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payment_method_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_payment_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_credit_note_entity.dart';
+import 'package:netsales/features/billing/domain/entities/billing_refund_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_entitlements_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_trial_eligibility_entity.dart';
 import 'package:netsales/features/billing/domain/entities/billing_payload.dart';
@@ -88,12 +91,9 @@ abstract interface class BillingRepository {
     int accountId,
     Map<String, dynamic> query,
   );
-  Future<BillingPayload> getPayments(int accountId, Map<String, dynamic> query);
-  Future<BillingPayload> getCreditNotes(
-    int accountId,
-    Map<String, dynamic> query,
-  );
-  Future<BillingPayload> getRefunds(int accountId, Map<String, dynamic> query);
+  Future<BillingCursorPageEntity<BillingPaymentEntity>> getPayments(int accountId, BillingCollectionQueryEntity query);
+  Future<BillingCursorPageEntity<BillingCreditNoteEntity>> getCreditNotes(int accountId, BillingCollectionQueryEntity query);
+  Future<BillingCursorPageEntity<BillingRefundEntity>> getRefunds(int accountId, BillingCollectionQueryEntity query);
   Future<List<BillingPaymentMethodEntity>> getPaymentMethods(int accountId);
   Future<BillingPayload> recordPayment(
     int invoiceId,
