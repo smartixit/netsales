@@ -17,6 +17,8 @@ class BillingPlanIntervalFormatter {
     if (interval == 'ONE_TIME') return 'دفعة واحدة';
 
     final unit = units[interval] ?? 'فترة';
-    return price.intervalCount == 1 ? 'كل $unit' : 'كل ${price.intervalCount} $unit';
+    return price.intervalCount == 1
+        ? 'كل $unit'
+        : 'كل ${price.intervalCount} $unit';
   }
 }
