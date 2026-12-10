@@ -14,6 +14,7 @@ class BillingPaymentModel extends BillingPaymentEntity {
     required super.status,
     required super.currency,
     super.invoiceNumber,
+    super.statusLabel,
     super.paymentMethod,
     super.externalReference,
     super.receivedAt,
@@ -38,6 +39,7 @@ class BillingPaymentModel extends BillingPaymentEntity {
       status: BillingModelValues.requiredString(json['status']),
       currency: BillingCurrencyModel.fromJson(currency),
       invoiceNumber: BillingModelValues.string(json['invoice_number']),
+      statusLabel: BillingModelValues.string(json['status_label']),
       paymentMethod: method.isEmpty
           ? null
           : BillingPaymentMethodModel.fromJson(method),
