@@ -69,10 +69,8 @@ abstract interface class BillingRepository {
     BillingCollectionQueryEntity query,
   );
   Future<BillingSubscriptionDetailsEntity> getSubscription(int subscriptionId);
-  Future<BillingCursorPageEntity<BillingSubscriptionEventEntity>> getSubscriptionEvents(
-    int subscriptionId,
-    BillingCollectionQueryEntity query,
-  );
+  Future<BillingCursorPageEntity<BillingSubscriptionEventEntity>>
+  getSubscriptionEvents(int subscriptionId, BillingCollectionQueryEntity query);
   Future<BillingCursorPageEntity<BillingUsageAggregateEntity>> getUsage(
     int subscriptionId,
     BillingCollectionQueryEntity query,
