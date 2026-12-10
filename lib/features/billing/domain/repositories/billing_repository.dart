@@ -91,9 +91,18 @@ abstract interface class BillingRepository {
     int accountId,
     Map<String, dynamic> query,
   );
-  Future<BillingCursorPageEntity<BillingPaymentEntity>> getPayments(int accountId, BillingCollectionQueryEntity query);
-  Future<BillingCursorPageEntity<BillingCreditNoteEntity>> getCreditNotes(int accountId, BillingCollectionQueryEntity query);
-  Future<BillingCursorPageEntity<BillingRefundEntity>> getRefunds(int accountId, BillingCollectionQueryEntity query);
+  Future<BillingCursorPageEntity<BillingPaymentEntity>> getPayments(
+    int accountId,
+    BillingCollectionQueryEntity query,
+  );
+  Future<BillingCursorPageEntity<BillingCreditNoteEntity>> getCreditNotes(
+    int accountId,
+    BillingCollectionQueryEntity query,
+  );
+  Future<BillingCursorPageEntity<BillingRefundEntity>> getRefunds(
+    int accountId,
+    BillingCollectionQueryEntity query,
+  );
   Future<List<BillingPaymentMethodEntity>> getPaymentMethods(int accountId);
   Future<BillingPayload> recordPayment(
     int invoiceId,
