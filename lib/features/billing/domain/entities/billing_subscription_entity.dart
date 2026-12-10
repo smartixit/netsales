@@ -9,6 +9,7 @@ class BillingSubscriptionEntity {
     required this.status,
     this.statusLabel,
     this.planName,
+    this.planKey,
     this.currency,
     this.quantity = 1,
     this.currentPeriodStart,
@@ -28,6 +29,7 @@ class BillingSubscriptionEntity {
   final String status;
   final String? statusLabel;
   final String? planName;
+  final String? planKey;
   final BillingCurrencyEntity? currency;
   final int quantity;
   final String? currentPeriodStart;
