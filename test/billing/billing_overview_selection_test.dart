@@ -89,10 +89,10 @@ void main() {
         ),
       ]);
 
-    expect(
-      controller.chronologicalEventRows.map((event) => event.eventType),
-      ['TRIAL_STARTED', 'PAYMENT_SUCCEEDED'],
-    );
+    expect(controller.chronologicalEventRows.map((event) => event.eventType), [
+      'TRIAL_STARTED',
+      'PAYMENT_SUCCEEDED',
+    ]);
   });
 
   test(
