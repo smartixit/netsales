@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:netsales/core/constants/app_spacing.dart';
 import 'package:netsales/core/themes/app_colors.dart';
 import 'package:netsales/core/themes/app_typography.dart';
+import 'package:netsales/features/billing/domain/entities/billing_plan_price_entity.dart';
 import 'package:netsales/features/billing/presentation/formatters/billing_plan_interval_formatter.dart';
 import 'package:netsales/widgets/buttons/custom_button.dart';
 import 'package:netsales/widgets/indicators/custom_interactive_amount_text.dart';
@@ -14,25 +15,14 @@ class BillingPlanPriceOptionTile extends StatelessWidget {
     super.key,
   });
 
-  final Map<String, dynamic> price;
+  final BillingPlanPriceEntity price;
   final bool isMutating;
   final ValueChanged<int> onSelect;
 
   @override
   Widget build(BuildContext context) {
     final colors = AppColors.of(context);
-    final id = (price['price_id'] as num?)?.toInt();
-    final rawCurrency = price['currency'];
-    final currency = rawCurrency is Map
-        ? Map<String, dynamic>.from(rawCurrency)
-        : const <String, dynamic>{};
-    final currencyCode = currency['code']?.toString();
-    final decimalPlaces = (currency['decimal_places'] as num?)?.toInt() ?? 2;
-    final amount = price['unit_amount'] ?? price['unit_amount_minor'] ?? '—';
-    final setupFee = price['setup_fee']?.toString();
-    final hasSetupFee = setupFee != null &&
-        setupFee.trim().isNotEmpty &&
-        setupFee.trim() != '0';
+    final hasSetupFee = price.setupFeeMinor > 0;
 
     return Padding(
       padding: EdgeInsets.symmetric(
@@ -52,10 +42,10 @@ class BillingPlanPriceOptionTile extends StatelessWidget {
                 ),
                 AppSpacing.vXxs,
                 CustomInteractiveAmountText(
-                  amount: amount,
-                  currencyCode: currencyCode,
-                  decimalPlaces: decimalPlaces,
-                  trailingText: currencyCode,
+                  amount: price.unitAmount,
+                  currencyCode: price.currency.code,
+                  decimalPlaces: price.currency.decimalPlaces,
+                  trailingText: price.currency.code,
                   enableTooltip: false,
                 ),
                 if (hasSetupFee) ...[
@@ -67,10 +57,10 @@ class BillingPlanPriceOptionTile extends StatelessWidget {
                     ),
                   ),
                   CustomInteractiveAmountText(
-                    amount: setupFee,
-                    currencyCode: currencyCode,
-                    decimalPlaces: decimalPlaces,
-                    trailingText: currencyCode,
+                    amount: price.setupFee ?? '0',
+                    currencyCode: price.currency.code,
+                    decimalPlaces: price.currency.decimalPlaces,
+                    trailingText: price.currency.code,
                     enableTooltip: false,
                   ),
                 ],
@@ -82,7 +72,9 @@ class BillingPlanPriceOptionTile extends StatelessWidget {
             text: 'اختيار',
             size: AppButtonSize.small,
             loading: isMutating,
-            onPressed: id == null || isMutating ? null : () => onSelect(id),
+            onPressed: price.isActive && !isMutating
+                ? () => onSelect(price.priceId)
+                : null,
           ),
         ],
       ),
