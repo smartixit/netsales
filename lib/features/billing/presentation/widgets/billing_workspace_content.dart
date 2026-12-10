@@ -109,27 +109,28 @@ class BillingWorkspaceContent extends StatelessWidget {
                             page: controller.paymentsPage,
                             onLoadMore: controller.loadMorePayments,
                             loadMoreLabel: 'تحميل المزيد من المدفوعات',
-                            itemBuilder: (payment) => BillingFinancialActivityCard(
-                              reference: payment.paymentReference,
-                              status: payment.status,
-                              statusLabel: payment.statusLabel,
-                              amount: payment.amount,
-                              currencyCode: payment.currency.code,
-                              decimalPlaces: payment.currency.decimalPlaces,
-                              metadata: [
-                                if (payment.invoiceNumber != null)
-                                  'الفاتورة: ${payment.invoiceNumber}',
-                                if (payment.paymentMethod != null)
-                                  payment.paymentMethod!.name,
-                                if (payment.externalReference?.isNotEmpty ==
-                                    true)
-                                  'مرجع التحويل: ${payment.externalReference}',
-                                if (payment.receivedAt != null)
-                                  'تاريخ الاستلام: ${payment.receivedAt}',
-                                if (payment.verifiedAt != null)
-                                  'تاريخ الاعتماد: ${payment.verifiedAt}',
-                              ],
-                            ),
+                            itemBuilder: (payment) =>
+                                BillingFinancialActivityCard(
+                                  reference: payment.paymentReference,
+                                  status: payment.status,
+                                  statusLabel: payment.statusLabel,
+                                  amount: payment.amount,
+                                  currencyCode: payment.currency.code,
+                                  decimalPlaces: payment.currency.decimalPlaces,
+                                  metadata: [
+                                    if (payment.invoiceNumber != null)
+                                      'الفاتورة: ${payment.invoiceNumber}',
+                                    if (payment.paymentMethod != null)
+                                      payment.paymentMethod!.name,
+                                    if (payment.externalReference?.isNotEmpty ==
+                                        true)
+                                      'مرجع التحويل: ${payment.externalReference}',
+                                    if (payment.receivedAt != null)
+                                      'تاريخ الاستلام: ${payment.receivedAt}',
+                                    if (payment.verifiedAt != null)
+                                      'تاريخ الاعتماد: ${payment.verifiedAt}',
+                                  ],
+                                ),
                             filterState: controller.paymentsFilter,
                             statusOptions: BillingCollectionStatusOptions.build(
                               controller.paymentsFilter.statusValues,
@@ -151,8 +152,7 @@ class BillingWorkspaceContent extends StatelessWidget {
                                 BillingFinancialActivityCard(
                                   reference: creditNote.creditNoteNumber,
                                   status: creditNote.status,
-                                  amount:
-                                      creditNote.total ?? '—',
+                                  amount: creditNote.total ?? '—',
                                   currencyCode: creditNote.currency?.code,
                                   decimalPlaces:
                                       creditNote.currency?.decimalPlaces ?? 2,
@@ -181,25 +181,26 @@ class BillingWorkspaceContent extends StatelessWidget {
                             page: controller.refundsPage,
                             onLoadMore: controller.loadMoreRefunds,
                             loadMoreLabel: 'تحميل المزيد من الاستردادات',
-                            itemBuilder: (refund) => BillingFinancialActivityCard(
-                              reference: refund.refundReference,
-                              status: refund.status,
-                              amount: refund.amount,
-                              currencyCode: refund.currency.code,
-                              decimalPlaces: refund.currency.decimalPlaces,
-                              metadata: [
-                                if (refund.paymentReference != null)
-                                  'مرجع الدفعة: ${refund.paymentReference}',
-                                if (refund.invoiceNumber != null)
-                                  'الفاتورة: ${refund.invoiceNumber}',
-                                if (refund.creditNoteNumber != null)
-                                  'الإشعار الدائن: ${refund.creditNoteNumber}',
-                                if (refund.reason?.isNotEmpty == true)
-                                  refund.reason!,
-                                if (refund.processedAt != null)
-                                  'تاريخ المعالجة: ${refund.processedAt}',
-                              ],
-                            ),
+                            itemBuilder: (refund) =>
+                                BillingFinancialActivityCard(
+                                  reference: refund.refundReference,
+                                  status: refund.status,
+                                  amount: refund.amount,
+                                  currencyCode: refund.currency.code,
+                                  decimalPlaces: refund.currency.decimalPlaces,
+                                  metadata: [
+                                    if (refund.paymentReference != null)
+                                      'مرجع الدفعة: ${refund.paymentReference}',
+                                    if (refund.invoiceNumber != null)
+                                      'الفاتورة: ${refund.invoiceNumber}',
+                                    if (refund.creditNoteNumber != null)
+                                      'الإشعار الدائن: ${refund.creditNoteNumber}',
+                                    if (refund.reason?.isNotEmpty == true)
+                                      refund.reason!,
+                                    if (refund.processedAt != null)
+                                      'تاريخ المعالجة: ${refund.processedAt}',
+                                  ],
+                                ),
                             filterState: controller.refundsFilter,
                             statusOptions: BillingCollectionStatusOptions.build(
                               controller.refundsFilter.statusValues,
