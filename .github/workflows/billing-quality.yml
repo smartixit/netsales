@@ -48,8 +48,7 @@ jobs:
             git diff --name-only --diff-filter=ACMR "${BASE_SHA}...HEAD" -- '*.dart'
           )
           if (( ${#dart_files[@]} > 0 )); then
-            dart format "${dart_files[@]}"
-            git --no-pager diff --no-color -- "${dart_files[@]}"
+            dart format --output=none --set-exit-if-changed "${dart_files[@]}"
           fi
 
       - name: Analyze changed Dart sources
@@ -80,4 +79,4 @@ jobs:
         run: flutter test --no-pub test/billing/billing_overview_responsiveness_test.dart --plain-name 'Billing overview cards fit'
 
       - name: Test plan card responsiveness
-        run: flutter test --no-pub test/billing/billing_overview_responsiveness_test.dart --plain-name 'Account profile and plan cards fit'
+        run: flutter test --no-pub test/billing/billing_plan_card_responsiveness_test.dart
