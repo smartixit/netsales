@@ -1,22 +1,22 @@
+import 'package:netsales/features/billing/domain/entities/billing_plan_price_entity.dart';
+
 class BillingPlanIntervalFormatter {
   const BillingPlanIntervalFormatter._();
 
-  static String format(Map<String, dynamic> price) {
-    final serverLabel = price['billing_interval_label']?.toString().trim();
-    if (serverLabel != null && serverLabel.isNotEmpty) return serverLabel;
+  static String format(BillingPlanPriceEntity price) {
+    final label = price.billingIntervalLabel.trim();
+    if (label.isNotEmpty) return label;
 
-    final interval = price['billing_interval']?.toString().toUpperCase();
-    final count = (price['interval_count'] as num?)?.toInt() ?? 1;
+    final interval = price.billingInterval.toUpperCase();
     const units = {
       'DAY': 'يوم',
       'WEEK': 'أسبوع',
       'MONTH': 'شهر',
       'YEAR': 'سنة',
     };
-
     if (interval == 'ONE_TIME') return 'دفعة واحدة';
 
     final unit = units[interval] ?? 'فترة';
-    return count == 1 ? 'كل $unit' : 'كل $count $unit';
+    return price.intervalCount == 1 ? 'كل $unit' : 'كل ${price.intervalCount} $unit';
   }
 }
